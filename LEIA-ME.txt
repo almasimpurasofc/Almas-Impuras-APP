@@ -1,0 +1,42 @@
+ALMAS IMPURAS - APP PELO NAVEGADOR (PWA)
+========================================
+
+Esta pasta já é um app instalável. Falta só colocá-la na internet (em endereço https)
+e depois instalar no celular. Arquivos: index.html (o app), manifest.webmanifest,
+sw.js (faz o app funcionar sem internet) e os ícones. Não mude os nomes dos arquivos.
+
+PASSO 1 - COLOCAR NA INTERNET (escolha UMA opção)
+-------------------------------------------------
+Opção A - Netlify Drop (a mais fácil)
+  1. Descompacte este .zip no computador.
+  2. Abra https://app.netlify.com/drop
+  3. Arraste a PASTA (ou o próprio .zip) para a área indicada.
+  4. Você recebe um endereço terminado em netlify.app. Esse é o link do app.
+  ATENÇÃO: sem conta, o site é apagado depois de pouco tempo. Crie uma conta
+  gratuita e "reivindique" (claim) o site para ele ficar no ar para sempre.
+  Para atualizar depois: no painel do site, abra "Deploys" e arraste a pasta nova.
+
+Opção B - GitHub Pages (grátis e permanente)
+  1. Crie uma conta em github.com e um repositório novo (público).
+  2. "Add file" > "Upload files" e envie TODOS os arquivos desta pasta.
+  3. Em Settings > Pages, escolha "Deploy from a branch", branch main, pasta /(root).
+  4. Aguarde alguns minutos: o link será https://SEU-USUARIO.github.io/NOME-DO-REPOSITORIO/
+  Para atualizar: envie o index.html novo por cima do antigo.
+
+PASSO 2 - INSTALAR NO CELULAR
+-----------------------------
+Android (Chrome): abra o link > menu de três pontinhos > "Instalar app"
+                  (ou "Adicionar à tela inicial").
+iPhone (Safari):  abra o link > botão Compartilhar > "Adicionar à Tela de Início".
+Depois de aberto uma vez com internet, o app também funciona offline.
+
+DADOS E BACKUP
+--------------
+A ficha fica salva no aparelho de cada jogador. Se você já usava a versão antiga,
+os dados NÃO passam sozinhos: na versão antiga use Ficha > Backup > Exportar,
+copie o texto e, no app novo, cole em Backup > Importar.
+
+ATUALIZAR O APP NO FUTURO
+-------------------------
+Quando sair uma versão nova, troque o index.html no site (passo 1). Quem abrir o
+app com internet recebe a versão nova automaticamente.
