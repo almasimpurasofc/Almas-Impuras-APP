@@ -1,0 +1,90 @@
+/* Janelas (modal), notas de atualização e compartilhar/importar uma ficha com amigos.
+   Uma ficha compartilhada vira um código (JSON comprimido em gzip, base64url) dentro de um link do site:
+   https://almasimpurasofc.github.io/Almas-Impuras-APP/#ficha=AIF1.xxxx  — quem abre o link recebe a pergunta
+   "Importar a ficha?" e ela entra como personagem novo. O código também pode ser colado, ou ir num arquivo .json. */
+const SITE_FICHA='https://almasimpurasofc.github.io/Almas-Impuras-APP/';
+
+/* ---------- janela ---------- */
+function modal(html){fecharModal();const m=document.createElement('div');m.id='modal';m.innerHTML=`<div class="caixa mbox">${html}</div>`;
+  m.addEventListener('click',e=>{if(e.target==m||e.target.closest('[data-fecha]'))fecharModal()});document.body.appendChild(m);return m}
+function fecharModal(){const m=$('#modal');if(m){m.remove();return true}return false}
+
+/* ---------- notas de atualização (a mais nova primeiro) ---------- */
+const NOTAS=[
+  ['0.2.4',['Notas de atualização: aparecem depois de cada atualização e ficam na aba Conta.','Compartilhar ficha: cada personagem tem o botão Compartilhar, que gera um link para mandar aos amigos (WhatsApp, Telegram...). Quem abre o link recebe a ficha como personagem novo.','Importar ficha: em Personagens, cole o link ou o código, ou escolha um arquivo.']],
+  ['0.2.3',['Tela de abertura "Verificando atualizações": o aplicativo avisa quando sai uma versão nova.','Botão Procurar atualizações na aba Conta.']],
+  ['0.2.2',['No aplicativo, o teclado volta a começar com letra maiúscula e a mostrar sugestões de palavras.','Raça e origem: lista de opções do livro que abre ao tocar e filtra enquanto você escreve.']],
+  ['0.2.1',['Rolagem muito mais leve: o fundo deixou de ser redesenhado a cada movimento.','O app abre mais rápido (a aba Sistema só é montada quando você entra nela).']],
+  ['0.2.0',['Visual de grimório, igual ao do TCG.','Vários personagens, cada um com a sua ficha.','Cálculos automáticos da Ficha 2e: perícias de classe, graduações, atributo de conjuração e CD por categoria de magia.','Conta com e-mail e senha: as fichas ficam salvas na nuvem.','Aplicativo para Android.']]
+];
+function notas(){modal(`<h2 class="titulo">Notas de atualização</h2><div class="notas">${NOTAS.map(([v,l],i)=>`<h3>${v} Alpha${i==0?' <small>atual</small>':''}</h3><ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')}</div><button class="btn main lg" data-fecha>Fechar</button>`);
+  try{localStorage.setItem('ficha:notas',VERSAO.numero)}catch(e){}$('#nnov')&&$('#nnov').remove()}
+const notasNovas=()=>{try{return localStorage.getItem('ficha:notas')!==VERSAO.numero}catch(e){return false}};
+
+/* ---------- código da ficha ---------- */
+const b64u=u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const deb64u=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');const b=atob(s+'==='.slice((s.length+3)%4));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+const zip=async(txt,mode)=>{const st=new Blob([txt]).stream().pipeThrough(mode=='c'?new CompressionStream('gzip'):new DecompressionStream('gzip'));return new Uint8Array(await new Response(st).arrayBuffer())};
+// pacote: a ficha sem identificação do aparelho + as magias criadas que ela conhece
+function pacote(x){const {id,criada,atualizado,...resto}=x;const mg=B.custom.filter(s=>x.known.includes(s.n));return {t:'ficha-almas-impuras',v:1,ficha:resto,magias:mg}}
+async function codigo(x){const txt=JSON.stringify(pacote(x));
+  if(window.CompressionStream)return 'AIF1.'+b64u(await zip(txt,'c'));return 'AIF0.'+b64u(new TextEncoder().encode(txt))}
+async function lerCodigo(txt){txt=String(txt||'').trim();
+  if(txt.startsWith('{'))return JSON.parse(txt);
+  const m=txt.match(/AIF([01])\.([A-Za-z0-9_-]+)/);if(!m)throw new Error('sem código');
+  const u8=deb64u(m[2]);return JSON.parse(m[1]=='1'?new TextDecoder().decode(await zip(u8,'d')):new TextDecoder().decode(u8))}
+// aceita o pacote de uma ficha, uma ficha solta ou o backup com várias
+function fichasDe(o){if(o&&o.t=='ficha-almas-impuras')return {fichas:[o.ficha],magias:o.magias||[]};
+  if(o&&o.fichas)return {fichas:Object.values(o.fichas),magias:o.custom||[]};if(o&&o.f)return {fichas:[o],magias:[]};throw new Error('formato')}
+const vazia=x=>!Object.values(x.f).some(v=>v!==''&&v!=null)&&!x.cls.length&&!x.known.length&&!Object.values(x.l).some(a=>a&&a.length);
+function importar(o){const {fichas,magias}=fichasDe(o);let ult=null;
+  // a ficha em branco que o app cria sozinho sai do caminho
+  lista().forEach(x=>{if(vazia(x)){delete B.fichas[x.id];B.apagadas[x.id]=Date.now()}});
+  fichas.forEach(x=>{const y=arruma({...JSON.parse(JSON.stringify(x)),id:uid(),criada:Date.now(),atualizado:Date.now()});B.fichas[y.id]=y;ult=y});
+  let nm=0;magias.forEach(s=>{if(s&&s.n&&![...SP,...B.custom].some(z=>z.n.toLowerCase()==s.n.toLowerCase())){B.custom.push(s);nm++}});
+  if(nm)B.customAt=Date.now();gravar();if(window.Conta)Conta.touch();return {n:fichas.length,ult,nm}}
+
+/* ---------- compartilhar ---------- */
+const plugShare=()=>{const c=window.Capacitor;return c&&c.isNativePlatform&&c.isNativePlatform()&&c.Plugins&&c.Plugins.Share};
+async function compartilhar(id){const x=B.fichas[id];if(!x)return;let cod;try{cod=await codigo(x)}catch(e){tt('Não consegui gerar o código.');return}
+  const link=SITE_FICHA+'#ficha='+cod,nome=nomeDe(x),det=[classesDe(x),x.f.raca].filter(Boolean).join(' · ');
+  const web=!plugShare();
+  modal(`<h2 class="titulo">Compartilhar</h2><p class="c"><b class="nmf">${esc(nome)}</b><br><span class="nt">${esc(det||'Ficha em branco')}</span></p>
+  <p class="nt">Mande o link para um amigo: ao abrir, a ficha entra como um personagem novo no app dele (no site ou no aplicativo). Quem está no aplicativo também pode copiar o link e colar em Personagens › Importar ficha.</p>
+  <div class="g"><button class="btn main" id="shs">Compartilhar link</button><button class="btn" id="shc">Copiar link</button>${web?'<button class="btn o" id="shf">Baixar arquivo (.json)</button>':''}<button class="btn o" data-fecha>Fechar</button></div>`);
+  const texto=`Ficha de ${nome} (Almas Impuras). Toque para importar: ${link}`;
+  $('#shs').onclick=async()=>{const P=plugShare();
+    try{if(P)await P.share({title:'Ficha de '+nome,text:texto,dialogTitle:'Compartilhar ficha'});else if(navigator.share)await navigator.share({title:'Ficha de '+nome,text:texto});else{await copiar(texto);tt('Link copiado: cole na conversa.')}}
+    catch(e){/* cancelado */}};
+  $('#shc').onclick=async()=>{try{await copiar(link);tt('Link copiado.')}catch(e){tt('Não consegui copiar.')}};
+  if(web)$('#shf').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(pacote(x),null,1)],{type:'application/json'}));a.download=(nome.replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'ficha')+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}}
+async function copiar(t){if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(t);
+  const ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();if(!ok)throw 0}
+
+/* ---------- importar ---------- */
+function telaImportar(){modal(`<h2 class="titulo">Importar ficha</h2><p class="nt">Cole o link ou o código que o seu amigo mandou, ou escolha o arquivo .json. A ficha entra como um personagem novo; nada do que você já tem é apagado.</p>
+  <textarea id="imt" placeholder="Cole aqui o link ou o código" autocapitalize="off" autocorrect="off" spellcheck="false" style="min-height:90px"></textarea>
+  <div class="g g2" style="margin-top:10px"><button class="btn main" id="imok">Importar</button><label class="btn o arq">Escolher arquivo<input type="file" id="imf" accept=".json,application/json,text/plain" hidden></label></div>
+  <p class="msg" id="imm"></p><button class="btn o lg" data-fecha>Cancelar</button>`);
+  const ir=async txt=>{try{const r=importar(await lerCodigo(txt));fecharModal();if(r.ult)abrir(r.ult.id);aba(0);tt(r.n>1?r.n+' fichas importadas.':'Ficha de '+nomeDe(r.ult)+' importada'+(r.nm?' (com '+r.nm+' magia(s) criada(s))':'')+'.')}
+    catch(e){$('#imm').textContent='Não reconheci esse link, código ou arquivo.'}};
+  $('#imok').onclick=()=>ir($('#imt').value);
+  $('#imf').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(ir)}}
+
+/* link com #ficha=... aberto: pergunta antes de importar */
+async function linkRecebido(){const h=location.hash.match(/ficha=([^&]+)/);if(!h)return;
+  history.replaceState(null,'',location.pathname+location.search);
+  let o;try{o=await lerCodigo(decodeURIComponent(h[1]))}catch(e){tt('Esse link de ficha está incompleto.');return}
+  let fs;try{fs=fichasDe(o)}catch(e){return}const x=arruma(JSON.parse(JSON.stringify(fs.fichas[0])));
+  modal(`<h2 class="titulo">Ficha recebida</h2><p class="c"><b class="nmf">${esc(nomeDe(x))}</b><br><span class="nt">${esc([classesDe(x),x.f.raca,nivelDe(x)?'nível '+nivelDe(x):''].filter(Boolean).join(' · ')||'Ficha em branco')}</span></p>
+  <p class="nt c">Importar como um personagem novo? As suas fichas continuam como estão.</p><div class="g g2"><button class="btn main" id="lrok">Importar</button><button class="btn o" data-fecha>Agora não</button></div>`);
+  $('#lrok').onclick=()=>{const r=importar(o);fecharModal();abrir(r.ult.id);aba(0);tt('Ficha de '+nomeDe(r.ult)+' importada.')}}
+
+/* depois da abertura: link de ficha recebido, senão as notas da versão nova */
+window.depoisAbertura=()=>{if(/ficha=/.test(location.hash))linkRecebido();else if(notasNovas())notas()};
+addEventListener('hashchange',()=>{if(/ficha=/.test(location.hash))linkRecebido()});
+
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.sh)compartilhar(t.dataset.sh);
+  if(t.id=='imp')telaImportar();
+  if(t.id=='nts')notas()});

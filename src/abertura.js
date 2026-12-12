@@ -56,6 +56,6 @@
     }, Math.max(0, MIN_MS - (Date.now() - t0)))));
   }
 
-  verificar().then(sair);
+  verificar().then(sair).then(() => { if (window.depoisAbertura) setTimeout(window.depoisAbertura, 650); });
   window.Abertura = { verificar: () => verificar().then(sair), nativo };
 })();

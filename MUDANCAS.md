@@ -15,6 +15,16 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-12 · Claude (conta Pro) · direto no `main` · versão 0.2.4
+- **Notas de atualização** (`NOTAS` em `src/compartilhar.js`): abrem sozinhas após a abertura numa versão nova; botão na aba Conta.
+  A cada versão nova, acrescentar a entrada em `NOTAS`.
+- **Compartilhar/importar ficha**: botão Compartilhar em cada personagem (link `…/Almas-Impuras-APP/#ficha=AIF1.…`, copiar link,
+  arquivo .json no site; no APK abre a janela de compartilhar do Android via `@capacitor/share`, novo em `app/android/package.json`).
+  "Importar ficha" em Personagens: colar link/código ou escolher arquivo. Abrir o link pergunta e importa. Leva junto as magias criadas
+  que a ficha conhece. A ficha em branco inicial é descartada ao importar.
+- Limite: o link abre o site no navegador, não o aplicativo (abrir o app direto exigiria verificação de domínio que o GitHub Pages de
+  projeto não permite); quem usa o APK copia o link e cola em Importar ficha.
+
 ## 2026-12-12 · Claude (conta Pro) · direto no `main` · versão 0.2.3
 - **Tela de abertura "Verificando atualizações"** (`src/abertura.js`, `#abertura` em `src/index.html`, estilos `.ab-*`): logotipo, runas dos
   8 elementos acendendo, status e versão. Compara com o `versao.json` do site (agora com `build` e `apk`, gerados pelo `build.py`).

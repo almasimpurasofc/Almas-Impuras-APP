@@ -6,7 +6,7 @@ Responder em português. Instruções para o dono em `LEIA-ME.txt`.
 Referências no Google Drive do dono: livro "Almas Impuras 2e.pdf" e "Ficha Almas Impuras 2e (V 1.1).pdf" (as automações da ficha vêm dos scripts desse PDF).
 
 ## Estrutura
-- `src/` é o código: `index.html` (molde), `style.css` (grimório: mesmos ornamentos do TCG), `dados.js` (magias, classes, raças, origens, talentos, perícias), `conta.js` (Firebase), `app.js` (tudo o resto), `abertura.js` (tela "Verificando atualizações").
+- `src/` é o código: `index.html` (molde), `style.css` (grimório: mesmos ornamentos do TCG), `dados.js` (magias, classes, raças, origens, talentos, perícias), `conta.js` (Firebase), `app.js` (tudo o resto), `compartilhar.js` (janelas, notas de atualização, compartilhar/importar ficha), `abertura.js` (tela "Verificando atualizações").
 - `python3 build.py` junta `src/` em `index.html` (raiz), atualiza `sw.js`/`versao.json` e copia o site para `app/android/www` (ignorado pelo git). Suba `VERSAO` no `build.py` a cada versão publicada. Sempre commitar o `index.html` montado.
 - Fontes em `fontes/` (Marcellus e Montserrat, as do TCG); logotipo `logo.webp`.
 - Teste rápido: `python3 -m http.server` na raiz e abrir no navegador (Playwright funciona); a conta não carrega sem acesso a www.gstatic.com.
@@ -24,6 +24,15 @@ Mod. = ⌊(v−10)/2⌋ (o temporário substitui); salvaguardas fracionadas `PR`
 `build.py` grava `BUILD` (hash do conteúdo) no app e em `versao.json` (com o link do .apk). Ao abrir, `src/abertura.js` busca o `versao.json`
 do site (`almasimpurasofc.github.io/Almas-Impuras-APP/`): no aplicativo, se o número da versão do site for maior, oferece baixar o .apk;
 no site, build diferente = cache antigo, recarrega uma vez. Por isso: subir `VERSAO` a cada publicação.
+
+## Notas de atualização
+`NOTAS` em `src/compartilhar.js` (a mais nova primeiro): a cada `VERSAO` nova, acrescente a entrada dela em linguagem de jogador.
+Elas abrem sozinhas depois da abertura quando `localStorage['ficha:notas']` difere da versão.
+
+## Compartilhar ficha
+Código `AIF1.` + gzip/base64url do pacote `{t:'ficha-almas-impuras', v:1, ficha (sem id/datas), magias criadas que ela conhece}`
+(`AIF0.` sem compressão). O link é `SITE#ficha=<código>`: ao abrir, pergunta e importa como personagem novo. Importar também aceita
+colar o link/código, arquivo .json ou o backup com várias fichas. No aplicativo, o botão usa o plugin `@capacitor/share`.
 
 ## Aplicativo Android
 `app/android` (Capacitor 8, `com.almasimpuras.ficha`, webDir `www`), chave `app/android/assinatura.keystore` (senha no `build.gradle`; segredos `ANDROID_KEYSTORE_*` do GitHub têm prioridade). `.github/workflows/apk.yml` monta o .apk a cada push e no `main` publica em Releases (`ficha-v<versão>`, arquivo `Almas-Impuras-Ficha.apk`).
