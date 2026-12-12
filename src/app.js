@@ -1,0 +1,253 @@
+/* Almas Impuras · Ficha de personagem.
+   Várias fichas (uma por personagem) salvas no aparelho em localStorage['ai-fichas'];
+   com conta (conta.js), tudo vai também para a nuvem. Automações iguais às da Ficha 2e (V 1.1) em PDF. */
+'use strict';
+const gi=n=>GL[n]?`<i class="gl" style="--g:url(${GL[n]})"></i>`:'',gis=x=>ELS.filter(e=>GL[e]&&String(x).includes(e)).map(gi).join(''),NOM='<svg class="ng" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M6.5 17.5l11-11"/></svg>';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fm=n=>(n>=0?'+':'')+n,ok=v=>v!==''&&v!=null&&!isNaN(+v),nu=v=>ok(v)?+v:0,fl=x=>Math.floor((x-10)/2);
+
+/* ---------- regras da ficha (Ficha 2e V 1.1) ---------- */
+// graduações por nível de cada classe (somadas ao mod. de Inteligência)
+const GD={'Assassino':3,'Berserker':2,'Caçador':3,'Discípulo de Gaia':3,'Elementar':4,'Escudeiro':2,'Guerreiro':2,'Monge':3,'Paladino':3,'Samurai':3};
+// atributo de conjuração de cada classe
+const CA={'Assassino':'int','Berserker':'int','Caçador':'int','Discípulo de Gaia':'sab','Elementar':'int','Escudeiro':'int','Guerreiro':'int','Monge':'int','Paladino':'car','Samurai':'int'};
+// perícias de classe (índices de SK)
+const CSK={"Assassino":[0,2,5,12,13,17,19,21,22,23,24,27,28,29,30,31,32,33,26],"Berserker":[0,1,6,14,19,22,27,28,29,30,34],"Caçador":[1,6,10,13,14,19,20,21,22,25,27,28,29,30,31,32,34],"Discípulo de Gaia":[1,3,6,10,14,19,25,27,28,29,30,31,32,34,35],"Elementar":[3,4,7,11,20,24,26,28,29,35],"Escudeiro":[1,2,6,8,17,19,22,27,28,29,31,32,33,34],"Guerreiro":[1,6,8,13,19,22,27,28,29,31,32,34],"Monge":[0,2,6,11,16,19,20,28,29,30,31,32,33],"Paladino":[1,3,6,15,16,17,20,25,28,29,31,32,33],"Samurai":[0,1,2,5,6,17,19,22,27,28,29,31,32,33]};
+const CATB={'Comum':1,'Incomum':2,'Sagrada':3,'Lendária':4,'Divina':5}; // CD = base + categoria (Profana: valor manual)
+const CT={},CP={},PR={A:[12,48],M:[9,24],R:[8,0]},PN={A:'Alta',M:'Média',R:'Ruim'},PF=(x,L)=>Math.floor((PR[x][1]+PR[x][0]*L)/24);CLS.forEach(c=>{CT[c.n]=c.b;CP[c.n]=c.p});
+
+/* ---------- banco de fichas ---------- */
+const CHAVE='ai-fichas',uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const novaFicha=nome=>({id:uid(),criada:Date.now(),atualizado:Date.now(),f:{nome:nome||''},pr:{},known:[],l:{},cls:[],sp:{}});
+const arruma=x=>{x.f=x.f||{};x.pr=x.pr||{};x.known=x.known||[];x.l=x.l||{};x.cls=x.cls||[];x.sp=x.sp||{};x.criada=x.criada||Date.now();x.atualizado=x.atualizado||Date.now();return x};
+let B=null,S=null;
+try{B=JSON.parse(localStorage.getItem(CHAVE))}catch(e){B=null}
+if(!B||!B.fichas){
+  B={v:3,fichas:{},apagadas:{},custom:[],customAt:0,atual:null};
+  // a versão 0.1 guardava uma ficha só em 'ai02' (antes 'ai01'): vira o primeiro personagem
+  let o=null;try{o=JSON.parse(localStorage.getItem('ai02')||localStorage.getItem('ai01')||'null')}catch(e){}
+  if(o&&o.f){const x=arruma({...novaFicha(),f:o.f,pr:o.pr,known:o.known,l:o.l,cls:o.cls,sp:o.sp});B.fichas[x.id]=x;B.custom=o.custom||[];B.atual=x.id}
+}
+B.apagadas=B.apagadas||{};B.custom=B.custom||[];
+Object.values(B.fichas).forEach(arruma);
+if(!Object.keys(B.fichas).length){const x=novaFicha();B.fichas[x.id]=x}
+if(!B.fichas[B.atual])B.atual=Object.values(B.fichas).sort((a,b)=>a.criada-b.criada)[0].id;
+S=B.fichas[B.atual];
+const gravar=()=>{try{localStorage.setItem(CHAVE,JSON.stringify(B))}catch(e){tt('Não consegui salvar no aparelho (sem espaço?).')}};
+const save=()=>{S.atualizado=Date.now();gravar();if(window.Conta)Conta.touch()};
+const salvarMagias=()=>{B.customAt=Date.now();gravar();if(window.Conta)Conta.touch()};
+const lista=()=>Object.values(B.fichas).sort((a,b)=>a.criada-b.criada);
+const nomeDe=x=>(x.f.nome||'').trim()||'Personagem sem nome';
+const nivelDe=x=>x.cls.reduce((s,c)=>s+Math.floor(nu(c.l)),0);
+const classesDe=x=>x.cls.filter(c=>c.n).map(c=>(c.n=='Outra'?(c.o||'Outra'):c.n)+' '+(Math.floor(nu(c.l))||'')).join(' / ');
+
+/* mescla os dados da nuvem com os do aparelho: em cada personagem vale a versão mais nova; exclusões também viajam */
+function mesclar(R){
+  if(!R||!R.fichas)return false;
+  const antes=JSON.stringify([B.fichas,B.apagadas,B.custom]);
+  const ap={...B.apagadas};Object.entries(R.apagadas||{}).forEach(([k,v])=>{ap[k]=Math.max(ap[k]||0,v)});
+  const ids=new Set([...Object.keys(B.fichas),...Object.keys(R.fichas)]),F={};
+  ids.forEach(id=>{const a=B.fichas[id],b=R.fichas[id],x=!a?b:!b?a:((b.atualizado||0)>(a.atualizado||0)?b:a);if(x&&!(ap[id]>=(x.atualizado||0)))F[id]=arruma(x)});
+  B.fichas=F;B.apagadas=ap;
+  if((R.customAt||0)>(B.customAt||0)){B.custom=R.custom||[];B.customAt=R.customAt}
+  if(!Object.keys(B.fichas).length){const x=novaFicha();B.fichas[x.id]=x}
+  if(!B.fichas[B.atual])B.atual=lista()[0].id;
+  S=B.fichas[B.atual];if(JSON.stringify([B.fichas,B.apagadas,B.custom])==antes)return false;gravar();return true;
+}
+
+/* ---------- montagem da ficha ---------- */
+const NM='type="number" inputmode="numeric"',F=(k,l,x='')=>`<div><label>${l}</label><input data-f="${k}" ${x}></div>`,N=(k,l,x='')=>F(k,l,NM+' '+x),G=(b,n=2)=>`<div class="g g${n}">${b}</div>`;
+const C=(t,b,o)=>`<details class="card"${o?' open':''}><summary><h2>${t}</h2></summary>${b}</details>`,TA=(k,l)=>C(l,`<textarea data-f="${k}"></textarea>`,0);
+const ST=(k,l)=>`<div><label>${l}</label><div class="st"><button data-d="${k},-1">−</button><input data-f="${k}" ${NM}><button data-d="${k},1">+</button></div></div>`;
+const AU=(id,l)=>`<div><label>${l}</label><b class="auto" id="${id}"></b></div>`;
+const TB=(c,h,r)=>`<div class="tb" style="grid-template-columns:${c}">${h.map(x=>`<span class="h">${x}</span>`).join('')}${r}</div>`,NB=n=>`<span class="nm2">${n}</span>`;
+const LS={arm:[['n','Arma',6],['b','BBA',2],['d','Dano',2],['c','Crítico',2],['a','Alcance',3],['e','Espaços',3],['p','Propriedades',6]],arv:[['n','Armadura / item de proteção',6],['c','CA',2],['m','Des máx.',2],['x','Penal.',2],['l','Desloc.',3],['e','Espaços',3],['p','Propriedades',6]],eq:[['n','Item',6],['l','Local (cinto, bolsa, corpo)',3],['e','Espaços',2],['q','Qtd.',1]]};
+const LB=k=>`<div id="L_${k}"></div><button class="btn o" data-la="${k}">+ Adicionar</button>`;
+function rl(k){$('#L_'+k).innerHTML=(S.l[k]||[]).map((r,i)=>`<div class="it">${LS[k].map(([c,p,s])=>`<input data-lk="${k}" data-li="${i}" data-lc="${c}" placeholder="${p}" style="grid-column:span ${s}" value="${esc(r[c])}">`).join('')}<button class="btn o" style="grid-column:span 6;padding:4px" data-lr="${k},${i}">Remover</button></div>`).join('')}
+const SPC=[['cinto','Cinto de equipamentos'],['bolsa','Bolsa'],['corpo','Corpo']];
+
+$('#fh').innerHTML=C('Personagem',G(F('nome','Nome')+F('raca','Raça','list="dl_r" autocomplete="off"')+F('orig','Origem','list="dl_o" autocomplete="off"')+F('alin','Alinhamento')+F('div','Divindade')+F('tam','Tamanho')+F('idi','Idiomas')+AU('ntl','Nível total'))
+  +'<label style="margin-top:12px">Mana primordial</label><div class="mg" id="mg"></div>'
+  +`<details style="margin-top:10px"><summary><label style="margin:0">▸ Aparência</label></summary><div style="margin-top:8px">${G(F('idade','Idade')+F('sexo','Sexo')+F('alt','Altura')+F('peso','Peso')+F('olhos','Olhos')+F('cab','Cabelo')+F('pele','Pele'))}</div></details>`,1)
++C('Atributos',`<div class="ats">${AT.map(([k,n])=>`<div class="at"><label>${n.slice(0,3)}</label><small>${n}</small><input data-f="${k}" ${NM} placeholder="10"><span class="md" id="m_${k}"></span><div class="tp"><input data-f="${k}_t" ${NM} placeholder="temp."><b id="t_${k}"></b></div></div>`).join('')}</div><p class="nt">Mod. = (valor − 10) ÷ 2, para baixo. Com valor temporário preenchido, ele é que vale nos cálculos.</p>`,1)
++C('Classes e níveis','<div id="cl"></div><button class="btn o" data-ca="1">+ Adicionar classe</button><p class="nt">Pode combinar quantas classes quiser. Ao escolher uma classe, as perícias de classe dela são marcadas sozinhas.</p><p class="nt" id="csm"></p>',1)
++C('Salvaguardas',TB('1.3fr 1fr .8fr 1fr 1fr .9fr',['','Base','Atrib.','Mágico','Outros','Total'],SV.map(([n,a,p])=>`${NB(n)}<input data-f="${p}_b" ${NM}><b id="${p}_a"></b><input data-f="${p}_m" ${NM}><input data-f="${p}_o" ${NM}><b id="${p}_t"></b>`).join(''))+'<p class="nt">Base automática pelas classes (deixe em branco); digite para substituir. Fortitude usa CON, Reflexo DES e Vontade SAB.</p>',1)
++C('Bônus base de ataque',TB('1.3fr 1fr .8fr 1fr 1fr .9fr',['','BBA','Atrib.','Mágico','Outros','Total'],BB.map(([n,a,p])=>`${NB(n)}<input data-f="${p}_b" ${NM}>${a?`<b id="${p}_a"></b>`:`<input data-f="${p}_a" ${NM}>`}<input data-f="${p}_m" ${NM}><input data-f="${p}_o" ${NM}><b id="${p}_t"></b>`).join(''))+'<p class="nt">Corpo a corpo usa FOR e distância DES. No ataque mágico, o atributo em branco usa o de conjuração.</p>',1)
++C('Vida, mana e defesa',G(ST('pv','PV atuais')+N('pvm','PV máximos')+N('dc','Dano por contusão')+N('pvt','PV temporários')+ST('pm','PM atuais')+N('pmm','PM máximos')+N('pmt','PM temporários')+N('ca','Classe de armadura')+F('ini','Iniciativa')+F('desl','Deslocamento')+AU('pp','Percepção passiva')+AU('fp','Fluxo elemental passivo')),1)
++C('Perícias',`<div class="g g4">${AU('gr_c','Das classes')}${N('gr_x','Extras')}${AU('gr_g','Gastas')}${AU('gr_r','Restantes')}</div><p class="nt">Graduações das classes = soma de nível × (graduações da classe + mod. INT).</p>`
+  +TB('26px 1fr 48px 48px 42px',['T','Perícia','Grad.','Outros','Total'],SK.map(([n,a,t],i)=>`<input type="checkbox" data-p="sk_${i}" aria-label="Treinada"><span class="sn" id="sn${i}">${n.endsWith('|')?n.slice(0,-1)+' (<input data-f="sn${i}">)':n+(t?'*':'')} <i>${a.toUpperCase()}</i></span><input data-f="sg${i}" ${NM}><input data-f="so${i}" ${NM}><b id="s_${i}"></b>`).join(''))
+  +'<p class="nt">T = perícia de classe (marcada sozinha pelas suas classes; dá para mudar à mão). Total = mod. + graduações + outros, +2 se for de classe e tiver 1 graduação ou mais. * só pode ser usada com treino.</p>',0)
++C('Magias',G(`<div><label>Atributo de conjuração</label><select data-f="conj"><option value="">Automático</option>${AT.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select></div>${AU('cj_m','Mod.')}${N('cd_o','Outros')}${AU('cd','CD base')}`)
+  +`<div class="g g3" style="margin-top:10px">${Object.keys(CATB).map(c=>AU('cd_'+CATB[c],c)).join('')}${N('cd_pf','Profana','placeholder="—"')}</div>`
+  +'<p class="nt" id="cjn"></p><p class="nt">CD base = 10 + mod. de conjuração + outros. Cada categoria soma: Comum +1, Incomum +2, Sagrada +3, Lendária +4, Divina +5. A Profana você preenche.</p><h3>Magias conhecidas</h3><div id="kc" class="nt"></div><p class="nt">Marque as magias com ★ no Grimório.</p>',1)
++C('Armas',LB('arm'),0)+C('Armaduras e itens de proteção',LB('arv'),0)
++TA('talentos','Talentos')+TA('excl','Habilidades especiais')+TA('raciais','Informações raciais')+TA('origem','Origem')+TA('classeinfo','Informações da classe')+TA('adic','Informações adicionais')
++C('Equipamentos',G(N('mo_pp','Platina (pp)')+N('mo_po','Ouro (po)')+N('mo_pa','Prata (pa)')+N('mo_pc','Cobre (pc)'),4)+'<div id="spc"></div>'+LB('eq'),0)
++TA('magicos','Itens mágicos')+TA('hist','História do personagem')+TA('regras','Regras importantes')+TA('nt','Notas');
+
+$('#spc').innerHTML=SPC.map(([k,n])=>`<div class="spb"><div class="sph"><b>${n}</b><small id="u_${k}"></small><input data-f="e_${k}" ${NM} style="width:84px" placeholder="máx."></div><div class="dots" id="d_${k}"></div></div>`).join('')+'<p class="nt">Cada bolinha é 1 espaço; toque em cada metade para marcar meio espaço. Corpo = 3 + mod. de Força (ou o valor que você digitar).</p>';
+
+function rm(){$('#mg').innerHTML=Object.keys(MI).map(m=>`<button data-mp="${m}" class="${S.f.mana==m?'on':''}">${m=='Sem Mana'?NOM:gi(m)}<span>${m}</span></button>`).join('')}
+
+/* ---------- cálculos ---------- */
+const em=a=>a?fl(ok(S.f[a+'_t'])?+S.f[a+'_t']:ok(S.f[a])?+S.f[a]:10):0,bm=k=>ok(S.f[k])?fm(fl(+S.f[k])):'';
+const sk=i=>em(SK[i][1])+nu(S.f['sg'+i])+nu(S.f['so'+i])+(S.pr['sk_'+i]&&nu(S.f['sg'+i])>=1?2:0),ix=n=>SK.findIndex(s=>s[0]==n);
+const csum=()=>{let b=0,a=0,u=[0,0,0],k=[0,0,0];S.cls.forEach(c=>{const L=Math.floor(nu(c.l));if(L<1)return;const t=CT[c.n];if(t){b+=t[Math.min(L,10)-1][0];a=1}
+  const p=c.n=='Outra'?[c.p0,c.p1,c.p2]:(CP[c.n]||[]);p.forEach((x,i)=>{if(PR[x]){u[i]+=PR[x][0]*L;k[i]=Math.max(k[i],PR[x][1]);a=1}})});return a?[b,...u.map((v,i)=>Math.floor((v+k[i])/24))]:null};
+let CSV=null;
+const bs=(p,i)=>ok(S.f[p+'_b'])?+S.f[p+'_b']:(CSV?CSV[i]:0);
+// atributo de conjuração: o escolhido, ou o da classe de nível mais alto
+const conjA=()=>{if(S.f.conj)return S.f.conj;let a='',m=0;S.cls.forEach(c=>{const L=Math.floor(nu(c.l));if(CA[c.n]&&L>m){m=L;a=CA[c.n]}});return a};
+const gradC=()=>S.cls.reduce((s,c)=>{const L=Math.floor(nu(c.l));if(L<1)return s;const g=c.n=='Outra'?nu(c.g):GD[c.n];return g==null?s:s+L*(g+em('int'))},0);
+const cdBase=()=>10+em(conjA())+nu(S.f.cd_o);
+const AN=Object.fromEntries(AT);
+
+function upd(){CSV=csum();
+  AT.forEach(([k])=>{$('#m_'+k).textContent=fm(em(k));$('#t_'+k).textContent=bm(k+'_t')});
+  SV.forEach(([n,a,p],i)=>{$('#'+p+'_a').textContent=fm(em(a));$('[data-f='+p+'_b]').placeholder=CSV?fm(CSV[i+1]):'';$('#'+p+'_t').textContent=fm(bs(p,i+1)+em(a)+nu(S.f[p+'_m'])+nu(S.f[p+'_o']))});
+  const cj=conjA();
+  BB.forEach(([n,a,p])=>{if(a)$('#'+p+'_a').textContent=fm(em(a));else $('[data-f='+p+'_a]').placeholder=cj?fm(em(cj)):'';$('[data-f='+p+'_b]').placeholder=CSV?fm(CSV[0]):'';
+    $('#'+p+'_t').textContent=fm(bs(p,0)+(a?em(a):ok(S.f[p+'_a'])?+S.f[p+'_a']:em(cj))+nu(S.f[p+'_m'])+nu(S.f[p+'_o']))});
+  SK.forEach((s,i)=>{$('#s_'+i).textContent=fm(sk(i));$('#sn'+i).classList.toggle('cl',!!S.pr['sk_'+i])});
+  $('#pp').textContent=10+sk(ix('Percepção'));$('#fp').textContent=10+sk(ix('Fluxo Elemental'));
+  const gc=gradC(),gg=SK.reduce((s,_,i)=>s+nu(S.f['sg'+i]),0),gr=gc+nu(S.f.gr_x)-gg;
+  $('#gr_c').textContent=gc;$('#gr_g').textContent=gg;$('#gr_r').textContent=gr;$('#gr_r').classList.toggle('neg',gr<0);
+  const cb=cdBase();$('#cj_m').textContent=cj?fm(em(cj)):'—';$('#cd').textContent=cb;
+  Object.values(CATB).forEach(v=>$('#cd_'+v).textContent=cb+v);
+  $('#cjn').textContent=cj?`Conjuração por ${AN[cj]}${S.f.conj?' (escolhido)':' (automático pela classe de nível mais alto)'}.`:'Escolha uma classe ou um atributo de conjuração.';
+  $('#ntl').textContent=nivelDe(S);
+  $('#csm').textContent=CSV?`Automático: BBA ${fm(CSV[0])} · Fort ${fm(CSV[1])} · Ref ${fm(CSV[2])} · Von ${fm(CSV[3])} · ${gc} graduações. Multiclasse: as frações das salvaguardas se somam e o bônus inicial conta uma vez (o maior).`:'';
+  const kn=[...SP,...B.custom].filter(s=>S.known.includes(s.n));$('#kc').innerHTML=CATS.map((c,i)=>`<span style="margin-right:12px;white-space:nowrap">${PL[i]}: <b>${kn.filter(s=>s.c==c).length}</b></span>`).join('');
+  rs();$('#hnome').textContent=nomeDe(S)}
+
+const PI=(c,i)=>c.n=='Outra'?[0,1,2].map(j=>`<select data-cl="${i}" data-ck="p${j}" style="grid-column:span 2"><option value="">${['Fort.','Ref.','Von.'][j]}…</option>${['A','M','R'].map(x=>`<option value="${x}"${c['p'+j]==x?' selected':''}>${['Fort.','Ref.','Von.'][j]} ${PN[x]}</option>`).join('')}</select>`).join('')+`<input data-cl="${i}" data-ck="g" ${NM} placeholder="Graduações por nível" value="${esc(c.g)}" style="grid-column:span 6">`
+  :CP[c.n]?`<span class="nt" style="grid-column:span 6;margin:2px 0">Fort. ${PN[CP[c.n][0]]} · Ref. ${PN[CP[c.n][1]]} · Von. ${PN[CP[c.n][2]]} · ${GD[c.n]} graduações/nível · conjura com ${AN[CA[c.n]]}</span>`:'';
+const CO='<option value="">Escolha…</option>'+CLS.map(c=>`<option>${esc(c.n)}</option>`).join('')+'<option>Outra</option>';
+function rc(){$('#cl').innerHTML=S.cls.map((c,i)=>`<div class="it"><select data-cl="${i}" data-ck="n" style="grid-column:span 4">${CO.replace(`<option>${esc(c.n)}</option>`,`<option selected>${esc(c.n)}</option>`)}</select><input data-cl="${i}" data-ck="l" ${NM} placeholder="Nível" value="${esc(c.l)}" style="grid-column:span 2">${c.n=='Outra'?`<input data-cl="${i}" data-ck="o" placeholder="Nome da classe" value="${esc(c.o)}" style="grid-column:span 6">`:''}${PI(c,i)}<button class="btn o" style="grid-column:span 6;padding:4px" data-cr="${i}">Remover classe</button></div>`).join('')||'<p class="nt">Nenhuma classe ainda. Toque em “Adicionar classe” ou adicione pelo Sistema.</p>'}
+
+/* perícias de classe: quem entra marca as suas; quem sai desmarca as que nenhuma outra classe dá */
+function trocaClasse(antes){
+  const dadas=new Set(S.cls.flatMap(c=>CSK[c.n]||[]));
+  (CSK[antes]||[]).forEach(i=>{if(!dadas.has(i))delete S.pr['sk_'+i]});
+  dadas.forEach(i=>S.pr['sk_'+i]=true);
+  $$('[data-p]').forEach(e=>e.checked=!!S.pr[e.dataset.p]);
+}
+
+const smax=k=>Math.max(0,Math.floor(k=='corpo'?(ok(S.f.e_corpo)?+S.f.e_corpo:3+em('for')):nu(S.f['e_'+k])));
+function rs(){SPC.forEach(([k])=>{const m=smax(k),a=S.sp[k]||(S.sp[k]=[]);let u=0,h='';for(let i=0;i<m;i++){const l=a[2*i]?1:0,r=a[2*i+1]?1:0;u+=l+r;h+=`<span class="dot"><button class="${l?'on':''}" data-sp="${k},${2*i}" aria-label="meio espaço"></button><button class="${r?'on':''}" data-sp="${k},${2*i+1}" aria-label="meio espaço"></button></span>`}
+  $('#d_'+k).innerHTML=h||'<i class="nt">Defina o máximo de espaços.</i>';$('#u_'+k).textContent=u/2+' / '+m+' usados'});$('[data-f=e_corpo]').placeholder='3+FOR = '+(3+em('for'))}
+
+/* carrega o personagem atual em todos os campos */
+function preencher(){
+  $$('#fh [data-f]').forEach(e=>e.value=S.f[e.dataset.f]??'');$$('[data-p]').forEach(e=>e.checked=!!S.pr[e.dataset.p]);
+  rc();['arm','arv','eq'].forEach(rl);rm();upd();
+}
+function abrir(id){B.atual=id;S=B.fichas[id];gravar();preencher();if($('#t1').classList.contains('on'))lst()}
+
+/* ---------- lista de personagens ---------- */
+let confirma=null;
+function rp(){$('#lp').innerHTML=lista().map(x=>{const m=x.f.mana&&x.f.mana!='Sem Mana'?gi(x.f.mana):esc(nomeDe(x)[0]);const det=[classesDe(x),x.f.raca,nivelDe(x)?'nível '+nivelDe(x):''].filter(Boolean).join(' · ')||'Ficha em branco';
+  return `<div class="pers${x.id==B.atual?' atual':''}"><span class="selo">${m}</span><div class="pinfo"><b>${esc(nomeDe(x))}</b><span>${esc(det)}</span><div class="acoes">${x.id==B.atual?'<button class="on" data-t="0">Aberto · ver ficha</button>':`<button data-ab="${x.id}">Abrir</button>`}<button data-du="${x.id}">Duplicar</button><button data-ap="${x.id}" class="${confirma==x.id?'cf':''}">${confirma==x.id?'Toque de novo para excluir':'Excluir'}</button></div></div></div>`}).join('')}
+
+/* ---------- sistema (classes, raças, origens, talentos) ---------- */
+const fx=s=>esc(s).replace(/\u0001/g,'<b>').replace(/\u0002/g,'</b>').replace(/\u0003/g,'<i>').replace(/\u0004/g,'</i>');
+const tb=(h,r,f)=>`<div class="sc"><table class="ct${f?' f':''}"><tr>${h.map(x=>`<th>${esc(x)}</th>`).join('')}</tr>${r.map(w=>`<tr>${w.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const rb=bs=>bs.map(b=>b.k=='h'?(b.z>=11?`<h3 class="bh">${esc(b.t)}</h3>`:`<h4>${esc(b.t)}</h4>`):b.k=='a'?tb(b.h,[b.v]):b.k=='t'?tb(b.h,b.r):`<p${b.c?' class="c"':''}>${fx(b.t)}</p>`).join('');
+$('#sp0').innerHTML=`<details class="card"><summary><h2>Progressão das salvaguardas</h2></summary>${tb(['Nível','Alta','Média','Ruim'],[...Array(10)].map((_,j)=>[(j+1)+'°',...['A','M','R'].map(x=>'+'+PF(x,j+1))]))}<p class="nt">Alta: 2 + nível × 0,5 · Média: 1 + nível × 0,375 · Ruim: nível ÷ 3, sempre arredondando para baixo. Multiclasse: somam-se as frações das classes e arredonda-se no fim; o bônus inicial vale uma vez, o maior.</p></details>`
+  +CLS.map((c,i)=>`<details class="card"><summary><h2>${esc(c.n)}</h2></summary><p class="nt">Salvaguardas: Fort. ${PN[c.p[0]]} · Ref. ${PN[c.p[1]]} · Von. ${PN[c.p[2]]} · ${GD[c.n]} graduações/nível · conjura com ${AN[CA[c.n]]}</p>${rb(c.i)}${c.t?'<h3>Progressão</h3>'+tb(c.t.h,c.t.r,1):''}${c.m?'<h3>Magias conhecidas por nível</h3>'+tb(['Nível',...c.m.h],c.m.r.map((r,j)=>[(j+1)+'°',...r])):''}${c.s.map(([h,bs])=>`<h3>${esc(h)}</h3>${rb(bs)}`).join('')}<button class="btn main" style="margin-top:10px" data-ac="${i}">Adicionar à ficha atual</button></details>`).join('');
+const INT=b=>b.length?`<details class="card"><summary><h2>Introdução</h2></summary>${rb(b)}</details>`:'';
+const EL=(a,k)=>a.map(e=>`<details class="card"><summary><h2>${esc(e.n)}</h2></summary>${rb(e.b)}<button class="btn main" style="margin-top:10px" data-ur="${k},${esc(e.n)}">${k=='raca'?'Definir como raça da ficha atual':'Definir como origem da ficha atual'}</button></details>`).join('');
+$('#sp1').innerHTML=INT(SYS.r.i)+EL(SYS.r.e,'raca');$('#sp2').innerHTML=INT(SYS.o.i)+EL(SYS.o.e,'orig');
+$('#dl_r').innerHTML=SYS.r.e.map(e=>`<option value="${esc(e.n)}">`).join('');$('#dl_o').innerHTML=SYS.o.e.map(e=>`<option value="${esc(e.n)}">`).join('');
+const tf=new Set;SYS.t.e.sort((a,b)=>a.n.localeCompare(b.n,'pt'));
+$('#sp3').innerHTML=INT(SYS.t.i)+`<input id="tq" type="search" placeholder="Buscar talento…"><div class="ch" id="tcs">${['Geral','Marcial','Conjuração','Classe'].map(c=>`<button data-tg="${c}">${c}</button>`).join('')}</div><p id="tcnt" class="nt"></p><div id="tls"></div>`;
+function lt(){const q=$('#tq').value.toLowerCase(),L=SYS.t.e.filter(t=>(!q||(t.n+' '+t.pre+' '+t.b.map(b=>b.t||'').join(' ')).replace(/[\u0001-\u0004]/g,'').toLowerCase().includes(q))&&(!tf.size||tf.has(t.c)));
+  $('#tcnt').textContent=L.length+' talento(s)';$('#tls').innerHTML=L.map(t=>`<details class="card"><summary><span class="nm">${esc(t.n)}<span class="tg">${esc(t.c)}${t.pre?' · '+esc(t.pre):''}</span></span></summary>${rb(t.b)}</details>`).join('')||'<p class="nt">Nenhum talento encontrado.</p>'}
+lt();
+
+/* ---------- grimório de magias ---------- */
+$('#fc').innerHTML=CATS.map(c=>`<button data-c="${c}">${c}</button>`).join('');$('#fe').innerHTML=ELS.map(c=>`<button data-e="${c}">${gi(c)}${c}</button>`).join('');
+$('#n_e').innerHTML=ELS.slice(0,8).map(e=>`<option>${e}</option>`).join('');$('#n_c').innerHTML=CATS.map(e=>`<option>${e}</option>`).join('');
+const fc=new Set,fe=new Set;let ko=false;
+const cdDe=c=>CATB[c]?cdBase()+CATB[c]:c=='Profana'&&ok(S.f.cd_pf)?cdBase()+ +S.f.cd_pf:null;
+function lst(){const q=$('#q').value.toLowerCase(),all=[...SP,...B.custom].filter(s=>(!q||(s.q||(s.n+' '+s.d)).toLowerCase().includes(q))&&(!fc.size||fc.has(s.c))&&(!fe.size||[...fe].some(x=>s.e.includes(x)))&&(!ko||S.known.includes(s.n))).sort((a,b)=>a.n.localeCompare(b.n,'pt'));
+  $('#cnt').textContent=all.length+' magia(s) · ★ = conhecida por '+nomeDe(S);
+  $('#ls').innerHTML=all.map(s=>{const cd=cdDe(s.c);return `<details class="sp"><summary><span class="nm">${esc(s.n)}<span class="tg">${gis(s.e)}${esc(s.e)} · ${esc(s.c)} · ${esc(s.p)}${cd!=null?` · <span class="cdm">CD ${cd}</span>`:''}${s.own?' · própria':''}</span></span><button class="star${S.known.includes(s.n)?' on':''}" data-s="${esc(s.n)}" aria-label="Conhecida">★</button></summary><dl><dt>Tempo</dt><dd>${esc(s.t)}</dd><dt>Alcance</dt><dd>${esc(s.r)}</dd><dt>Componentes</dt><dd>${esc(s.k)}</dd><dt>Duração</dt><dd>${esc(s.u)}</dd>${(s.x||[]).map(([a,v])=>`<dt>${esc(a)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>${s.q?rb(s.d):`<p class="pl">${esc(s.d)}</p>`}${s.own?`<button class="btn o" style="margin-top:8px" data-x="${esc(s.n)}">Excluir</button>`:''}</details>`}).join('')||'<p class="nt">Nenhuma magia encontrada.</p>'}
+
+/* ---------- conta ---------- */
+function rconta(){const el=$('#cx'),cb=$('#cbtn');if(!el)return;const K=window.Conta;
+  if(!K||!K.configured()){el.innerHTML='<div class="caixa"><p>As contas ainda não estão ligadas nesta versão. As fichas ficam salvas neste aparelho.</p></div>';return}
+  const u=K.user(),err=K.error(),w=K.working();cb.classList.toggle('on',!!u);cb.classList.toggle('err',!!err&&!u);
+  if(u){el.innerHTML=`<div class="caixa"><p>Conectado como <b>${esc(K.label())}</b>.</p><p class="nt">Todas as fichas e magias criadas são salvas na nuvem a cada mudança. Entre com o mesmo e-mail em outro aparelho (celular, computador ou o aplicativo) para continuar de onde parou. É a mesma conta do Almas Impuras TCG.</p><p class="nt">${K.synced()?'Última sincronização: '+K.synced():'Sincronizando…'}</p><div class="g g2"><button class="btn" id="csync"${w?' disabled':''}>Sincronizar agora</button><button class="btn o" id="csair"${w?' disabled':''}>Sair</button></div><p class="msg${/Enviei/.test(err)?' ok':''}">${esc(err)}</p></div>`;return}
+  const m=$('#cmail')?$('#cmail').value:'';
+  el.innerHTML=`<div class="caixa"><p class="nt">Entre com e-mail e senha para guardar todas as suas fichas na nuvem e abrir em qualquer aparelho. Sem conta, tudo continua salvo só neste aparelho.</p>
+  <div class="g"><div><label>E-mail</label><input id="cmail" type="email" autocomplete="email" inputmode="email" value="${esc(m)}"></div><div><label>Senha</label><input id="csenha" type="password" autocomplete="current-password" placeholder="mínimo 6 caracteres"></div></div>
+  <div class="g g2" style="margin-top:12px"><button class="btn main" id="centrar"${w?' disabled':''}>Entrar</button><button class="btn" id="ccriar"${w?' disabled':''}>Criar conta</button></div>
+  <button class="linkbtn" id="cesq">Esqueci a senha</button><p class="msg${/Enviei/.test(err)?' ok':''}">${w?'Aguarde…':esc(err)}</p><p class="nt">Já tem conta no Almas Impuras TCG? Use o mesmo e-mail e senha.</p></div>`}
+if(window.Conta){
+  Conta.subscribe(()=>{const f=document.activeElement;if(!(f&&/^c(mail|senha)$/.test(f.id)))rconta();else{const m=$('#cx .msg');if(m)m.textContent=Conta.working()?'Aguarde…':Conta.error()}rp()});
+  Conta.bind({get:()=>({v:3,fichas:B.fichas,apagadas:B.apagadas,custom:B.custom,customAt:B.customAt||0}),merge:R=>{if(mesclar(R)){preencher();rp();if($('#t1').classList.contains('on'))lst()}}});
+}
+
+/* ---------- eventos ---------- */
+function tt(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt.h);tt.h=setTimeout(()=>e.classList.remove('on'),2800)}
+const ABAS={0:'t0',1:'t1',2:'tsys',3:'tf',4:'tc'};
+function aba(n){$$('main>section').forEach(s=>s.classList.toggle('on',s.id==ABAS[n]));$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==n));
+  if(n==1)lst();if(n==3){confirma=null;rp()}if(n==4)rconta();scrollTo(0,0);aba.n=+n}
+aba.n=0;
+
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
+  if(d.f){S.f[d.f]=t.value;save();upd()}
+  else if(d.p){S.pr[d.p]=t.checked;save();upd()}
+  else if(d.cl!=null){const c=S.cls[+d.cl],antes=c.n;c[d.ck]=t.value;if(d.ck=='n'){trocaClasse(antes);rc()}save();upd()}
+  else if(d.lk){(S.l[d.lk][+d.li]||{})[d.lc]=t.value;save()}
+  else if(t.id=='q')lst();else if(t.id=='tq')lt()});
+
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+  if(d.t!=null){aba(d.t);return}
+  if(d.mp){S.f.mana=S.f.mana==d.mp?'':d.mp;save();rm()}
+  if(d.d){const[k,n]=d.d.split(',');S.f[k]=String((+S.f[k]||0)+ +n);$('[data-f='+k+']').value=S.f[k];save();upd()}
+  if(d.sm!=null){$$('[data-sm]').forEach(b=>b.classList.toggle('on',b==t));$$('.pn').forEach((p,i)=>p.hidden=i!=+d.sm)}
+  if(d.tg!=null){tf.has(d.tg)?tf.delete(d.tg):tf.add(d.tg);t.classList.toggle('on');lt()}
+  if(d.ur){const i=d.ur.indexOf(','),k=d.ur.slice(0,i),v=d.ur.slice(i+1);S.f[k]=v;const el=$('[data-f='+k+']');if(el)el.value=v;save();tt((k=='raca'?'Raça':'Origem')+' de '+nomeDe(S)+': '+v)}
+  if(d.ca){S.cls.push({n:'',l:'1'});save();rc();upd()}
+  if(d.cr!=null){const antes=S.cls[+d.cr].n;S.cls.splice(+d.cr,1);trocaClasse(antes);save();rc();upd()}
+  if(d.ac!=null){S.cls.push({n:CLS[+d.ac].n,l:'1'});trocaClasse('');save();rc();upd();tt(CLS[+d.ac].n+' adicionado à ficha de '+nomeDe(S)+'.')}
+  if(d.sp){const[k,i]=d.sp.split(',');const a=S.sp[k];a[+i]=a[+i]?0:1;save();rs()}
+  if(d.la){(S.l[d.la]=S.l[d.la]||[]).push({});save();rl(d.la)}
+  if(d.lr){const[k,i]=d.lr.split(',');S.l[k].splice(+i,1);save();rl(k)}
+  if(d.c||d.e){const s=d.c?fc:fe,v=d.c||d.e;s.has(v)?s.delete(v):s.add(v);t.classList.toggle('on');lst()}
+  if(t.id=='ko'){ko=!ko;t.classList.toggle('on');lst()}
+  if(d.s){e.preventDefault();const i=S.known.indexOf(d.s);i<0?S.known.push(d.s):S.known.splice(i,1);save();upd();t.classList.toggle('on',i<0)}
+  if(d.x){if(d.cf){B.custom=B.custom.filter(s=>s.n!=d.x);lista().forEach(x=>x.known=x.known.filter(n=>n!=d.x));salvarMagias();upd();lst();tt('Magia excluída.')}else{d.cf='1';t.classList.add('cf');t.textContent='Toque de novo para confirmar';setTimeout(()=>{if(t.isConnected){delete t.dataset.cf;t.classList.remove('cf');t.textContent='Excluir'}},4000)}}
+  if(t.id=='ad'){const g=i=>$('#n_'+i).value.trim(),n=g('n');if(!n){$('#ms').textContent='Dê um nome à magia.';return}
+    if([...SP,...B.custom].some(s=>s.n.toLowerCase()==n.toLowerCase())){$('#ms').textContent='Já existe uma magia com esse nome.';return}
+    B.custom.push({n,e:g('e'),c:g('c'),p:g('p')||'—',t:g('t')||'—',r:g('r')||'—',k:g('k')||'—',u:g('u')||'—',d:g('d'),own:1});S.known.push(n);salvarMagias();save();upd();$$('[id^=n_]').forEach(x=>{if(x.tagName!='SELECT')x.value=''});$('#ms').textContent='Magia salva e marcada como conhecida por '+nomeDe(S)+'.';lst()}
+  // personagens
+  if(t.id=='nova'){const x=novaFicha();B.fichas[x.id]=x;abrir(x.id);aba(0);$('[data-f=nome]').focus();tt('Novo personagem criado. Comece pelo nome.')}
+  if(d.ab){abrir(d.ab);aba(0);tt('Ficha de '+nomeDe(S)+' aberta.')}
+  if(d.du){const o=B.fichas[d.du],x={...JSON.parse(JSON.stringify(o)),id:uid(),criada:Date.now(),atualizado:Date.now()};x.f.nome=nomeDe(o)+' (cópia)';B.fichas[x.id]=x;gravar();if(window.Conta)Conta.touch();rp();tt('Ficha duplicada.')}
+  if(d.ap){if(confirma!=d.ap){confirma=d.ap;rp();return}
+    confirma=null;delete B.fichas[d.ap];B.apagadas[d.ap]=Date.now();
+    if(!Object.keys(B.fichas).length){const x=novaFicha();B.fichas[x.id]=x}
+    if(!B.fichas[B.atual])B.atual=lista()[0].id;S=B.fichas[B.atual];gravar();if(window.Conta)Conta.touch();preencher();rp();tt('Personagem excluído.')}
+  if(t.id=='ex'){$('#bk').value=JSON.stringify({v:3,fichas:B.fichas,custom:B.custom});$('#bk').select();tt('Texto pronto: copie e guarde.')}
+  if(t.id=='im'){try{const o=JSON.parse($('#bk').value);let n=0;
+      const add=x=>{const y=arruma({...JSON.parse(JSON.stringify(x)),id:uid(),atualizado:Date.now()});B.fichas[y.id]=y;n++};
+      if(o.fichas)Object.values(o.fichas).forEach(add);else if(o.f)add(o);else throw 0;
+      (o.custom||[]).forEach(s=>{if(s&&s.n&&![...SP,...B.custom].some(z=>z.n==s.n))B.custom.push(s)});salvarMagias();rp();$('#bk').value='';tt(n+' ficha(s) importada(s).')}
+    catch(x){tt('Texto de backup inválido.')}}
+  // conta
+  const K=window.Conta,em_=()=>($('#cmail').value||'').trim(),pw=()=>$('#csenha').value;
+  if(t.id=='centrar'||t.id=='ccriar'){if(!em_()||!pw()){$('#cx .msg').textContent='Preencha e-mail e senha.';return}K.email(em_(),pw(),t.id=='ccriar')}
+  if(t.id=='cesq'){if(!em_()){$('#cx .msg').textContent='Escreva o seu e-mail acima.';return}K.reset(em_())}
+  if(t.id=='csair')K.out();
+  if(t.id=='csync')K.sync();
+});
+
+preencher();
+
+/* botão voltar do Android: volta para a ficha antes de fechar o aplicativo */
+const CAP=window.Capacitor;
+if(CAP&&CAP.Plugins&&CAP.Plugins.App){CAP.Plugins.App.addListener('backButton',()=>{if(aba.n!=0)aba(0);else CAP.Plugins.App.exitApp()})}
+else if('serviceWorker' in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});

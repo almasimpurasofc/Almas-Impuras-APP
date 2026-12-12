@@ -1,0 +1,71 @@
+/* Conta (e-mail e senha) para guardar todas as fichas na nuvem e abrir em qualquer aparelho.
+   Usa o mesmo projeto Firebase do Almas Impuras TCG: a conta é a mesma nos dois.
+   Os dados ficam no documento users/{uid}, no campo "ficha" (o TCG usa o campo "dados" do mesmo documento;
+   os dois gravam com merge para um não apagar o outro). Sem internet, tudo continua salvo no aparelho. */
+(function () {
+  'use strict';
+  const FIREBASE = {
+    apiKey: "AIzaSyCKht6BOd4_2-wPxrM_8B6TKlmegUdwxWY",
+    authDomain: "almas-impuras-tcg.firebaseapp.com",
+    projectId: "almas-impuras-tcg",
+    storageBucket: "almas-impuras-tcg.firebasestorage.app",
+    messagingSenderId: "292042788776",
+    appId: "1:292042788776:web:bba4de96045e3e20db579d"
+  };
+  const V = '10.12.2', SDK = ['app', 'auth', 'firestore'].map(n => `https://www.gstatic.com/firebasejs/${V}/firebase-${n}-compat.js`);
+  let auth = null, db = null, user = null, loading = null, bridge = null, timer = 0, error = '', working = false, synced = '';
+  const subs = [];
+  const emit = () => subs.forEach(f => { try { f(); } catch (e) { /* a tela cuida */ } });
+  const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('Sem conexão com o serviço de contas.')); document.head.appendChild(s); });
+  const MSG = {
+    'auth/invalid-credential': 'E-mail ou senha incorretos.', 'auth/wrong-password': 'E-mail ou senha incorretos.', 'auth/user-not-found': 'Não existe conta com esse e-mail.',
+    'auth/email-already-in-use': 'Já existe uma conta com esse e-mail. Use Entrar.', 'auth/weak-password': 'A senha precisa de pelo menos 6 caracteres.',
+    'auth/invalid-email': 'E-mail inválido.', 'auth/network-request-failed': 'Sem conexão.', 'auth/too-many-requests': 'Muitas tentativas. Espere um pouco.',
+    'auth/missing-password': 'Escreva a senha.', 'permission-denied': 'A nuvem recusou o acesso (confira as regras do Firestore).'
+  };
+  const fail = e => { error = MSG[e && e.code] || (e && e.message) || 'Algo deu errado.'; working = false; emit(); };
+
+  function init() {
+    if (loading) return loading;
+    loading = (async () => {
+      for (const s of SDK) await load(s);
+      const fb = window.firebase;
+      if (!fb.apps.length) fb.initializeApp(FIREBASE);
+      auth = fb.auth(); db = fb.firestore();
+      auth.onAuthStateChanged(async u => {
+        user = u; error = ''; synced = '';
+        emit();
+        if (u) { try { await pull(); } catch (e) { error = 'Entrou, mas não consegui sincronizar: ' + (MSG[e && e.code] || e.message || e); emit(); } }
+      });
+      return true;
+    })().catch(e => { error = e.message; loading = null; emit(); return false; });
+    return loading;
+  }
+  const ref = () => db.collection('users').doc(user.uid);
+  // ler, mesclar e gravar: um aparelho não apaga o que outro salvou enquanto isso
+  async function push() {
+    if (!user || !bridge) return;
+    const snap = await ref().get();
+    const d = snap.exists && snap.data().ficha;
+    if (d) { try { bridge.merge(JSON.parse(d)); } catch (e) { /* dado ilegível: vale o do aparelho */ } }
+    await ref().set({ ficha: JSON.stringify(bridge.get()), fichaAtualizada: Date.now() }, { merge: true });
+    synced = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); emit();
+  }
+  const pull = push;
+  const run = async f => { working = true; error = ''; emit(); await init(); if (!auth) { working = false; emit(); return; } try { await f(); working = false; emit(); } catch (e) { fail(e); } };
+
+  window.Conta = {
+    configured: () => !!FIREBASE,
+    user: () => user, error: () => error, working: () => working, synced: () => synced,
+    label: () => user ? (user.email || 'Conta') : '',
+    subscribe: f => subs.push(f),
+    bind: b => { bridge = b; if (navigator.onLine !== false) init(); else addEventListener('online', () => init(), { once: true }); },
+    touch: () => { if (!user) return; clearTimeout(timer); timer = setTimeout(() => push().catch(() => { /* tenta de novo no próximo ajuste */ }), 1500); },
+    sync: () => run(pull),
+    email: (mail, pass, create) => run(() => create ? auth.createUserWithEmailAndPassword(mail, pass) : auth.signInWithEmailAndPassword(mail, pass)),
+    reset: mail => run(async () => { await auth.sendPasswordResetEmail(mail); error = 'Enviei um e-mail para redefinir a senha.'; }),
+    out: () => run(() => auth.signOut())
+  };
+  // ao voltar a internet, manda o que mudou enquanto estava sem
+  addEventListener('online', () => { if (user) push().catch(() => {}); });
+})();

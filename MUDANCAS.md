@@ -15,6 +15,22 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-12 · Claude (conta Pro) · direto no `main` · versão 0.2.0 Alpha
+- **Código separado em `src/`** e montado por `python3 build.py` em `index.html` (ver `CLAUDE.md`).
+- **Várias fichas**: aba Personagens (novo, abrir, duplicar, excluir; backup de todas). A ficha da 0.1 (`ai02`) vira o 1º personagem.
+- **Automações da Ficha 2e V1.1**: perícias de classe marcadas ao escolher/remover classe; graduações (das classes, extras, gastas, restantes);
+  atributo de conjuração automático (classe de nível mais alto) ou escolhido; CD base + CD por categoria (Profana manual); ataque mágico usa o
+  atributo de conjuração quando em branco; nível total; CD de cada magia aparece no Grimório.
+- **Visual de grimório** igual ao TCG (ornamentos `--o-*`, couro carmesim, ouro, Marcellus/Montserrat em `fontes/`, logotipo `logo.webp`), atributos em medalhões.
+- **Conta (e-mail e senha)** em `src/conta.js`: mesmo Firebase do TCG, campo `ficha` em `users/{uid}`, sincroniza tudo a cada mudança (lê, mescla e grava).
+  No TCG, `src/conta.js` passou a gravar com `merge:true` para não apagar o campo `ficha` (TCG revisão 5).
+- **APK**: `app/android` (Capacitor 8, `com.almasimpuras.ficha`, chave própria `assinatura.keystore`), ícones por `app/recursos.py`,
+  `.github/workflows/apk.yml` publica `Almas-Impuras-Ficha.apk` em Releases.
+- Testado no navegador (Playwright): migração, cálculos (ex.: Guerreiro 3 + Elementar 2 → Fort +6, Ref +3, Von +5, 24 graduações), várias fichas, mesclagem.
+- Pendências: o login não pôde ser testado aqui (sem acesso ao gstatic); conferir com uma conta real. Se o site do APP não estiver em
+  `almasimpurasofc.github.io`, autorizar o domínio no Firebase (Authentication > Domínios autorizados). Versões antigas do TCG (antes da revisão 5)
+  ainda apagam o campo `ficha` ao salvar; o APP manda de novo na próxima mudança. Samurai usa 3 graduações/nível (ficha) e o livro diz 2.
+
 ## 2026-12-12 · Claude (conta Pro) · branch `claude/fervent-maxwell-m8e15q`
 - Criados `CLAUDE.md` e este arquivo. Nenhuma mudança no `index.html`.
 - Li o livro da 2ª edição (78 p.) e a ficha 2e V1.1 (PDF com campos e cálculos automáticos).
