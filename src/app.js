@@ -254,6 +254,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(t.id=='cesq'){if(!em_()){$('#cx .msg').textContent='Escreva o seu e-mail acima.';return}K.reset(em_())}
   if(t.id=='csair')K.out();
   if(t.id=='csync')K.sync();
+  if(t.id=='atu'&&window.Abertura)Abertura.verificar();
 });
 
 preencher();

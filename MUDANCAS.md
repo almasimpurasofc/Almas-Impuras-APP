@@ -15,6 +15,13 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-12 · Claude (conta Pro) · direto no `main` · versão 0.2.3
+- **Tela de abertura "Verificando atualizações"** (`src/abertura.js`, `#abertura` em `src/index.html`, estilos `.ab-*`): logotipo, runas dos
+  8 elementos acendendo, status e versão. Compara com o `versao.json` do site (agora com `build` e `apk`, gerados pelo `build.py`).
+  Aplicativo: versão maior no site → "Baixar atualização" / "Continuar assim mesmo". Site: recarrega uma vez se o build mudou.
+  Sem internet ou sem resposta: segue sozinho. Botão "Procurar atualizações" na aba Conta.
+- Quem está com o APK 0.2.2 ou anterior precisa instalar o 0.2.3 à mão uma vez; dali em diante o app avisa sozinho.
+
 ## 2026-12-12 · Claude (conta Pro) · direto no `main` · versão 0.2.2
 - **Teclado no APK**: `captureInput` estava `true` em `app/android/capacitor.config.json` (copiado do TCG). Com ele o Capacitor usa uma
   conexão de teclado simples: sem maiúscula automática e sem sugestões. Agora `false`. Campos de texto têm `autocapitalize="sentences"`,

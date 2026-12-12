@@ -6,7 +6,7 @@ Responder em português. Instruções para o dono em `LEIA-ME.txt`.
 Referências no Google Drive do dono: livro "Almas Impuras 2e.pdf" e "Ficha Almas Impuras 2e (V 1.1).pdf" (as automações da ficha vêm dos scripts desse PDF).
 
 ## Estrutura
-- `src/` é o código: `index.html` (molde), `style.css` (grimório: mesmos ornamentos do TCG), `dados.js` (magias, classes, raças, origens, talentos, perícias), `conta.js` (Firebase), `app.js` (tudo o resto).
+- `src/` é o código: `index.html` (molde), `style.css` (grimório: mesmos ornamentos do TCG), `dados.js` (magias, classes, raças, origens, talentos, perícias), `conta.js` (Firebase), `app.js` (tudo o resto), `abertura.js` (tela "Verificando atualizações").
 - `python3 build.py` junta `src/` em `index.html` (raiz), atualiza `sw.js`/`versao.json` e copia o site para `app/android/www` (ignorado pelo git). Suba `VERSAO` no `build.py` a cada versão publicada. Sempre commitar o `index.html` montado.
 - Fontes em `fontes/` (Marcellus e Montserrat, as do TCG); logotipo `logo.webp`.
 - Teste rápido: `python3 -m http.server` na raiz e abrir no navegador (Playwright funciona); a conta não carrega sem acesso a www.gstatic.com.
@@ -19,6 +19,11 @@ Referências no Google Drive do dono: livro "Almas Impuras 2e.pdf" e "Ficha Alma
 
 ## Automações (iguais à Ficha 2e V1.1)
 Mod. = ⌊(v−10)/2⌋ (o temporário substitui); salvaguardas fracionadas `PR` (bônus fixo uma vez, o maior); BBA pela tabela da classe; perícias de classe `CSK` marcadas ao escolher a classe; graduações `GD` × nível + mod. INT; conjuração `CA` (classe de nível mais alto ou escolhido); CD = 10 + mod. + outros + categoria (Comum 1 … Divina 5, Profana manual); percepção e fluxo passivos = 10 + total.
+
+## Atualizações
+`build.py` grava `BUILD` (hash do conteúdo) no app e em `versao.json` (com o link do .apk). Ao abrir, `src/abertura.js` busca o `versao.json`
+do site (`almasimpurasofc.github.io/Almas-Impuras-APP/`): no aplicativo, se o número da versão do site for maior, oferece baixar o .apk;
+no site, build diferente = cache antigo, recarrega uma vez. Por isso: subir `VERSAO` a cada publicação.
 
 ## Aplicativo Android
 `app/android` (Capacitor 8, `com.almasimpuras.ficha`, webDir `www`), chave `app/android/assinatura.keystore` (senha no `build.gradle`; segredos `ANDROID_KEYSTORE_*` do GitHub têm prioridade). `.github/workflows/apk.yml` monta o .apk a cada push e no `main` publica em Releases (`ficha-v<versão>`, arquivo `Almas-Impuras-Ficha.apk`).
