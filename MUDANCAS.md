@@ -24,6 +24,8 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
   que a ficha conhece. A ficha em branco inicial é descartada ao importar.
 - Limite: o link abre o site no navegador, não o aplicativo (abrir o app direto exigiria verificação de domínio que o GitHub Pages de
   projeto não permite); quem usa o APK copia o link e cola em Importar ficha.
+- A 1ª montagem do APK 0.2.4 falhou por erro 429 (Maven Central limitando downloads), não por código. Ativado `cache: gradle` no
+  `.github/workflows/apk.yml`; se voltar a acontecer, é só rodar a automação de novo.
 
 ## 2026-12-12 · Claude (conta Pro) · direto no `main` · versão 0.2.3
 - **Tela de abertura "Verificando atualizações"** (`src/abertura.js`, `#abertura` em `src/index.html`, estilos `.ab-*`): logotipo, runas dos
