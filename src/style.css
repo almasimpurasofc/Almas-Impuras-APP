@@ -6,8 +6,9 @@
   --st:var(--safe-area-inset-top,env(safe-area-inset-top,0px));--sb:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px));color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:#14040a}
-body{margin:0;min-height:100vh;color:var(--ink);font:14px/1.45 var(--body);
-  background:radial-gradient(110% 70% at 50% 0%,#4a1020,#14040a 70%) fixed,#14040a}
+body{margin:0;min-height:100vh;color:var(--ink);font:14px/1.45 var(--body);background:#14040a}
+/* fundo em camada própria: "background-attachment:fixed" redesenhava a tela inteira a cada passo da rolagem */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(110% 70% at 50% 0%,#4a1020,#14040a 70%);will-change:transform}
 h1,h2,h3,h4{font-family:var(--display);font-weight:400}
 input,select,textarea,button{font:inherit;color:var(--ink)}
 button{cursor:pointer}

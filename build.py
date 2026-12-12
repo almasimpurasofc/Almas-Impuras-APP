@@ -3,7 +3,7 @@
 import json, os, re, shutil
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
-VERSAO = '0.2.0'   # suba a cada atualização publicada
+VERSAO = '0.2.1'   # suba a cada atualização publicada
 FASE = 'Alpha'
 NOME = f'{VERSAO} {FASE}'
 

@@ -153,17 +153,19 @@ function rp(){$('#lp').innerHTML=lista().map(x=>{const m=x.f.mana&&x.f.mana!='Se
 const fx=s=>esc(s).replace(/\u0001/g,'<b>').replace(/\u0002/g,'</b>').replace(/\u0003/g,'<i>').replace(/\u0004/g,'</i>');
 const tb=(h,r,f)=>`<div class="sc"><table class="ct${f?' f':''}"><tr>${h.map(x=>`<th>${esc(x)}</th>`).join('')}</tr>${r.map(w=>`<tr>${w.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</table></div>`;
 const rb=bs=>bs.map(b=>b.k=='h'?(b.z>=11?`<h3 class="bh">${esc(b.t)}</h3>`:`<h4>${esc(b.t)}</h4>`):b.k=='a'?tb(b.h,[b.v]):b.k=='t'?tb(b.h,b.r):`<p${b.c?' class="c"':''}>${fx(b.t)}</p>`).join('');
+$('#dl_r').innerHTML=SYS.r.e.map(e=>`<option value="${esc(e.n)}">`).join('');$('#dl_o').innerHTML=SYS.o.e.map(e=>`<option value="${esc(e.n)}">`).join('');
+const tf=new Set;let lt=()=>{};
+function montarSistema(){if(montarSistema.ok)return;montarSistema.ok=1;
 $('#sp0').innerHTML=`<details class="card"><summary><h2>Progressão das salvaguardas</h2></summary>${tb(['Nível','Alta','Média','Ruim'],[...Array(10)].map((_,j)=>[(j+1)+'°',...['A','M','R'].map(x=>'+'+PF(x,j+1))]))}<p class="nt">Alta: 2 + nível × 0,5 · Média: 1 + nível × 0,375 · Ruim: nível ÷ 3, sempre arredondando para baixo. Multiclasse: somam-se as frações das classes e arredonda-se no fim; o bônus inicial vale uma vez, o maior.</p></details>`
   +CLS.map((c,i)=>`<details class="card"><summary><h2>${esc(c.n)}</h2></summary><p class="nt">Salvaguardas: Fort. ${PN[c.p[0]]} · Ref. ${PN[c.p[1]]} · Von. ${PN[c.p[2]]} · ${GD[c.n]} graduações/nível · conjura com ${AN[CA[c.n]]}</p>${rb(c.i)}${c.t?'<h3>Progressão</h3>'+tb(c.t.h,c.t.r,1):''}${c.m?'<h3>Magias conhecidas por nível</h3>'+tb(['Nível',...c.m.h],c.m.r.map((r,j)=>[(j+1)+'°',...r])):''}${c.s.map(([h,bs])=>`<h3>${esc(h)}</h3>${rb(bs)}`).join('')}<button class="btn main" style="margin-top:10px" data-ac="${i}">Adicionar à ficha atual</button></details>`).join('');
 const INT=b=>b.length?`<details class="card"><summary><h2>Introdução</h2></summary>${rb(b)}</details>`:'';
 const EL=(a,k)=>a.map(e=>`<details class="card"><summary><h2>${esc(e.n)}</h2></summary>${rb(e.b)}<button class="btn main" style="margin-top:10px" data-ur="${k},${esc(e.n)}">${k=='raca'?'Definir como raça da ficha atual':'Definir como origem da ficha atual'}</button></details>`).join('');
 $('#sp1').innerHTML=INT(SYS.r.i)+EL(SYS.r.e,'raca');$('#sp2').innerHTML=INT(SYS.o.i)+EL(SYS.o.e,'orig');
-$('#dl_r').innerHTML=SYS.r.e.map(e=>`<option value="${esc(e.n)}">`).join('');$('#dl_o').innerHTML=SYS.o.e.map(e=>`<option value="${esc(e.n)}">`).join('');
-const tf=new Set;SYS.t.e.sort((a,b)=>a.n.localeCompare(b.n,'pt'));
+SYS.t.e.sort((a,b)=>a.n.localeCompare(b.n,'pt'));
 $('#sp3').innerHTML=INT(SYS.t.i)+`<input id="tq" type="search" placeholder="Buscar talento…"><div class="ch" id="tcs">${['Geral','Marcial','Conjuração','Classe'].map(c=>`<button data-tg="${c}">${c}</button>`).join('')}</div><p id="tcnt" class="nt"></p><div id="tls"></div>`;
-function lt(){const q=$('#tq').value.toLowerCase(),L=SYS.t.e.filter(t=>(!q||(t.n+' '+t.pre+' '+t.b.map(b=>b.t||'').join(' ')).replace(/[\u0001-\u0004]/g,'').toLowerCase().includes(q))&&(!tf.size||tf.has(t.c)));
+lt=function(){const q=$('#tq').value.toLowerCase(),L=SYS.t.e.filter(t=>(!q||(t.n+' '+t.pre+' '+t.b.map(b=>b.t||'').join(' ')).replace(/[\u0001-\u0004]/g,'').toLowerCase().includes(q))&&(!tf.size||tf.has(t.c)));
   $('#tcnt').textContent=L.length+' talento(s)';$('#tls').innerHTML=L.map(t=>`<details class="card"><summary><span class="nm">${esc(t.n)}<span class="tg">${esc(t.c)}${t.pre?' · '+esc(t.pre):''}</span></span></summary>${rb(t.b)}</details>`).join('')||'<p class="nt">Nenhum talento encontrado.</p>'}
-lt();
+lt();}
 
 /* ---------- grimório de magias ---------- */
 $('#fc').innerHTML=CATS.map(c=>`<button data-c="${c}">${c}</button>`).join('');$('#fe').innerHTML=ELS.map(c=>`<button data-e="${c}">${gi(c)}${c}</button>`).join('');
@@ -193,7 +195,7 @@ if(window.Conta){
 function tt(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt.h);tt.h=setTimeout(()=>e.classList.remove('on'),2800)}
 const ABAS={0:'t0',1:'t1',2:'tsys',3:'tf',4:'tc'};
 function aba(n){$$('main>section').forEach(s=>s.classList.toggle('on',s.id==ABAS[n]));$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==n));
-  if(n==1)lst();if(n==3){confirma=null;rp()}if(n==4)rconta();scrollTo(0,0);aba.n=+n}
+  if(n==1)lst();if(n==2)montarSistema();if(n==3){confirma=null;rp()}if(n==4)rconta();scrollTo(0,0);aba.n=+n}
 aba.n=0;
 
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset;

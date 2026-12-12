@@ -15,6 +15,13 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-12 · Claude (conta Pro) · direto no `main` · versão 0.2.1
+- **Desempenho**: o fundo do `body` usava `background-attachment: fixed`, que obriga o celular a redesenhar a tela inteira a cada passo
+  da rolagem (medido com CPU 6× mais lenta: 2,9 s de pintura numa rolagem → 0,1 s). Agora o fundo fica em `body::before` (`position:fixed`, camada própria).
+  Não voltar a usar `fixed` em fundos.
+- A aba Sistema (classes, raças, origens, talentos: ~3.200 elementos) só é montada ao ser aberta (`montarSistema` em `src/app.js`).
+  A página abre com ~870 elementos em vez de ~4.050.
+
 ## 2026-12-12 · Claude (conta Pro) · direto no `main` · versão 0.2.0 Alpha
 - **Código separado em `src/`** e montado por `python3 build.py` em `index.html` (ver `CLAUDE.md`).
 - **Várias fichas**: aba Personagens (novo, abrir, duplicar, excluir; backup de todas). A ficha da 0.1 (`ai02`) vira o 1º personagem.
