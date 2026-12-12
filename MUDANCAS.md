@@ -15,6 +15,13 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-12 · Claude (conta Pro) · direto no `main` · versão 0.2.2
+- **Teclado no APK**: `captureInput` estava `true` em `app/android/capacitor.config.json` (copiado do TCG). Com ele o Capacitor usa uma
+  conexão de teclado simples: sem maiúscula automática e sem sugestões. Agora `false`. Campos de texto têm `autocapitalize="sentences"`,
+  `autocorrect` e `spellcheck` (`TX` em `src/app.js`).
+- **Raça e origem**: o `datalist` não abria/selecionava direito no Android. Trocado por lista própria de botões (`SG`/`sug` em `src/app.js`,
+  `.sug` no CSS): abre ao tocar, filtra ao escrever (sem acento), continua aceitando texto livre.
+
 ## 2026-12-12 · Claude (conta Pro) · direto no `main` · versão 0.2.1
 - **Desempenho**: o fundo do `body` usava `background-attachment: fixed`, que obriga o celular a redesenhar a tela inteira a cada passo
   da rolagem (medido com CPU 6× mais lenta: 2,9 s de pintura numa rolagem → 0,1 s). Agora o fundo fica em `body::before` (`position:fixed`, camada própria).

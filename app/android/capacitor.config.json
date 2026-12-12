@@ -6,7 +6,7 @@
   "android": {
     "backgroundColor": "#14040a",
     "allowMixedContent": false,
-    "captureInput": true,
+    "captureInput": false,
     "webContentsDebuggingEnabled": false
   },
   "server": {

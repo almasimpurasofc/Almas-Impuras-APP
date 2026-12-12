@@ -193,20 +193,29 @@ details.sp{margin:0 0 10px;padding:10px 14px}
 .at input,.st input{font-family:var(--body)!important;font-weight:600!important}
 #kc{display:flex;flex-wrap:wrap;gap:4px 14px}
 
+/* opções de raça e origem */
+.sgw{position:relative}
+.sug{position:absolute;z-index:4;left:0;right:0;top:100%;margin-top:4px;max-height:260px;overflow-y:auto;display:flex;flex-direction:column;
+  background:#1a050c;border:1px solid var(--ouro);border-radius:6px;box-shadow:0 10px 24px #000c;padding:4px}
+.sug[hidden]{display:none}
+.sug button{text-align:left;padding:12px 12px;background:none;border:0;border-bottom:1px solid #a87a3c33;color:var(--ink);font:500 15px var(--body);border-radius:4px}
+.sug button:last-child{border-bottom:0}
+.sug button:active,.sug button.on{background:linear-gradient(180deg,#5c1622,#33080f);color:var(--ouro2)}
+
 </style></head><body>
-<header><img alt="Almas Impuras" src="logo.webp" width="85" height="46"><div class="hinfo"><small>Ficha · 0.2.1 Alpha</small><button class="troca" data-t="3"><svg viewBox="0 0 24 24"><path d="M16 3l4 4-4 4M20 7H8M8 21l-4-4 4-4M4 17h12"/></svg><span id="hnome"></span></button></div>
+<header><img alt="Almas Impuras" src="logo.webp" width="85" height="46"><div class="hinfo"><small>Ficha · 0.2.2 Alpha</small><button class="troca" data-t="3"><svg viewBox="0 0 24 24"><path d="M16 3l4 4-4 4M20 7H8M8 21l-4-4 4-4M4 17h12"/></svg><span id="hnome"></span></button></div>
 <button class="cbtn" id="cbtn" data-t="4" aria-label="Conta"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><i></i></button></header>
 <main>
 <section id="tf"><h2 class="titulo">Personagens</h2><button class="btn main lg" id="nova">＋ Novo personagem</button><p class="nt c">Cada personagem tem a sua ficha separada. Toque em um para abrir.</p><div id="lp"></div>
 <details class="card"><summary><h2>Backup</h2></summary><p class="nt">Copie o texto para guardar todas as fichas fora do aparelho. Para restaurar, cole e toque em Importar: as fichas do texto entram como personagens novos.</p><textarea id="bk"></textarea><div class="g g2" style="margin-top:8px"><button class="btn" id="ex">Exportar</button><button class="btn o" id="im">Importar</button></div></details></section>
 <section id="t0" class="on"><div id="fh"></div></section>
-<section id="t1"><details class="card" id="cm"><summary><h2>Criar magia</h2></summary><div class="g"><div><label>Nome</label><input id="n_n"></div><div class="g g2"><div><label>Elemento</label><select id="n_e"></select></div><div><label>Categoria</label><select id="n_c"></select></div></div>
+<section id="t1"><details class="card" id="cm"><summary><h2>Criar magia</h2></summary><div class="g"><div><label>Nome</label><input id="n_n" autocapitalize="sentences"></div><div class="g g2"><div><label>Elemento</label><select id="n_e"></select></div><div><label>Categoria</label><select id="n_c"></select></div></div>
 <div class="g g2"><div><label>Custo</label><input id="n_p" placeholder="5 PM"></div><div><label>Tempo de conjuração</label><input id="n_t" placeholder="1 ação"></div><div><label>Alcance</label><input id="n_r" placeholder="6 metros"></div><div><label>Componentes</label><input id="n_k" placeholder="V, S"></div></div>
-<div><label>Duração</label><input id="n_u" placeholder="Instantânea"></div><div><label>Descrição</label><textarea id="n_d"></textarea></div><button class="btn main" id="ad">Salvar magia</button><small id="ms" style="color:var(--red)"></small></div></details>
+<div><label>Duração</label><input id="n_u" placeholder="Instantânea"></div><div><label>Descrição</label><textarea id="n_d" autocapitalize="sentences" autocorrect="on" spellcheck="true"></textarea></div><button class="btn main" id="ad">Salvar magia</button><small id="ms" style="color:var(--red)"></small></div></details>
 <input id="q" type="search" placeholder="Buscar magia…"><details class="card"><summary><h2>Filtros</h2></summary><label style="margin-top:8px">Categoria</label><div class="ch" id="fc"></div><label>Elemento</label><div class="ch" id="fe"></div><div class="ch"><button id="ko">★ Só as conhecidas deste personagem</button></div></details><p id="cnt" class="nt"></p><div id="ls"></div></section>
 <section id="tsys"><div class="ch" id="sm"><button class="on" data-sm="0">Classes</button><button data-sm="1">Raças</button><button data-sm="2">Origens</button><button data-sm="3">Talentos</button></div><div class="pn" id="sp0"></div><div class="pn" id="sp1" hidden></div><div class="pn" id="sp2" hidden></div><div class="pn" id="sp3" hidden></div></section>
 <section id="tc"><h2 class="titulo">Conta</h2><div id="cx"></div></section>
-<datalist id="dl_r"></datalist><datalist id="dl_o"></datalist></main><div id="toast"></div>
+</main><div id="toast"></div>
 <nav><button data-t="0" class="on"><svg viewBox="0 0 24 24"><path d="M6 3h10l3 3v15H6z"/><path d="M9 9h7M9 13h7M9 17h4"/></svg>Ficha</button><button data-t="1"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19V5M12 7l1.5 3 3 .5-2.2 2 .6 3-2.9-1.5L9.1 15.5l.6-3-2.2-2 3-.5z"/></svg>Grimório</button><button data-t="2"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v6c0 4-3.5 7-8 8-4.5-1-8-4-8-8V7z"/><path d="M12 8v8M8 12h8"/></svg>Sistema</button><button data-t="3"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.3-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="7" r="2.6"/><path d="M16.5 12.6c2.8.1 4.5 1.9 5 4.9"/></svg>Personagens</button></nav>
 <script>
 /* Dados do livro (magias, classes, raças, origens, talentos, perícias). Extraídos da versão 0.1 do app. */
@@ -350,8 +359,10 @@ function mesclar(R){
 }
 
 /* ---------- montagem da ficha ---------- */
-const NM='type="number" inputmode="numeric"',F=(k,l,x='')=>`<div><label>${l}</label><input data-f="${k}" ${x}></div>`,N=(k,l,x='')=>F(k,l,NM+' '+x),G=(b,n=2)=>`<div class="g g${n}">${b}</div>`;
-const C=(t,b,o)=>`<details class="card"${o?' open':''}><summary><h2>${t}</h2></summary>${b}</details>`,TA=(k,l)=>C(l,`<textarea data-f="${k}"></textarea>`,0);
+const NM='type="number" inputmode="numeric"',TX='autocapitalize="sentences" autocorrect="on" spellcheck="true"',F=(k,l,x=TX)=>`<div><label>${l}</label><input data-f="${k}" ${x}></div>`,N=(k,l,x='')=>F(k,l,NM+' '+x),G=(b,n=2)=>`<div class="g g${n}">${b}</div>`;
+const C=(t,b,o)=>`<details class="card"${o?' open':''}><summary><h2>${t}</h2></summary>${b}</details>`,TA=(k,l)=>C(l,`<textarea data-f="${k}" ${TX}></textarea>`,0);
+// campo com lista de opções do livro (raça, origem): botões grandes no lugar do datalist, que o Android mostra mal
+const SG=(k,l,g)=>`<div class="sgw"><label>${l}</label><input data-f="${k}" data-sg="${g}" ${TX} autocomplete="off" placeholder="Escolha ou escreva"><div class="sug" hidden></div></div>`;
 const ST=(k,l)=>`<div><label>${l}</label><div class="st"><button data-d="${k},-1">−</button><input data-f="${k}" ${NM}><button data-d="${k},1">+</button></div></div>`;
 const AU=(id,l)=>`<div><label>${l}</label><b class="auto" id="${id}"></b></div>`;
 const TB=(c,h,r)=>`<div class="tb" style="grid-template-columns:${c}">${h.map(x=>`<span class="h">${x}</span>`).join('')}${r}</div>`,NB=n=>`<span class="nm2">${n}</span>`;
@@ -360,7 +371,7 @@ const LB=k=>`<div id="L_${k}"></div><button class="btn o" data-la="${k}">+ Adici
 function rl(k){$('#L_'+k).innerHTML=(S.l[k]||[]).map((r,i)=>`<div class="it">${LS[k].map(([c,p,s])=>`<input data-lk="${k}" data-li="${i}" data-lc="${c}" placeholder="${p}" style="grid-column:span ${s}" value="${esc(r[c])}">`).join('')}<button class="btn o" style="grid-column:span 6;padding:4px" data-lr="${k},${i}">Remover</button></div>`).join('')}
 const SPC=[['cinto','Cinto de equipamentos'],['bolsa','Bolsa'],['corpo','Corpo']];
 
-$('#fh').innerHTML=C('Personagem',G(F('nome','Nome')+F('raca','Raça','list="dl_r" autocomplete="off"')+F('orig','Origem','list="dl_o" autocomplete="off"')+F('alin','Alinhamento')+F('div','Divindade')+F('tam','Tamanho')+F('idi','Idiomas')+AU('ntl','Nível total'))
+$('#fh').innerHTML=C('Personagem',G(F('nome','Nome')+SG('raca','Raça','r')+SG('orig','Origem','o')+F('alin','Alinhamento')+F('div','Divindade')+F('tam','Tamanho')+F('idi','Idiomas')+AU('ntl','Nível total'))
   +'<label style="margin-top:12px">Mana primordial</label><div class="mg" id="mg"></div>'
   +`<details style="margin-top:10px"><summary><label style="margin:0">▸ Aparência</label></summary><div style="margin-top:8px">${G(F('idade','Idade')+F('sexo','Sexo')+F('alt','Altura')+F('peso','Peso')+F('olhos','Olhos')+F('cab','Cabelo')+F('pele','Pele'))}</div></details>`,1)
 +C('Atributos',`<div class="ats">${AT.map(([k,n])=>`<div class="at"><label>${n.slice(0,3)}</label><small>${n}</small><input data-f="${k}" ${NM} placeholder="10"><span class="md" id="m_${k}"></span><div class="tp"><input data-f="${k}_t" ${NM} placeholder="temp."><b id="t_${k}"></b></div></div>`).join('')}</div><p class="nt">Mod. = (valor − 10) ÷ 2, para baixo. Com valor temporário preenchido, ele é que vale nos cálculos.</p>`,1)
@@ -447,7 +458,13 @@ function rp(){$('#lp').innerHTML=lista().map(x=>{const m=x.f.mana&&x.f.mana!='Se
 const fx=s=>esc(s).replace(/\u0001/g,'<b>').replace(/\u0002/g,'</b>').replace(/\u0003/g,'<i>').replace(/\u0004/g,'</i>');
 const tb=(h,r,f)=>`<div class="sc"><table class="ct${f?' f':''}"><tr>${h.map(x=>`<th>${esc(x)}</th>`).join('')}</tr>${r.map(w=>`<tr>${w.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</table></div>`;
 const rb=bs=>bs.map(b=>b.k=='h'?(b.z>=11?`<h3 class="bh">${esc(b.t)}</h3>`:`<h4>${esc(b.t)}</h4>`):b.k=='a'?tb(b.h,[b.v]):b.k=='t'?tb(b.h,b.r):`<p${b.c?' class="c"':''}>${fx(b.t)}</p>`).join('');
-$('#dl_r').innerHTML=SYS.r.e.map(e=>`<option value="${esc(e.n)}">`).join('');$('#dl_o').innerHTML=SYS.o.e.map(e=>`<option value="${esc(e.n)}">`).join('');
+const SGL={r:SYS.r.e.map(e=>e.n),o:SYS.o.e.map(e=>e.n)},semAc=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function sug(el){const b=el.nextElementSibling,q=semAc(el.value.trim()),L=SGL[el.dataset.sg].filter(n=>!q||semAc(n).includes(q));
+  b.innerHTML=L.map(n=>`<button type="button" data-sv="${esc(n)}"${n==el.value?' class="on"':''}>${esc(n)}</button>`).join('');b.hidden=!L.length||(L.length==1&&L[0]==el.value)}
+document.addEventListener('focusin',e=>{if(e.target.dataset.sg)sug(e.target)});
+document.addEventListener('focusout',e=>{const t=e.target;if(t.dataset.sg)setTimeout(()=>{if(document.activeElement!=t)t.nextElementSibling.hidden=true},200)});
+// escolher sem tirar o foco antes do toque terminar
+document.addEventListener('pointerdown',e=>{if(e.target.closest('.sug'))e.preventDefault()});
 const tf=new Set;let lt=()=>{};
 function montarSistema(){if(montarSistema.ok)return;montarSistema.ok=1;
 $('#sp0').innerHTML=`<details class="card"><summary><h2>Progressão das salvaguardas</h2></summary>${tb(['Nível','Alta','Média','Ruim'],[...Array(10)].map((_,j)=>[(j+1)+'°',...['A','M','R'].map(x=>'+'+PF(x,j+1))]))}<p class="nt">Alta: 2 + nível × 0,5 · Média: 1 + nível × 0,375 · Ruim: nível ÷ 3, sempre arredondando para baixo. Multiclasse: somam-se as frações das classes e arredonda-se no fim; o bônus inicial vale uma vez, o maior.</p></details>`
@@ -493,7 +510,7 @@ function aba(n){$$('main>section').forEach(s=>s.classList.toggle('on',s.id==ABAS
 aba.n=0;
 
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
-  if(d.f){S.f[d.f]=t.value;save();upd()}
+  if(d.f){S.f[d.f]=t.value;save();upd();if(d.sg)sug(t)}
   else if(d.p){S.pr[d.p]=t.checked;save();upd()}
   else if(d.cl!=null){const c=S.cls[+d.cl],antes=c.n;c[d.ck]=t.value;if(d.ck=='n'){trocaClasse(antes);rc()}save();upd()}
   else if(d.lk){(S.l[d.lk][+d.li]||{})[d.lc]=t.value;save()}
@@ -501,6 +518,7 @@ document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
 
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
   if(d.t!=null){aba(d.t);return}
+  if(d.sv!=null){const el=t.closest('.sgw').querySelector('input');el.value=d.sv;S.f[el.dataset.f]=d.sv;save();upd();t.parentNode.hidden=true;el.blur();return}
   if(d.mp){S.f.mana=S.f.mana==d.mp?'':d.mp;save();rm()}
   if(d.d){const[k,n]=d.d.split(',');S.f[k]=String((+S.f[k]||0)+ +n);$('[data-f='+k+']').value=S.f[k];save();upd()}
   if(d.sm!=null){$$('[data-sm]').forEach(b=>b.classList.toggle('on',b==t));$$('.pn').forEach((p,i)=>p.hidden=i!=+d.sm)}

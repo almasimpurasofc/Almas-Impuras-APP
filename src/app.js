@@ -56,8 +56,10 @@ function mesclar(R){
 }
 
 /* ---------- montagem da ficha ---------- */
-const NM='type="number" inputmode="numeric"',F=(k,l,x='')=>`<div><label>${l}</label><input data-f="${k}" ${x}></div>`,N=(k,l,x='')=>F(k,l,NM+' '+x),G=(b,n=2)=>`<div class="g g${n}">${b}</div>`;
-const C=(t,b,o)=>`<details class="card"${o?' open':''}><summary><h2>${t}</h2></summary>${b}</details>`,TA=(k,l)=>C(l,`<textarea data-f="${k}"></textarea>`,0);
+const NM='type="number" inputmode="numeric"',TX='autocapitalize="sentences" autocorrect="on" spellcheck="true"',F=(k,l,x=TX)=>`<div><label>${l}</label><input data-f="${k}" ${x}></div>`,N=(k,l,x='')=>F(k,l,NM+' '+x),G=(b,n=2)=>`<div class="g g${n}">${b}</div>`;
+const C=(t,b,o)=>`<details class="card"${o?' open':''}><summary><h2>${t}</h2></summary>${b}</details>`,TA=(k,l)=>C(l,`<textarea data-f="${k}" ${TX}></textarea>`,0);
+// campo com lista de opções do livro (raça, origem): botões grandes no lugar do datalist, que o Android mostra mal
+const SG=(k,l,g)=>`<div class="sgw"><label>${l}</label><input data-f="${k}" data-sg="${g}" ${TX} autocomplete="off" placeholder="Escolha ou escreva"><div class="sug" hidden></div></div>`;
 const ST=(k,l)=>`<div><label>${l}</label><div class="st"><button data-d="${k},-1">−</button><input data-f="${k}" ${NM}><button data-d="${k},1">+</button></div></div>`;
 const AU=(id,l)=>`<div><label>${l}</label><b class="auto" id="${id}"></b></div>`;
 const TB=(c,h,r)=>`<div class="tb" style="grid-template-columns:${c}">${h.map(x=>`<span class="h">${x}</span>`).join('')}${r}</div>`,NB=n=>`<span class="nm2">${n}</span>`;
@@ -66,7 +68,7 @@ const LB=k=>`<div id="L_${k}"></div><button class="btn o" data-la="${k}">+ Adici
 function rl(k){$('#L_'+k).innerHTML=(S.l[k]||[]).map((r,i)=>`<div class="it">${LS[k].map(([c,p,s])=>`<input data-lk="${k}" data-li="${i}" data-lc="${c}" placeholder="${p}" style="grid-column:span ${s}" value="${esc(r[c])}">`).join('')}<button class="btn o" style="grid-column:span 6;padding:4px" data-lr="${k},${i}">Remover</button></div>`).join('')}
 const SPC=[['cinto','Cinto de equipamentos'],['bolsa','Bolsa'],['corpo','Corpo']];
 
-$('#fh').innerHTML=C('Personagem',G(F('nome','Nome')+F('raca','Raça','list="dl_r" autocomplete="off"')+F('orig','Origem','list="dl_o" autocomplete="off"')+F('alin','Alinhamento')+F('div','Divindade')+F('tam','Tamanho')+F('idi','Idiomas')+AU('ntl','Nível total'))
+$('#fh').innerHTML=C('Personagem',G(F('nome','Nome')+SG('raca','Raça','r')+SG('orig','Origem','o')+F('alin','Alinhamento')+F('div','Divindade')+F('tam','Tamanho')+F('idi','Idiomas')+AU('ntl','Nível total'))
   +'<label style="margin-top:12px">Mana primordial</label><div class="mg" id="mg"></div>'
   +`<details style="margin-top:10px"><summary><label style="margin:0">▸ Aparência</label></summary><div style="margin-top:8px">${G(F('idade','Idade')+F('sexo','Sexo')+F('alt','Altura')+F('peso','Peso')+F('olhos','Olhos')+F('cab','Cabelo')+F('pele','Pele'))}</div></details>`,1)
 +C('Atributos',`<div class="ats">${AT.map(([k,n])=>`<div class="at"><label>${n.slice(0,3)}</label><small>${n}</small><input data-f="${k}" ${NM} placeholder="10"><span class="md" id="m_${k}"></span><div class="tp"><input data-f="${k}_t" ${NM} placeholder="temp."><b id="t_${k}"></b></div></div>`).join('')}</div><p class="nt">Mod. = (valor − 10) ÷ 2, para baixo. Com valor temporário preenchido, ele é que vale nos cálculos.</p>`,1)
@@ -153,7 +155,13 @@ function rp(){$('#lp').innerHTML=lista().map(x=>{const m=x.f.mana&&x.f.mana!='Se
 const fx=s=>esc(s).replace(/\u0001/g,'<b>').replace(/\u0002/g,'</b>').replace(/\u0003/g,'<i>').replace(/\u0004/g,'</i>');
 const tb=(h,r,f)=>`<div class="sc"><table class="ct${f?' f':''}"><tr>${h.map(x=>`<th>${esc(x)}</th>`).join('')}</tr>${r.map(w=>`<tr>${w.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</table></div>`;
 const rb=bs=>bs.map(b=>b.k=='h'?(b.z>=11?`<h3 class="bh">${esc(b.t)}</h3>`:`<h4>${esc(b.t)}</h4>`):b.k=='a'?tb(b.h,[b.v]):b.k=='t'?tb(b.h,b.r):`<p${b.c?' class="c"':''}>${fx(b.t)}</p>`).join('');
-$('#dl_r').innerHTML=SYS.r.e.map(e=>`<option value="${esc(e.n)}">`).join('');$('#dl_o').innerHTML=SYS.o.e.map(e=>`<option value="${esc(e.n)}">`).join('');
+const SGL={r:SYS.r.e.map(e=>e.n),o:SYS.o.e.map(e=>e.n)},semAc=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function sug(el){const b=el.nextElementSibling,q=semAc(el.value.trim()),L=SGL[el.dataset.sg].filter(n=>!q||semAc(n).includes(q));
+  b.innerHTML=L.map(n=>`<button type="button" data-sv="${esc(n)}"${n==el.value?' class="on"':''}>${esc(n)}</button>`).join('');b.hidden=!L.length||(L.length==1&&L[0]==el.value)}
+document.addEventListener('focusin',e=>{if(e.target.dataset.sg)sug(e.target)});
+document.addEventListener('focusout',e=>{const t=e.target;if(t.dataset.sg)setTimeout(()=>{if(document.activeElement!=t)t.nextElementSibling.hidden=true},200)});
+// escolher sem tirar o foco antes do toque terminar
+document.addEventListener('pointerdown',e=>{if(e.target.closest('.sug'))e.preventDefault()});
 const tf=new Set;let lt=()=>{};
 function montarSistema(){if(montarSistema.ok)return;montarSistema.ok=1;
 $('#sp0').innerHTML=`<details class="card"><summary><h2>Progressão das salvaguardas</h2></summary>${tb(['Nível','Alta','Média','Ruim'],[...Array(10)].map((_,j)=>[(j+1)+'°',...['A','M','R'].map(x=>'+'+PF(x,j+1))]))}<p class="nt">Alta: 2 + nível × 0,5 · Média: 1 + nível × 0,375 · Ruim: nível ÷ 3, sempre arredondando para baixo. Multiclasse: somam-se as frações das classes e arredonda-se no fim; o bônus inicial vale uma vez, o maior.</p></details>`
@@ -199,7 +207,7 @@ function aba(n){$$('main>section').forEach(s=>s.classList.toggle('on',s.id==ABAS
 aba.n=0;
 
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
-  if(d.f){S.f[d.f]=t.value;save();upd()}
+  if(d.f){S.f[d.f]=t.value;save();upd();if(d.sg)sug(t)}
   else if(d.p){S.pr[d.p]=t.checked;save();upd()}
   else if(d.cl!=null){const c=S.cls[+d.cl],antes=c.n;c[d.ck]=t.value;if(d.ck=='n'){trocaClasse(antes);rc()}save();upd()}
   else if(d.lk){(S.l[d.lk][+d.li]||{})[d.lc]=t.value;save()}
@@ -207,6 +215,7 @@ document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
 
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
   if(d.t!=null){aba(d.t);return}
+  if(d.sv!=null){const el=t.closest('.sgw').querySelector('input');el.value=d.sv;S.f[el.dataset.f]=d.sv;save();upd();t.parentNode.hidden=true;el.blur();return}
   if(d.mp){S.f.mana=S.f.mana==d.mp?'':d.mp;save();rm()}
   if(d.d){const[k,n]=d.d.split(',');S.f[k]=String((+S.f[k]||0)+ +n);$('[data-f='+k+']').value=S.f[k];save();upd()}
   if(d.sm!=null){$$('[data-sm]').forEach(b=>b.classList.toggle('on',b==t));$$('.pn').forEach((p,i)=>p.hidden=i!=+d.sm)}
