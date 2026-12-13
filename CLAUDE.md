@@ -6,7 +6,7 @@ Responder em português. Instruções para o dono em `LEIA-ME.txt`.
 Referências no Google Drive do dono: livro "Almas Impuras 2e.pdf" e "Ficha Almas Impuras 2e (V 1.1).pdf" (as automações da ficha vêm dos scripts desse PDF).
 
 ## Estrutura
-- `src/` é o código: `index.html` (molde), `style.css` (grimório: mesmos ornamentos do TCG), `dados.js` (magias, classes, raças, origens, talentos, perícias), `conta.js` (Firebase), `app.js` (tudo o resto), `compartilhar.js` (janelas, notas de atualização, compartilhar/importar ficha), `abertura.js` (tela "Verificando atualizações"), `equip.js` (armas, armaduras e escudos do livro, p. 45–48), `amigos.js` (aba Amigos), `config.js` (aba Configurações: tema, papel de parede, desempenho, transições).
+- `src/` é o código: `index.html` (molde), `style.css` (grimório: mesmos ornamentos do TCG), `dados.js` (magias, classes, raças, origens, talentos, perícias), `conta.js` (Firebase), `app.js` (tudo o resto), `compartilhar.js` (janelas, notas de atualização, compartilhar/importar ficha), `abertura.js` (tela "Verificando atualizações"), `equip.js` (armas, armaduras e escudos do livro, p. 45–48), `amigos.js` (aba Amigos), `config.js` (aba Configurações: tema, papel de parede, desempenho, transições), `dados3d.js` (dados 3D; carrega `three.module.min.js` da raiz só ao abrir).
 - `python3 build.py` junta `src/` em `index.html` (raiz), atualiza `sw.js`/`versao.json` e copia o site para `app/android/www` (ignorado pelo git). Suba `VERSAO` no `build.py` a cada versão publicada (e zere `REVISAO`); correção sem mudar o número = `REVISAO` + 1 (o número publicado vira 0.2.5.1, e o app avisa). Sempre commitar o `index.html` montado.
 - Fontes em `fontes/` (Marcellus e Montserrat, as do TCG); logotipo `logo.webp`.
 - Teste rápido: `python3 -m http.server` na raiz e abrir no navegador (Playwright funciona); a conta não carrega sem acesso a www.gstatic.com.
@@ -33,9 +33,14 @@ Informações raciais/Origem/Informações da classe (`f.raciais`, `f.origem`, `
 
 ## Configurações e temas (0.2.6)
 `src/config.js`, aba 6 (`#tcfg`, engrenagem no cabeçalho). Só no aparelho: `localStorage['ficha:cfg'] = {tema, escurece, desempenho}`; papel de parede no IndexedDB `ficha-cfg` (JPEG até 1600 px), camada `#wall`.
-Tema = `html[data-tema]` + variáveis `--tA..--tO2/--tG` (fim do `style.css`): use essas variáveis em cores novas, não carmesim fixo. Animação do tema em `#fxt` (16 `<i>` + 2 `<b>`, `contain:strict`, só transform/opacity).
+Tema = `html[data-tema]` + variáveis `--tA..--tO2/--tG` (fim do `style.css`): use essas variáveis em cores novas, não carmesim fixo. Animação do tema: partículas em `#fxt` (22 `<i>`, z-index 4, POR CIMA dos cartões, sem toques) e luzes em `#fxb` (2 `<b>`, atrás); brilho correndo na borda do cabeçalho/barra. Só transform/opacity.
 Desempenho: `html.leve` (auto = deviceMemory ≤ 3 ou ≤ 4 núcleos) tira `#fxt` e as transições. Transições: `window.aba` embrulhado (seção desliza) e `toggle` dos `<details>` (conteúdo desce).
-Foto do personagem: `S.foto` (dataURL WebP 384 px, `fotoDe`/`rfoto` em `app.js`); sai do link de compartilhar (fica no .json e para amigos).
+Foto do personagem: `S.foto` (dataURL WebP 384 px; `fotoDe` abre a janela de recorte circular: arrastar, pinça, roda, controle); sai do link de compartilhar (fica no .json e para amigos).
+`main`/`html`/`body` têm `overflow-x:clip`: a seção que desliza na troca de aba não pode alargar a página (empurrava a barra de baixo no celular).
+
+## Dados 3D (0.2.7)
+`src/dados3d.js`: botão `#dadobtn` (só na aba Ficha, `body[data-aba]`), bandeja `#dados`. Three.js 0.170 (`three.module.min.js` na raiz, no `WEB` do build e no cache do `sw.js`) via `import()`.
+O valor é sorteado (crypto) e a animação termina com a face sorteada para cima (`qFinal`); d10 é geometria própria, d100 = d10 de dezenas + d10, d3 = d6 com 1–3. `Dados3D.conferir()` devolve a face de cima de cada dado (teste: 108/108).
 
 ## Windows
 `app/windows` (Electron 45, `com.almasimpuras.ficha`): serve `app/android/www` por `app://ficha/`; `window.almasApp` (preload) faz a abertura oferecer o .exe novo (`versao.json` campo `exe`). O job `windows` de `.github/workflows/apk.yml` gera `Almas-Impuras-Ficha-Setup.exe` e `-Portatil.exe` e publica junto do .apk.

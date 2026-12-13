@@ -329,54 +329,54 @@ html[data-tema=Trevas]{--tA:#06030b;--tB:#1a0e2a;--tB2:#0e0718;--tC:#4a2a70;--tD
 html[data-tema=Criação]{--tA:#0b0910;--tB:#241d32;--tB2:#14101c;--tC:#6a4a8a;--tD:#3a2650;--tF:#3a2a50;--tG:235,180,255;--tCard1:#2c2240f2;--tCard2:#120e1af5;--tBorda:#e0b8f0;--tBtnBorda:#a882c0;--tO:#221a30;--tO2:#110d18;--ouro:#ffd6f4;--ouro2:#fff4fc}
 /* camada do tema: partículas e luzes por cima do fundo e atrás de tudo; só transform/opacity, isolada (contain) */
 #fxt{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;contain:strict}
-#fxt i,#fxt b{position:absolute;display:block;will-change:transform,opacity;opacity:0}
-html:not([data-tema]) #fxt,html.leve #fxt,html[data-tema=Padrão] #fxt{display:none}
+#fxt i,#fxb b{position:absolute;display:block;will-change:transform,opacity;opacity:0}
+html:not([data-tema]) #fxt,html.leve #fxt,html[data-tema=Padrão] #fxt,html:not([data-tema]) #fxb,html.leve #fxb,html[data-tema=Padrão] #fxb{display:none}
 /* Fogo: brasas subindo e o calor que pulsa embaixo */
 html[data-tema=Fogo] #fxt i{left:var(--x);bottom:-12px;width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle,#fff2c0,#ffa040 40%,#ff4a10 65%,transparent 72%);animation:t-sobe var(--t) linear var(--d) infinite}
-html[data-tema=Fogo] #fxt b{left:-10%;right:-10%;bottom:-25%;height:55%;border-radius:50%;background:radial-gradient(closest-side,#ff5a1a55,transparent);animation:t-pulsa 3.2s ease-in-out infinite alternate}
-html[data-tema=Fogo] #fxt b+b{bottom:auto;top:-30%;height:40%;background:radial-gradient(closest-side,#ff8a3a22,transparent);animation-duration:4.4s}
+html[data-tema=Fogo] #fxb b{left:-10%;right:-10%;bottom:-25%;height:55%;border-radius:50%;background:radial-gradient(closest-side,#ff5a1a55,transparent);animation:t-pulsa 3.2s ease-in-out infinite alternate}
+html[data-tema=Fogo] #fxb b+b{bottom:auto;top:-30%;height:40%;background:radial-gradient(closest-side,#ff8a3a22,transparent);animation-duration:4.4s}
 @keyframes t-sobe{0%{transform:translate(0,0) scale(1);opacity:0}10%{opacity:.9}75%{opacity:.5}100%{transform:translate(var(--dx),-104vh) scale(.35);opacity:0}}
 @keyframes t-pulsa{from{opacity:.55;transform:scale(1)}to{opacity:1;transform:scale(1.08)}}
 /* Água: bolhas subindo e faixas de luz ondulando */
 html[data-tema=Água] #fxt i{left:var(--x);bottom:-14px;width:calc(var(--s) * 2.2);height:calc(var(--s) * 2.2);border-radius:50%;border:1px solid #bfe8ff88;background:radial-gradient(circle at 35% 30%,#ffffff55,transparent 45%);animation:t-bolha calc(var(--t) * 1.4) ease-in var(--d) infinite}
-html[data-tema=Água] #fxt b{left:-50%;width:200%;top:8%;height:28%;background:repeating-linear-gradient(100deg,transparent 0 60px,#6ec4ff10 60px 90px,transparent 90px 170px);animation:t-onda 14s ease-in-out infinite alternate;opacity:1}
-html[data-tema=Água] #fxt b+b{top:52%;height:30%;animation-duration:19s;animation-direction:alternate-reverse}
+html[data-tema=Água] #fxb b{left:-50%;width:200%;top:8%;height:28%;background:repeating-linear-gradient(100deg,transparent 0 60px,#6ec4ff10 60px 90px,transparent 90px 170px);animation:t-onda 14s ease-in-out infinite alternate;opacity:1}
+html[data-tema=Água] #fxb b+b{top:52%;height:30%;animation-duration:19s;animation-direction:alternate-reverse}
 @keyframes t-bolha{0%{transform:translate(0,0);opacity:0}10%{opacity:.8}50%{transform:translate(calc(var(--dx) * .5),-52vh)}100%{transform:translate(var(--dx),-104vh);opacity:0}}
 @keyframes t-onda{from{transform:translateX(-8%) skewX(-4deg)}to{transform:translateX(8%) skewX(4deg)}}
 /* Terra: poeira e pedrinhas flutuando devagar */
 html[data-tema=Terra] #fxt i{left:var(--x);top:var(--y);width:var(--s);height:var(--s);border-radius:30% 50% 40% 60%;background:linear-gradient(135deg,#c8a070,#5a4020);animation:t-flutua calc(var(--t) * 1.6) ease-in-out var(--d) infinite alternate}
-html[data-tema=Terra] #fxt b{left:-20%;right:-20%;bottom:-20%;height:45%;border-radius:50%;background:radial-gradient(closest-side,#b0884a33,transparent);animation:t-pulsa 6s ease-in-out infinite alternate}
+html[data-tema=Terra] #fxb b{left:-20%;right:-20%;bottom:-20%;height:45%;border-radius:50%;background:radial-gradient(closest-side,#b0884a33,transparent);animation:t-pulsa 6s ease-in-out infinite alternate}
 @keyframes t-flutua{0%{transform:translate(0,0) rotate(0);opacity:0}20%{opacity:.7}100%{transform:translate(var(--dx),-60px) rotate(140deg);opacity:.35}}
 /* Ar: correntes de vento cruzando a tela */
 html[data-tema=Ar] #fxt i{left:-30%;top:var(--y);width:calc(30% + var(--s) * 12);height:1.5px;border-radius:2px;background:linear-gradient(90deg,transparent,#d8fff6aa,transparent);animation:t-vento calc(var(--t) * .7) cubic-bezier(.4,0,.6,1) var(--d) infinite}
-html[data-tema=Ar] #fxt b{width:14px;height:8px;top:30%;left:-20px;border-radius:0 80% 0 80%;background:#9ad8c8aa;animation:t-folha 11s linear infinite;opacity:1}
-html[data-tema=Ar] #fxt b+b{top:62%;animation-duration:15s;animation-delay:-6s}
+html[data-tema=Ar] #fxb b{width:14px;height:8px;top:30%;left:-20px;border-radius:0 80% 0 80%;background:#9ad8c8aa;animation:t-folha 11s linear infinite;opacity:1}
+html[data-tema=Ar] #fxb b+b{top:62%;animation-duration:15s;animation-delay:-6s}
 @keyframes t-vento{0%{transform:translateX(0);opacity:0}15%{opacity:.8}85%{opacity:.6}100%{transform:translateX(160vw);opacity:0}}
 @keyframes t-folha{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(30vw,-6vh) rotate(160deg)}50%{transform:translate(60vw,4vh) rotate(320deg)}75%{transform:translate(90vw,-5vh) rotate(500deg)}100%{transform:translate(120vw,2vh) rotate(700deg)}}
 /* Eletricidade: faíscas que piscam e um relâmpago de vez em quando */
 html[data-tema=Eletricidade] #fxt i{left:var(--x);top:var(--y);width:calc(var(--s) * 1.6);height:calc(var(--s) * 1.6);background:radial-gradient(circle,#fffbe0,#ffe36e 30%,#7a8cff 55%,transparent 70%);border-radius:50%;animation:t-faisca calc(var(--t) * .5) steps(2) var(--d) infinite}
-html[data-tema=Eletricidade] #fxt b{inset:0;background:radial-gradient(120% 80% at var(--rx,30%) 0,#b8c4ff55,transparent 60%);animation:t-relampago 9s linear infinite}
-html[data-tema=Eletricidade] #fxt b+b{--rx:75%;animation-duration:13s;animation-delay:-5s}
+html[data-tema=Eletricidade] #fxb b{inset:0;background:radial-gradient(120% 80% at var(--rx,30%) 0,#b8c4ff55,transparent 60%);animation:t-relampago 9s linear infinite}
+html[data-tema=Eletricidade] #fxb b+b{--rx:75%;animation-duration:13s;animation-delay:-5s}
 @keyframes t-faisca{0%,60%,100%{opacity:0;transform:scale(.6)}65%{opacity:1;transform:scale(1.3) translate(2px,-2px)}75%{opacity:.4;transform:scale(.9) translate(-3px,1px)}}
 @keyframes t-relampago{0%,90%,100%{opacity:0}91%{opacity:1}92%{opacity:.2}93.5%{opacity:.9}96%{opacity:0}}
 /* Luz: raios que giram devagar e partículas de luz */
-html[data-tema=Luz] #fxt b{left:50%;top:-60vh;width:160vmax;height:160vmax;margin-left:-80vmax;background:repeating-conic-gradient(from 0deg,#fff4c014 0deg 6deg,transparent 6deg 20deg);border-radius:50%;animation:t-gira 80s linear infinite;opacity:1;-webkit-mask:radial-gradient(closest-side,#000 20%,transparent 70%);mask:radial-gradient(closest-side,#000 20%,transparent 70%)}
-html[data-tema=Luz] #fxt b+b{animation-direction:reverse;animation-duration:120s;opacity:.6}
+html[data-tema=Luz] #fxb b{left:50%;top:-60vh;width:160vmax;height:160vmax;margin-left:-80vmax;background:repeating-conic-gradient(from 0deg,#fff4c014 0deg 6deg,transparent 6deg 20deg);border-radius:50%;animation:t-gira 80s linear infinite;opacity:1;-webkit-mask:radial-gradient(closest-side,#000 20%,transparent 70%);mask:radial-gradient(closest-side,#000 20%,transparent 70%)}
+html[data-tema=Luz] #fxb b+b{animation-direction:reverse;animation-duration:120s;opacity:.6}
 html[data-tema=Luz] #fxt i{left:var(--x);top:var(--y);width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle,#fffbe6,#ffe9a0 45%,transparent 70%);animation:t-cintila var(--t) ease-in-out var(--d) infinite}
 @keyframes t-gira{to{transform:rotate(360deg)}}
 @keyframes t-cintila{0%,100%{opacity:0;transform:translateY(0) scale(.6)}50%{opacity:.9;transform:translateY(-24px) scale(1.2)}}
 /* Trevas: névoa escura que se arrasta e orbes violetas */
-html[data-tema=Trevas] #fxt b{left:-50%;width:200%;bottom:-10%;height:60%;background:radial-gradient(25% 40% at 20% 60%,#4a2a7033,transparent 70%),radial-gradient(30% 45% at 60% 55%,#2a144433,transparent 70%),radial-gradient(22% 35% at 88% 60%,#5a347a2a,transparent 70%);animation:t-nevoa 40s linear infinite alternate;opacity:1}
-html[data-tema=Trevas] #fxt b+b{bottom:auto;top:-10%;height:50%;animation-duration:55s;animation-direction:alternate-reverse}
+html[data-tema=Trevas] #fxb b{left:-50%;width:200%;bottom:-10%;height:60%;background:radial-gradient(25% 40% at 20% 60%,#4a2a7033,transparent 70%),radial-gradient(30% 45% at 60% 55%,#2a144433,transparent 70%),radial-gradient(22% 35% at 88% 60%,#5a347a2a,transparent 70%);animation:t-nevoa 40s linear infinite alternate;opacity:1}
+html[data-tema=Trevas] #fxb b+b{bottom:auto;top:-10%;height:50%;animation-duration:55s;animation-direction:alternate-reverse}
 html[data-tema=Trevas] #fxt i{left:var(--x);top:var(--y);width:calc(var(--s) * 2);height:calc(var(--s) * 2);border-radius:50%;background:radial-gradient(circle,#c8a6ff,#6a3cb0 45%,transparent 70%);animation:t-cintila calc(var(--t) * 1.5) ease-in-out var(--d) infinite}
 @keyframes t-nevoa{from{transform:translateX(-12%)}to{transform:translateX(12%)}}
 /* Criação: estrelas que nascem e uma nebulosa que muda de cor */
-html[data-tema=Criação] #fxt b{inset:-20%;background:radial-gradient(40% 35% at 30% 30%,#ff9ae022,transparent 70%),radial-gradient(35% 30% at 70% 60%,#9ad0ff22,transparent 70%),radial-gradient(30% 30% at 50% 85%,#ffe69a1c,transparent 70%);animation:t-nebula 24s ease-in-out infinite alternate;opacity:1}
-html[data-tema=Criação] #fxt b+b{animation-duration:31s;animation-direction:alternate-reverse;transform:rotate(180deg)}
+html[data-tema=Criação] #fxb b{inset:-20%;background:radial-gradient(40% 35% at 30% 30%,#ff9ae022,transparent 70%),radial-gradient(35% 30% at 70% 60%,#9ad0ff22,transparent 70%),radial-gradient(30% 30% at 50% 85%,#ffe69a1c,transparent 70%);animation:t-nebula 24s ease-in-out infinite alternate;opacity:1}
+html[data-tema=Criação] #fxb b+b{animation-duration:31s;animation-direction:alternate-reverse;transform:rotate(180deg)}
 html[data-tema=Criação] #fxt i{left:var(--x);top:var(--y);width:calc(var(--s) * 2.4);height:calc(var(--s) * 2.4);background:conic-gradient(from 45deg,transparent 0 20deg,#fff 20deg 25deg,transparent 25deg 110deg,#fff 110deg 115deg,transparent 115deg 200deg,#fff 200deg 205deg,transparent 205deg 290deg,#fff 290deg 295deg,transparent 295deg);border-radius:50%;animation:t-estrela var(--t) ease-in-out var(--d) infinite}
 @keyframes t-nebula{from{transform:translate(-4%,-3%) rotate(0) scale(1)}to{transform:translate(4%,3%) rotate(25deg) scale(1.15)}}
 @keyframes t-estrela{0%,100%{opacity:0;transform:scale(.2) rotate(0)}50%{opacity:.95;transform:scale(1) rotate(90deg)}}
-@media (prefers-reduced-motion:reduce){#fxt{display:none}}
+@media (prefers-reduced-motion:reduce){#fxt,#fxb{display:none}}
 /* papel de parede: imagem do jogador numa camada fixa, escurecida na cor do tema */
 #wall{position:fixed;inset:0;z-index:-1;pointer-events:none;background:center/cover no-repeat;contain:strict}
 #wall::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,var(--tA),var(--tF) 50%,var(--tA));opacity:var(--esc,.55)}
@@ -419,3 +419,57 @@ html.leve details.card>summary::after{transition:none}
 .verb[hidden]{display:none}
 body.com-wall{--tCard1:color-mix(in srgb,var(--tB) 80%,transparent);--tCard2:color-mix(in srgb,var(--tB2) 86%,transparent)}
 body.com-wall .card,body.com-wall details.sp,body.com-wall .pers,body.com-wall .caixa{background-color:transparent}
+
+/* 0.2.7: as partículas do tema flutuam POR CIMA dos cartões (sem bloquear toques); as luzes grandes ficam atrás */
+#fxt{z-index:4;opacity:1}
+#fxb{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;contain:strict}
+#fxb b{position:absolute;display:block;will-change:transform,opacity;opacity:0}
+/* a seção que desliza na troca de aba não pode alargar a página (no celular a barra de baixo era empurrada para fora) */
+main{overflow-x:clip}
+html,body{overflow-x:clip}
+
+/* recorte da foto */
+.corte{position:relative;margin:6px auto 10px;overflow:hidden;border-radius:8px;background:#000;touch-action:none;cursor:grab;user-select:none}
+.corte img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;pointer-events:none;will-change:transform}
+.corte-mira{position:absolute;inset:0;pointer-events:none;border-radius:50%;box-shadow:0 0 0 2px var(--ouro),0 0 0 999px #000a}
+.corte-zoom{display:flex;align-items:center;gap:10px;margin:0 0 12px;text-transform:none;letter-spacing:0;font:600 12px var(--body)}
+.corte-zoom input{flex:1;accent-color:var(--ouro)}
+
+/* ---- dados 3D ---- */
+.dadobtn{position:fixed;z-index:6;right:14px;bottom:calc(68px + var(--sb));width:52px;height:52px;border-radius:50%;display:grid;place-items:center;color:#2a0e05;cursor:pointer;
+  background:radial-gradient(circle at 40% 30%,#fbe7ad,#d0a04c 55%,#8a5a1c);border:1px solid #fff3c4;box-shadow:0 0 0 3px #000a,0 6px 16px #000c,0 0 14px rgba(var(--tG),.45)}
+.dadobtn svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}
+.dadobtn:active{transform:scale(.94)}
+body.dados-abertos .dadobtn,body.ver .dadobtn{display:none}
+body:not([data-aba="0"]) .dadobtn{display:none}
+#dados{position:fixed;inset:0;z-index:14;display:grid;place-items:end center;padding:calc(var(--st) + 10px) 8px calc(var(--sb) + 8px);background:#000a}
+#dados[hidden]{display:none}
+.dd-box{width:min(560px,100%);max-height:100%;overflow-y:auto;margin:0;padding:14px 14px 12px}
+.dd-topo{display:flex;align-items:center}.dd-topo .titulo{flex:1;margin:0}
+.dd-x{background:none;border:0;color:var(--ouro2);font-size:20px;padding:4px 8px}
+.dd-mesa{position:relative;height:min(44vh,330px);margin:8px 0 10px;border-radius:8px;overflow:hidden;
+  background:radial-gradient(90% 80% at 50% 45%,color-mix(in srgb,var(--tC) 70%,#000),var(--tA) 90%);box-shadow:inset 0 0 0 1px var(--tBorda),inset 0 0 0 4px #0008,inset 0 0 40px #000c}
+.dd-mesa canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.dd-dica{position:absolute;inset:auto 12px 12px;margin:0;text-align:center;color:var(--mut);font-size:13px}
+.dd-res{display:flex;flex-direction:column;align-items:center;margin:-2px 0 10px;padding:6px 14px 8px;border-radius:10px;background:#0006;box-shadow:0 0 0 1px var(--tBorda);text-align:center}
+.dd-res[hidden]{display:none}
+.dd-total{font:400 38px/1 var(--display);color:var(--ouro2);text-shadow:0 0 14px rgba(var(--tG),.7)}
+.dd-res small{color:var(--ink);font-size:12px}.dd-crit{color:#ffe36e;font-style:normal;font-weight:700}.dd-falha{color:var(--red);font-style:normal;font-weight:700}
+.dd-tipos{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
+.dd-tipo{position:relative;padding:9px 0;border-radius:6px;border:1px solid var(--tBtnBorda);background:linear-gradient(180deg,var(--tC),var(--tD));color:var(--ouro2);font:400 14px var(--display);cursor:pointer}
+.dd-tipo.on{border-color:var(--ouro);box-shadow:0 0 0 1px var(--ouro),0 0 10px rgba(var(--tG),.5)}
+.dd-tipo i{position:absolute;top:-7px;right:-5px;min-width:18px;height:18px;border-radius:9px;background:var(--ouro);color:#2a0e05;font:700 11px/18px var(--body);font-style:normal}
+.dd-tipo i:empty{display:none}
+@media (max-width:420px){.dd-tipos{grid-template-columns:repeat(4,1fr)}}
+.dd-linha{display:flex;align-items:center;gap:10px;margin:10px 0}.dd-pool{flex:1;font-size:13px;color:var(--ink)}
+.dd-mod{display:flex;gap:4px;align-items:center}.dd-mod button{width:36px;height:36px;border-radius:6px;border:1px solid var(--tBtnBorda);background:linear-gradient(180deg,var(--tC),var(--tD));color:var(--ouro2);font-size:18px}
+.dd-mod input{width:58px!important;text-align:center}
+.dd-hist{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.dd-hist span{font-size:11.5px;color:var(--mut);padding:3px 8px;border-radius:99px;box-shadow:0 0 0 1px #ffffff1a}.dd-hist b{color:var(--ouro2)}
+
+/* brilho do tema correndo pela borda do cabeçalho e da barra de baixo (um elemento só em cada, transform) */
+html[data-tema]:not([data-tema=Padrão]):not(.leve) header::after,html[data-tema]:not([data-tema=Padrão]):not(.leve) nav::before{content:"";position:absolute;left:0;width:40%;height:2px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(var(--tG),.95),#fff,rgba(var(--tG),.95),transparent);box-shadow:0 0 10px 2px rgba(var(--tG),.6);animation:t-borda 5.5s linear infinite;will-change:transform}
+html[data-tema] header::after{bottom:-1px}html[data-tema] nav::before{top:-1px;animation-delay:-2.7s;animation-direction:reverse}
+header,nav{overflow:hidden}
+@keyframes t-borda{from{transform:translateX(-110%)}to{transform:translateX(260%)}}
+@media (prefers-reduced-motion:reduce){header::after,nav::before{display:none}}

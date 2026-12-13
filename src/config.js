@@ -19,8 +19,10 @@
   const wall = document.createElement('div'); wall.id = 'wall'; wall.hidden = true;
   const fxt = document.createElement('div'); fxt.id = 'fxt'; fxt.setAttribute('aria-hidden', 'true');
   // 16 partículas com posição, tamanho e tempo próprios (variáveis CSS), mais 2 luzes grandes; o tema decide como se movem
-  fxt.innerHTML = Array.from({ length: 16 }, (_, i) => `<i style="--x:${(i * 61 + 7) % 100}%;--y:${(i * 37 + 11) % 92}%;--s:${3 + i % 4}px;--t:${(7 + (i * 1.7) % 6).toFixed(1)}s;--d:${(-(i * 1.13) % 9).toFixed(2)}s;--dx:${((i % 7) - 3) * 18}px"></i>`).join('') + '<b></b><b></b>';
-  document.body.prepend(fxt); document.body.prepend(wall);
+  fxt.innerHTML = Array.from({ length: 22 }, (_, i) => `<i style="--x:${(i * 61 + 7) % 100}%;--y:${(i * 37 + 11) % 92}%;--s:${(4 + (i % 4) * 1.7).toFixed(1)}px;--t:${(7 + (i * 1.7) % 6).toFixed(1)}s;--d:${(-(i * 1.13) % 9).toFixed(2)}s;--dx:${((i % 7) - 3) * 18}px"></i>`).join('');
+  // luzes grandes do tema (atrás de tudo); as partículas (#fxt) ficam por cima dos cartões
+  const fxb = document.createElement('div'); fxb.id = 'fxb'; fxb.setAttribute('aria-hidden', 'true'); fxb.innerHTML = '<b></b><b></b>';
+  document.body.prepend(fxt); document.body.prepend(fxb); document.body.prepend(wall);
 
   function aplicar() {
     root.dataset.tema = cfg.tema;

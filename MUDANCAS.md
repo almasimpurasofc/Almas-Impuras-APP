@@ -15,6 +15,14 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-13 · Claude (conta Pro) · direto no `main` · versão 0.2.7
+- **Dados 3D** (`src/dados3d.js`, Three.js `three.module.min.js` carregado só ao abrir): d100, d20, d12, d10, d8, d6, d4 e d3, até 12 por vez,
+  modificador, histórico; o dado gira e quica até assentar na face sorteada (conferido: 108 rolagens, todas com a face certa para cima).
+- **Recorte da foto**: janela circular (arrastar, pinça, roda do mouse, controle de zoom) antes de salvar; cancelar não muda nada.
+- **Temas**: partículas agora por cima dos cartões (`#fxt` z-index 4), maiores e em maior número; luzes atrás (`#fxb`); brilho na cor do
+  tema correndo pela borda do cabeçalho e da barra de baixo. Antes ficava tudo atrás dos cartões e não aparecia.
+- **Barra de baixo sumindo**: a seção deslizando 28 px alargava a página no celular; `overflow-x:clip` em `main/html/body`.
+
 ## 2026-12-13 · Claude (conta Pro) · direto no `main` · versão 0.2.6
 - **Configurações** (`src/config.js`, aba nova pela engrenagem do cabeçalho): temas das 8 manas + Padrão (variáveis `--t*`, `html[data-tema]`),
   cada um com animação de fundo própria em `#fxt` (brasas, bolhas/ondas, poeira, vento/folhas, faíscas/relâmpago, raios/partículas, névoa/orbes,

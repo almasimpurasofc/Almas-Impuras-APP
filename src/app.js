@@ -72,11 +72,34 @@ const FOTO=`<div class="fotoP"><button class="foto" id="fotob" aria-label="Escol
   <div class="foto-t"><b>Foto do personagem</b><small>Aparece aqui, no cabeçalho e na lista de personagens.</small><div class="g g2"><label class="btn o arq">Escolher<input type="file" id="fotof" accept="image/*" hidden></label><button class="btn o" id="fotox">Remover</button></div></div></div>`;
 function rfoto(){const i=$('#fotoi');if(!i)return;i.hidden=!S.foto;if(S.foto)i.src=S.foto;else i.removeAttribute('src');$('#fotox').disabled=!S.foto;
   const h=$('.troca');let hi=h.querySelector('.hfoto');if(S.foto){if(!hi){hi=document.createElement('img');hi.className='hfoto';hi.alt='';h.prepend(hi)}hi.src=S.foto}else if(hi)hi.remove();h.classList.toggle('com-foto',!!S.foto)}
-// recorta um quadrado (um pouco acima do centro: o rosto costuma ficar no alto) e reduz
-function fotoDe(file){return new Promise((ok,no)=>{const img=new Image(),u=URL.createObjectURL(file);
-  img.onload=()=>{const lado=Math.min(img.width,img.height),sx=(img.width-lado)/2,sy=Math.max(0,(img.height-lado)*0.22),c=document.createElement('canvas');c.width=c.height=384;
-    c.getContext('2d').drawImage(img,sx,sy,lado,lado,0,0,384,384);URL.revokeObjectURL(u);let d=c.toDataURL('image/webp',0.8);if(!d.startsWith('data:image/webp'))d=c.toDataURL('image/jpeg',0.82);ok(d)};
-  img.onerror=()=>{URL.revokeObjectURL(u);no(new Error('imagem'))};img.src=u})}
+// recortar a foto: janela com a imagem atrás de um círculo; arrastar move, pinça/roda/controle aproxima; sai um quadrado de 384 px (WebP)
+function fotoDe(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),img=new Image();
+  img.onerror=()=>{URL.revokeObjectURL(u);no(new Error('imagem'))};
+  img.onload=()=>{const V=280,W=img.naturalWidth,H=img.naturalHeight,min=V/Math.min(W,H);let k=min,x=(V-W*k)/2,y=Math.min(0,(V-H*k)*0.22),fim=false;
+    const m=modal(`<h2 class="titulo">Recortar a foto</h2><p class="nt c">Arraste para enquadrar. Aproxime com dois dedos, a roda do mouse ou o controle abaixo.</p>
+      <div class="corte" id="corte" style="width:${V}px;height:${V}px"><img src="${u}" alt="" draggable="false"><i class="corte-mira"></i></div>
+      <label class="corte-zoom">Aproximar<input type="range" id="cortez" min="0" max="100" value="0"></label>
+      <div class="g g2"><button class="btn o" data-fecha>Cancelar</button><button class="btn main" id="corteok">Usar esta parte</button></div>`);
+    const box=m.querySelector('#corte'),im=box.querySelector('img'),zr=m.querySelector('#cortez'),max=min*5;
+    const prende=()=>{x=Math.min(0,Math.max(V-W*k,x));y=Math.min(0,Math.max(V-H*k,y))};
+    const pinta=()=>{prende();im.style.transform=`translate(${x}px,${y}px) scale(${k})`;zr.value=Math.round((k-min)/(max-min)*100)};
+    const zoom=(nk,cx,cy)=>{nk=Math.min(max,Math.max(min,nk));x=cx-(cx-x)*nk/k;y=cy-(cy-y)*nk/k;k=nk;pinta()};
+    im.style.width=W+'px';im.style.height=H+'px';pinta();
+    const pts=new Map();let ini=null;
+    box.addEventListener('pointerdown',e=>{box.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});ini=null});
+    box.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const p0=pts.get(e.pointerId),r=box.getBoundingClientRect();
+      if(pts.size===1){x+=e.clientX-p0.x;y+=e.clientY-p0.y;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});pinta();return}
+      pts.set(e.pointerId,{x:e.clientX,y:e.clientY});const [a,b]=[...pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y),cx=(a.x+b.x)/2-r.left,cy=(a.y+b.y)/2-r.top;
+      if(!ini){ini={d,k};return}zoom(ini.k*d/ini.d,cx,cy)});
+    const solta=e=>{pts.delete(e.pointerId);ini=null};box.addEventListener('pointerup',solta);box.addEventListener('pointercancel',solta);
+    box.addEventListener('wheel',e=>{e.preventDefault();const r=box.getBoundingClientRect();zoom(k*(e.deltaY<0?1.1:1/1.1),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+    zr.addEventListener('input',()=>zoom(min+(max-min)*zr.value/100,V/2,V/2));
+    m.querySelector('#corteok').onclick=()=>{const c=document.createElement('canvas');c.width=c.height=384;
+      c.getContext('2d').drawImage(img,-x/k,-y/k,V/k,V/k,0,0,384,384);let d=c.toDataURL('image/webp',0.82);if(!d.startsWith('data:image/webp'))d=c.toDataURL('image/jpeg',0.85);
+      fim=true;fecharModal();URL.revokeObjectURL(u);ok(d)};
+    // fechar a janela sem confirmar = cancelar
+    const obs=new MutationObserver(()=>{if(!document.body.contains(m)){obs.disconnect();if(!fim){URL.revokeObjectURL(u);no(new Error('cancelado'))}}});obs.observe(document.body,{childList:true});
+  };img.src=u})}
 const LS={arm:[['n','Arma',4],['k','Custo',2],['b','Ataque',2,'auto'],['d','Dano',2],['c','Crítico',2],['a','Alcance',3],['e','Espaços',3,'dec'],['p','Propriedades',6]],
   arv:[['n','Armadura / item de proteção',4],['k','Custo',2],['c','CA',2],['m','Des. máx.',2],['f','Força mín.',2],['x','Penalidade',2],['l','Deslocamento',2],['e','Espaços',2,'dec'],['p','Propriedades',6]],
   eq:[['n','Item',6],['q','Quantidade',3,'num'],['e','Espaços (cada)',3,'dec']]};
@@ -322,9 +345,9 @@ if(window.Conta){
 /* ---------- eventos ---------- */
 function tt(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt.h);tt.h=setTimeout(()=>e.classList.remove('on'),2800)}
 const ABAS={0:'t0',1:'t1',2:'tsys',3:'tf',4:'tc',5:'tam',6:'tcfg'};
-function aba(n){if(n!=0&&VER)sairVer(1);aba.n=+n;$$('main>section').forEach(s=>s.classList.toggle('on',s.id==ABAS[n]));$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==n));
+function aba(n){if(n!=0&&VER)sairVer(1);aba.n=+n;document.body.dataset.aba=n;$$('main>section').forEach(s=>s.classList.toggle('on',s.id==ABAS[n]));$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==n));
   if(n==1)lst();if(n==2)montarSistema();if(n==3){confirma=null;rp()}if(n==4)rconta();if(n==5&&window.Amigos)Amigos.render();if(n==6&&window.Config)Config.render();scrollTo(0,0)}
-aba.n=0;
+aba.n=0;document.body.dataset.aba=0;
 
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
   if(d.f){S.f[d.f]=t.value;save();upd();if(d.sg)sug(t);if(d.f=='raca')autoDepois('raciais');if(d.f=='orig')autoDepois('origem');if(AUTO[d.f])avisoAuto(d.f)}
@@ -391,7 +414,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
 preencher();
 
 document.addEventListener('change',async e=>{if(e.target.id!='fotof'||!e.target.files[0]||VER)return;
-  try{S.foto=await fotoDe(e.target.files[0]);save();rfoto();rp();tt('Foto de '+nomeDe(S)+' salva.')}catch(x){tt('Não consegui usar essa imagem.')}e.target.value=''});
+  const f=e.target.files[0];e.target.value='';
+  try{S.foto=await fotoDe(f);save();rfoto();rp();tt('Foto de '+nomeDe(S)+' salva.')}catch(x){if(x.message!='cancelado')tt('Não consegui usar essa imagem.')}});
 
 /* botão voltar do Android: volta para a ficha antes de fechar o aplicativo */
 const CAP=window.Capacitor;
