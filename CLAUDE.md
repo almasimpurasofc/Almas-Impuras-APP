@@ -80,3 +80,6 @@ colar o link/código, arquivo .json ou o backup com várias fichas. No aplicativ
 O dono alterna entre duas contas do Claude. Antes de começar, leia `MUDANCAS.md` (entradas mais novas no topo).
 Ao terminar qualquer mudança no APP, acrescente uma entrada lá (data, conta, branch, o que mudou, arquivos e pendências).
 O TCG (`almasimpurasofc/Almas-Impuras-TCG`) tem o seu próprio `MUDANCAS.md`.
+
+## Regra do dono
+Antes de mudar algo que já estava definido (visual, comportamento, efeitos), pergunte ao dono. Corrigir bug não é tirar coisas do app.
