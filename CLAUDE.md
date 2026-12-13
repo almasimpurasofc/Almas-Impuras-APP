@@ -7,7 +7,7 @@ Referências no Google Drive do dono: livro "Almas Impuras 2e.pdf" e "Ficha Alma
 
 ## Estrutura
 - `src/` é o código: `index.html` (molde), `style.css` (grimório: mesmos ornamentos do TCG), `dados.js` (magias, classes, raças, origens, talentos, perícias), `conta.js` (Firebase), `app.js` (tudo o resto), `compartilhar.js` (janelas, notas de atualização, compartilhar/importar ficha), `abertura.js` (tela "Verificando atualizações"), `equip.js` (armas, armaduras e escudos do livro, p. 45–48), `amigos.js` (aba Amigos).
-- `python3 build.py` junta `src/` em `index.html` (raiz), atualiza `sw.js`/`versao.json` e copia o site para `app/android/www` (ignorado pelo git). Suba `VERSAO` no `build.py` a cada versão publicada. Sempre commitar o `index.html` montado.
+- `python3 build.py` junta `src/` em `index.html` (raiz), atualiza `sw.js`/`versao.json` e copia o site para `app/android/www` (ignorado pelo git). Suba `VERSAO` no `build.py` a cada versão publicada (e zere `REVISAO`); correção sem mudar o número = `REVISAO` + 1 (o número publicado vira 0.2.5.1, e o app avisa). Sempre commitar o `index.html` montado.
 - Fontes em `fontes/` (Marcellus e Montserrat, as do TCG); logotipo `logo.webp`.
 - Teste rápido: `python3 -m http.server` na raiz e abrir no navegador (Playwright funciona); a conta não carrega sem acesso a www.gstatic.com.
 
@@ -21,11 +21,18 @@ Referências no Google Drive do dono: livro "Almas Impuras 2e.pdf" e "Ficha Alma
 - Nuvem: Firestore `users/{uid}`, campo `ficha` (JSON do banco acima); o TCG usa o campo `dados` do mesmo documento. Os dois gravam com `{merge:true}`. Mesclagem (`mesclar` em `app.js`): por personagem vence o `atualizado` mais novo; `apagadas` leva as exclusões. Cada envio lê, mescla e grava.
 
 ## Ordem da ficha (pedido do dono)
-Personagem, Vida mana e defesa, Atributos, Classes e níveis, Perícias, Armas, Armaduras e itens de proteção, Equipamentos, Magias; depois Salvaguardas, BBA e os textos.
+Personagem, Vida mana e defesa, Atributos, Classes e níveis, Perícias, BBA, Salvaguardas, Armas, Armaduras e itens de proteção, Equipamentos, Magias; depois Talentos e os textos.
 
 ## Armas e armaduras
 "+ Adicionar" abre a lista do livro (`escolherItem`) ou linha em branco; escolher preenche tudo (`linhaDoLivro`) e nada fica travado. Aba Sistema › Armas/Armaduras tem as listas com ＋.
 Ataque da arma em branco mostra o automático (distância/munição usa BBA distância; Acuidade usa o maior; senão corpo a corpo).
+
+## Talentos e textos do livro
+Talentos da ficha em `l.tal` `[{n,c,pre,d}]` (`rtal`, `escolherTalento`, `adicionarTalento` em `app.js`): lista com abas por categoria, escolha do livro (`SYS.t`) ou em branco, tudo editável; o antigo campo `f.talentos` virou "Anotações".
+Informações raciais/Origem/Informações da classe (`f.raciais`, `f.origem`, `f.classeinfo`) se preenchem pelo livro (`AUTO`, `autoTexto`): só trocam sozinhas se o campo está vazio ou igual ao último texto automático (`f.<campo>_auto`); texto editado fica, e "Usar o texto do livro" força.
+
+## Windows
+`app/windows` (Electron 45, `com.almasimpuras.ficha`): serve `app/android/www` por `app://ficha/`; `window.almasApp` (preload) faz a abertura oferecer o .exe novo (`versao.json` campo `exe`). O job `windows` de `.github/workflows/apk.yml` gera `Almas-Impuras-Ficha-Setup.exe` e `-Portatil.exe` e publica junto do .apk.
 
 ## Amigos
 `src/amigos.js`, aba Amigos (nav `data-t=5`). Precisa de conta. Código `F` + 6 letras em `donos/{cód}` com `app:'ficha'` (códigos do TCG não têm `app`, então não se misturam).

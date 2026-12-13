@@ -294,3 +294,10 @@ body.ver #fh input:disabled,body.ver #fh select:disabled,body.ver #fh textarea:d
 body.ver #fh button:disabled{opacity:.6}
 body.ver .troca{pointer-events:none}
 body.ver .vis{display:none}
+
+/* ---- talentos da ficha e textos automáticos ---- */
+details.tal{border-bottom:1px solid #a87a3c44}details.tal>summary{padding:9px 0;cursor:pointer;list-style:none}details.tal>summary::-webkit-details-marker{display:none}
+details.tal .nm{display:flex;flex-direction:column;font:400 15px var(--display);color:var(--ouro2)}details.tal .tg{font:500 11.5px var(--body);color:var(--mut)}
+details.tal textarea{min-height:120px}
+#tlf b{font-weight:700;opacity:.75;margin-left:3px}
+.auto-txt{min-height:160px}.aut{margin:6px 0}

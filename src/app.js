@@ -59,6 +59,8 @@ function mesclar(R){
 /* ---------- montagem da ficha ---------- */
 const NM='type="number" inputmode="numeric"',TX='autocapitalize="sentences" autocorrect="on" spellcheck="true"',F=(k,l,x=TX)=>`<div><label>${l}</label><input data-f="${k}" ${x}></div>`,N=(k,l,x='')=>F(k,l,NM+' '+x),G=(b,n=2)=>`<div class="g g${n}">${b}</div>`;
 const C=(t,b,o)=>`<details class="card"${o?' open':''}><summary><h2>${t}</h2></summary>${b}</details>`,TA=(k,l)=>C(l,`<textarea data-f="${k}" ${TX}></textarea>`,0);
+// texto preenchido sozinho pelo livro (raça, origem, classes) e editável; "Usar o texto do livro" troca de novo
+const TAA=(k,l,de)=>C(l,`<textarea data-f="${k}" class="auto-txt" ${TX}></textarea><p class="nt aut" id="au_${k}"></p><button class="btn o" data-aut="${k}">Usar o texto do livro</button>`,0);
 // campo com lista de opções do livro (raça, origem): botões grandes no lugar do datalist, que o Android mostra mal
 const SG=(k,l,g)=>`<div class="sgw"><label>${l}</label><input data-f="${k}" data-sg="${g}" ${TX} autocomplete="off" placeholder="Escolha ou escreva"><div class="sug" hidden></div></div>`;
 const ST=(k,l)=>`<div><label>${l}</label><div class="st"><button data-d="${k},-1">−</button><input data-f="${k}" ${NM}><button data-d="${k},1">+</button></div></div>`;
@@ -93,14 +95,14 @@ $('#fh').innerHTML=C('Personagem',G(F('nome','Nome')+SG('raca','Raça','r')+SG('
 +C('Perícias',`<div class="g g4">${AU('gr_c','Das classes')}${N('gr_x','Extras')}${AU('gr_g','Gastas')}${AU('gr_r','Restantes')}</div><p class="nt">Graduações das classes = soma de nível × (graduações da classe + mod. INT).</p>`
   +TB('26px 1fr 48px 48px 42px',['T','Perícia','Grad.','Outros','Total'],SK.map(([n,a,t],i)=>`<input type="checkbox" data-p="sk_${i}" aria-label="Treinada"><span class="sn" id="sn${i}">${n.endsWith('|')?n.slice(0,-1)+' (<input data-f="sn${i}">)':n+(t?'*':'')} <i>${a.toUpperCase()}</i></span><input data-f="sg${i}" ${NM}><input data-f="so${i}" ${NM}><b id="s_${i}"></b>`).join(''))
   +'<p class="nt">T = perícia de classe (marcada sozinha pelas suas classes; dá para mudar à mão). Total = mod. + graduações + outros, +2 se for de classe e tiver 1 graduação ou mais. * só pode ser usada com treino.</p>',0)
++C('Bônus base de ataque',TB('1.3fr 1fr .8fr 1fr 1fr .9fr',['','BBA','Atrib.','Mágico','Outros','Total'],BB.map(([n,a,p])=>`${NB(n)}<input data-f="${p}_b" ${NM}>${a?`<b id="${p}_a"></b>`:`<input data-f="${p}_a" ${NM}>`}<input data-f="${p}_m" ${NM}><input data-f="${p}_o" ${NM}><b id="${p}_t"></b>`).join(''))+'<p class="nt">Corpo a corpo usa FOR e distância DES. No ataque mágico, o atributo em branco usa o de conjuração.</p>',1)
++C('Salvaguardas',TB('1.3fr 1fr .8fr 1fr 1fr .9fr',['','Base','Atrib.','Mágico','Outros','Total'],SV.map(([n,a,p])=>`${NB(n)}<input data-f="${p}_b" ${NM}><b id="${p}_a"></b><input data-f="${p}_m" ${NM}><input data-f="${p}_o" ${NM}><b id="${p}_t"></b>`).join(''))+'<p class="nt">Base automática pelas classes (deixe em branco); digite para substituir. Fortitude usa CON, Reflexo DES e Vontade SAB.</p>',1)
 +C('Armas',LB('arm'),0)+C('Armaduras e itens de proteção',LB('arv'),0)
 +C('Equipamentos',G(N('mo_pp','Platina (pp)')+N('mo_po','Ouro (po)')+N('mo_pa','Prata (pa)')+N('mo_pc','Cobre (pc)'),4)+'<h3>Espaços</h3><div id="spc"></div>'+LB('eq'),0)
 +C('Magias',G(`<div><label>Atributo de conjuração</label><select data-f="conj"><option value="">Automático</option>${AT.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select></div>${AU('cj_m','Mod.')}${N('cd_o','Outros')}${AU('cd','CD base')}`)
   +`<div class="g g3" style="margin-top:10px">${Object.keys(CATB).map(c=>AU('cd_'+CATB[c],c)).join('')}${N('cd_pf','Profana','placeholder="—"')}</div>`
   +'<p class="nt" id="cjn"></p><p class="nt">CD base = 10 + mod. de conjuração + outros. Cada categoria soma: Comum +1, Incomum +2, Sagrada +3, Lendária +4, Divina +5. A Profana você preenche.</p><h3>Magias conhecidas</h3><div id="kc" class="nt"></div><p class="nt">Marque as magias com ★ no Grimório.</p>',1)
-+C('Salvaguardas',TB('1.3fr 1fr .8fr 1fr 1fr .9fr',['','Base','Atrib.','Mágico','Outros','Total'],SV.map(([n,a,p])=>`${NB(n)}<input data-f="${p}_b" ${NM}><b id="${p}_a"></b><input data-f="${p}_m" ${NM}><input data-f="${p}_o" ${NM}><b id="${p}_t"></b>`).join(''))+'<p class="nt">Base automática pelas classes (deixe em branco); digite para substituir. Fortitude usa CON, Reflexo DES e Vontade SAB.</p>',1)
-+C('Bônus base de ataque',TB('1.3fr 1fr .8fr 1fr 1fr .9fr',['','BBA','Atrib.','Mágico','Outros','Total'],BB.map(([n,a,p])=>`${NB(n)}<input data-f="${p}_b" ${NM}>${a?`<b id="${p}_a"></b>`:`<input data-f="${p}_a" ${NM}>`}<input data-f="${p}_m" ${NM}><input data-f="${p}_o" ${NM}><b id="${p}_t"></b>`).join(''))+'<p class="nt">Corpo a corpo usa FOR e distância DES. No ataque mágico, o atributo em branco usa o de conjuração.</p>',1)
-+TA('talentos','Talentos')+TA('excl','Habilidades especiais')+TA('raciais','Informações raciais')+TA('origem','Origem')+TA('classeinfo','Informações da classe')+TA('adic','Informações adicionais')
++C('Talentos','<div class="ch" id="tlf"></div><div id="L_tal"></div><button class="btn o" data-tla="1">+ Adicionar talento</button><h3>Anotações</h3><textarea data-f="talentos" '+TX+' placeholder="Outras anotações sobre talentos"></textarea>',0)+TA('excl','Habilidades especiais')+TAA('raciais','Informações raciais','raca')+TAA('origem','Origem','orig')+TAA('classeinfo','Informações da classe','cls')+TA('adic','Informações adicionais')
 +TA('magicos','Itens mágicos')+TA('hist','História do personagem')+TA('regras','Regras importantes')+TA('nt','Notas');
 
 $('#spc').innerHTML=SPC.map(([k,n])=>`<div class="spb" id="sb_${k}"><div class="sph"><b>${n}</b><small id="u_${k}"></small><label class="spm"><small>máx.</small><input data-f="e_${k}" ${NM} placeholder="${k=='corpo'?'':'0'}"></label></div><div class="dots" id="d_${k}"></div><div class="spl" id="l_${k}"></div></div>`).join('')
@@ -152,8 +154,51 @@ function trocaClasse(antes){
   const dadas=new Set(S.cls.flatMap(c=>CSK[c.n]||[]));
   (CSK[antes]||[]).forEach(i=>{if(!dadas.has(i))delete S.pr['sk_'+i]});
   dadas.forEach(i=>S.pr['sk_'+i]=true);
+  setTimeout(()=>autoTexto('classeinfo'),0);
   $$('[data-p]').forEach(e=>e.checked=!!S.pr[e.dataset.p]);
 }
+
+/* ---------- textos do livro em texto simples (raça, origem, classe, talento) ---------- */
+const limpo=t=>String(t||'').replace(/[\u0001-\u0004]/g,'');
+const blocosTxt=bs=>(bs||[]).map(b=>b.k=='h'?'\n'+limpo(b.t).toUpperCase():b.k=='t'?[b.h.join(' | '),...b.r.map(r=>r.join(' | '))].join('\n'):b.k=='a'?b.h.map((h,i)=>h+': '+(b.v[i]??'')).join(' · '):limpo(b.t)).join('\n').replace(/\n{3,}/g,'\n\n').trim();
+const achaNome=(L,n)=>{const q=semAc(String(n||'').trim());return q?L.find(e=>semAc(e.n)==q):null};
+const AUTO={
+  raciais:()=>{const r=achaNome(SYS.r.e,S.f.raca);return r?blocosTxt(r.b):''},
+  origem:()=>{const o=achaNome(SYS.o.e,S.f.orig);return o?blocosTxt(o.b):''},
+  classeinfo:()=>S.cls.filter(c=>CT[c.n]).map(c=>{const d=CLS.find(x=>x.n==c.n);return c.n.toUpperCase()+' (nível '+(Math.floor(nu(c.l))||1)+')\n'+d.s.map(([h,bs])=>h+'\n'+blocosTxt(bs)).join('\n\n')}).join('\n\n\n')};
+const AUTON={raciais:'raça',origem:'origem',classeinfo:'classe'};
+// preenche se o campo está vazio ou ainda é o texto automático anterior; texto editado pelo jogador não é trocado sem pedir
+const autoDepois=k=>{clearTimeout(autoDepois[k]);autoDepois[k]=setTimeout(()=>autoTexto(k),900)};
+function autoTexto(k,forcar){const novo=AUTO[k](),atual=S.f[k]||'',ant=S.f[k+'_auto'];
+  if(!novo&&!forcar)return;
+  if(forcar||!atual.trim()||atual==ant){S.f[k]=novo;S.f[k+'_auto']=novo;const el=$('[data-f='+k+']');if(el)el.value=novo;save()}
+  else if(novo!=ant)tt('Você editou as informações de '+AUTON[k]+': o texto foi mantido. Toque em "Usar o texto do livro" para trocar.');
+  avisoAuto(k)}
+function avisoAuto(k){const el=$('#au_'+k);if(!el)return;const a=S.f[k+'_auto'],t=S.f[k]||'';
+  el.textContent=!AUTO[k]()?`Escolha a ${AUTON[k]} para preencher sozinho com o texto do livro.`:a&&t==a?'Texto do livro, preenchido sozinho. Pode editar à vontade.':t.trim()?'Texto editado por você.':''}
+
+/* ---------- talentos da ficha: escolhidos do livro (ou em branco), separados por categoria e editáveis ---------- */
+const TCAT=['Geral','Marcial','Conjuração','Classe'];let tlF='';
+function rtal(){const L=S.l.tal||[],cats=[...TCAT,...new Set(L.map(t=>t.c).filter(c=>c&&!TCAT.includes(c)))];
+  $('#tlf').innerHTML=`<button class="${tlF?'':'on'}" data-tlf="">Todos <b>${L.length}</b></button>`+cats.filter(c=>L.some(t=>t.c==c)).map(c=>`<button class="${tlF==c?'on':''}" data-tlf="${esc(c)}">${esc(c)} <b>${L.filter(t=>t.c==c).length}</b></button>`).join('');
+  if(tlF&&!L.some(t=>t.c==tlF))tlF='';
+  $('#L_tal').innerHTML=L.map((t,i)=>tlF&&t.c!=tlF?'':`<details class="tal"><summary><span class="nm">${esc(t.n||'Talento sem nome')}<span class="tg">${esc(t.c||'Sem categoria')}${t.pre?' · '+esc(t.pre):''}</span></span></summary>
+    <div class="it lst"><label class="lf" style="grid-column:span 4"><small>Nome</small><input data-tk="${i}" data-tc="n" value="${esc(t.n)}" ${TX}></label><label class="lf" style="grid-column:span 2"><small>Categoria</small><select data-tk="${i}" data-tc="c">${[...TCAT,'Outros'].map(c=>`<option${(t.c||'Outros')==c?' selected':''}>${c}</option>`).join('')}</select></label>
+    <label class="lf" style="grid-column:span 6"><small>Pré-requisito</small><input data-tk="${i}" data-tc="pre" value="${esc(t.pre)}" ${TX}></label>
+    <label class="lf" style="grid-column:span 6"><small>Descrição</small><textarea data-tk="${i}" data-tc="d" ${TX}>${esc(t.d)}</textarea></label>
+    <button class="btn o rm" style="grid-column:span 6" data-tlr="${i}">Remover talento</button></div></details>`).join('')||'<p class="nt">Nenhum talento ainda. Toque em “Adicionar talento” para escolher do livro.</p>'}
+function adicionarTalento(nome){const t=nome==null?null:SYS.t.e.find(x=>x.n==nome);
+  const r=t?{n:t.n,c:t.c,pre:limpo(t.pre||'').replace(/\.$/,''),d:blocosTxt(t.b.filter(b=>!/^\u0001Pré-requisito/.test(b.t||'')))}:{n:'',c:tlF||'Geral',pre:'',d:''};
+  (S.l.tal=S.l.tal||[]).push(r);save();tlF='';rtal();const el=$('#L_tal').lastElementChild;if(el){el.open=true;el.closest('.card').open=true;setTimeout(()=>el.scrollIntoView({block:'center',behavior:'smooth'}),60)}
+  tt(t?'Talento adicionado: '+t.n+'. Pode editar.':'Talento em branco adicionado.')}
+function escolherTalento(){let cat='';const tem=new Set((S.l.tal||[]).map(t=>t.n));
+  const m=modal(`<h2 class="titulo">Adicionar talento</h2><input type="search" id="tkq" placeholder="Buscar talento…" autocomplete="off"><div class="ch" id="tkc">${['',...TCAT].map(c=>`<button data-tkc="${c}" class="${c?'':'on'}">${c||'Todos'}</button>`).join('')}</div>
+    <button class="btn" data-tkp="" style="width:100%;margin:4px 0 8px">Em branco (preencher à mão)</button><div class="pk" id="tkl"></div><button class="btn o lg" data-fecha style="margin-top:10px">Cancelar</button>`);
+  const desenha=()=>{const q=semAc(m.querySelector('#tkq').value.trim());const L=SYS.t.e.filter(t=>(!cat||t.c==cat)&&(!q||semAc(t.n+' '+(t.pre||'')).includes(q)));
+    m.querySelector('#tkl').innerHTML=L.map(t=>`<button class="pki" data-tkp="${esc(t.n)}"><b>${esc(t.n)}${tem.has(t.n)?' ✓':''}</b><small>${esc(t.c)}${t.pre?' · '+esc(limpo(t.pre)):''}</small></button>`).join('')||'<p class="nt">Nenhum talento encontrado.</p>'};
+  m.querySelector('#tkq').addEventListener('input',desenha);
+  m.querySelector('#tkc').addEventListener('click',e=>{const b=e.target.closest('[data-tkc]');if(!b)return;cat=b.dataset.tkc;m.querySelectorAll('[data-tkc]').forEach(x=>x.classList.toggle('on',x==b));desenha()});
+  desenha()}
 
 /* itens do livro: escolher preenche tudo, e cada campo continua editável */
 const GRP=k=>k=='arm'?ARMAS.map(([g,l])=>[g,'',l]):ARMADURAS;
@@ -194,7 +239,7 @@ function rs(){SPC.forEach(([k])=>{const m=smax(k),its=[];
 /* carrega o personagem atual em todos os campos */
 function preencher(){
   $$('#fh [data-f]').forEach(e=>e.value=S.f[e.dataset.f]??'');$$('[data-p]').forEach(e=>e.checked=!!S.pr[e.dataset.p]);
-  rc();['arm','arv','eq'].forEach(rl);rm();upd();$('#visf').checked=!!S.vis;
+  rc();['arm','arv','eq'].forEach(rl);rm();upd();$('#visf').checked=!!S.vis;rtal();['raciais','origem','classeinfo'].forEach(avisoAuto);
 }
 /* ficha de um amigo: aparece no lugar da sua, com tudo travado (só leitura) */
 function trava(on){$$('#fh input,#fh select,#fh textarea,#fh button').forEach(e=>e.disabled=on)}
@@ -230,7 +275,7 @@ $('#sp1').innerHTML=INT(SYS.r.i)+EL(SYS.r.e,'raca');$('#sp2').innerHTML=INT(SYS.
 SYS.t.e.sort((a,b)=>a.n.localeCompare(b.n,'pt'));
 $('#sp3').innerHTML=INT(SYS.t.i)+`<input id="tq" type="search" placeholder="Buscar talento…"><div class="ch" id="tcs">${['Geral','Marcial','Conjuração','Classe'].map(c=>`<button data-tg="${c}">${c}</button>`).join('')}</div><p id="tcnt" class="nt"></p><div id="tls"></div>`;
 lt=function(){const q=$('#tq').value.toLowerCase(),L=SYS.t.e.filter(t=>(!q||(t.n+' '+t.pre+' '+t.b.map(b=>b.t||'').join(' ')).replace(/[\u0001-\u0004]/g,'').toLowerCase().includes(q))&&(!tf.size||tf.has(t.c)));
-  $('#tcnt').textContent=L.length+' talento(s)';$('#tls').innerHTML=L.map(t=>`<details class="card"><summary><span class="nm">${esc(t.n)}<span class="tg">${esc(t.c)}${t.pre?' · '+esc(t.pre):''}</span></span></summary>${rb(t.b)}</details>`).join('')||'<p class="nt">Nenhum talento encontrado.</p>'}
+  $('#tcnt').textContent=L.length+' talento(s)';$('#tls').innerHTML=L.map(t=>`<details class="card"><summary><span class="nm">${esc(t.n)}<span class="tg">${esc(t.c)}${t.pre?' · '+esc(t.pre):''}</span></span></summary>${rb(t.b)}<button class="btn main" style="margin-top:10px" data-tkp="${esc(t.n)}">Adicionar à ficha atual</button></details>`).join('')||'<p class="nt">Nenhum talento encontrado.</p>'}
 lt();
 // armas e armaduras do livro, com botão para pôr na ficha atual
 const PRT=Object.entries(PROPS).map(([n,t])=>`<p><b>${esc(n)}.</b> ${esc(t)}</p>`).join('');
@@ -272,25 +317,31 @@ function aba(n){if(n!=0&&VER)sairVer(1);aba.n=+n;$$('main>section').forEach(s=>s
 aba.n=0;
 
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
-  if(d.f){S.f[d.f]=t.value;save();upd();if(d.sg)sug(t)}
+  if(d.f){S.f[d.f]=t.value;save();upd();if(d.sg)sug(t);if(d.f=='raca')autoDepois('raciais');if(d.f=='orig')autoDepois('origem');if(AUTO[d.f])avisoAuto(d.f)}
+  else if(d.tk!=null){const r=(S.l.tal||[])[+d.tk];if(r){r[d.tc]=t.value;save();if(d.tc=='n'||d.tc=='c'){const sm=t.closest('details').querySelector('summary .nm');if(d.tc=='c')rtal();else if(sm)sm.firstChild.textContent=t.value||'Talento sem nome'}}}
   else if(d.p){S.pr[d.p]=t.checked;save();upd()}
-  else if(d.cl!=null){const c=S.cls[+d.cl],antes=c.n;c[d.ck]=t.value;if(d.ck=='n'){trocaClasse(antes);rc()}save();upd()}
+  else if(d.cl!=null){const c=S.cls[+d.cl],antes=c.n;c[d.ck]=t.value;if(d.ck=='n'){trocaClasse(antes);rc()}save();upd();if(d.ck=='l')autoDepois('classeinfo')}
   else if(d.lk){const r=S.l[d.lk][+d.li];if(r){r[d.lc]=t.value;save();if(d.lc=='e'||d.lc=='q'||d.lc=='n')rs();if(d.lk=='arm'&&(d.lc=='p'||d.lc=='a')){const b=t.closest('.it').querySelector('[data-auto]');if(b)b.placeholder=fm(ataqueAuto(r))}}}
   else if(t.id=='visf'){S.vis=t.checked;save();if(window.Amigos)Amigos.visMudou(S)}
   else if(t.id=='q')lst();else if(t.id=='tq')lt()});
 
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
   if(d.t!=null){aba(d.t);return}
-  if(d.sv!=null){const el=t.closest('.sgw').querySelector('input');el.value=d.sv;S.f[el.dataset.f]=d.sv;save();upd();t.parentNode.hidden=true;el.blur();return}
+  if(d.sv!=null){const el=t.closest('.sgw').querySelector('input');el.value=d.sv;S.f[el.dataset.f]=d.sv;save();upd();t.parentNode.hidden=true;el.blur();autoTexto(el.dataset.f=='raca'?'raciais':'origem');return}
   if(d.mp){S.f.mana=S.f.mana==d.mp?'':d.mp;save();rm()}
   if(d.d){const[k,n]=d.d.split(',');S.f[k]=String((+S.f[k]||0)+ +n);$('[data-f='+k+']').value=S.f[k];save();upd()}
   if(d.sm!=null){$$('[data-sm]').forEach(b=>b.classList.toggle('on',b==t));$$('.pn').forEach((p,i)=>p.hidden=i!=+d.sm)}
   if(d.tg!=null){tf.has(d.tg)?tf.delete(d.tg):tf.add(d.tg);t.classList.toggle('on');lt()}
-  if(d.ur){const i=d.ur.indexOf(','),k=d.ur.slice(0,i),v=d.ur.slice(i+1);S.f[k]=v;const el=$('[data-f='+k+']');if(el)el.value=v;save();tt((k=='raca'?'Raça':'Origem')+' de '+nomeDe(S)+': '+v)}
+  if(d.ur){const i=d.ur.indexOf(','),k=d.ur.slice(0,i),v=d.ur.slice(i+1);S.f[k]=v;const el=$('[data-f='+k+']');if(el)el.value=v;save();tt((k=='raca'?'Raça':'Origem')+' de '+nomeDe(S)+': '+v);autoTexto(k=='raca'?'raciais':'origem')}
   if(d.ca){S.cls.push({n:'',l:'1'});save();rc();upd()}
   if(d.cr!=null){const antes=S.cls[+d.cr].n;S.cls.splice(+d.cr,1);trocaClasse(antes);save();rc();upd()}
   if(d.ac!=null){S.cls.push({n:CLS[+d.ac].n,l:'1'});trocaClasse('');save();rc();upd();tt(CLS[+d.ac].n+' adicionado à ficha de '+nomeDe(S)+'.')}
   if(d.la){escolherItem(d.la);return}
+  if(d.tla){escolherTalento();return}
+  if(d.tkp!=null){adicionarTalento(d.tkp===''?null:d.tkp);fecharModal();return}
+  if(d.tlr!=null){S.l.tal.splice(+d.tlr,1);save();rtal();return}
+  if(d.tlf!=null){tlF=d.tlf;rtal();return}
+  if(d.aut){if(!AUTO[d.aut]()){tt('Escolha a '+AUTON[d.aut]+' primeiro.');return}autoTexto(d.aut,true);tt('Texto do livro colocado em '+({raciais:'Informações raciais',origem:'Origem',classeinfo:'Informações da classe'})[d.aut]+'.');return}
   if(d.lr){const[k,i]=d.lr.split(',');S.l[k].splice(+i,1);save();rl(k);rs()}
   if(d.ls!=null){const[k,i,c]=d.ls.split(',');const r=S.l[k][+i];if(r){r.s=c;save();t.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b==t));rs()}}
   if(d.pk!=null){const[k,g,j]=d.pk.split(',');adicionarItem(k,g==''?null:[+g,+j]);fecharModal();return}

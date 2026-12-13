@@ -8,7 +8,7 @@
   const SITE = 'https://almasimpurasofc.github.io/Almas-Impuras-APP/';
   const DOWNLOAD = 'https://github.com/almasimpurasofc/Almas-Impuras-APP/releases/latest';
   const MIN_MS = 1600, LIMITE_MS = 7000;
-  const cap = window.Capacitor, nativo = !!(cap && cap.isNativePlatform && cap.isNativePlatform());
+  const cap = window.Capacitor, pc = !!window.almasApp, nativo = !!(cap && cap.isNativePlatform && cap.isNativePlatform()) || pc; // pc: aplicativo de Windows (Electron)
   const tela = document.getElementById('abertura');
   if (!tela) return;
   const q = s => tela.querySelector(s);
@@ -50,7 +50,7 @@
       q('.ab-botoes').innerHTML = '<button type="button" class="btn main" data-abx="baixar">Baixar atualização</button><button type="button" class="btn o" data-abx="seguir">Continuar assim mesmo</button><small>Suas fichas continuam salvas: instale o novo por cima.</small>';
       q('.ab-botoes').onclick = ev => {
         const b = ev.target.closest('[data-abx]'); if (!b) return;
-        if (b.dataset.abx === 'baixar') location.href = v.apk || DOWNLOAD; // o Capacitor abre links externos no navegador
+        if (b.dataset.abx === 'baixar') { if (pc) window.almasApp.abrir(v.exe || DOWNLOAD); else location.href = v.apk || DOWNLOAD; } // o Capacitor abre links externos no navegador
         else ok();
       };
     }, Math.max(0, MIN_MS - (Date.now() - t0)))));

@@ -15,6 +15,18 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-13 · Claude (conta Pro) · direto no `main` · versão 0.2.5 revisão 1
+- `REVISAO` no `build.py`: o número publicado é `0.2.5.1` (versao.json, VERSAO.numero, cache do sw, tag da release `ficha-v0.2.5.1-alpha`);
+  o nome mostra "0.2.5 Alpha · revisão 1". As notas usam a chave `0.2.5.1`.
+- Ordem: Personagem, Vida, Atributos, Classes, Perícias, **BBA, Salvaguardas**, Armas, Armaduras, Equipamentos, Magias, depois o resto.
+- **Talentos** (`l.tal`): lista com abas por categoria, "+ Adicionar talento" abre o livro com abas Geral/Marcial/Conjuração/Classe e busca
+  (ou em branco); nome, categoria, pré-requisito e descrição editáveis. Aba Sistema › Talentos: botão "Adicionar à ficha atual".
+  O texto antigo de talentos ficou em "Anotações".
+- **Textos automáticos**: Informações raciais, Origem e Informações da classe se preenchem pelo livro ao escolher raça/origem/classes
+  (e ao mudar o nível da classe); não sobrescrevem texto editado; botão "Usar o texto do livro".
+- **Versão para Windows** (`app/windows`, Electron): instalador e portátil montados pelo job `windows` do `apk.yml`, publicados na mesma
+  release do .apk. A abertura no PC oferece baixar o .exe novo. Testado aqui com o Electron de Linux numa tela virtual (abre, carrega a ficha).
+
 ## 2026-12-13 · Claude (conta Pro) · direto no `main` · versão 0.2.5
 - **Armas e armaduras do livro** (`src/equip.js`, p. 45–48): "+ Adicionar arma/armadura" abre a lista (busca + "Em branco"); escolher
   preenche todos os campos, que continuam editáveis. Linhas com rótulos, custo, crítico (20, +dado do Brutal), alcance, Força mín., deslocamento.
