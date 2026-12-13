@@ -74,6 +74,12 @@
   const CL = Object.fromEntries(CLS.map(c => [c.n, c]));
   const textos = o => typeof o === 'string' ? o : Array.isArray(o) ? o.map(textos).join(' ') : o && typeof o === 'object' ? Object.values(o).map(textos).join(' ') : '';
   const dadoVida = n => { const c = CL[n]; if (!c) return ''; const m = textos(c.s).replace(/[\u0000-\u001f]/g, ' ').match(/Dado de Vida:\s*(\d+d\d+)/); return m ? m[1] : ''; };
+  /* "Pontos de Vida/Mana nos Níveis Superiores: 1d10 (ou 6) + mod..." -> dado, média do livro (arredondada para cima) e bônus fixo */
+  const superior = (n, q) => { const c = CL[n]; if (!c) return null; const t = textos(c.s).replace(/[\u0000-\u001f]/g, ' ');
+    const m = t.match(new RegExp('Pontos de ' + q + ' nos N[ií]veis Superiores:\\s*(\\d+)d(\\d+)(?:\\s*\\(ou\\s*(\\d+)\\))?\\s*(?:\\+\\s*(\\d+))?([^."]{0,40})', 'i'));
+    if (!m) return null; const x = +m[1], y = +m[2];
+    return { d: x + 'd' + y, x, y, media: m[3] ? +m[3] : x * Math.ceil((y + 1) / 2), fixo: +(m[4] || 0), con: /Constitui/i.test(m[5] || '') }; };
+  const modDe = a => Math.floor(((nu(S.f[a + '_t']) || nu(S.f[a]) || 10) - 10) / 2);
   const caracteristicas = (n, L) => { const c = CL[n]; const r = c && c.t && c.t.r && c.t.r[L - 1]; return r ? String(r[1] || '').trim() : ''; };
   const totalNivel = () => S.cls.reduce((a, c) => a + (Math.floor(nu(c.l)) || 0), 0);
   function simula(i, nova) {
@@ -97,15 +103,37 @@
       $('#nvres').innerHTML = lin('Nível total', totalNivel(), totalNivel() + 1) + lin('BBA', fm(antes[0]), fm(depois[0])) + lin('Fortitude', fm(antes[1]), fm(depois[1])) + lin('Reflexo', fm(antes[2]), fm(depois[2])) + lin('Vontade', fm(antes[3]), fm(depois[3]))
         + `<div class="nv-l"><span>Graduações de perícia</span><b class="muda">+${Math.max(0, gd)}</b></div>`
         + (car && car !== '–' ? `<p class="nv-car"><span>Novo no ${L}º nível de ${esc(n)}</span>${esc(car)}</p>` : '')
-        + (dv ? `<p class="nt">Pontos de vida: role ${dv} + mod. de Constituição (ou use a média) e some em PV máximos. <button class="btn o nv-pv" data-nvpv="${dv}">Rolar ${dv}</button></p>` : '');
+        + pvpm(n, dv);
+    };
+    /* PV e PM do nível: média do dado (arredondada para cima, como o livro) somada na ficha, ou rolar */
+    let ganho = null;
+    const pvpm = (n, dv) => {
+      const v = superior(n, 'Vida') || (dv ? (() => { const [x, y] = dv.split('d').map(Number); return { d: dv, x, y, media: x * Math.ceil((y + 1) / 2), fixo: 0, con: true }; })() : null), m = superior(n, 'Mana');
+      const pv = v ? Math.max(1, v.media + v.fixo + (v.con ? modDe('con') : 0)) : 0, pm = m ? Math.max(0, m.media + m.fixo + (m.con ? modDe('con') : 0)) : 0;
+      ganho = { pv, pm };
+      if (!v && !m) return '';
+      const usa = localStorage['ficha:nvmedia'] !== '0';
+      const fm2 = (o, k) => o ? `${o.d}${o.fixo ? ' + ' + o.fixo : ''}${o.con ? ' + mod. CON (' + fm(modDe('con')) + ')' : ''}` : '';
+      return `<div class="nv-pvpm"><label class="nv-media"><input type="checkbox" id="nvmedia" ${usa ? 'checked' : ''}> Usar a média dos dados (arredondada para cima) e somar na ficha</label>
+        ${v ? `<div class="nv-l"><span>PV máximos · ${fm2(v)}</span><b class="muda">+${pv}</b><button class="btn o nv-pv" data-nvpv="${v.d}" data-nvk="pv" data-nvf="${v.fixo}" data-nvc="${v.con ? 1 : 0}">Rolar</button></div>` : ''}
+        ${m ? `<div class="nv-l"><span>PM máximos · ${fm2(m)}</span><b class="muda">+${pm}</b><button class="btn o nv-pv" data-nvpv="${m.d}" data-nvk="pm" data-nvf="${m.fixo}" data-nvc="${m.con ? 1 : 0}">Rolar</button></div>` : ''}
+        <p class="nt">Média: ${v ? `d${v.y} = ${Math.ceil((v.y + 1) / 2)}` : ''}${v && m ? ' · ' : ''}${m ? `d${m.y} = ${Math.ceil((m.y + 1) / 2)}` : ''}. Desmarque para rolar e anotar você mesmo.</p></div>`;
     };
     $('#nvcl').onchange = mostra; mostra();
-    $('#nvres').onclick = e => { const b = e.target.closest('[data-nvpv]'); if (!b) return; const m = b.dataset.nvpv.match(/(\d+)d(\d+)/); fecharModal(); Dados3D.rolarCom({ pool: { ['d' + m[2]]: +m[1] }, mod: Math.floor(((nu(S.f.con_t) || nu(S.f.con) || 10) - 10) / 2), rotulo: 'Pontos de vida do nível' }); };
+    $('#nvres').onclick = e => { const b = e.target.closest('[data-nvpv]'); if (!b) return; const m = b.dataset.nvpv.match(/(\d+)d(\d+)/), d = b.dataset;
+      Dados3D.rolarCom({ pool: { ['d' + m[2]]: +m[1] }, mod: (+d.nvf || 0) + (d.nvc === '1' ? modDe('con') : 0), rotulo: d.nvk === 'pm' ? 'Pontos de mana do nível' : 'Pontos de vida do nível' }); };
+    $('#nvres').onchange = e => { if (e.target.id === 'nvmedia') localStorage['ficha:nvmedia'] = e.target.checked ? '1' : '0'; };
     $('#nvok').onclick = () => {
       const v = $('#nvcl').value;
       if (v.startsWith('+')) { S.cls = S.cls.filter(c => c.n); S.cls.push({ n: v.slice(1), l: '1' }); trocaClasse(''); }
       else S.cls[+v].l = String((Math.floor(nu(S.cls[+v].l)) || 0) + 1);
-      save(); rc(); upd(); fecharModal(); tt('Subiu de nível! Confira os PV e as graduações novas.');
+      let extra = '';
+      if (ganho && $('#nvmedia') && $('#nvmedia').checked) {
+        const soma = (k, q) => { if (!q) return; for (const c of [k + 'm', k]) { const atual = nu(S.f[c]); S.f[c] = String((atual || 0) + q); const el = document.querySelector(`[data-f="${c}"]`); if (el) el.value = S.f[c]; } };
+        soma('pv', ganho.pv); soma('pm', ganho.pm);
+        extra = ` +${ganho.pv} PV${ganho.pm ? ` e +${ganho.pm} PM` : ''} (média).`;
+      }
+      save(); rc(); upd(); fecharModal(); tt('Subiu de nível!' + (extra || ' Confira os PV e as graduações novas.'));
     };
   }
   function botaoNivel() {

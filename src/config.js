@@ -9,7 +9,14 @@
   const COR_BARRA = { Padrão: '#2a0810', Fogo: '#331006', Água: '#072433', Terra: '#2a1f0e', Ar: '#16292c', Eletricidade: '#18163e', Luz: '#352a12', Trevas: '#1a0e2a', Criação: '#241d32' };
   let cfg = { tema: 'Padrão', escurece: 0.55, desempenho: 'auto', wx: 50, wy: 50, wz: 1 };
   try { Object.assign(cfg, JSON.parse(localStorage.getItem('ficha:cfg') || '{}')); } catch (e) { /* padrão */ }
-  const guarda = () => { try { localStorage.setItem('ficha:cfg', JSON.stringify(cfg)); } catch (e) { /* sem espaço */ } };
+  const guarda = () => { try { localStorage.setItem('ficha:cfg', JSON.stringify(cfg)); } catch (e) { /* sem espaço */ } sobe(); };
+  /* preferências na conta: vão dentro do banco das fichas (B.prefs, o mais novo vence); a imagem do papel de parede vai à parte */
+  function sobe() {
+    if (typeof B === 'undefined' || !B || sobe.aplicando) return;
+    B.prefs = { cfg: Object.assign({}, cfg), dado: localStorage.getItem('ficha:dado') || 'auto' }; B.prefsAt = Date.now();
+    try { gravar(); } catch (e) { /* ainda carregando */ }
+    if (window.Conta) Conta.touch();
+  }
   const fraco = () => (navigator.deviceMemory || 8) <= 3 || (navigator.hardwareConcurrency || 8) <= 4;
   const leve = () => cfg.desempenho === 'on' || (cfg.desempenho === 'auto' && fraco());
   const calmo = () => leve() || matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -169,7 +176,7 @@
     if (t.dataset.tema) { cfg.tema = t.dataset.tema; guarda(); aplicar(); render(); tt('Tema: ' + cfg.tema + '.'); }
     if (t.dataset.desemp) { cfg.desempenho = t.dataset.desemp; guarda(); aplicar(); render(); }
     if (t.id === 'cfgcentro') { cfg.wx = 50; cfg.wy = 50; cfg.wz = 1; posWall(); guarda(); }
-    if (t.id === 'cfgsem') { gravaImg(null).catch(() => {}); mostraWall(null); render(); tt('Papel de parede removido.'); }
+    if (t.id === 'cfgsem') { gravaImg(null).catch(() => {}); mostraWall(null); cfg.temWall = false; cfg.wallAt = Date.now(); guarda(); if (window.Conta && Conta.wall) Conta.wall.salvar('').catch(() => {}); render(); tt('Papel de parede removido.'); }
   });
   document.addEventListener('input', e => {
     if (e.target.id === 'cfgzoom') { cfg.wz = +e.target.value / 100; posWall(); guardaDepois(); }
@@ -177,10 +184,25 @@
   });
   document.addEventListener('change', async e => {
     if (e.target.id !== 'cfgimg' || !e.target.files[0]) return;
-    try { const b = await reduz(e.target.files[0], 1600); await gravaImg(b); cfg.wx = 50; cfg.wy = 50; cfg.wz = 1; guarda(); mostraWall(b); render(); tt('Papel de parede aplicado. Arraste a prévia para ajustar.'); }
+    try { const b = await reduz(e.target.files[0], 1600); await gravaImg(b); cfg.wx = 50; cfg.wy = 50; cfg.wz = 1; cfg.temWall = true; cfg.wallAt = Date.now(); guarda(); mostraWall(b); render(); tt('Papel de parede aplicado. Arraste a prévia para ajustar.');
+      if (window.Conta && Conta.wall) { try { const leve2 = await reduz(e.target.files[0], 1280, 'image/jpeg', 0.78); Conta.wall.salvar(await blobUrl(leve2)).catch(() => {}); } catch (er) { /* só neste aparelho */ } } }
     catch (x) { tt('Não consegui usar essa imagem.'); }
   });
 
   aplicar();
+  /* preferências que vieram da conta (outro aparelho mexeu depois) */
+  async function aplicaPrefs(p) {
+    if (!p) return;
+    sobe.aplicando = true;
+    const wallAntes = cfg.wallAt || 0;
+    Object.assign(cfg, p.cfg || {}); try { localStorage.setItem('ficha:cfg', JSON.stringify(cfg)); if (p.dado) localStorage.setItem('ficha:dado', p.dado); } catch (e) { /* sem espaço */ }
+    aplicar(); render();
+    sobe.aplicando = false;
+    if ((cfg.wallAt || 0) > wallAntes && window.Conta && Conta.wall) {
+      try { const d = cfg.temWall ? await Conta.wall.ler() : null; if (d) { const b = await (await fetch(d)).blob(); await gravaImg(b); mostraWall(b); } else if (!cfg.temWall) { await gravaImg(null); mostraWall(null); } render(); } catch (e) { /* fica a imagem deste aparelho */ }
+    }
+  }
+  const blobUrl = b => new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(b); });
+  window.Prefs = { aplica: aplicaPrefs, sobe };
   window.Config = { render, reduz, leve, calmo };
 })();

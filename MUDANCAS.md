@@ -15,6 +15,14 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-13 · Claude (conta Pro) · direto no `main` · 0.2.16
+- **Média no subir de nível** (pedido do dono): `superior(n,'Vida'|'Mana')` em `rolagens.js` lê "Pontos de Vida/Mana nos Níveis Superiores:
+  1d10 (ou 6) + ..." da classe (média do livro = arredondada para cima, bônus fixo como o +3 do Elementar, CON quando o texto cita).
+  Caixa "Usar a média" (`localStorage['ficha:nvmedia']`, padrão ligado) soma em `pvm`/`pv` e `pmm`/`pm` ao confirmar; botões Rolar para PV e PM.
+- **Conta salva mais**: `B.prefs = {cfg, dado}` + `B.prefsAt` (`config.js` `Prefs.sobe/aplica`; em `mesclar` vence o mais novo). Papel de parede
+  na nuvem em `users/{uid}/fichaWall/img` (`Conta.wall`, JPEG 1280 px), com `cfg.temWall`/`wallAt`.
+- Arquivos: `src/rolagens.js`, `src/config.js`, `src/conta.js`, `src/app.js`, `src/dados3d.js`, `src/style.css`, `src/compartilhar.js`, `build.py`.
+
 ## 2026-12-13 · Claude (conta Pro) · direto no `main` · versão 0.2.15
 - **Criador de token** (`src/token.js`, `Token.abrir()`, botões `#tkbtn` na foto e no modo sessão): canvas desenha retrato recortado + aro +
   enfeites por código (`EL` por mana, `RACA` para as 9 raças de `SGL.r`, `CLASSICA`), selo de classe (`ICONE`, caminhos SVG) e faixa

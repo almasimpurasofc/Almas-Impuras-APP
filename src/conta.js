@@ -75,7 +75,13 @@
     parar() { if (caixaOff) { caixaOff(); caixaOff = null; } }
   };
 
+  /* papel de parede: num documento à parte (users/{uid}/fichaWall/img), para não pesar o documento principal */
+  const wall = {
+    async salvar(dataUrl) { if (!user || !db) return; await db.collection('users').doc(user.uid).collection('fichaWall').doc('img').set({ d: dataUrl || '', at: Date.now() }); },
+    async ler() { if (!user || !db) return null; const s = await db.collection('users').doc(user.uid).collection('fichaWall').doc('img').get(); return s.exists ? s.data().d || null : null; }
+  };
   window.Conta = {
+    wall,
     social,
     configured: () => !!FIREBASE,
     user: () => user, error: () => error, working: () => working, synced: () => synced,

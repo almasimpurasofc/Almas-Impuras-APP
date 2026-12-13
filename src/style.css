@@ -624,3 +624,5 @@ html.em-sessao,html.em-sessao body{overflow:hidden}
 .tk-tg{display:flex!important;align-items:center;gap:8px;margin:0!important;font:600 13px var(--body)!important;text-transform:none!important;letter-spacing:0!important;color:var(--ink)!important}
 .tk-tg input[type=color]{width:44px;height:30px;padding:0;border:1px solid var(--tBorda);background:none}
 .ss-tk{margin:6px 0 0!important}
+.nv-pvpm{margin-top:8px;display:grid;gap:6px}.nv-pvpm .nv-l{grid-template-columns:1fr auto auto}
+.nv-media{text-transform:none;letter-spacing:normal;font-family:inherit;font-weight:400;margin:4px 0 2px;display:flex;gap:8px;align-items:center;font-size:13px;color:var(--ink);cursor:pointer}.nv-media input{width:18px;height:18px;accent-color:var(--tA,var(--ouro2))}

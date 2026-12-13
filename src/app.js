@@ -44,16 +44,17 @@ const classesDe=x=>x.cls.filter(c=>c.n).map(c=>(c.n=='Outra'?(c.o||'Outra'):c.n)
 /* mescla os dados da nuvem com os do aparelho: em cada personagem vale a versão mais nova; exclusões também viajam */
 function mesclar(R){
   if(!R||!R.fichas)return false;
-  const antes=JSON.stringify([B.fichas,B.apagadas,B.custom,B.social]);
+  const antes=JSON.stringify([B.fichas,B.apagadas,B.custom,B.social,B.prefsAt]);
   if(R.social)B.social=mesclarSocial(B.social||{},R.social);
   const ap={...B.apagadas};Object.entries(R.apagadas||{}).forEach(([k,v])=>{ap[k]=Math.max(ap[k]||0,v)});
   const ids=new Set([...Object.keys(B.fichas),...Object.keys(R.fichas)]),F={};
   ids.forEach(id=>{const a=B.fichas[id],b=R.fichas[id],x=!a?b:!b?a:((b.atualizado||0)>(a.atualizado||0)?b:a);if(x&&!(ap[id]>=(x.atualizado||0)))F[id]=arruma(x)});
   B.fichas=F;B.apagadas=ap;
   if((R.customAt||0)>(B.customAt||0)){B.custom=R.custom||[];B.customAt=R.customAt}
+  if(R.prefs&&(R.prefsAt||0)>(B.prefsAt||0)){B.prefs=R.prefs;B.prefsAt=R.prefsAt;setTimeout(()=>window.Prefs&&Prefs.aplica(B.prefs),0)}
   if(!Object.keys(B.fichas).length){const x=novaFicha();B.fichas[x.id]=x}
   if(!B.fichas[B.atual])B.atual=lista()[0].id;
-  S=B.fichas[B.atual];if(JSON.stringify([B.fichas,B.apagadas,B.custom,B.social])==antes)return false;gravar();return true;
+  S=B.fichas[B.atual];if(JSON.stringify([B.fichas,B.apagadas,B.custom,B.social,B.prefsAt])==antes)return false;gravar();return true;
 }
 
 /* ---------- montagem da ficha ---------- */

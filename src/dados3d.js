@@ -70,7 +70,7 @@
     if (a === 'limpar' && !rolando) { pool = {}; mod = 0; $d('#ddMod').value = 0; desenhaPool(); }
     if (a === 'mod') { mod += +b.dataset.v; $d('#ddMod').value = mod; desenhaPool(); }
     if (a === 'rolar') rolar();
-    if (a === 'estilo') { try { localStorage.setItem('ficha:dado', b.dataset.e); } catch (er) { /* sem espaço */ } desenhaEstilos(); if (R && !rolando) reestiliza(); }
+    if (a === 'estilo') { try { localStorage.setItem('ficha:dado', b.dataset.e); } catch (er) { /* sem espaço */ } if (window.Prefs) Prefs.sobe(); desenhaEstilos(); if (R && !rolando) reestiliza(); }
   });
   // segurar um tipo de dado tira um (no celular não há clique direito)
   let segura = null;
