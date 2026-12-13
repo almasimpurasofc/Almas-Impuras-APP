@@ -52,6 +52,40 @@
     </article>`;
   }
   let confirmaApaga = '';
+  /* ---------- diário da campanha: uma entrada por sessão (data, título, texto); vai para a nuvem e pode ser enviado aos amigos ---------- */
+  let diarioAberto = false, confirmaDia = '';
+  const DI = () => { const d = B.diario || (B.diario = { e: {}, x: {} }); d.e = d.e || {}; d.x = d.x || {}; return d; };
+  const entradas = () => Object.values(DI().e).sort((a, b) => (b.data || '').localeCompare(a.data || '') || b.t - a.t);
+  const hoje = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const dataBR = s => s ? s.split('-').reverse().join('/') : '';
+  function diario() {
+    const L = entradas();
+    return `<p class="nt">Anote o que aconteceu em cada sessão. Fica na sua conta; "Enviar" manda a entrada para os amigos escolhidos (pelas mensagens).</p>
+      <button class="btn main" data-di="nova" style="width:100%;margin-bottom:8px">＋ Nova sessão</button>
+      <div class="di-lista">${L.map(e => `<article class="di" data-did="${e.id}"><div class="di-cab"><input type="date" data-dic="data" value="${esc(e.data || '')}" aria-label="Data"><input data-dic="titulo" value="${esc(e.titulo || '')}" placeholder="Título (ex.: Sessão 3 — A cripta)"></div>
+        <textarea data-dic="txt" rows="5" placeholder="O que aconteceu, quem apareceu, tesouros, pistas, ganchos para a próxima…">${esc(e.txt || '')}</textarea>
+        <div class="di-acoes"><button class="btn o" data-di="env">Enviar aos amigos</button><button class="btn o me-x" data-di="apaga">${confirmaDia === e.id ? 'Toque de novo' : 'Excluir'}</button></div></article>`).join('') || '<p class="nt">Nenhuma sessão anotada ainda.</p>'}</div>`;
+  }
+  const gravaDia = () => { gravar(); if (window.Conta) Conta.touch(); };
+  function enviaDia(e) {
+    const am = window.Amigos && Amigos.lista ? Amigos.lista() : [];
+    if (!am.length) { tt('Adicione amigos na aba Amigos (com conta) para enviar o diário.'); return; }
+    modal(`<h2 class="titulo">Enviar ao grupo</h2><p class="nt">${esc(e.titulo || 'Sessão')} · ${esc(dataBR(e.data))}</p>
+      <div class="di-amigos">${am.map(a => `<label><input type="checkbox" value="${esc(a.cod)}" checked> ${esc(a.nome)}</label>`).join('')}</div>
+      <div class="g g2" style="margin-top:10px"><button class="btn o" data-fecha>Cancelar</button><button class="btn main" id="diOk">Enviar</button></div>`);
+    document.getElementById('diOk').onclick = async () => {
+      const cods = [...document.querySelectorAll('.di-amigos input:checked')].map(i => i.value); if (!cods.length) { tt('Escolha alguém.'); return; }
+      const txt = `📜 Diário da campanha — ${e.titulo || 'Sessão'} (${dataBR(e.data)})\n\n${e.txt || ''}`;
+      fecharModal(); tt('Enviando…'); let ok = 0; for (const c of cods) if (await Amigos.mandaMsg(c, txt)) ok++;
+      tt(ok === cods.length ? 'Diário enviado.' : 'Enviado para ' + ok + ' de ' + cods.length + ' (os outros ficam para reenviar na conversa).');
+    };
+  }
+  document.addEventListener('input', e => {
+    const el = e.target.closest('#meDia [data-dic]'); if (!el) return;
+    const art = el.closest('[data-did]'), en = DI().e[art.dataset.did]; if (!en) return;
+    en[el.dataset.dic] = el.value; en.at = Date.now(); clearTimeout(enviaDia.t); enviaDia.t = setTimeout(gravaDia, 600);
+  });
+  document.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('me-dia')) diarioAberto = e.target.open; }, true);
   function render() {
     const box = document.getElementById('me'); if (!box) return;
     const q = semAc(busca.trim()), passa = x => !q || semAc(nomeDe(x) + ' ' + (x.f.raca || '') + ' ' + classesDe(x)).includes(q);
@@ -59,6 +93,7 @@
     box.innerHTML = `<div class="me-topo"><button class="btn main" id="meNovo">＋ Novo NPC</button><button class="btn o" id="meCopia">Copiar um personagem</button></div>
       <div class="me-filtro"><input type="search" id="meq" placeholder="Buscar NPC ou jogador…" value="${esc(busca)}"><div class="ch">${[['', 'Todos'], ['n', 'NPCs'], ['j', 'Jogadores']].map(([k, n]) => `<button data-mf="${k}" class="${filtro === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>
       <details class="card me-comb" ${M().ini.lista.length ? 'open' : ''}><summary><h2>Combate</h2></summary><div id="meIni"></div></details>
+      <details class="card me-dia" ${diarioAberto ? 'open' : ''}><summary><h2>Diário da campanha</h2></summary><div id="meDia">${diario()}</div></details>
       ${filtro !== 'j' ? `<h3 class="me-h">NPCs <small>${N.length}</small></h3><div class="me-grade">${N.map(x => cartao(x)).join('') || '<p class="nt">Nenhum NPC ainda. Crie um com "＋ Novo NPC": só o essencial (PV, PM, CA, atributos), e abra a ficha completa quando precisar.</p>'}</div>` : ''}
       ${filtro !== 'n' ? `<h3 class="me-h">Jogadores <small>${J.length}</small></h3><div class="me-grade">${J.map(o => cartao(o.f, o.de)).join('') || '<p class="nt">As fichas que seus amigos marcarem como visíveis aparecem aqui, atualizadas enquanto eles jogam.</p>'}</div>` : ''}`;
     Iniciativa.render(document.getElementById('meIni'), M().ini, { grava: () => gravar(), mestre: true });
@@ -105,6 +140,13 @@
     const f = e.target.closest('[data-mf]'); if (f) { filtro = f.dataset.mf; render(); return; }
     if (e.target.closest('#meNovo')) return novoNpc();
     if (e.target.closest('#meCopia')) return copiaPersonagem();
+    const di = e.target.closest('[data-di]');
+    if (di) {
+      const a = di.dataset.di, art = di.closest('[data-did]'), id = art && art.dataset.did;
+      if (a === 'nova') { const n = entradas().length + 1, x = { id: uid(), t: Date.now(), at: Date.now(), data: hoje(), titulo: 'Sessão ' + n, txt: '' }; DI().e[x.id] = x; gravaDia(); diarioAberto = true; render(); const t = document.querySelector(`[data-did="${x.id}"] textarea`); if (t) t.focus(); return; }
+      if (a === 'env' && DI().e[id]) return enviaDia(DI().e[id]);
+      if (a === 'apaga' && DI().e[id]) { if (confirmaDia !== id) { confirmaDia = id; di.textContent = 'Toque de novo'; setTimeout(() => { confirmaDia = ''; }, 3000); return; } delete DI().e[id]; DI().x[id] = Date.now(); confirmaDia = ''; gravaDia(); render(); return; }
+    }
     const b = e.target.closest('[data-me]'); if (!b) return;
     const card = b.closest('.me-card'), id = card && card.dataset.id, a = b.dataset.me, x = B.fichas[id], jog = !x && jogadores().find(o => o.f.id === id);
     if (/^(pv|pm)[+-]$/.test(a) && x) { muda(x, a.slice(0, 2), a[2] === '+' ? 1 : -1); render(); return; }
@@ -118,8 +160,8 @@
   });
   /* atualiza sozinho quando chegam fichas novas dos jogadores (e quando a nuvem traz NPCs de outro aparelho) */
   let assinatura = '';
-  const assina = () => JSON.stringify([Object.keys(B.fichas).length, npcs().map(x => x.atualizado), jogadores().map(o => o.at)]);
-  setInterval(() => { if (aba.n === 7 && !document.getElementById('modal') && document.activeElement?.id !== 'meq' && assina() !== assinatura) render(); }, 3000);
+  const assina = () => JSON.stringify([Object.keys(B.fichas).length, npcs().map(x => x.atualizado), jogadores().map(o => o.at), Object.values((B.diario || {}).e || {}).map(e => e.at)]);
+  setInterval(() => { if (aba.n === 7 && !document.getElementById('modal') && document.activeElement?.id !== 'meq' && !document.activeElement?.closest?.('#meDia') && assina() !== assinatura) render(); }, 3000);
   /* faixa na ficha quando a aberta é um NPC */
   function faixaNpc() {
     let fx = document.getElementById('npcb'); const t0 = document.getElementById('t0'); if (!t0) return;

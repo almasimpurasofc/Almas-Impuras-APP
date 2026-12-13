@@ -145,6 +145,11 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,.ba
     guarda();render()}
 });
 
-window.Amigos={render,mudou,visMudou,abrir:abrirAmigo};
+/* mensagem vinda de outra parte do app (ex.: diário da campanha): entra na conversa e vai para a caixa do amigo; textos longos em partes */
+async function mandaMsg(cod,txt){const s=So();if(!s.amigos||!s.amigos[cod])return false;let ok=true;
+  for(let i=0;i<txt.length;i+=780){const m={id:novoId(),de:1,txt:txt.slice(i,i+780),t:Date.now()};(s.conv[cod]=s.conv[cod]||[]).push(m);guarda();try{await envia(cod,{t:'msg',id:m.id,txt:m.txt});m.ok=1}catch(x){m.err=1;ok=false}}
+  guarda();return ok}
+const listaAmigos=()=>Object.entries((So().amigos)||{}).filter(([,a])=>a.estado=='amigo').map(([cod,a])=>({cod,nome:a.nome||cod}));
+window.Amigos={render,mudou,visMudou,abrir:abrirAmigo,mandaMsg,lista:listaAmigos};
 badge();
 })();

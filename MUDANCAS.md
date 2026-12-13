@@ -15,6 +15,13 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-13 · Claude (conta Pro) · direto no `main` · 0.5.0 (número pedido pelo dono)
+- **Diário da campanha** (pedido do dono: numa aba já existente, sem botão novo na barra): seção em Mestre (`mestre.js`, `#meDia`).
+  `B.diario = {e:{id:{id,t,at,data,titulo,txt}}, x:{id:ts}}`, mesclado na nuvem por `mesclarDiario` (`app.js`, vence o `at` mais novo).
+  "Enviar aos amigos" usa `Amigos.mandaMsg(cod, txt)` (novo em `amigos.js`; textos longos em partes de 780) e `Amigos.lista()`.
+- **Owlbear**: o dono disse que o token não entrava em 1 quadrado. `pHYs` agora = largura da imagem ÷ quadrados (imagem inteira 1×1). Se o
+  Owlbear ainda não respeitar, ele não lê o DPI do PNG: perguntar o tamanho que aparece na importação.
+
 ## 2026-12-13 · Claude (conta Pro) · direto no `main` · 0.2.19
 - **Aba Mestre** (pedido do dono; `src/mestre.js`, nav `data-t=7`, seção `#tme`): NPCs = fichas com `npc:true` em `B.fichas` (nuvem igual,
   fora da lista de Personagens: `rp` filtra). Cartões (`cartao`) calculam mods/salvaguardas/ataques trocando `S` por um instante (`calc`).

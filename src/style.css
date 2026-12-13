@@ -707,3 +707,10 @@ html.em-sessao,html.em-sessao body{overflow:hidden}
 /* versões da ficha */
 .hv-lista{display:grid;gap:6px;max-height:55vh;overflow:auto}.hv{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:8px 10px;border-radius:8px;border:1px solid var(--tBtnBorda);background:#0004}
 .hv b{font:400 14px var(--display);color:var(--ouro2)}.hv small{display:block;font-size:11.5px;color:var(--mut)}.hv .btn{padding:6px 10px;font-size:12px}
+/* diário da campanha (0.5) */
+.di-lista{display:grid;gap:10px}
+.di{display:grid;gap:6px;padding:10px;border-radius:10px;border:1px solid var(--tBorda);background:#0003}
+.di-cab{display:grid;grid-template-columns:150px 1fr;gap:6px}.di-cab input[type=date]{color-scheme:dark}
+.di textarea{min-height:110px}
+.di-acoes{display:grid;grid-template-columns:1fr 1fr;gap:6px}.di-acoes .btn{padding:7px;font-size:12px}
+.di-amigos{display:grid;gap:6px;max-height:40vh;overflow:auto}.di-amigos label{display:flex!important;gap:8px;align-items:center;text-transform:none!important;letter-spacing:0!important;font:500 14px var(--body)!important;color:var(--ink)!important}

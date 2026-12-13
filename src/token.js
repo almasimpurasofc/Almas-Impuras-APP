@@ -607,9 +607,8 @@
   }
 
   /* ---------- PNG com DPI (Owlbear: o tamanho do token vem do DPI da imagem) ----------
-     DPI = tamanho do aro em px: o aro ocupa 1 quadrado da grade e os ornamentos passam um pouco para fora, como nos tokens prontos. */
+     0.5: DPI = largura da imagem ÷ quadrados (a imagem inteira ocupa 1×1, 2×2 ou 3×3). Antes era o aro = 1 quadrado (ficava 1,26×1,26). */
   const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let j = 0; j < 8; j++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = t[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }; })();
-  const dpiDo = N => Math.round(N * (2 * (R2 + 5)) / 512);
   async function pngComDpi(blob, dpi) {
     const b = new Uint8Array(await blob.arrayBuffer()), ppm = Math.round(dpi / 0.0254);
     const dados = new Uint8Array(13); const dv = new DataView(dados.buffer); dados.set([0x70, 0x48, 0x59, 0x73]); dv.setUint32(4, ppm); dv.setUint32(8, ppm); dados[12] = 1;
@@ -700,7 +699,7 @@
   async function abrir() {
     const mana = S.f.mana && EL[S.f.mana] ? S.f.mana : 'Sem Mana';
     st = { fam: 'el', est: mana, selo: true, classe: temClasse(), faixa: '', faixaTipo: 'nada', brilho: true, fundo: '#1a0a0e', x: 0, y: 0, z: 1, img: await carregaImg(S.foto), N: 1024, anim: false, fmt: 'webm', cel: 1, vida: null };
-    modal(`<h2 class="titulo">Token do personagem</h2><p class="nt">Para o Owlbear Rodeo: baixe e arraste para a cena (o aro ocupa 1 quadrado). Arraste o retrato para mover; pinça ou roda para o zoom.</p>
+    modal(`<h2 class="titulo">Token do personagem</h2><p class="nt">Para o Owlbear Rodeo: baixe e arraste para a cena (o token inteiro ocupa 1 quadrado). Arraste o retrato para mover; pinça ou roda para o zoom.</p>
       <div class="ch tk-tipo">${[['n', 'Normal'], ['a', 'Animado']].map(([k, n]) => `<button data-tkt="${k}" class="${k === 'n' ? 'on' : ''}">${n}</button>`).join('')}</div>
       <div class="tk-prev"><canvas id="tkcv" width="512" height="512" aria-label="Prévia do token"></canvas></div>
       <div class="g g2"><label class="btn arq">Outra imagem<input type="file" id="tkimg" accept="image/*" hidden></label><button class="btn o" id="tkfoto"${S.foto ? '' : ' disabled'}>Foto da ficha</button></div>
@@ -765,7 +764,7 @@
       gerando = true; bt.disabled = true;
       if (!st.anim) {
         const cv = document.createElement('canvas'); desenha(cv, st.N, st);
-        const blob = await pngComDpi(await new Promise(ok => cv.toBlob(ok, 'image/png')), dpiDo(st.N) / (st.cel || 1));
+        const blob = await pngComDpi(await new Promise(ok => cv.toBlob(ok, 'image/png')), st.N / (st.cel || 1));
         await salvarArquivo(blob, base + '.png');
       } else {
         const N = st.N, q = preparaAnim(N, st), n = CICLO * QPS, prog = p => { bt.textContent = 'Gerando… ' + Math.round(p * 100) + '%'; };

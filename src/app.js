@@ -42,9 +42,12 @@ const nivelDe=x=>x.cls.reduce((s,c)=>s+Math.floor(nu(c.l)),0);
 const classesDe=x=>x.cls.filter(c=>c.n).map(c=>(c.n=='Outra'?(c.o||'Outra'):c.n)+' '+(Math.floor(nu(c.l))||'')).join(' / ');
 
 /* mescla os dados da nuvem com os do aparelho: em cada personagem vale a versão mais nova; exclusões também viajam */
+/* diário da campanha (aba Mestre): por entrada vale a edição mais nova; exclusões viajam */
+function mesclarDiario(a,b){a=a||{e:{},x:{}};b=b||{e:{},x:{}};const x={...(a.x||{})};Object.entries(b.x||{}).forEach(([k,v])=>{x[k]=Math.max(x[k]||0,v)});const e={};new Set([...Object.keys(a.e||{}),...Object.keys(b.e||{})]).forEach(id=>{const p=(a.e||{})[id],q=(b.e||{})[id],m=!p?q:!q?p:((q.at||0)>(p.at||0)?q:p);if(m&&!(x[id]>=(m.at||0)))e[id]=m});return{e,x}}
 function mesclar(R){
   if(!R||!R.fichas)return false;
-  const antes=JSON.stringify([B.fichas,B.apagadas,B.custom,B.social,B.prefsAt]);
+  const antes=JSON.stringify([B.fichas,B.apagadas,B.custom,B.social,B.prefsAt,B.diario]);
+  if(R.diario)B.diario=mesclarDiario(B.diario,R.diario);
   if(R.social)B.social=mesclarSocial(B.social||{},R.social);
   const ap={...B.apagadas};Object.entries(R.apagadas||{}).forEach(([k,v])=>{ap[k]=Math.max(ap[k]||0,v)});
   const ids=new Set([...Object.keys(B.fichas),...Object.keys(R.fichas)]),F={};
@@ -54,7 +57,7 @@ function mesclar(R){
   if(R.prefs&&(R.prefsAt||0)>(B.prefsAt||0)){B.prefs=R.prefs;B.prefsAt=R.prefsAt;setTimeout(()=>window.Prefs&&Prefs.aplica(B.prefs),0)}
   if(!Object.keys(B.fichas).length){const x=novaFicha();B.fichas[x.id]=x}
   if(!B.fichas[B.atual])B.atual=lista()[0].id;
-  S=B.fichas[B.atual];if(JSON.stringify([B.fichas,B.apagadas,B.custom,B.social,B.prefsAt])==antes)return false;gravar();return true;
+  S=B.fichas[B.atual];if(JSON.stringify([B.fichas,B.apagadas,B.custom,B.social,B.prefsAt,B.diario])==antes)return false;gravar();return true;
 }
 
 /* ---------- montagem da ficha ---------- */
