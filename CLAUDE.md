@@ -47,6 +47,10 @@ Estilos de resina (0.2.8): `ESTILOS` por tema (casca translúcida + núcleo com 
 `src/pdf.js`: `FichaPDF.exportar(id)` (botões `[data-pdf]`). jsPDF (`jspdf.umd.min.js` na raiz, no `WEB` e no `sw.js`) + fontes TTF em `fontes/pdf/`. Lê `S` e os totais da tela. Android salva com `@capacitor/filesystem` e compartilha.
 Atenção: o clique global de `app.js` troca de aba em qualquer botão com `data-t`; não use esse atributo para outra coisa.
 
+## Rolagens, sessão (0.2.13–0.2.14)
+`src/rolagens.js`: totais tocáveis (`.rolavel`), `Dados3D.rolarCom({pool,mod,rotulo,depois})`, arma `[data-ra]`, desfazer (`save()` → `Desfazer.marca()`), assistente de nível (opcional, `#nvbtn`).
+`src/sessao.js`: modo sessão (`#sessao`, dados em `S.ss`), condições do livro p. 71–72.
+
 ## Windows
 `app/windows` (Electron 45, `com.almasimpuras.ficha`): serve `app/android/www` por `app://ficha/`; `window.almasApp` (preload) faz a abertura oferecer o .exe novo (`versao.json` campo `exe`). O job `windows` de `.github/workflows/apk.yml` gera `Almas-Impuras-Ficha-Setup.exe` e `-Portatil.exe` e publica junto do .apk.
 

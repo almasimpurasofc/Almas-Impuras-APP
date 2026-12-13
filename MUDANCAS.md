@@ -15,6 +15,14 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-13 · Claude (conta Pro) · direto no `main` · versão 0.2.14
+- **Modo sessão** (`src/sessao.js`, CSS "MODO SESSÃO" no fim do `style.css`): botão `#ssbtn` no topo da ficha abre `#sessao` (tela cheia, z 12,
+  abaixo dos dados e das janelas). Dados em `S.ss = {cond:[{n,d,r}], cont:[{n,v,max}], mag:[{n,r}], log:[...]}` (vai com a ficha/nuvem).
+  PV/PM mexem em `S.f.pv/pm/pvt/pmt` (dano consome temporários primeiro; PV 0 aplica Morrendo; cura tira). Condições do livro p. 71–72
+  (Agarrado, Caído, Cego, Contido, com texto) + citadas (Amedrontado, Envenenado, Exaustão, Incapacitado, Inconsciente, Morrendo, Surdo)
+  + próprias. Rolagens: `Dados3D.rolarCom`; o evento `ficha:rolagem` grava no `S.ss.log` (60). Voltar do Android fecha o modo sessão.
+- Moldura: borda dupla de ouro + `--o-tl` nos cantos, divisores SVG, tudo com as variáveis do tema.
+
 ## 2026-12-13 · Claude (conta Pro) · direto no `main` · versão 0.2.13
 - **`src/rolagens.js`** (novo, no build depois de `dados3d.js`): totais tocáveis (`.rolavel`: `#s_i`, `#bc_t/#bd_t/#bg_t`, `#fo_t/#re_t/#vo_t`,
   `#m_<atr>`) e botão `#rolaIni` rolam 1d20 + total via `Dados3D.rolarCom({pool,mod,rotulo,depois})`. Armas: botão `[data-ra]` em `rl('arm')`

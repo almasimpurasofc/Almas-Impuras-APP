@@ -419,5 +419,5 @@ document.addEventListener('change',async e=>{if(e.target.id!='fotof'||!e.target.
 
 /* botão voltar do Android: volta para a ficha antes de fechar o aplicativo */
 const CAP=window.Capacitor;
-if(CAP&&CAP.Plugins&&CAP.Plugins.App){CAP.Plugins.App.addListener('backButton',()=>{if(fecharModal())return;if(aba.n!=0)aba(0);else CAP.Plugins.App.exitApp()})}
+if(CAP&&CAP.Plugins&&CAP.Plugins.App){CAP.Plugins.App.addListener('backButton',()=>{if(fecharModal())return;{const dd=document.getElementById('dados');if(dd&&!dd.hidden)return}if(window.Sessao&&Sessao.fechar())return;if(aba.n!=0)aba(0);else CAP.Plugins.App.exitApp()})}
 else if('serviceWorker' in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
