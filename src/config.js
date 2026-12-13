@@ -7,7 +7,7 @@
   const TEMAS = [['Padrão', 'Carmesim do grimório'], ['Fogo', 'Brasas e calor'], ['Água', 'Bolhas e ondas de luz'], ['Terra', 'Poeira e pedras flutuando'], ['Ar', 'Correntes de vento'],
     ['Eletricidade', 'Faíscas e relâmpagos'], ['Luz', 'Raios e partículas de luz'], ['Trevas', 'Névoa escura e orbes'], ['Criação', 'Estrelas e nebulosa']];
   const COR_BARRA = { Padrão: '#2a0810', Fogo: '#331006', Água: '#072433', Terra: '#2a1f0e', Ar: '#16292c', Eletricidade: '#18163e', Luz: '#352a12', Trevas: '#1a0e2a', Criação: '#241d32' };
-  let cfg = { tema: 'Padrão', escurece: 0.55, desempenho: 'auto' };
+  let cfg = { tema: 'Padrão', escurece: 0.55, desempenho: 'auto', wx: 50, wy: 50, wz: 1 };
   try { Object.assign(cfg, JSON.parse(localStorage.getItem('ficha:cfg') || '{}')); } catch (e) { /* padrão */ }
   const guarda = () => { try { localStorage.setItem('ficha:cfg', JSON.stringify(cfg)); } catch (e) { /* sem espaço */ } };
   const fraco = () => (navigator.deviceMemory || 8) <= 3 || (navigator.hardwareConcurrency || 8) <= 4;
@@ -16,7 +16,7 @@
   const root = document.documentElement;
 
   /* ---------- camadas de fundo ---------- */
-  const wall = document.createElement('div'); wall.id = 'wall'; wall.hidden = true;
+  const wall = document.createElement('div'); wall.id = 'wall'; wall.hidden = true; wall.innerHTML = '<i class="wimg"></i>';
   const fxt = document.createElement('div'); fxt.id = 'fxt'; fxt.setAttribute('aria-hidden', 'true');
   // 16 partículas com posição, tamanho e tempo próprios (variáveis CSS), mais 2 luzes grandes; o tema decide como se movem
   fxt.innerHTML = Array.from({ length: 22 }, (_, i) => `<i style="--x:${(i * 61 + 7) % 100}%;--y:${(i * 37 + 11) % 92}%;--s:${(4 + (i % 4) * 1.7).toFixed(1)}px;--t:${(7 + (i * 1.7) % 6).toFixed(1)}s;--d:${(-(i * 1.13) % 9).toFixed(2)}s;--dx:${((i % 7) - 3) * 18}px"></i>`).join('');
@@ -29,6 +29,15 @@
     root.classList.toggle('leve', leve());
     const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = COR_BARRA[cfg.tema] || COR_BARRA.Padrão;
     wall.style.setProperty('--esc', String(cfg.escurece));
+    posWall();
+  }
+  // posição e zoom do papel de parede: background-position (x%, y%) + escala em volta do mesmo ponto (no fundo e na prévia)
+  const lim = (v, a, b) => Math.min(b, Math.max(a, v));
+  function posWall() {
+    cfg.wx = lim(+cfg.wx || 0, 0, 100); cfg.wy = lim(+cfg.wy || 0, 0, 100); cfg.wz = lim(+cfg.wz || 1, 1, 4);
+    [wall, document.querySelector('.wprev')].forEach(el => { if (!el) return; el.style.setProperty('--wpos', cfg.wx.toFixed(1) + '% ' + cfg.wy.toFixed(1) + '%'); el.style.setProperty('--wz', cfg.wz.toFixed(3)); });
+    const z = document.getElementById('cfgzoom'); if (z && document.activeElement !== z) z.value = Math.round(cfg.wz * 100);
+    const zv = document.getElementById('cfgzoomv'); if (zv) zv.textContent = Math.round(cfg.wz * 100) + '%';
   }
 
   /* ---------- papel de parede (IndexedDB) ---------- */
@@ -39,7 +48,7 @@
   function mostraWall(blob) {
     if (urlWall) URL.revokeObjectURL(urlWall);
     urlWall = blob ? URL.createObjectURL(blob) : '';
-    wall.hidden = !blob; wall.style.backgroundImage = blob ? `url(${urlWall})` : '';
+    wall.hidden = !blob; wall.style.setProperty('--wimg', blob ? `url(${urlWall})` : 'none');
     document.body.classList.toggle('com-wall', !!blob);
   }
   // reduz para no máximo 1600 px (JPEG): imagens de câmera têm vários MB
@@ -82,24 +91,55 @@
     el.innerHTML = `<details class="card" open data-sem-anim="1"><summary><h2>Tema</h2></summary><p class="nt">Cada mana muda as cores de todo o aplicativo e traz a sua animação ao fundo.</p>
       <div class="temas">${TEMAS.map(([t, d]) => `<button class="tema t-${t}${cfg.tema === t ? ' on' : ''}" data-tema="${t}" aria-pressed="${cfg.tema === t}"><span class="tm-ico">${t === 'Padrão' ? '<i class="tm-pad"></i>' : gi(t)}</span><b>${t}</b><small>${d}</small></button>`).join('')}</div></details>
     <details class="card" open data-sem-anim="1"><summary><h2>Papel de parede</h2></summary><p class="nt">Uma imagem sua ao fundo de todas as telas. Fica só neste aparelho.</p>
-      <div class="wprev${wall.hidden ? ' vazio' : ''}" style="${wall.hidden ? '' : `background-image:url(${urlWall})`}">${wall.hidden ? 'Sem papel de parede' : ''}</div>
+      <div class="wprev${wall.hidden ? ' vazio' : ''}" style="${wall.hidden ? '' : `height:${Math.round(Math.min(300, 300 * innerHeight / innerWidth))}px;width:${Math.round(Math.min(300, 300 * innerHeight / innerWidth) * innerWidth / innerHeight)}px;`}--wimg:${wall.hidden ? 'none' : `url(${urlWall})`}">${wall.hidden ? 'Sem papel de parede' : '<i class="wimg"></i><span class="wdica">Arraste para mover · pinça ou roda para o zoom</span>'}</div>
+      ${wall.hidden ? '' : `<label style="margin-top:10px" for="cfgzoom">Zoom: <b id="cfgzoomv">${Math.round(cfg.wz * 100)}%</b></label><div class="wzrow"><input type="range" id="cfgzoom" min="100" max="400" step="5" value="${Math.round(cfg.wz * 100)}"><button class="btn o" id="cfgcentro">Centralizar</button></div>`}
       <div class="g g2" style="margin-top:8px"><label class="btn arq">Escolher imagem<input type="file" id="cfgimg" accept="image/*" hidden></label><button class="btn o" id="cfgsem"${wall.hidden ? ' disabled' : ''}>Remover</button></div>
       <label style="margin-top:12px" for="cfgesc">Escurecer a imagem: <b id="cfgescv">${Math.round(cfg.escurece * 100)}%</b></label><input type="range" id="cfgesc" min="0" max="90" step="5" value="${Math.round(cfg.escurece * 100)}"></details>
     <details class="card" open data-sem-anim="1"><summary><h2>Desempenho</h2></summary><p class="nt">Para celulares mais fracos: tira as animações do tema e as transições. ${cfg.desempenho === 'auto' ? (fraco() ? 'Neste aparelho, o automático está ligado.' : 'Neste aparelho, o automático está desligado.') : ''}</p>
       <div class="ch">${[['auto', 'Automático'], ['on', 'Ligado'], ['off', 'Desligado']].map(([v, l]) => `<button data-desemp="${v}" class="${cfg.desempenho === v ? 'on' : ''}">${l}</button>`).join('')}</div></details>`;
+    posWall();
   }
+  // arrastar na prévia move a imagem; pinça (dois dedos) e roda do mouse mudam o zoom. Só transform no fundo: não redesenha a página.
+  const toques = new Map(); let pinca = null;
+  const guardaDepois = () => { clearTimeout(posWall.t); posWall.t = setTimeout(guarda, 300); };
+  document.addEventListener('pointerdown', e => {
+    const pv = e.target.closest && e.target.closest('.wprev:not(.vazio)'); if (!pv) return;
+    e.preventDefault(); pv.setPointerCapture && pv.setPointerCapture(e.pointerId);
+    toques.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (toques.size === 2) { const [a, b] = [...toques.values()]; pinca = { d: Math.hypot(a.x - b.x, a.y - b.y), z: cfg.wz }; }
+  });
+  document.addEventListener('pointermove', e => {
+    if (!toques.has(e.pointerId)) return;
+    const pv = document.querySelector('.wprev'); if (!pv) return;
+    const antes = toques.get(e.pointerId), r = pv.getBoundingClientRect();
+    toques.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (toques.size >= 2 && pinca) { const [a, b] = [...toques.values()]; cfg.wz = lim(pinca.z * Math.hypot(a.x - b.x, a.y - b.y) / (pinca.d || 1), 1, 4); }
+    else { // o dedo para a direita leva a imagem para a direita (o ponto mostrado anda para a esquerda)
+      cfg.wx = lim(cfg.wx - (e.clientX - antes.x) / r.width * 100 / cfg.wz * 1.6, 0, 100);
+      cfg.wy = lim(cfg.wy - (e.clientY - antes.y) / r.height * 100 / cfg.wz * 1.6, 0, 100);
+    }
+    posWall(); guardaDepois();
+  });
+  const solta = e => { toques.delete(e.pointerId); if (toques.size < 2) pinca = null; };
+  document.addEventListener('pointerup', solta); document.addEventListener('pointercancel', solta);
+  document.addEventListener('wheel', e => {
+    if (!(e.target.closest && e.target.closest('.wprev:not(.vazio)'))) return;
+    e.preventDefault(); cfg.wz = lim(cfg.wz * (e.deltaY < 0 ? 1.08 : 1 / 1.08), 1, 4); posWall(); guardaDepois();
+  }, { passive: false });
   document.addEventListener('click', e => {
     const t = e.target.closest('button'); if (!t) return;
     if (t.dataset.tema) { cfg.tema = t.dataset.tema; guarda(); aplicar(); render(); tt('Tema: ' + cfg.tema + '.'); }
     if (t.dataset.desemp) { cfg.desempenho = t.dataset.desemp; guarda(); aplicar(); render(); }
+    if (t.id === 'cfgcentro') { cfg.wx = 50; cfg.wy = 50; cfg.wz = 1; posWall(); guarda(); }
     if (t.id === 'cfgsem') { gravaImg(null).catch(() => {}); mostraWall(null); render(); tt('Papel de parede removido.'); }
   });
   document.addEventListener('input', e => {
+    if (e.target.id === 'cfgzoom') { cfg.wz = +e.target.value / 100; posWall(); guardaDepois(); }
     if (e.target.id === 'cfgesc') { cfg.escurece = +e.target.value / 100; wall.style.setProperty('--esc', String(cfg.escurece)); document.getElementById('cfgescv').textContent = e.target.value + '%'; clearTimeout(render.t); render.t = setTimeout(guarda, 300); }
   });
   document.addEventListener('change', async e => {
     if (e.target.id !== 'cfgimg' || !e.target.files[0]) return;
-    try { const b = await reduz(e.target.files[0], 1600); await gravaImg(b); mostraWall(b); render(); tt('Papel de parede aplicado.'); }
+    try { const b = await reduz(e.target.files[0], 1600); await gravaImg(b); cfg.wx = 50; cfg.wy = 50; cfg.wz = 1; guarda(); mostraWall(b); render(); tt('Papel de parede aplicado. Arraste a prévia para ajustar.'); }
     catch (x) { tt('Não consegui usar essa imagem.'); }
   });
 

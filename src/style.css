@@ -381,7 +381,8 @@ html[data-tema=Criação] #fxt i{left:var(--x);top:var(--y);width:calc(var(--s) 
 @keyframes t-estrela{0%,100%{opacity:0;transform:scale(.2) rotate(0)}50%{opacity:.95;transform:scale(1) rotate(90deg)}}
 @media (prefers-reduced-motion:reduce){#fxt,#fxb{display:none}}
 /* papel de parede: imagem do jogador numa camada fixa, escurecida na cor do tema */
-#wall{position:fixed;inset:0;z-index:-1;pointer-events:none;background:center/cover no-repeat;contain:strict}
+#wall{position:fixed;inset:0;z-index:-1;pointer-events:none;contain:strict;overflow:hidden}
+#wall .wimg,.wprev .wimg{position:absolute;inset:0;background:var(--wimg) var(--wpos,50% 50%)/cover no-repeat;transform:scale(var(--wz,1));transform-origin:var(--wpos,50% 50%);pointer-events:none}
 #wall::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,var(--tA),var(--tF) 50%,var(--tA));opacity:var(--esc,.55)}
 body.com-wall::before{display:none}
 /* engrenagem do cabeçalho */
@@ -413,8 +414,11 @@ body.ver .foto-cam,body.ver .foto-t .g{display:none}
 .tema.on{box-shadow:0 0 0 2px var(--c3,#f0d08a),0 0 14px color-mix(in srgb,var(--c3,#f0d08a) 55%,transparent),inset 0 1px 0 #ffffff1a}
 .t-Fogo{--c1:#a0360c;--c2:#2a0a04;--c3:#ffc070}.t-Água{--c1:#1a6a9a;--c2:#04161f;--c3:#bfe8ff}.t-Terra{--c1:#7a5a28;--c2:#1a1206;--c3:#f0d8a0}.t-Ar{--c1:#4a8a86;--c2:#0b1719;--c3:#dcfff6}
 .t-Eletricidade{--c1:#4444c0;--c2:#0b0a22;--c3:#ffe36e}.t-Luz{--c1:#a88a34;--c2:#1d1709;--c3:#fffbe6}.t-Trevas{--c1:#5a3488;--c2:#0c0616;--c3:#d8c0ff}.t-Criação{--c1:#8a5aa8;--c2:#14101c;--c3:#ffe0f6}
-.wprev{height:120px;border-radius:6px;background:center/cover no-repeat;box-shadow:inset 0 0 0 1px var(--tBorda),inset 0 0 20px #000a}
-.wprev.vazio{display:grid;place-items:center;color:var(--mut);font-size:13px;background:#0005}
+.wprev{position:relative;height:auto;max-height:300px;max-width:100%;margin:0 auto;border-radius:6px;overflow:hidden;touch-action:none;cursor:grab;box-shadow:inset 0 0 0 1px var(--tBorda),inset 0 0 20px #000a;user-select:none}
+.wprev:active{cursor:grabbing}
+.wprev .wdica{position:absolute;left:6px;right:6px;bottom:6px;text-align:center;font-size:11px;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none}
+.wzrow{display:flex;gap:8px;align-items:center}.wzrow input{flex:1}.wzrow .btn{flex:none;padding:7px 12px}
+.wprev.vazio{display:grid;place-items:center;color:var(--mut);font-size:13px;background:#0005;height:120px;aspect-ratio:auto!important;cursor:default}
 input[type=range]{width:100%;accent-color:var(--ouro)}
 /* modo desempenho: sem animações do tema e sem transições */
 html.leve *,html.leve *::before,html.leve *::after{transition:none!important}

@@ -32,7 +32,7 @@ Talentos da ficha em `l.tal` `[{n,c,pre,d}]` (`rtal`, `escolherTalento`, `adicio
 Informações raciais/Origem/Informações da classe (`f.raciais`, `f.origem`, `f.classeinfo`) se preenchem pelo livro (`AUTO`, `autoTexto`): só trocam sozinhas se o campo está vazio ou igual ao último texto automático (`f.<campo>_auto`); texto editado fica, e "Usar o texto do livro" força.
 
 ## Configurações e temas (0.2.6)
-`src/config.js`, aba 6 (`#tcfg`, engrenagem no cabeçalho). Só no aparelho: `localStorage['ficha:cfg'] = {tema, escurece, desempenho}`; papel de parede no IndexedDB `ficha-cfg` (JPEG até 1600 px), camada `#wall`.
+`src/config.js`, aba 6 (`#tcfg`, engrenagem no cabeçalho). Só no aparelho: `localStorage['ficha:cfg'] = {tema, escurece, desempenho, wx, wy, wz}` (wx/wy/wz = posição e zoom do papel de parede); papel de parede no IndexedDB `ficha-cfg` (JPEG até 1600 px), camada `#wall`.
 Tema = `html[data-tema]` + variáveis `--tA..--tO2/--tG` (fim do `style.css`): use essas variáveis em cores novas, não carmesim fixo. Animação do tema: partículas em `#fxt` (22 `<i>`, z-index 4, POR CIMA dos cartões, sem toques) e luzes em `#fxb` (2 `<b>`, atrás); brilho correndo na borda do cabeçalho/barra. Só transform/opacity.
 Desempenho: `html.leve` (auto = deviceMemory ≤ 3 ou ≤ 4 núcleos) tira `#fxt` e as transições. Transições: `window.aba` embrulhado (seção desliza) e `toggle` dos `<details>` (conteúdo desce).
 Foto do personagem: `S.foto` (dataURL WebP 384 px; `fotoDe` abre a janela de recorte circular: arrastar, pinça, roda, controle); sai do link de compartilhar (fica no .json e para amigos).

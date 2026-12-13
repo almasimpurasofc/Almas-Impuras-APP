@@ -15,6 +15,11 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-13 · Claude (conta Pro) · direto no `main` · versão 0.2.11
+- **Posição e zoom do papel de parede** (`src/config.js`): `cfg.wx`, `cfg.wy` (0–100, `background-position`) e `cfg.wz` (1–4, escala em volta do
+  mesmo ponto) em `ficha:cfg`. A imagem foi para `#wall .wimg` (variáveis `--wimg`, `--wpos`, `--wz`; só transform). Na prévia (`.wprev`,
+  no formato da tela): arrastar move, pinça/roda mudam o zoom, controle "Zoom" e botão "Centralizar". Imagem nova volta ao centro.
+
 ## 2026-12-13 · Claude (conta Pro) · direto no `main` · versão 0.2.10
 - **Papel de parede não aparecia**: `#wall` (z-index −1) ficava atrás do fundo do `body` (o `html` também tem fundo, então o do body não vai
   para o canvas e cobre os filhos com z negativo). `body.com-wall{background:transparent}` no fim do `style.css`; cartões com papel de
