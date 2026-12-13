@@ -34,7 +34,7 @@ if(!Object.keys(B.fichas).length){const x=novaFicha();B.fichas[x.id]=x}
 if(!B.fichas[B.atual])B.atual=Object.values(B.fichas).sort((a,b)=>a.criada-b.criada)[0].id;
 S=B.fichas[B.atual];
 const gravar=()=>{try{localStorage.setItem(CHAVE,JSON.stringify(B))}catch(e){tt('Não consegui salvar no aparelho (sem espaço?).')}};
-const save=()=>{if(VER)return;S.atualizado=Date.now();gravar();if(window.Conta)Conta.touch();if(S.vis&&window.Amigos)Amigos.mudou(S)};
+const save=()=>{if(VER)return;if(window.Desfazer)Desfazer.marca();S.atualizado=Date.now();gravar();if(window.Conta)Conta.touch();if(S.vis&&window.Amigos)Amigos.mudou(S)};
 const salvarMagias=()=>{B.customAt=Date.now();gravar();if(window.Conta)Conta.touch()};
 const lista=()=>Object.values(B.fichas).sort((a,b)=>a.criada-b.criada);
 const nomeDe=x=>(x.f.nome||'').trim()||'Personagem sem nome';
@@ -118,7 +118,7 @@ function rl(k){const L=S.l[k]||[];
   $('#L_'+k).innerHTML=L.map((r,i)=>{const lc=locDe(k,r);
     return `<div class="it lst">${LS[k].map(([c,p,s,t])=>`<label class="lf" style="grid-column:span ${s}"><small>${p}</small><input data-lk="${k}" data-li="${i}" data-lc="${c}" value="${esc(r[c])}"${t=='dec'?' inputmode="decimal" placeholder="0"':t=='num'?' '+NM+' placeholder="1"':t=='auto'?` placeholder="${fm(ataqueAuto(r))}" data-auto="1"`:` ${TX}`}></label>`).join('')}
     <div class="loc" style="grid-column:span 6"><small>Local</small>${SPC.map(([c,n])=>`<button class="${lc==c?'on':''}" data-ls="${k},${i},${c}">${n}</button>`).join('')}<button class="${lc?'':'on'}" data-ls="${k},${i},">Nenhum</button></div>
-    <button class="btn o rm" style="grid-column:span 6" data-lr="${k},${i}">Remover</button></div>`}).join('')||`<p class="nt">Nenhum${k=='eq'?' item':k=='arm'?'a arma':'a armadura'} ainda.</p>`}
+    ${k=='arm'?`<button class="btn rola-arma" style="grid-column:span 6" data-ra="${i}">Rolar ataque</button>`:''}<button class="btn o rm" style="grid-column:span 6" data-lr="${k},${i}">Remover</button></div>`}).join('')||`<p class="nt">Nenhum${k=='eq'?' item':k=='arm'?'a arma':'a armadura'} ainda.</p>`}
 $('#fh').innerHTML=C('Personagem',FOTO+G(F('nome','Nome')+SG('raca','Raça','r')+SG('orig','Origem','o')+F('alin','Alinhamento')+F('div','Divindade')+F('tam','Tamanho')+F('idi','Idiomas')+AU('ntl','Nível total'))
   +'<label style="margin-top:12px">Mana primordial</label><div class="mg" id="mg"></div>'
   +`<details style="margin-top:10px"><summary><label style="margin:0">▸ Aparência</label></summary><div style="margin-top:8px">${G(F('idade','Idade')+F('sexo','Sexo')+F('alt','Altura')+F('peso','Peso')+F('olhos','Olhos')+F('cab','Cabelo')+F('pele','Pele'))}</div></details>`+`<label class="vis"><input type="checkbox" id="visf"><span><b>Permitir que amigos visualizem essa ficha</b><small>Os seus amigos veem esta ficha (só para ler) no seu perfil, na aba Amigos.</small></span></label>`,1)

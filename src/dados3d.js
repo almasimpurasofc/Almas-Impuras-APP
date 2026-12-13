@@ -6,7 +6,7 @@
   'use strict';
   const TIPOS = ['d4', 'd6', 'd8', 'd10', 'd12', 'd20', 'd100', 'd3'];
   let T = null, carregando = null, R = null; // Three e a cena
-  let pool = {}, mod = 0, hist = [], rolando = false;
+  let pool = {}, mod = 0, hist = [], rolando = false, rotulo = '', depois = null;
   const sorte = n => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; };
   const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 
@@ -64,6 +64,8 @@
     const b = e.target.closest('[data-dd]'); if (!b) return;
     const a = b.dataset.dd;
     if (a === 'fechar') fechar();
+    if (a === 'depois' && depois && !rolando) { rolarCom(depois); return; }
+    if ((a === 'mais' || a === 'limpar' || a === 'mod') && !rolando) { rotulo = ''; depois = null; }
     if (a === 'mais' && !rolando) { const t = b.dataset.tipo, tot = Object.values(pool).reduce((s, v) => s + v, 0); if (tot >= 12) { tt('Até 12 dados por vez.'); return; } pool[t] = (pool[t] || 0) + 1; desenhaPool(); }
     if (a === 'limpar' && !rolando) { pool = {}; mod = 0; $d('#ddMod').value = 0; desenhaPool(); }
     if (a === 'mod') { mod += +b.dataset.v; $d('#ddMod').value = mod; desenhaPool(); }
@@ -370,15 +372,26 @@
     const total = soma + mod, so20 = valores.length === 1 && valores[0][0] === 'd20';
     const txt = valores.map(([t, v]) => `${t} ${v}`).join(' · ') + (mod ? ` ${mod > 0 ? '+' : '−'} ${Math.abs(mod)}` : '');
     const res = $d('#ddRes');
-    res.innerHTML = `<b class="dd-total">${total}</b><small>${esc(txt)}</small>${so20 && valores[0][1] === 20 ? '<em class="dd-crit">Acerto crítico!</em>' : so20 && valores[0][1] === 1 ? '<em class="dd-falha">Falha crítica</em>' : ''}`;
+    res.innerHTML = `${rotulo ? `<span class="dd-rot">${esc(rotulo)}</span>` : ''}<b class="dd-total">${total}</b><small>${esc(txt)}</small>${so20 && valores[0][1] === 20 ? '<em class="dd-crit">Acerto crítico!</em>' : so20 && valores[0][1] === 1 ? '<em class="dd-falha">Falha crítica</em>' : ''}${depois ? `<button class="btn o dd-depois" data-dd="depois">${esc(depois.botao || 'Rolar de novo')}</button>` : ''}`;
     res.classList.remove('vazio');
     if (res.animate && !(window.Config && Config.calmo())) res.animate([{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1.08)', offset: .7 }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'ease-out' });
-    hist.unshift({ total, txt }); hist = hist.slice(0, 8); desenhaHist();
+    hist.unshift({ total, txt: (rotulo ? rotulo + ': ' : '') + txt }); hist = hist.slice(0, 8); desenhaHist();
+    // o modo sessão guarda as rolagens da sessão
+    dispatchEvent(new CustomEvent('ficha:rolagem', { detail: { rotulo, total, txt, crit: so20 && valores[0][1] === 20, falha: so20 && valores[0][1] === 1 } }));
     rolando = false; desenhaPool();
   }
   /* conferência (testes): o rótulo da face que ficou para cima em cada dado */
   const conferir = () => R ? R.dados.map(d => { const m = d.g.userData.m; let melhor = -2, i = -1;
     m.faces.forEach((f, k) => { const y = f.n.clone().applyQuaternion(d.g.quaternion).y; if (y > melhor) { melhor = y; i = k; } });
     return { t: d.vis, val: d.val, topo: d.g.userData.rot[i], esperado: d.g.userData.rot[d.fi] }; }) : [];
-  window.Dados3D = { abrir, fechar, conferir };
+  /* rolagem pronta (da ficha ou do modo sessão): pool {d20:1}, mod, rotulo e, opcional, depois = outra rolagem oferecida num botão
+     (ex.: o dano depois do ataque) */
+  async function rolarCom(o) {
+    if (rolando) return;
+    pool = Object.assign({}, o.pool); mod = o.mod | 0; rotulo = o.rotulo || ''; depois = o.depois || null;
+    if (caixa.hidden) abrir();
+    $d('#ddMod').value = mod; desenhaPool();
+    await carregar(); rolar();
+  }
+  window.Dados3D = { abrir, fechar, conferir, rolarCom };
 })();

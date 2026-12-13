@@ -11,6 +11,7 @@ function fecharModal(){const m=$('#modal');if(m){m.remove();return true}return f
 
 /* ---------- notas de atualização (a mais nova primeiro) ---------- */
 const NOTAS=[
+  ['0.2.13',['Rolar direto da ficha: toque no total de uma perícia, ataque, salvaguarda ou modificador de atributo e os dados 3D rolam 1d20 + o valor, com o nome do teste. A iniciativa tem um dadinho ao lado.','Armas: o botão "Rolar ataque" rola o ataque e oferece "Rolar dano" com o dano da arma em seguida.','Desfazer: o botão de seta no cabeçalho volta a última alteração da ficha.','Subir de nível (opcional): em Classes e níveis, o assistente mostra o que muda no BBA, nas salvaguardas, nas graduações e o que a classe ganha no nível novo, e oferece rolar o dado de vida. Só muda algo se você confirmar.']],
   ['0.2.12',['As seções da ficha abrem e fecham suavemente, sem a página pular.','Com uma janela aberta (como Adicionar arma ou armadura), a ficha de trás não rola mais junto.','Nova barra de rolagem na cor do tema, que só aparece enquanto você rola (a do navegador saiu).']],
   ['0.2.11',['Papel de parede ajustável: em Configurações, arraste a prévia para escolher a parte da imagem que aparece e use a pinça (ou a roda do mouse, ou o controle de Zoom) para aproximar. "Centralizar" volta ao começo.']],
   ['0.2.10',['Papel de parede funcionando: a imagem escolhida em Configurações aparece ao fundo de todas as telas, como os tapetes do TCG, com os cartões translúcidos por cima. O controle "Escurecer" deixa a imagem mais clara ou mais escura.']],

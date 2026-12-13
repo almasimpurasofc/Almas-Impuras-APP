@@ -15,6 +15,18 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-13 · Claude (conta Pro) · direto no `main` · versão 0.2.13
+- **`src/rolagens.js`** (novo, no build depois de `dados3d.js`): totais tocáveis (`.rolavel`: `#s_i`, `#bc_t/#bd_t/#bg_t`, `#fo_t/#re_t/#vo_t`,
+  `#m_<atr>`) e botão `#rolaIni` rolam 1d20 + total via `Dados3D.rolarCom({pool,mod,rotulo,depois})`. Armas: botão `[data-ra]` em `rl('arm')`
+  rola o ataque (campo ou `ataqueAuto`) e oferece o dano (texto "XdY+Z" interpretado).
+- **Desfazer**: `save()` chama `Desfazer.marca()`; grupos de edições (0,7 s) viram passos por personagem (até 40); botão `#desfazer` no
+  cabeçalho (aba Ficha) e Ctrl+Z fora de campos.
+- **Assistente de nível** (opcional, botão `#nvbtn` em Classes): simula com `csum()`, mostra BBA/salvaguardas/graduações (`GD` + mod. INT),
+  características do nível (`CLS[].t.r`) e o dado de vida (texto da classe), com botão de rolar. Só aplica ao confirmar.
+- `Dados3D.rolarCom` e o evento `ficha:rolagem` (para o modo sessão).
+- Pedidos do dono ainda por fazer (nesta ordem): modo sessão, criador de token (Owlbear), Forja (impressão Magic com verso, coleções, planilha,
+  histórico), conta salvando o máximo.
+
 ## 2026-12-13 · Claude (conta Pro) · direto no `main` · versão 0.2.12
 - **Janelas (`#modal`)**: a ficha de trás rolava junto (vídeo do dono em Adicionar arma). `html.travado` (MutationObserver em `config.js`)
   e `overscroll-behavior:contain` no `#modal`/`.mbox`.

@@ -500,3 +500,24 @@ body.com-wall{background:transparent}
 /* janela aberta: a ficha de trás não rola junto (e rolar até o fim da lista não arrasta a página) */
 html.travado,html.travado body{overflow:hidden;overscroll-behavior:none}
 #modal,.mbox{overscroll-behavior:contain}
+
+/* 0.2.13: rolagem com nome (da ficha) e botão de dano depois do ataque */
+.dd-rot{font:400 13px var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--ouro);margin-bottom:2px}
+.dd-depois{margin-top:6px;padding:6px 14px}
+/* rolar da ficha: totais tocáveis com um dadinho discreto */
+.rolavel{cursor:pointer;position:relative;border-radius:4px;transition:background-color .15s}
+.rolavel:active{background-color:rgba(var(--tG),.35)}
+.rolavel::after{content:"";position:absolute;right:-3px;top:-4px;width:9px;height:9px;opacity:.55;pointer-events:none;
+  background:var(--ouro);clip-path:polygon(50% 0,100% 28%,100% 72%,50% 100%,0 72%,0 28%)}
+body.ver .rolavel::after{display:none}
+.com-rola{position:relative}.com-rola input{padding-right:40px}
+.rola-mini{position:absolute;right:4px;bottom:4px;width:32px;height:32px;border-radius:6px;border:1px solid var(--tBtnBorda);background:linear-gradient(180deg,var(--tC),var(--tD));color:var(--ouro2);display:grid;place-items:center;padding:0}
+.rola-mini svg,#desfazer svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.rola-arma{background:linear-gradient(180deg,var(--tC),var(--tD));border-color:var(--ouro);color:var(--ouro2)}
+/* assistente de nível */
+.nv-res{margin-top:10px;display:flex;flex-direction:column;gap:4px}
+.nv-l{display:grid;grid-template-columns:1fr auto auto auto;gap:8px;align-items:center;padding:5px 8px;border-radius:5px;background:#0004}
+.nv-l span{color:var(--mut);font-size:13px}.nv-l b{font:400 16px var(--display);color:var(--ink)}.nv-l b.muda{color:var(--ouro2)}.nv-l i{color:var(--mut);font-style:normal}
+.nv-car{margin:6px 0 0;padding:8px 10px;border-left:2px solid var(--ouro);background:#0003;font-size:13px}.nv-car span{display:block;font:400 12px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--ouro);margin-bottom:2px}
+.nv-pv{padding:4px 10px;margin-left:6px}
+#nvbtn{margin-top:8px}

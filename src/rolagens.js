@@ -1,0 +1,124 @@
+/* Rolar direto da ficha, desfazer e assistente de subida de nível (0.2.13).
+   - Tocar no total de uma perícia, ataque (BBA), salvaguarda ou modificador de atributo rola 1d20 + esse total nos dados 3D, com o nome
+     do teste. Iniciativa ganha um botão ao lado do campo. Cada arma tem "Rolar ataque"; o resultado oferece "Rolar dano" com o dano dela.
+   - Desfazer: cada grupo de edições (pausa de 0,7 s) vira um passo; o botão ↶ no cabeçalho volta o último (Ctrl+Z fora de um campo).
+   - Assistente de nível: opcional (botão em Classes e níveis). Mostra o que muda (BBA, salvaguardas, graduações, características da
+     classe no nível novo, dado de vida) e só aplica se você confirmar. */
+(function () {
+  'use strict';
+  const num = t => { const m = String(t || '').replace('−', '-').match(/[-+]?\d+/); return m ? +m[0] : 0; };
+  const rola = (rotulo, total, depois) => window.Dados3D && Dados3D.rolarCom({ pool: { d20: 1 }, mod: total, rotulo, depois });
+
+  /* ---------- o que dá para tocar e rolar ---------- */
+  const ROLAVEIS = [];
+  SK.forEach(([n], i) => ROLAVEIS.push(['s_' + i, () => (n.endsWith('|') ? n.slice(0, -1) + (S.f['sn' + i] ? ' (' + S.f['sn' + i] + ')' : '') : n)]));
+  BB.forEach(([n, , p]) => ROLAVEIS.push([p + '_t', () => 'Ataque ' + n.toLowerCase()]));
+  SV.forEach(([n, , p]) => ROLAVEIS.push([p + '_t', () => 'Salvaguarda de ' + n]));
+  AT.forEach(([k, n]) => ROLAVEIS.push(['m_' + k, () => 'Teste de ' + n]));
+  const porId = new Map(ROLAVEIS);
+  function marca() {
+    porId.forEach((_, id) => { const e = document.getElementById(id); if (e && !e.classList.contains('rolavel')) { e.classList.add('rolavel'); e.setAttribute('role', 'button'); e.title = 'Tocar para rolar'; } });
+    const ini = document.querySelector('#fh [data-f=ini]');
+    if (ini && !document.getElementById('rolaIni')) {
+      const b = document.createElement('button'); b.type = 'button'; b.id = 'rolaIni'; b.className = 'rola-mini'; b.title = 'Rolar iniciativa'; b.setAttribute('aria-label', 'Rolar iniciativa');
+      b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 2 21 7v10l-9 5-9-5V7z"/><path d="M12 2 7.5 9.5h9zM3 7l4.5 2.5L12 22l4.5-12.5L21 7"/></svg>';
+      ini.parentNode.classList.add('com-rola'); ini.after(b);
+    }
+  }
+  /* dano: "1d8", "2d6+1", "1d4 + 1d6 Pf" → dados e modificador */
+  function dano(txt) {
+    const pool = {}; let mod = 0, achou = false;
+    String(txt || '').replace(/(\d*)\s*d\s*(\d+)/gi, (_, q, f) => { const t = 'd' + f; if (['d3', 'd4', 'd6', 'd8', 'd10', 'd12', 'd20', 'd100'].includes(t)) { pool[t] = (pool[t] || 0) + (+q || 1); achou = true; } return ''; })
+      .replace(/([+-−])\s*(\d+)(?!\s*d)/g, (_, s, n) => { mod += (s === '+' ? 1 : -1) * +n; return ''; });
+    return achou ? { pool, mod } : null;
+  }
+  document.addEventListener('click', e => {
+    if (document.body.classList.contains('ver') && !e.target.closest('.rolavel,#rolaIni')) return;
+    const r = e.target.closest && e.target.closest('.rolavel');
+    if (r && porId.has(r.id)) { rola(porId.get(r.id)(), num(r.textContent)); return; }
+    if (e.target.closest && e.target.closest('#rolaIni')) { rola('Iniciativa', num(S.f.ini)); return; }
+    const a = e.target.closest && e.target.closest('[data-ra]');
+    if (a) {
+      const w = (S.l.arm || [])[+a.dataset.ra]; if (!w) return;
+      const atk = String(w.b ?? '').trim() !== '' ? num(w.b) : ataqueAuto(w), d = dano(w.d), nome = (w.n || 'Arma').trim();
+      rola('Ataque · ' + nome, atk, d ? { pool: d.pool, mod: d.mod, rotulo: 'Dano · ' + nome, botao: 'Rolar dano (' + w.d + ')' } : null);
+    }
+  });
+
+  /* ---------- desfazer ---------- */
+  const pilhas = {}; let base = null, baseId = null, grupo = 0;
+  const foto = () => JSON.stringify(S);
+  function marcaDesfazer() {
+    if (!S || !S.id || S.id === 'ver') return;
+    if (baseId !== S.id) { baseId = S.id; base = null; }
+    if (!grupo) { if (base) (pilhas[S.id] = pilhas[S.id] || []).push(base); if (pilhas[S.id] && pilhas[S.id].length > 40) pilhas[S.id].shift(); }
+    clearTimeout(grupo); grupo = setTimeout(() => { grupo = 0; base = foto(); botao(); }, 700);
+    botao();
+  }
+  function desfazer() {
+    const p = pilhas[S.id]; if (!p || !p.length) return;
+    clearTimeout(grupo); grupo = 0;
+    const antes = JSON.parse(p.pop()), id = S.id;
+    Object.keys(S).forEach(k => delete S[k]); Object.assign(S, antes, { id, atualizado: Date.now() });
+    gravar(); if (window.Conta) Conta.touch(); preencher(); base = foto(); botao();
+    tt('Alteração desfeita.');
+  }
+  const bt = document.createElement('button'); bt.id = 'desfazer'; bt.className = 'cbtn'; bt.title = 'Desfazer'; bt.setAttribute('aria-label', 'Desfazer a última alteração'); bt.hidden = true;
+  bt.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>';
+  bt.addEventListener('click', desfazer);
+  function botao() { bt.hidden = !(S && pilhas[S.id] && pilhas[S.id].length) || document.body.dataset.aba !== '0'; }
+  document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !e.target.closest('input,textarea,select')) { e.preventDefault(); desfazer(); } });
+  window.Desfazer = { marca: marcaDesfazer, desfazer };
+
+  /* ---------- assistente de subida de nível (opcional) ---------- */
+  const CL = Object.fromEntries(CLS.map(c => [c.n, c]));
+  const textos = o => typeof o === 'string' ? o : Array.isArray(o) ? o.map(textos).join(' ') : o && typeof o === 'object' ? Object.values(o).map(textos).join(' ') : '';
+  const dadoVida = n => { const c = CL[n]; if (!c) return ''; const m = textos(c.s).replace(/[\u0000-\u001f]/g, ' ').match(/Dado de Vida:\s*(\d+d\d+)/); return m ? m[1] : ''; };
+  const caracteristicas = (n, L) => { const c = CL[n]; const r = c && c.t && c.t.r && c.t.r[L - 1]; return r ? String(r[1] || '').trim() : ''; };
+  const totalNivel = () => S.cls.reduce((a, c) => a + (Math.floor(nu(c.l)) || 0), 0);
+  function simula(i, nova) {
+    const antes = csum() || [0, 0, 0, 0], guarda = JSON.stringify(S.cls);
+    if (nova) S.cls.push({ n: nova, l: '1' }); else S.cls[i].l = String((Math.floor(nu(S.cls[i].l)) || 0) + 1);
+    const depois = csum() || [0, 0, 0, 0]; S.cls = JSON.parse(guarda);
+    return { antes, depois };
+  }
+  function assistente() {
+    const ops = S.cls.map((c, i) => [i, c.n]).filter(([, n]) => n);
+    const outras = CLS.map(c => c.n).filter(n => !S.cls.some(c => c.n === n));
+    modal(`<h2 class="titulo">Subir de nível</h2><p class="nt">Opcional: um ajudante que mostra o que muda. Nada é alterado até você confirmar.</p>
+      <label>Em qual classe?</label><select id="nvcl">${ops.map(([i, n]) => `<option value="${i}">${esc(n)} (nível ${Math.floor(nu(S.cls[i].l)) || 0} → ${(Math.floor(nu(S.cls[i].l)) || 0) + 1})</option>`).join('')}${outras.length ? `<optgroup label="Nova classe (multiclasse)">${outras.map(n => `<option value="+${esc(n)}">${esc(n)} (nível 1)</option>`).join('')}</optgroup>` : ''}</select>
+      <div id="nvres" class="nv-res"></div>
+      <div class="g g2" style="margin-top:12px"><button class="btn o" data-fecha>Cancelar</button><button class="btn main" id="nvok">Subir de nível</button></div>`);
+    const mostra = () => {
+      const v = $('#nvcl').value, nova = v.startsWith('+') ? v.slice(1) : null, i = nova ? -1 : +v, n = nova || S.cls[i].n;
+      const L = nova ? 1 : (Math.floor(nu(S.cls[i].l)) || 0) + 1, { antes, depois } = simula(i, nova);
+      const lin = (r, a, b) => `<div class="nv-l"><span>${r}</span><b>${a}</b><i>→</i><b class="${a !== b ? 'muda' : ''}">${b}</b></div>`;
+      const intM = Math.floor(((nu(S.f.int_t) || nu(S.f.int) || 10) - 10) / 2), gd = (GD[n] || 0) + intM, dv = dadoVida(n), car = caracteristicas(n, L);
+      $('#nvres').innerHTML = lin('Nível total', totalNivel(), totalNivel() + 1) + lin('BBA', fm(antes[0]), fm(depois[0])) + lin('Fortitude', fm(antes[1]), fm(depois[1])) + lin('Reflexo', fm(antes[2]), fm(depois[2])) + lin('Vontade', fm(antes[3]), fm(depois[3]))
+        + `<div class="nv-l"><span>Graduações de perícia</span><b class="muda">+${Math.max(0, gd)}</b></div>`
+        + (car && car !== '–' ? `<p class="nv-car"><span>Novo no ${L}º nível de ${esc(n)}</span>${esc(car)}</p>` : '')
+        + (dv ? `<p class="nt">Pontos de vida: role ${dv} + mod. de Constituição (ou use a média) e some em PV máximos. <button class="btn o nv-pv" data-nvpv="${dv}">Rolar ${dv}</button></p>` : '');
+    };
+    $('#nvcl').onchange = mostra; mostra();
+    $('#nvres').onclick = e => { const b = e.target.closest('[data-nvpv]'); if (!b) return; const m = b.dataset.nvpv.match(/(\d+)d(\d+)/); fecharModal(); Dados3D.rolarCom({ pool: { ['d' + m[2]]: +m[1] }, mod: Math.floor(((nu(S.f.con_t) || nu(S.f.con) || 10) - 10) / 2), rotulo: 'Pontos de vida do nível' }); };
+    $('#nvok').onclick = () => {
+      const v = $('#nvcl').value;
+      if (v.startsWith('+')) { S.cls = S.cls.filter(c => c.n); S.cls.push({ n: v.slice(1), l: '1' }); trocaClasse(''); }
+      else S.cls[+v].l = String((Math.floor(nu(S.cls[+v].l)) || 0) + 1);
+      save(); rc(); upd(); fecharModal(); tt('Subiu de nível! Confira os PV e as graduações novas.');
+    };
+  }
+  function botaoNivel() {
+    const ca = document.querySelector('#fh [data-ca]');
+    if (ca && !document.getElementById('nvbtn')) { const b = document.createElement('button'); b.id = 'nvbtn'; b.className = 'btn o'; b.type = 'button'; b.textContent = 'Subir de nível (assistente)'; b.addEventListener('click', assistente); ca.after(b); }
+  }
+
+  function inicia() {
+    marca(); botaoNivel();
+    const h = document.querySelector('header .cfgb, header [data-t="6"], #cfgbtn'); const cab = document.querySelector('header');
+    if (cab && !bt.parentNode) (h ? h.parentNode.insertBefore(bt, h) : cab.appendChild(bt));
+    base = S ? foto() : null; baseId = S && S.id; botao();
+  }
+  new MutationObserver(botao).observe(document.body, { attributes: true, attributeFilter: ['data-aba'] });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', inicia); else inicia();
+})();
