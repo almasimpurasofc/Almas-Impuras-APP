@@ -67,6 +67,16 @@ const ST=(k,l)=>`<div><label>${l}</label><div class="st"><button data-d="${k},-1
 const AU=(id,l)=>`<div><label>${l}</label><b class="auto" id="${id}"></b></div>`;
 const TB=(c,h,r)=>`<div class="tb" style="grid-template-columns:${c}">${h.map(x=>`<span class="h">${x}</span>`).join('')}${r}</div>`,NB=n=>`<span class="nm2">${n}</span>`;
 /* armas, armaduras e equipamentos: cada linha tem rótulos, local (cinto, bolsa, corpo) e espaços que enchem as bolinhas */
+// foto do personagem: quadrado de 384 px (WebP), guardado na ficha (S.foto); toque no círculo para trocar
+const FOTO=`<div class="fotoP"><button class="foto" id="fotob" aria-label="Escolher a foto do personagem"><img id="fotoi" alt="" hidden><svg class="foto-v" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="4"/><path d="M4 21c1-4.5 4-6.5 8-6.5s7 2 8 6.5"/></svg><i class="foto-cam"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></i></button>
+  <div class="foto-t"><b>Foto do personagem</b><small>Aparece aqui, no cabeçalho e na lista de personagens.</small><div class="g g2"><label class="btn o arq">Escolher<input type="file" id="fotof" accept="image/*" hidden></label><button class="btn o" id="fotox">Remover</button></div></div></div>`;
+function rfoto(){const i=$('#fotoi');if(!i)return;i.hidden=!S.foto;if(S.foto)i.src=S.foto;else i.removeAttribute('src');$('#fotox').disabled=!S.foto;
+  const h=$('.troca');let hi=h.querySelector('.hfoto');if(S.foto){if(!hi){hi=document.createElement('img');hi.className='hfoto';hi.alt='';h.prepend(hi)}hi.src=S.foto}else if(hi)hi.remove();h.classList.toggle('com-foto',!!S.foto)}
+// recorta um quadrado (um pouco acima do centro: o rosto costuma ficar no alto) e reduz
+function fotoDe(file){return new Promise((ok,no)=>{const img=new Image(),u=URL.createObjectURL(file);
+  img.onload=()=>{const lado=Math.min(img.width,img.height),sx=(img.width-lado)/2,sy=Math.max(0,(img.height-lado)*0.22),c=document.createElement('canvas');c.width=c.height=384;
+    c.getContext('2d').drawImage(img,sx,sy,lado,lado,0,0,384,384);URL.revokeObjectURL(u);let d=c.toDataURL('image/webp',0.8);if(!d.startsWith('data:image/webp'))d=c.toDataURL('image/jpeg',0.82);ok(d)};
+  img.onerror=()=>{URL.revokeObjectURL(u);no(new Error('imagem'))};img.src=u})}
 const LS={arm:[['n','Arma',4],['k','Custo',2],['b','Ataque',2,'auto'],['d','Dano',2],['c','Crítico',2],['a','Alcance',3],['e','Espaços',3,'dec'],['p','Propriedades',6]],
   arv:[['n','Armadura / item de proteção',4],['k','Custo',2],['c','CA',2],['m','Des. máx.',2],['f','Força mín.',2],['x','Penalidade',2],['l','Deslocamento',2],['e','Espaços',2,'dec'],['p','Propriedades',6]],
   eq:[['n','Item',6],['q','Quantidade',3,'num'],['e','Espaços (cada)',3,'dec']]};
@@ -86,7 +96,7 @@ function rl(k){const L=S.l[k]||[];
     return `<div class="it lst">${LS[k].map(([c,p,s,t])=>`<label class="lf" style="grid-column:span ${s}"><small>${p}</small><input data-lk="${k}" data-li="${i}" data-lc="${c}" value="${esc(r[c])}"${t=='dec'?' inputmode="decimal" placeholder="0"':t=='num'?' '+NM+' placeholder="1"':t=='auto'?` placeholder="${fm(ataqueAuto(r))}" data-auto="1"`:` ${TX}`}></label>`).join('')}
     <div class="loc" style="grid-column:span 6"><small>Local</small>${SPC.map(([c,n])=>`<button class="${lc==c?'on':''}" data-ls="${k},${i},${c}">${n}</button>`).join('')}<button class="${lc?'':'on'}" data-ls="${k},${i},">Nenhum</button></div>
     <button class="btn o rm" style="grid-column:span 6" data-lr="${k},${i}">Remover</button></div>`}).join('')||`<p class="nt">Nenhum${k=='eq'?' item':k=='arm'?'a arma':'a armadura'} ainda.</p>`}
-$('#fh').innerHTML=C('Personagem',G(F('nome','Nome')+SG('raca','Raça','r')+SG('orig','Origem','o')+F('alin','Alinhamento')+F('div','Divindade')+F('tam','Tamanho')+F('idi','Idiomas')+AU('ntl','Nível total'))
+$('#fh').innerHTML=C('Personagem',FOTO+G(F('nome','Nome')+SG('raca','Raça','r')+SG('orig','Origem','o')+F('alin','Alinhamento')+F('div','Divindade')+F('tam','Tamanho')+F('idi','Idiomas')+AU('ntl','Nível total'))
   +'<label style="margin-top:12px">Mana primordial</label><div class="mg" id="mg"></div>'
   +`<details style="margin-top:10px"><summary><label style="margin:0">▸ Aparência</label></summary><div style="margin-top:8px">${G(F('idade','Idade')+F('sexo','Sexo')+F('alt','Altura')+F('peso','Peso')+F('olhos','Olhos')+F('cab','Cabelo')+F('pele','Pele'))}</div></details>`+`<label class="vis"><input type="checkbox" id="visf"><span><b>Permitir que amigos visualizem essa ficha</b><small>Os seus amigos veem esta ficha (só para ler) no seu perfil, na aba Amigos.</small></span></label>`,1)
 +C('Vida, mana e defesa',G(ST('pv','PV atuais')+N('pvm','PV máximos')+N('dc','Dano por contusão')+N('pvt','PV temporários')+ST('pm','PM atuais')+N('pmm','PM máximos')+N('pmt','PM temporários')+N('ca','Classe de armadura')+F('ini','Iniciativa')+F('desl','Deslocamento')+AU('pp','Percepção passiva')+AU('fp','Fluxo elemental passivo')),1)
@@ -239,7 +249,7 @@ function rs(){SPC.forEach(([k])=>{const m=smax(k),its=[];
 /* carrega o personagem atual em todos os campos */
 function preencher(){
   $$('#fh [data-f]').forEach(e=>e.value=S.f[e.dataset.f]??'');$$('[data-p]').forEach(e=>e.checked=!!S.pr[e.dataset.p]);
-  rc();['arm','arv','eq'].forEach(rl);rm();upd();$('#visf').checked=!!S.vis;rtal();['raciais','origem','classeinfo'].forEach(avisoAuto);
+  rc();['arm','arv','eq'].forEach(rl);rm();upd();$('#visf').checked=!!S.vis;rtal();['raciais','origem','classeinfo'].forEach(avisoAuto);rfoto();
 }
 /* ficha de um amigo: aparece no lugar da sua, com tudo travado (só leitura) */
 function trava(on){$$('#fh input,#fh select,#fh textarea,#fh button').forEach(e=>e.disabled=on)}
@@ -251,7 +261,7 @@ function abrir(id){sairVer(1);B.atual=id;S=B.fichas[id];gravar();preencher();if(
 
 /* ---------- lista de personagens ---------- */
 let confirma=null;
-function rp(){$('#lp').innerHTML=lista().map(x=>{const m=x.f.mana&&x.f.mana!='Sem Mana'?gi(x.f.mana):esc(nomeDe(x)[0]);const det=[classesDe(x),x.f.raca,nivelDe(x)?'nível '+nivelDe(x):''].filter(Boolean).join(' · ')||'Ficha em branco';
+function rp(){$('#lp').innerHTML=lista().map(x=>{const m=x.foto?`<img src="${x.foto}" alt="">`:x.f.mana&&x.f.mana!='Sem Mana'?gi(x.f.mana):esc(nomeDe(x)[0]);const det=[classesDe(x),x.f.raca,nivelDe(x)?'nível '+nivelDe(x):''].filter(Boolean).join(' · ')||'Ficha em branco';
   return `<div class="pers${x.id==B.atual?' atual':''}"><span class="selo">${m}</span><div class="pinfo"><b>${esc(nomeDe(x))}</b><span>${esc(det)}</span><div class="acoes">${x.id==B.atual?'<button class="on" data-t="0">Aberto · ver ficha</button>':`<button data-ab="${x.id}">Abrir</button>`}<button data-sh="${x.id}">Compartilhar</button><button data-du="${x.id}">Duplicar</button><button data-ap="${x.id}" class="${confirma==x.id?'cf':''}">${confirma==x.id?'Toque de novo para excluir':'Excluir'}</button></div></div></div>`}).join('')}
 
 /* ---------- sistema (classes, raças, origens, talentos) ---------- */
@@ -311,9 +321,9 @@ if(window.Conta){
 
 /* ---------- eventos ---------- */
 function tt(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt.h);tt.h=setTimeout(()=>e.classList.remove('on'),2800)}
-const ABAS={0:'t0',1:'t1',2:'tsys',3:'tf',4:'tc',5:'tam'};
+const ABAS={0:'t0',1:'t1',2:'tsys',3:'tf',4:'tc',5:'tam',6:'tcfg'};
 function aba(n){if(n!=0&&VER)sairVer(1);aba.n=+n;$$('main>section').forEach(s=>s.classList.toggle('on',s.id==ABAS[n]));$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==n));
-  if(n==1)lst();if(n==2)montarSistema();if(n==3){confirma=null;rp()}if(n==4)rconta();if(n==5&&window.Amigos)Amigos.render();scrollTo(0,0)}
+  if(n==1)lst();if(n==2)montarSistema();if(n==3){confirma=null;rp()}if(n==4)rconta();if(n==5&&window.Amigos)Amigos.render();if(n==6&&window.Config)Config.render();scrollTo(0,0)}
 aba.n=0;
 
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
@@ -337,6 +347,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(d.cr!=null){const antes=S.cls[+d.cr].n;S.cls.splice(+d.cr,1);trocaClasse(antes);save();rc();upd()}
   if(d.ac!=null){S.cls.push({n:CLS[+d.ac].n,l:'1'});trocaClasse('');save();rc();upd();tt(CLS[+d.ac].n+' adicionado à ficha de '+nomeDe(S)+'.')}
   if(d.la){escolherItem(d.la);return}
+  if(t.id=='fotob'){if(!VER)$('#fotof').click();return}
+  if(t.id=='fotox'){delete S.foto;save();rfoto();tt('Foto removida.');return}
   if(d.tla){escolherTalento();return}
   if(d.tkp!=null){adicionarTalento(d.tkp===''?null:d.tkp);fecharModal();return}
   if(d.tlr!=null){S.l.tal.splice(+d.tlr,1);save();rtal();return}
@@ -377,6 +389,9 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
 });
 
 preencher();
+
+document.addEventListener('change',async e=>{if(e.target.id!='fotof'||!e.target.files[0]||VER)return;
+  try{S.foto=await fotoDe(e.target.files[0]);save();rfoto();rp();tt('Foto de '+nomeDe(S)+' salva.')}catch(x){tt('Não consegui usar essa imagem.')}e.target.value=''});
 
 /* botão voltar do Android: volta para a ficha antes de fechar o aplicativo */
 const CAP=window.Capacitor;

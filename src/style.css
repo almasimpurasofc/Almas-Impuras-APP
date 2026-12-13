@@ -301,3 +301,121 @@ details.tal .nm{display:flex;flex-direction:column;font:400 15px var(--display);
 details.tal textarea{min-height:120px}
 #tlf b{font-weight:700;opacity:.75;margin-left:3px}
 .auto-txt{min-height:160px}.aut{margin:6px 0}
+
+/* ================= temas (0.2.6): cada mana troca as cores de tudo por variáveis ================= */
+:root{--tA:#14040a;--tB:#2a0810;--tB2:#1a050c;--tC:#5c1622;--tD:#33080f;--tF:#4a1020;--tG:160,28,44;--tCard1:#3d0f1bf2;--tCard2:#1a050cf5;--tBorda:#a87a3c;--tBtnBorda:#8a5a34;--tO:#2e0a13;--tO2:#1a050b}
+html{background:var(--tA)}body{background:var(--tA)}
+body::before{background:radial-gradient(110% 70% at 50% 0%,var(--tF),var(--tA) 70%)}
+header{background:linear-gradient(180deg,color-mix(in srgb,var(--tB) 97%,transparent),color-mix(in srgb,var(--tB2) 94%,transparent));border-bottom-color:var(--tBorda)}
+.troca,.btn,.ch button,.mg button,.st button,.star,.acoes button{background:linear-gradient(180deg,var(--tC),var(--tD));border-color:var(--tBtnBorda)}
+.cbtn{background:radial-gradient(circle at 50% 35%,var(--tC),var(--tD));border-color:var(--tBorda)}
+.btn.main{background:linear-gradient(180deg,#f6dc95,#d0a04c 48%,#9c6a28)}
+.btn.o{background:linear-gradient(180deg,var(--tO),var(--tO2))}
+.ch button.on,.mg button.on{background:linear-gradient(180deg,#f6dc95,#c08a3a)}
+.card,details.sp,.pers,.caixa{background-color:var(--tB);background-image:var(--o-tl),var(--o-tr),var(--o-bl),var(--o-br),radial-gradient(120% 90% at 50% 0%,rgba(var(--tG),.32),transparent 62%),linear-gradient(180deg,var(--tCard1),var(--tCard2));border-color:var(--tBorda)}
+nav{background:linear-gradient(180deg,var(--tB),var(--tA));border-top-color:var(--tBorda)}
+nav button.on{background:radial-gradient(80% 90% at 50% 100%,rgba(var(--tG),.7),transparent 75%)}
+#toast{background:linear-gradient(180deg,var(--tC),var(--tB2))}
+.selo{background:radial-gradient(circle,var(--tC),var(--tB2))}
+select option{background:var(--tB2)}
+input:not([type=checkbox]):not([type=radio]),select,textarea{background:color-mix(in srgb,var(--tA) 85%,#000)}
+html[data-tema=Fogo]{--tA:#140502;--tB:#331006;--tB2:#1e0803;--tC:#8a2a0a;--tD:#4a1404;--tF:#5a1a06;--tG:255,110,30;--tCard1:#3e1408f2;--tCard2:#1c0703f5;--tBorda:#d08a3c;--tBtnBorda:#b86a2a;--tO:#3a1206;--tO2:#1c0803;--ouro:#ffb347;--ouro2:#ffd9a0}
+html[data-tema=Água]{--tA:#020d14;--tB:#072433;--tB2:#04161f;--tC:#145a86;--tD:#0a2f4a;--tF:#0a3550;--tG:60,160,230;--tCard1:#0a2c40f2;--tCard2:#04141df5;--tBorda:#6aa8c8;--tBtnBorda:#4a88a8;--tO:#08283a;--tO2:#04141d;--ouro:#8fd0f5;--ouro2:#d4f0ff}
+html[data-tema=Terra]{--tA:#0e0904;--tB:#2a1f0e;--tB2:#170f06;--tC:#6a4c22;--tD:#3a2810;--tF:#3e2c12;--tG:180,135,60;--tCard1:#33260ff2;--tCard2:#160f06f5;--tBorda:#b89058;--tBtnBorda:#8a6a3a;--tO:#2a1e0c;--tO2:#150e05;--ouro:#d9b26a;--ouro2:#f0dca8}
+html[data-tema=Ar]{--tA:#081012;--tB:#16292c;--tB2:#0d1a1c;--tC:#3e6e72;--tD:#1f3e42;--tF:#1e3c40;--tG:150,230,215;--tCard1:#1c3438f2;--tCard2:#0b1719f5;--tBorda:#8ac8bc;--tBtnBorda:#5e9a90;--tO:#16292c;--tO2:#0b1517;--ouro:#a8eadc;--ouro2:#e6fff8}
+html[data-tema=Eletricidade]{--tA:#07061a;--tB:#18163e;--tB2:#0e0c28;--tC:#3a3aa8;--tD:#1c1c60;--tF:#22206a;--tG:120,140,255;--tCard1:#1e1c50f2;--tCard2:#0b0a22f5;--tBorda:#c8b458;--tBtnBorda:#8a86d8;--tO:#16143a;--tO2:#0b0a20;--ouro:#ffe36e;--ouro2:#fff3b8}
+html[data-tema=Luz]{--tA:#141008;--tB:#352a12;--tB2:#1d1709;--tC:#8a7430;--tD:#4e3f14;--tF:#5a4818;--tG:255,225,140;--tCard1:#3c3016f2;--tCard2:#1a1408f5;--tBorda:#e8cc78;--tBtnBorda:#b8984a;--tO:#30260f;--tO2:#181307;--ouro:#ffe9a0;--ouro2:#fffbe6}
+html[data-tema=Trevas]{--tA:#06030b;--tB:#1a0e2a;--tB2:#0e0718;--tC:#4a2a70;--tD:#24123c;--tF:#2a1442;--tG:150,90,220;--tCard1:#221238f2;--tCard2:#0c0616f5;--tBorda:#9a7ac8;--tBtnBorda:#6e52a0;--tO:#1c0f2c;--tO2:#0c0616;--ouro:#c8a6ff;--ouro2:#ecdcff}
+html[data-tema=Criação]{--tA:#0b0910;--tB:#241d32;--tB2:#14101c;--tC:#6a4a8a;--tD:#3a2650;--tF:#3a2a50;--tG:235,180,255;--tCard1:#2c2240f2;--tCard2:#120e1af5;--tBorda:#e0b8f0;--tBtnBorda:#a882c0;--tO:#221a30;--tO2:#110d18;--ouro:#ffd6f4;--ouro2:#fff4fc}
+/* camada do tema: partículas e luzes por cima do fundo e atrás de tudo; só transform/opacity, isolada (contain) */
+#fxt{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;contain:strict}
+#fxt i,#fxt b{position:absolute;display:block;will-change:transform,opacity;opacity:0}
+html:not([data-tema]) #fxt,html.leve #fxt,html[data-tema=Padrão] #fxt{display:none}
+/* Fogo: brasas subindo e o calor que pulsa embaixo */
+html[data-tema=Fogo] #fxt i{left:var(--x);bottom:-12px;width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle,#fff2c0,#ffa040 40%,#ff4a10 65%,transparent 72%);animation:t-sobe var(--t) linear var(--d) infinite}
+html[data-tema=Fogo] #fxt b{left:-10%;right:-10%;bottom:-25%;height:55%;border-radius:50%;background:radial-gradient(closest-side,#ff5a1a55,transparent);animation:t-pulsa 3.2s ease-in-out infinite alternate}
+html[data-tema=Fogo] #fxt b+b{bottom:auto;top:-30%;height:40%;background:radial-gradient(closest-side,#ff8a3a22,transparent);animation-duration:4.4s}
+@keyframes t-sobe{0%{transform:translate(0,0) scale(1);opacity:0}10%{opacity:.9}75%{opacity:.5}100%{transform:translate(var(--dx),-104vh) scale(.35);opacity:0}}
+@keyframes t-pulsa{from{opacity:.55;transform:scale(1)}to{opacity:1;transform:scale(1.08)}}
+/* Água: bolhas subindo e faixas de luz ondulando */
+html[data-tema=Água] #fxt i{left:var(--x);bottom:-14px;width:calc(var(--s) * 2.2);height:calc(var(--s) * 2.2);border-radius:50%;border:1px solid #bfe8ff88;background:radial-gradient(circle at 35% 30%,#ffffff55,transparent 45%);animation:t-bolha calc(var(--t) * 1.4) ease-in var(--d) infinite}
+html[data-tema=Água] #fxt b{left:-50%;width:200%;top:8%;height:28%;background:repeating-linear-gradient(100deg,transparent 0 60px,#6ec4ff10 60px 90px,transparent 90px 170px);animation:t-onda 14s ease-in-out infinite alternate;opacity:1}
+html[data-tema=Água] #fxt b+b{top:52%;height:30%;animation-duration:19s;animation-direction:alternate-reverse}
+@keyframes t-bolha{0%{transform:translate(0,0);opacity:0}10%{opacity:.8}50%{transform:translate(calc(var(--dx) * .5),-52vh)}100%{transform:translate(var(--dx),-104vh);opacity:0}}
+@keyframes t-onda{from{transform:translateX(-8%) skewX(-4deg)}to{transform:translateX(8%) skewX(4deg)}}
+/* Terra: poeira e pedrinhas flutuando devagar */
+html[data-tema=Terra] #fxt i{left:var(--x);top:var(--y);width:var(--s);height:var(--s);border-radius:30% 50% 40% 60%;background:linear-gradient(135deg,#c8a070,#5a4020);animation:t-flutua calc(var(--t) * 1.6) ease-in-out var(--d) infinite alternate}
+html[data-tema=Terra] #fxt b{left:-20%;right:-20%;bottom:-20%;height:45%;border-radius:50%;background:radial-gradient(closest-side,#b0884a33,transparent);animation:t-pulsa 6s ease-in-out infinite alternate}
+@keyframes t-flutua{0%{transform:translate(0,0) rotate(0);opacity:0}20%{opacity:.7}100%{transform:translate(var(--dx),-60px) rotate(140deg);opacity:.35}}
+/* Ar: correntes de vento cruzando a tela */
+html[data-tema=Ar] #fxt i{left:-30%;top:var(--y);width:calc(30% + var(--s) * 12);height:1.5px;border-radius:2px;background:linear-gradient(90deg,transparent,#d8fff6aa,transparent);animation:t-vento calc(var(--t) * .7) cubic-bezier(.4,0,.6,1) var(--d) infinite}
+html[data-tema=Ar] #fxt b{width:14px;height:8px;top:30%;left:-20px;border-radius:0 80% 0 80%;background:#9ad8c8aa;animation:t-folha 11s linear infinite;opacity:1}
+html[data-tema=Ar] #fxt b+b{top:62%;animation-duration:15s;animation-delay:-6s}
+@keyframes t-vento{0%{transform:translateX(0);opacity:0}15%{opacity:.8}85%{opacity:.6}100%{transform:translateX(160vw);opacity:0}}
+@keyframes t-folha{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(30vw,-6vh) rotate(160deg)}50%{transform:translate(60vw,4vh) rotate(320deg)}75%{transform:translate(90vw,-5vh) rotate(500deg)}100%{transform:translate(120vw,2vh) rotate(700deg)}}
+/* Eletricidade: faíscas que piscam e um relâmpago de vez em quando */
+html[data-tema=Eletricidade] #fxt i{left:var(--x);top:var(--y);width:calc(var(--s) * 1.6);height:calc(var(--s) * 1.6);background:radial-gradient(circle,#fffbe0,#ffe36e 30%,#7a8cff 55%,transparent 70%);border-radius:50%;animation:t-faisca calc(var(--t) * .5) steps(2) var(--d) infinite}
+html[data-tema=Eletricidade] #fxt b{inset:0;background:radial-gradient(120% 80% at var(--rx,30%) 0,#b8c4ff55,transparent 60%);animation:t-relampago 9s linear infinite}
+html[data-tema=Eletricidade] #fxt b+b{--rx:75%;animation-duration:13s;animation-delay:-5s}
+@keyframes t-faisca{0%,60%,100%{opacity:0;transform:scale(.6)}65%{opacity:1;transform:scale(1.3) translate(2px,-2px)}75%{opacity:.4;transform:scale(.9) translate(-3px,1px)}}
+@keyframes t-relampago{0%,90%,100%{opacity:0}91%{opacity:1}92%{opacity:.2}93.5%{opacity:.9}96%{opacity:0}}
+/* Luz: raios que giram devagar e partículas de luz */
+html[data-tema=Luz] #fxt b{left:50%;top:-60vh;width:160vmax;height:160vmax;margin-left:-80vmax;background:repeating-conic-gradient(from 0deg,#fff4c014 0deg 6deg,transparent 6deg 20deg);border-radius:50%;animation:t-gira 80s linear infinite;opacity:1;-webkit-mask:radial-gradient(closest-side,#000 20%,transparent 70%);mask:radial-gradient(closest-side,#000 20%,transparent 70%)}
+html[data-tema=Luz] #fxt b+b{animation-direction:reverse;animation-duration:120s;opacity:.6}
+html[data-tema=Luz] #fxt i{left:var(--x);top:var(--y);width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle,#fffbe6,#ffe9a0 45%,transparent 70%);animation:t-cintila var(--t) ease-in-out var(--d) infinite}
+@keyframes t-gira{to{transform:rotate(360deg)}}
+@keyframes t-cintila{0%,100%{opacity:0;transform:translateY(0) scale(.6)}50%{opacity:.9;transform:translateY(-24px) scale(1.2)}}
+/* Trevas: névoa escura que se arrasta e orbes violetas */
+html[data-tema=Trevas] #fxt b{left:-50%;width:200%;bottom:-10%;height:60%;background:radial-gradient(25% 40% at 20% 60%,#4a2a7033,transparent 70%),radial-gradient(30% 45% at 60% 55%,#2a144433,transparent 70%),radial-gradient(22% 35% at 88% 60%,#5a347a2a,transparent 70%);animation:t-nevoa 40s linear infinite alternate;opacity:1}
+html[data-tema=Trevas] #fxt b+b{bottom:auto;top:-10%;height:50%;animation-duration:55s;animation-direction:alternate-reverse}
+html[data-tema=Trevas] #fxt i{left:var(--x);top:var(--y);width:calc(var(--s) * 2);height:calc(var(--s) * 2);border-radius:50%;background:radial-gradient(circle,#c8a6ff,#6a3cb0 45%,transparent 70%);animation:t-cintila calc(var(--t) * 1.5) ease-in-out var(--d) infinite}
+@keyframes t-nevoa{from{transform:translateX(-12%)}to{transform:translateX(12%)}}
+/* Criação: estrelas que nascem e uma nebulosa que muda de cor */
+html[data-tema=Criação] #fxt b{inset:-20%;background:radial-gradient(40% 35% at 30% 30%,#ff9ae022,transparent 70%),radial-gradient(35% 30% at 70% 60%,#9ad0ff22,transparent 70%),radial-gradient(30% 30% at 50% 85%,#ffe69a1c,transparent 70%);animation:t-nebula 24s ease-in-out infinite alternate;opacity:1}
+html[data-tema=Criação] #fxt b+b{animation-duration:31s;animation-direction:alternate-reverse;transform:rotate(180deg)}
+html[data-tema=Criação] #fxt i{left:var(--x);top:var(--y);width:calc(var(--s) * 2.4);height:calc(var(--s) * 2.4);background:conic-gradient(from 45deg,transparent 0 20deg,#fff 20deg 25deg,transparent 25deg 110deg,#fff 110deg 115deg,transparent 115deg 200deg,#fff 200deg 205deg,transparent 205deg 290deg,#fff 290deg 295deg,transparent 295deg);border-radius:50%;animation:t-estrela var(--t) ease-in-out var(--d) infinite}
+@keyframes t-nebula{from{transform:translate(-4%,-3%) rotate(0) scale(1)}to{transform:translate(4%,3%) rotate(25deg) scale(1.15)}}
+@keyframes t-estrela{0%,100%{opacity:0;transform:scale(.2) rotate(0)}50%{opacity:.95;transform:scale(1) rotate(90deg)}}
+@media (prefers-reduced-motion:reduce){#fxt{display:none}}
+/* papel de parede: imagem do jogador numa camada fixa, escurecida na cor do tema */
+#wall{position:fixed;inset:0;z-index:-1;pointer-events:none;background:center/cover no-repeat;contain:strict}
+#wall::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,var(--tA),var(--tF) 50%,var(--tA));opacity:var(--esc,.55)}
+body.com-wall::before{display:none}
+/* engrenagem do cabeçalho */
+.cfgb{margin-right:-2px}.cfgb svg{width:19px;height:19px}
+/* foto do personagem */
+.fotoP{display:flex;align-items:center;gap:14px;margin:2px 0 14px}
+.foto{position:relative;flex:none;width:96px;height:96px;padding:0;border-radius:50%;border:0;cursor:pointer;background:radial-gradient(circle at 50% 35%,var(--tC),var(--tB2));
+  box-shadow:0 0 0 2px var(--ouro),0 0 0 4px #000a,0 0 0 5px color-mix(in srgb,var(--ouro) 45%,transparent),0 6px 14px #000a;overflow:visible}
+.foto img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover}
+.foto-v{width:52%;height:52%;stroke:var(--ouro2);fill:none;stroke-width:1.5;opacity:.7}
+.foto img:not([hidden])+.foto-v{display:none}
+.foto-cam{position:absolute;right:-2px;bottom:2px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#f6dc95,#c08a3a);box-shadow:0 0 0 2px #000a,0 2px 4px #000a}
+.foto-cam svg{width:17px;height:17px;stroke:#2a0e05;fill:none;stroke-width:1.8;stroke-linejoin:round}
+body.ver .foto-cam,body.ver .foto-t .g{display:none}
+.foto-t{flex:1;min-width:0}.foto-t b{display:block;font:400 15px var(--display);color:var(--ouro2)}.foto-t small{display:block;color:var(--mut);font-size:12px;margin:2px 0 8px}
+.foto-t .btn{padding:7px 10px;font-size:13px}
+.troca.com-foto{padding-left:3px}.troca .hfoto{width:26px;height:26px;border-radius:50%;object-fit:cover;flex:none;box-shadow:0 0 0 1px var(--ouro)}
+.troca.com-foto svg{display:none}
+.selo img,.av img{width:100%;height:100%;border-radius:50%;object-fit:cover}.selo:has(img){padding:0;overflow:hidden}
+.av.fx{overflow:hidden}
+/* configurações */
+.temas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tema{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 6px 9px;border-radius:6px;border:1px solid var(--tBorda);color:var(--ink);text-align:center;cursor:pointer;
+  background:linear-gradient(180deg,var(--c1,#5c1622),var(--c2,#1a050c));box-shadow:inset 0 1px 0 #ffffff1a,0 2px 6px #0008;transition:transform .15s}
+.tema:active{transform:scale(.96)}
+.tema b{font:400 14px var(--display);color:var(--c3,#f0d08a)}.tema small{font-size:10.5px;line-height:1.25;color:#e8dccacc}
+.tema .tm-ico{width:30px;height:30px;display:grid;place-items:center}.tema .gl{width:26px;height:26px;margin:0;color:var(--c3)}
+.tm-pad{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle,#f0d08a,#a01c2c 60%);box-shadow:0 0 0 1px #f0d08a}
+.tema.on{box-shadow:0 0 0 2px var(--c3,#f0d08a),0 0 14px color-mix(in srgb,var(--c3,#f0d08a) 55%,transparent),inset 0 1px 0 #ffffff1a}
+.t-Fogo{--c1:#a0360c;--c2:#2a0a04;--c3:#ffc070}.t-Água{--c1:#1a6a9a;--c2:#04161f;--c3:#bfe8ff}.t-Terra{--c1:#7a5a28;--c2:#1a1206;--c3:#f0d8a0}.t-Ar{--c1:#4a8a86;--c2:#0b1719;--c3:#dcfff6}
+.t-Eletricidade{--c1:#4444c0;--c2:#0b0a22;--c3:#ffe36e}.t-Luz{--c1:#a88a34;--c2:#1d1709;--c3:#fffbe6}.t-Trevas{--c1:#5a3488;--c2:#0c0616;--c3:#d8c0ff}.t-Criação{--c1:#8a5aa8;--c2:#14101c;--c3:#ffe0f6}
+.wprev{height:120px;border-radius:6px;background:center/cover no-repeat;box-shadow:inset 0 0 0 1px var(--tBorda),inset 0 0 20px #000a}
+.wprev.vazio{display:grid;place-items:center;color:var(--mut);font-size:13px;background:#0005}
+input[type=range]{width:100%;accent-color:var(--ouro)}
+/* modo desempenho: sem animações do tema e sem transições */
+html.leve *,html.leve *::before,html.leve *::after{transition:none!important}
+html.leve details.card>summary::after{transition:none}
+.verb[hidden]{display:none}
+body.com-wall{--tCard1:color-mix(in srgb,var(--tB) 80%,transparent);--tCard2:color-mix(in srgb,var(--tB2) 86%,transparent)}
+body.com-wall .card,body.com-wall details.sp,body.com-wall .pers,body.com-wall .caixa{background-color:transparent}

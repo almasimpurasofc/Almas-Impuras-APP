@@ -15,6 +15,15 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-13 · Claude (conta Pro) · direto no `main` · versão 0.2.6
+- **Configurações** (`src/config.js`, aba nova pela engrenagem do cabeçalho): temas das 8 manas + Padrão (variáveis `--t*`, `html[data-tema]`),
+  cada um com animação de fundo própria em `#fxt` (brasas, bolhas/ondas, poeira, vento/folhas, faíscas/relâmpago, raios/partículas, névoa/orbes,
+  estrelas/nebulosa); papel de parede (IndexedDB, `#wall`, escurecimento ajustável, cartões translúcidos); modo desempenho auto/ligado/desligado.
+- **Transições**: trocar de aba desliza a seção na direção da aba; abrir uma seção da ficha faz o conteúdo descer. Tudo transform/opacity.
+- **Foto do personagem** no card Personagem (recorte quadrado 384 px WebP), no cabeçalho, na lista de personagens e no perfil dos amigos.
+  Não vai no link de compartilhar (deixaria o link enorme); vai no arquivo .json.
+- Corrigido: a faixa vazia no alto da ficha (aviso "ficha de amigo" com `display:flex` ignorando `hidden`, desde a 0.2.5).
+
 ## 2026-12-13 · Claude (conta Pro) · direto no `main` · versão 0.2.5 revisão 1
 - `REVISAO` no `build.py`: o número publicado é `0.2.5.1` (versao.json, VERSAO.numero, cache do sw, tag da release `ficha-v0.2.5.1-alpha`);
   o nome mostra "0.2.5 Alpha · revisão 1". As notas usam a chave `0.2.5.1`.
