@@ -11,6 +11,7 @@ function fecharModal(){const m=$('#modal');if(m){m.remove();return true}return f
 
 /* ---------- notas de atualização (a mais nova primeiro) ---------- */
 const NOTAS=[
+  ['0.2.5',['Armas e armaduras: ao adicionar, escolha uma do livro e tudo é preenchido (dano, crítico, alcance, CA, penalidade...). Dá para mudar qualquer campo depois.','Aba Sistema: novas listas de Armas e Armaduras, com as propriedades e o botão ＋ para pôr na ficha.','Espaços: escolha o local de cada item (Corpo, Cinto ou Bolsa). Os espaços enchem as bolinhas sozinhos: 0,5 enche meia, 1 enche inteira. Bolinhas novas, com a cor de cada item.','Ficha em nova ordem: Personagem, Vida, Atributos, Classes, Perícias, Armas, Armaduras, Equipamentos e Magias.','Amigos: nova aba para adicionar amigos pelo código, aceitar pedidos e trocar mensagens.','Na ficha, a opção "Permitir que amigos visualizem essa ficha": os amigos veem a ficha (só para ler) no seu perfil.']],
   ['0.2.4',['Notas de atualização: aparecem depois de cada atualização e ficam na aba Conta.','Compartilhar ficha: cada personagem tem o botão Compartilhar, que gera um link para mandar aos amigos (WhatsApp, Telegram...). Quem abre o link recebe a ficha como personagem novo.','Importar ficha: em Personagens, cole o link ou o código, ou escolha um arquivo.']],
   ['0.2.3',['Tela de abertura "Verificando atualizações": o aplicativo avisa quando sai uma versão nova.','Botão Procurar atualizações na aba Conta.']],
   ['0.2.2',['No aplicativo, o teclado volta a começar com letra maiúscula e a mostrar sugestões de palavras.','Raça e origem: lista de opções do livro que abre ao tocar e filtra enquanto você escreve.']],
@@ -40,7 +41,7 @@ const vazia=x=>!Object.values(x.f).some(v=>v!==''&&v!=null)&&!x.cls.length&&!x.k
 function importar(o){const {fichas,magias}=fichasDe(o);let ult=null;
   // a ficha em branco que o app cria sozinho sai do caminho
   lista().forEach(x=>{if(vazia(x)){delete B.fichas[x.id];B.apagadas[x.id]=Date.now()}});
-  fichas.forEach(x=>{const y=arruma({...JSON.parse(JSON.stringify(x)),id:uid(),criada:Date.now(),atualizado:Date.now()});B.fichas[y.id]=y;ult=y});
+  fichas.forEach(x=>{const y=arruma({...JSON.parse(JSON.stringify(x)),id:uid(),criada:Date.now(),atualizado:Date.now()});delete y.vis;B.fichas[y.id]=y;ult=y});
   let nm=0;magias.forEach(s=>{if(s&&s.n&&![...SP,...B.custom].some(z=>z.n.toLowerCase()==s.n.toLowerCase())){B.custom.push(s);nm++}});
   if(nm)B.customAt=Date.now();gravar();if(window.Conta)Conta.touch();return {n:fichas.length,ult,nm}}
 

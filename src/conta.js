@@ -54,7 +54,29 @@
   const pull = push;
   const run = async f => { working = true; error = ''; emit(); await init(); if (!auth) { working = false; emit(); return; } try { await f(); working = false; emit(); } catch (e) { fail(e); } };
 
+  /* amigos (aba Amigos): o código de amigo fica em donos/{código} (com app:'ficha', para não confundir com os códigos do TCG);
+     caixas/{código}/itens: qualquer conta deposita, só o dono lê e apaga. São as mesmas regras do Firestore que o TCG usa. */
+  let caixaOff = null;
+  const social = {
+    pronto: () => !!(user && db),
+    async registrar(cod) {
+      const d = db.collection('donos').doc(cod), s0 = await d.get();
+      if (!s0.exists) { await d.set({ uid: user.uid, criado: Date.now(), app: 'ficha' }); return true; }
+      return s0.data().uid === user.uid;
+    },
+    async existe(cod) { const s0 = await db.collection('donos').doc(cod).get(); return s0.exists && s0.data().app === 'ficha'; },
+    enviar: (cod, item) => db.collection('caixas').doc(cod).collection('itens').add(Object.assign({}, item, { quando: Date.now() })),
+    ouvir(cod, fn, erro) {
+      social.parar();
+      caixaOff = db.collection('caixas').doc(cod).collection('itens').onSnapshot(snap => {
+        snap.docChanges().forEach(ch => { if (ch.type !== 'added') return; try { fn(ch.doc.data()); } catch (e) { /* item ruim */ } ch.doc.ref.delete().catch(() => {}); });
+      }, e => { if (erro) erro(e); });
+    },
+    parar() { if (caixaOff) { caixaOff(); caixaOff = null; } }
+  };
+
   window.Conta = {
+    social,
     configured: () => !!FIREBASE,
     user: () => user, error: () => error, working: () => working, synced: () => synced,
     label: () => user ? (user.email || 'Conta') : '',

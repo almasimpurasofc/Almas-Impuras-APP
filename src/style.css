@@ -125,13 +125,43 @@ nav button.on{color:var(--ouro2);background:radial-gradient(80% 90% at 50% 100%,
 .at small{display:block;font-size:9px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;margin-top:2px}
 
 /* espaços de equipamento */
-.spb{margin:10px 0}.sph{display:flex;align-items:center;gap:8px}.sph b{flex:1}.sph small{color:var(--mut)}
-.dots{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
-.dot{display:inline-flex}
-.dot button{width:16px;height:32px;border:2px solid var(--ouro);background:var(--in);padding:0}
-.dot button:first-child{border-radius:32px 0 0 32px;border-right-width:1px}
-.dot button:last-child{border-radius:0 32px 32px 0;border-left-width:1px}
-.dot button.on{background:linear-gradient(180deg,#e0574f,#7a0c18)}
+/* ---- espaços: bolinhas de gema com aro de ouro, enchidas pelos itens de cada local ---- */
+.spb{margin:10px 0 14px;padding:10px 12px;border:1px solid #a87a3c55;border-radius:8px;background:linear-gradient(180deg,#1c060c,#12040a);box-shadow:inset 0 1px 0 #f0d08a14}
+.sph{display:flex;align-items:center;gap:8px}.sph b{flex:1;font:400 16px var(--display);color:var(--ouro2);letter-spacing:.04em}.sph>small{color:var(--mut);font-size:12px}
+.spm{display:flex;align-items:center;gap:5px;margin:0}.spm small{font-size:9.5px}.spm input{width:76px!important;padding:5px 6px!important;text-align:center}
+.spb.cheio .sph>small{color:var(--red);font-weight:600}
+.dots{display:flex;flex-wrap:wrap;gap:9px;margin-top:9px}
+.dot{position:relative;width:30px;height:30px;border-radius:50%;flex:none;
+  background:radial-gradient(circle at 50% 38%,#2a0a12,#0c0206 70%);box-shadow:0 0 0 2px #8a5a34,0 0 0 3px #f0d08a55,inset 0 2px 6px #000}
+.dot::before{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--f);opacity:.95}
+.dot::after{content:"";position:absolute;inset:3px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 35% 28%,#ffffff70,transparent 34%),radial-gradient(circle at 50% 120%,#0008,transparent 60%)}
+.dot.on{box-shadow:0 0 0 2px var(--ouro),0 0 0 3px #f0d08a99,0 0 10px #d3a85c55,inset 0 2px 6px #000}
+.dot.ex{box-shadow:0 0 0 2px var(--red),0 0 10px #e0574f88,inset 0 2px 6px #000}
+.spl{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:12px;color:var(--mut)}
+.spl span{display:inline-flex;align-items:center;gap:5px}.spl i{width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 1px #f0d08a66}
+/* ---- linhas de armas, armaduras e itens ---- */
+.it.lst{padding:12px 0}
+.it.novo{animation:novo 1.4s ease-out}
+@keyframes novo{0%{background:#d3a85c33}100%{background:transparent}}
+.lf{margin:0;min-width:0}.lf small{display:block;font-size:9px;margin-bottom:2px;color:var(--ouro);opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.loc{display:flex;flex-wrap:wrap;align-items:center;gap:5px}.loc small{font:600 9px var(--body);color:var(--ouro);text-transform:uppercase;letter-spacing:.1em;margin-right:2px}
+.loc button{flex:1;min-width:58px;border-radius:99px;padding:5px 8px;font-size:12px;background:linear-gradient(180deg,#2e0a13,#1a050b);border:1px solid #a87a3c88;color:var(--ouro2)}
+.loc button.on{background:linear-gradient(180deg,#f6dc95,#c08a3a);color:#2a0e05;border-color:#fbe9b6}
+.it .rm{padding:4px}
+/* ---- escolher item do livro ---- */
+.pk h3{margin:14px 0 6px;font-size:14px}.pk h3 small{font:400 11px var(--body);color:var(--mut)}
+.pki{display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;margin:0 0 5px;padding:8px 11px;text-align:left;border-radius:6px;
+  background:linear-gradient(180deg,#3a0d17,#22060d);border:1px solid #8a5a3488;color:var(--ink)}
+.pki b{font:400 15px var(--display);color:var(--ouro2)}.pki small{font-size:11.5px;color:var(--mut)}
+.pki:active{transform:translateY(1px)}.pki[hidden],.pk h3[hidden]{display:none}
+.itl{display:flex;flex-direction:column}.iti{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #a87a3c33}.iti:last-child{border:0}
+.iti>div{flex:1;min-width:0}.iti b{display:block;font:400 15px var(--display);color:var(--ouro2)}.iti small{display:block;font-size:12px;color:var(--ink)}.iti small.pp{color:var(--mut);font-size:11.5px}
+.mais{flex:none;width:32px;height:32px;border-radius:50%;padding:0;font-size:16px;line-height:1;background:linear-gradient(180deg,#f6dc95,#c08a3a);color:#2a0e05;border:1px solid #fbe9b6}
+.pr p{margin:6px 0;font-size:13px}
+/* ---- permitir que amigos vejam a ficha ---- */
+.vis{display:flex;align-items:flex-start;gap:10px;margin:14px 0 2px;padding:10px;border:1px dashed #a87a3c88;border-radius:8px;text-transform:none;letter-spacing:0;font:400 13px var(--body);color:var(--ink);cursor:pointer}
+.vis input{margin:1px 0 0;flex:none}.vis b{display:block;color:var(--ouro2);font-weight:600}.vis small{display:block;color:var(--mut);font-size:11.5px;margin-top:2px}
 
 /* chips, filtros, mana */
 .ch{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
@@ -232,3 +262,35 @@ details.sp{margin:0 0 10px;padding:10px 14px}
 label.btn.arq{display:flex;align-items:center;justify-content:center;margin:0;font:600 14px var(--body);letter-spacing:0;text-transform:none;color:var(--ouro2);cursor:pointer}
 #tf>.g{margin-bottom:4px}
 .notas h3{font:600 15px var(--body);letter-spacing:.02em}
+/* ---- amigos ---- */
+nav button.nb{position:relative}
+#amb{position:absolute;top:4px;left:calc(50% + 6px);min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:var(--red);color:#fff;font:700 10px/17px var(--body);font-style:normal;box-shadow:0 0 0 2px #1a050c}
+.meucod{display:flex;align-items:center;gap:10px;margin-bottom:12px}.meucod>div{flex:1}
+.meucod b{display:block;font:400 26px var(--display);letter-spacing:.18em;color:var(--ouro2);text-shadow:0 0 12px #d3a85c55}
+.amadd{display:flex;gap:8px;align-items:flex-end}.amadd input,.amadd textarea{flex:1;min-width:0}.amadd textarea{resize:none;min-height:40px;max-height:140px}.amadd .btn{flex:none}
+.amg{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;margin:0 0 8px;border-radius:8px;text-align:left;color:var(--ink);
+  background:linear-gradient(180deg,#2e0a13,#1a050b);border:1px solid #a87a3c66;box-shadow:inset 0 1px 0 #f0d08a14}
+.amg .btn{padding:7px 10px;font-size:12.5px}
+.amb:active{transform:translateY(1px)}
+.av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:400 19px var(--display);color:var(--ouro2);
+  background:radial-gradient(circle at 50% 35%,#6a1a28,#2a070e);box-shadow:0 0 0 2px #8a5a34,0 0 0 3px #f0d08a44}
+.av .gl{width:24px;height:24px}
+.ami{flex:1;min-width:0}.ami b{display:block;font:400 16px var(--display);color:var(--ouro2)}.ami small{display:block;color:var(--mut);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.amg .seta{color:var(--ouro);font-size:13px;flex:none}
+.amg .nl{flex:none;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:var(--red);color:#fff;font:700 11px/20px var(--body);font-style:normal;text-align:center}
+.perfil{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}.perfil .av{width:64px;height:64px;font-size:30px}.perfil h2{margin:6px 0 0;color:var(--ouro2)}.perfil small{color:var(--mut);letter-spacing:.15em}
+.voltar{text-decoration:none;font-size:14px;margin-bottom:4px}
+.chat{display:flex;flex-direction:column;gap:6px;max-height:50vh;overflow-y:auto;padding:10px;margin-bottom:8px;border:1px solid #a87a3c44;border-radius:8px;background:#0e0307}
+.bal{max-width:82%;padding:7px 11px;border-radius:12px;background:#3a0d17;border:1px solid #8a5a3466}
+.bal p{margin:0;white-space:pre-wrap;word-break:break-word}.bal small{display:block;font-size:10.5px;color:var(--mut);margin-top:2px}
+.bal.eu{align-self:flex-end;background:linear-gradient(180deg,#6a1a28,#3e0b15);border-color:#d3a85c66;border-bottom-right-radius:3px}
+.bal.ele{align-self:flex-start;border-bottom-left-radius:3px}
+.rmv{width:100%;margin-top:16px}
+/* ---- vendo a ficha de um amigo ---- */
+.verb{position:sticky;top:calc(var(--st) + 62px);z-index:4;display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:10px 12px;border-radius:8px;
+  background:linear-gradient(180deg,#5c1622f2,#33080ff2);border:1px solid var(--ouro);box-shadow:0 4px 14px #000a;font-size:13px}
+.verb span{flex:1}.verb b{color:var(--ouro2)}.verb .btn{flex:none;padding:7px 12px}
+body.ver #fh input:disabled,body.ver #fh select:disabled,body.ver #fh textarea:disabled{opacity:1;color:var(--ink);-webkit-text-fill-color:var(--ink)}
+body.ver #fh button:disabled{opacity:.6}
+body.ver .troca{pointer-events:none}
+body.ver .vis{display:none}

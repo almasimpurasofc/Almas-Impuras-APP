@@ -3,13 +3,13 @@
 import hashlib, json, os, re, shutil
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
-VERSAO = '0.2.4'   # suba a cada atualização publicada
+VERSAO = '0.2.5'   # suba a cada atualização publicada
 FASE = 'Alpha'
 NOME = f'{VERSAO} {FASE}'
 
 src = lambda n: open('src/' + n, encoding='utf-8').read()
 REL = 'https://github.com/almasimpurasofc/Almas-Impuras-APP/releases/latest/download/'
-js = '\n'.join([src('dados.js'), src('conta.js'), src('app.js'), src('compartilhar.js'), src('abertura.js')])
+js = '\n'.join([src('dados.js'), src('equip.js'), src('conta.js'), src('app.js'), src('compartilhar.js'), src('amigos.js'), src('abertura.js')])
 html = src('index.html').replace('/*CSS*/', src('style.css')).replace('/*VERSAO*/', NOME).replace('/*JS*/', js.replace('</script', '<\\/script'))
 # BUILD: impressão digital do conteúdo; a tela de abertura compara com o versao.json do site
 BUILD = hashlib.sha1(html.encode()).hexdigest()[:8]

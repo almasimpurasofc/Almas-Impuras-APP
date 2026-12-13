@@ -15,6 +15,21 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-13 · Claude (conta Pro) · direto no `main` · versão 0.2.5
+- **Armas e armaduras do livro** (`src/equip.js`, p. 45–48): "+ Adicionar arma/armadura" abre a lista (busca + "Em branco"); escolher
+  preenche todos os campos, que continuam editáveis. Linhas com rótulos, custo, crítico (20, +dado do Brutal), alcance, Força mín., deslocamento.
+  Ataque em branco mostra o automático pelo BBA. Aba Sistema ganhou **Armas** e **Armaduras** (listas com ＋ e as propriedades/regras).
+- **Espaços**: cada arma/armadura/item tem local (Corpo, Cinto, Bolsa, Nenhum); os espaços (aceita 0,5) enchem as bolinhas sozinhos, com
+  a cor de cada item e legenda; passou do máximo fica vermelho. As bolinhas marcadas à mão (`sp`) saíram. Equipamentos antigos com o local
+  escrito em "l" são reconhecidos.
+- **Ordem da ficha**: Personagem, Vida, Atributos, Classes, Perícias, Armas, Armaduras, Equipamentos, Magias; o resto depois, na ordem de antes.
+- **Amigos** (`src/amigos.js`, aba nova no menu): código de amigo, pedidos, mensagens, perfil do amigo com as fichas liberadas. Opção na ficha
+  "Permitir que amigos visualizem essa ficha" (`vis`). Usa `donos`/`caixas` do Firestore (as regras que o dono já publicou para o TCG 0.2.2,
+  nada novo a fazer no Firebase). Detalhes no `CLAUDE.md`.
+- Testado com dois navegadores e um Firebase falso local (pedido, aceite, mensagens nos dois sentidos, ficha visível, edição chegando ao amigo,
+  ficha do amigo só para leitura). Falta confirmar com o Firebase de verdade.
+- Pendente: o livro não traz a penalidade da Placas Parcial (fica em branco).
+
 ## 2026-12-12 · Claude (conta Pro) · direto no `main` · versão 0.2.4
 - **Notas de atualização** (`NOTAS` em `src/compartilhar.js`): abrem sozinhas após a abertura numa versão nova; botão na aba Conta.
   A cada versão nova, acrescentar a entrada em `NOTAS`.
