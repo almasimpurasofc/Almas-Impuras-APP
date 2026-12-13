@@ -420,7 +420,7 @@ input[type=range]{width:100%;accent-color:var(--ouro)}
 html.leve *,html.leve *::before,html.leve *::after{transition:none!important}
 html.leve details.card>summary::after{transition:none}
 .verb[hidden]{display:none}
-body.com-wall{--tCard1:color-mix(in srgb,var(--tB) 80%,transparent);--tCard2:color-mix(in srgb,var(--tB2) 86%,transparent)}
+body.com-wall{--tCard1:color-mix(in srgb,var(--tB) 58%,transparent);--tCard2:color-mix(in srgb,var(--tB2) 68%,transparent)}
 body.com-wall .card,body.com-wall details.sp,body.com-wall .pers,body.com-wall .caixa{background-color:transparent}
 
 /* 0.2.7: as partículas do tema flutuam POR CIMA dos cartões (sem bloquear toques); as luzes grandes ficam atrás */
@@ -483,3 +483,7 @@ html[data-tema] header::after{bottom:-1px}html[data-tema] nav::before{top:-1px;a
 header,nav{overflow:hidden}
 @keyframes t-borda{from{transform:translateX(-110%)}to{transform:translateX(260%)}}
 @media (prefers-reduced-motion:reduce){header::after,nav::before{display:none}}
+/* papel de parede (0.2.10): como os tapetes do TCG. O fundo do body cobria o #wall (z-index −1 fica atrás do fundo do body quando o
+   html também tem fundo), então a imagem nunca aparecia. Com papel de parede o body fica sem fundo: a imagem aparece atrás de tudo,
+   com o véu do tema por cima (controle "Escurecer"), e os cartões ficam translúcidos para ela aparecer entre eles. */
+body.com-wall{background:transparent}

@@ -15,6 +15,11 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-13 · Claude (conta Pro) · direto no `main` · versão 0.2.10
+- **Papel de parede não aparecia**: `#wall` (z-index −1) ficava atrás do fundo do `body` (o `html` também tem fundo, então o do body não vai
+  para o canvas e cobre os filhos com z negativo). `body.com-wall{background:transparent}` no fim do `style.css`; cartões com papel de
+  parede mais translúcidos (`--tCard1/2` 58%/68%), como os painéis sobre o tapete do TCG. O véu do tema continua no `#wall::after`.
+
 ## 2026-12-13 · Claude (conta Pro) · direto no `main` · versão 0.2.9
 - **Exportar PDF** (`src/pdf.js`, `FichaPDF.exportar(id)`; botões `[data-pdf]` em Personagens, Compartilhar e na barra da ficha de amigo):
   jsPDF 2.5.2 (`jspdf.umd.min.js` na raiz, carregado só ao exportar) com Marcellus/Montserrat em TTF (`fontes/pdf/`, convertidas dos woff2;
