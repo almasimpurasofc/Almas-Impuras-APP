@@ -11,6 +11,7 @@ function fecharModal(){const m=$('#modal');if(m){m.remove();return true}return f
 
 /* ---------- notas de atualização (a mais nova primeiro) ---------- */
 const NOTAS=[
+  ['0.2.18',['Token animado: na janela do token escolha "Normal" (imagem parada) ou "Animado". Cada elemento tem seus efeitos: o símbolo do elemento girando em volta da moldura com rastro, chamas tremulando e brasas no Fogo, bolhas e ondas no Água, pedras orbitando na Terra, vento e folhas no Ar, raios piscando e faíscas correndo no aro na Eletricidade, raios de sol girando na Luz, fumaça e brilho sombrio nas Trevas, estrelas cintilando e cometa na Criação. As raças e clássicas têm reflexo correndo no metal, pedras cintilando, folhas, pétalas, brasas ou runas acendendo. Sai um vídeo WebM de 3 s com fundo transparente, que se repete sem emenda (ou WebP animado).','Owlbear Rodeo: o PNG do token agora sai no tamanho certo da grade: o aro ocupa 1 quadrado (antes entrava enorme, 6,83×6,83).','No aplicativo, "Baixar" salva de verdade: o arquivo vai para Documentos › Almas Impuras e aparece um aviso com a opção de compartilhar (antes só abria o compartilhar). Vale também para o PDF da ficha.']],
   ['0.2.17',['Modo sessão: toque em Dano, Cura ou Temporários (ou Gastar, Recuperar e Temporários na mana) e a opção fica marcada em dourado; depois o − e o + mexem nela, de 1 em 1 ou pelo valor digitado. Toque de novo para desmarcar. Digitar um valor e tocar na opção continua aplicando na hora.','Modo sessão: nova seção Perícias, que abre a lista de todas as perícias com o total; toque numa para rolar. As de classe têm uma bolinha dourada.','Tokens com molduras novas, bem mais caprichadas: metal polido com reflexos e gravação, filigrana incrustada, pedras lapidadas em engastes, medalhão da classe e faixa novos, e ornamentos próprios de cada elemento e raça (chamas em camadas, ondas com espuma, cristais, fitas de vento, raios ramificados, sol, vinhas de espinhos, constelação, runas anãs, chifres, folhagem, flores, louros e presas).']],
   ['0.2.16',['Subir de nível: agora dá para usar a média dos dados em vez de rolar. A média do dado de vida (arredondada para cima, como no livro: d6 = 4, d8 = 5, d10 = 6, d12 = 7) + mod. de Constituição vai direto para os PV, e a do dado de mana (com o bônus da classe, como o +3 do Elementar) para os PM. Desmarque a opção para rolar com os dados 3D.','A conta guarda mais coisas: tema, animações, modo desempenho, transições, estilo dos dados e o papel de parede (com a posição e o zoom). Ao entrar em outro aparelho, a ficha fica igual.']],
   ['0.2.15',['Token para o Owlbear Rodeo: em Personagem (ao lado da foto) ou no modo sessão, toque em "Token (Owlbear)". Monte o token com a foto da ficha ou outra imagem (arraste e dê zoom), escolha a moldura e baixe o PNG redondo de fundo transparente para arrastar na cena.','Molduras: uma para cada elemento (chamas, ondas, pedras, ventos, raios, sol, espinhos, estrelas), uma para cada raça (bronze rúnico do Anão, chifres e brasas do Demônio, folhas do Elfo, flores do Halfling, louros do Humano, presas do Orc...) e clássicas. Selo com o ícone da classe e faixa com o nome, se quiser.']],
@@ -60,6 +61,25 @@ function importar(o){const {fichas,magias}=fichasDe(o);let ult=null;
   if(nm)B.customAt=Date.now();gravar();if(window.Conta)Conta.touch();return {n:fichas.length,ult,nm}}
 
 /* ---------- compartilhar ---------- */
+/* salvar um arquivo (PDF, token...): no aplicativo grava em Documentos/Almas Impuras e oferece compartilhar (antes só abria o compartilhar,
+   e o arquivo ficava no cache); no site/PC, download normal. Sem acesso a Documentos: cache + compartilhar. */
+async function salvarArquivo(blob,nome){
+  const c=window.Capacitor,P=c&&c.Plugins;
+  if(!(P&&P.Filesystem&&c.isNativePlatform&&c.isNativePlatform())){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);return true}
+  const data=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=()=>no(r.error);r.readAsDataURL(blob)});
+  let uri='',salvo=false;
+  try{const r=await P.Filesystem.writeFile({path:'Almas Impuras/'+nome,data,directory:'DOCUMENTS',recursive:true});uri=r.uri;salvo=true}
+  catch(e){try{const r=await P.Filesystem.writeFile({path:nome,data,directory:'CACHE'});uri=r.uri}catch(e2){tt('Não consegui salvar o arquivo.');return false}}
+  const compartilhar=async()=>{if(P.Share&&uri){try{await P.Share.share({title:nome,files:[uri],dialogTitle:'Enviar '+nome})}catch(e){}}};
+  if(!salvo){await compartilhar();return true}
+  const ant=document.getElementById('modal')&&!document.getElementById('modal').hidden;
+  const caixa=document.createElement('div');caixa.className='salvo-aviso';caixa.innerHTML=`<b>Salvo</b><span>Documentos › Almas Impuras › ${esc(nome)}</span><div><button class="btn o" data-sa="c">Compartilhar</button><button class="btn main" data-sa="ok">OK</button></div>`;
+  document.body.appendChild(caixa);
+  caixa.addEventListener('click',async e=>{const b=e.target.closest('[data-sa]');if(!b)return;caixa.remove();if(b.dataset.sa==='c')await compartilhar()});
+  setTimeout(()=>caixa.remove(),12000);void ant;
+  return true;
+}
+window.salvarArquivo=salvarArquivo;
 const plugShare=()=>{const c=window.Capacitor;return c&&c.isNativePlatform&&c.isNativePlatform()&&c.Plugins&&c.Plugins.Share};
 async function compartilhar(id){const x=B.fichas[id];if(!x)return;let cod;try{cod=await codigo(x)}catch(e){tt('Não consegui gerar o código.');return}
   const link=SITE_FICHA+'#ficha='+cod,nome=nomeDe(x),det=[classesDe(x),x.f.raca].filter(Boolean).join(' · ');

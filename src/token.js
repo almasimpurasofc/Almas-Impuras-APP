@@ -345,26 +345,342 @@
     x.fillStyle = '#fff1c4'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.shadowColor = '#000'; x.shadowBlur = 4 * k; x.fillText(texto, 0, -1 * k, w - 30 * k); x.restore();
   }
   /* desenha o token inteiro num canvas de N px */
+  /* partes do desenho: 'g' brilho, 'a' do fundo até as pedras, 'b' selo e faixa (o token animado guarda 'a' e 'b' prontos) */
+  function pintaPartes(x, N, o, est, parte) {
+    const c = N / 2, k = N / 512, orn = ORN[est.enf] || ORN.contas; x.lineJoin = 'round';
+    if (parte === 'g' && o.brilho) { const gl = x.createRadialGradient(c, c, R2 * k - 6 * k, c, c, 254 * k); gl.addColorStop(0, hex(est.luz, .5)); gl.addColorStop(.35, hex(est.luz, .16)); gl.addColorStop(1, hex(est.luz, 0)); x.fillStyle = gl; x.beginPath(); x.arc(c, c, 254 * k, 0, TAU); x.fill(); }
+    if (parte === 'a') {
+      x.save(); orn(x, c, k, est, 'tras'); x.restore();
+      // sombra do aro sobre o que está atrás
+      x.save(); x.shadowColor = '#000000cc'; x.shadowBlur = 10 * k; x.shadowOffsetY = 3 * k; x.beginPath(); x.arc(c, c, (R2 + 5) * k, 0, TAU); x.fillStyle = '#000'; x.fill(); x.restore();
+      // retrato recortado em círculo
+      x.save(); x.beginPath(); x.arc(c, c, R1 * k - 4 * k, 0, TAU); x.clip();
+      x.fillStyle = o.fundo || '#1a0a0e'; x.fillRect(0, 0, N, N);
+      if (o.img) { const im = o.img, base = Math.max((R1 * k * 2) / im.width, (R1 * k * 2) / im.height) * o.z, w = im.width * base, h = im.height * base;
+        x.drawImage(im, c - w / 2 + o.x * R1 * k, c - h / 2 + o.y * R1 * k, w, h); }
+      const vin = x.createRadialGradient(c, c, R1 * k * .6, c, c, R1 * k); vin.addColorStop(0, '#0000'); vin.addColorStop(1, '#000000b0'); x.fillStyle = vin; x.fillRect(0, 0, N, N);
+      x.restore();
+      desenhaAro(x, c, k, est);
+      x.save(); orn(x, c, k, est, 'frente'); x.restore();
+      pedras(x, c, k, est, !!o.selo);
+    }
+    if (parte === 'b') { if (o.selo) selo(x, c, est, o.classe, k); if (o.faixa) faixa(x, c, est, o.faixa, o.selo, k); }
+  }
+  /* desenha o token inteiro (parado) num canvas de N px */
   function desenha(cv, N, o) {
-    cv.width = cv.height = N; const x = cv.getContext('2d'), c = N / 2, k = N / 512;
-    x.clearRect(0, 0, N, N); x.lineJoin = 'round';
-    const est = (o.fam === 'el' ? EL : o.fam === 'raca' ? RACA : CLASSICA)[o.est] || EL['Sem Mana'], orn = ORN[est.enf] || ORN.contas;
-    if (o.brilho) { const gl = x.createRadialGradient(c, c, R2 * k - 6 * k, c, c, 254 * k); gl.addColorStop(0, hex(est.luz, .5)); gl.addColorStop(.35, hex(est.luz, .16)); gl.addColorStop(1, hex(est.luz, 0)); x.fillStyle = gl; x.beginPath(); x.arc(c, c, 254 * k, 0, TAU); x.fill(); }
-    x.save(); orn(x, c, k, est, 'tras'); x.restore();
-    // sombra do aro sobre o que está atrás
-    x.save(); x.shadowColor = '#000000cc'; x.shadowBlur = 10 * k; x.shadowOffsetY = 3 * k; x.beginPath(); x.arc(c, c, (R2 + 5) * k, 0, TAU); x.fillStyle = '#000'; x.fill(); x.restore();
-    // retrato recortado em círculo
-    x.save(); x.beginPath(); x.arc(c, c, R1 * k - 4 * k, 0, TAU); x.clip();
-    x.fillStyle = o.fundo || '#1a0a0e'; x.fillRect(0, 0, N, N);
-    if (o.img) { const im = o.img, base = Math.max((R1 * k * 2) / im.width, (R1 * k * 2) / im.height) * o.z, w = im.width * base, h = im.height * base;
-      x.drawImage(im, c - w / 2 + o.x * R1 * k, c - h / 2 + o.y * R1 * k, w, h); }
-    const vin = x.createRadialGradient(c, c, R1 * k * .6, c, c, R1 * k); vin.addColorStop(0, '#0000'); vin.addColorStop(1, '#000000b0'); x.fillStyle = vin; x.fillRect(0, 0, N, N);
+    cv.width = cv.height = N; const x = cv.getContext('2d');
+    x.clearRect(0, 0, N, N);
+    const est = (o.fam === 'el' ? EL : o.fam === 'raca' ? RACA : CLASSICA)[o.est] || EL['Sem Mana'];
+    ['g', 'a', 'b'].forEach(p => pintaPartes(x, N, o, est, p));
+  }
+
+  /* ---------- token animado (0.2.18) ----------
+     Camadas fixas desenhadas uma vez (moldura, retrato, selo, faixa) e, a cada quadro, os efeitos do estilo por trás e pela frente.
+     t vai de 0 a 1 em um ciclo (3 s); toda frequência é inteira em t, então o fim emenda no começo sem pulo. */
+  const CICLO = 3, QPS = 24;
+  const sinT = (t, f, ph) => Math.sin(TAU * (t * f + (ph || 0)));
+  const vida = p => Math.sin(Math.PI * Math.min(1, Math.max(0, p)));     // nasce e some
+  const fr = v => v - Math.floor(v);
+  /* símbolos dos elementos (caminhos num quadrado −1..1) */
+  function simbolo(x, tipo, r, cor, k) {
+    x.save(); x.scale(r, r); x.lineWidth = 2.2 * k / r; x.strokeStyle = cor; x.fillStyle = cor; x.lineCap = 'round'; x.lineJoin = 'round';
+    x.beginPath();
+    switch (tipo) {
+      case 'chamas': x.moveTo(0, 1); x.bezierCurveTo(-.9, .8, -.7, -.1, -.1, -1); x.bezierCurveTo(0, -.4, .5, -.4, .35, .05); x.bezierCurveTo(.8, -.2, .85, .7, 0, 1); x.fill(); break;
+      case 'ondas': x.moveTo(0, -1); x.bezierCurveTo(.6, -.2, .8, .2, .8, .45); x.arc(0, .45, .8, 0, Math.PI); x.bezierCurveTo(-.8, .2, -.6, -.2, 0, -1); x.fill(); break;
+      case 'pedras': x.moveTo(-1, .8); x.lineTo(-.35, -.55); x.lineTo(-.05, -.1); x.lineTo(.35, -.85); x.lineTo(1, .8); x.closePath(); x.fill(); break;
+      case 'ventos': for (let j = 0; j < 3; j++) { const y = -.55 + j * .55, w = j === 1 ? 1 : .75; x.moveTo(-1, y); x.lineTo(w * .55, y); x.arc(w * .55, y - .25, .25, Math.PI / 2, -Math.PI * .9, true); } x.stroke(); break;
+      case 'raios': x.moveTo(.25, -1); x.lineTo(-.55, .15); x.lineTo(-.02, .15); x.lineTo(-.3, 1); x.lineTo(.6, -.25); x.lineTo(.05, -.25); x.closePath(); x.fill(); break;
+      case 'sol': x.arc(0, 0, .42, 0, TAU); x.fill(); x.beginPath(); for (let j = 0; j < 8; j++) { const a = j / 8 * TAU; x.moveTo(Math.cos(a) * .62, Math.sin(a) * .62); x.lineTo(Math.cos(a) * .98, Math.sin(a) * .98); } x.stroke(); break;
+      case 'espinhos': x.arc(0, 0, .9, .35 * Math.PI, 1.65 * Math.PI); x.arc(.35, 0, .7, 1.55 * Math.PI, .45 * Math.PI, true); x.closePath(); x.fill(); break;
+      case 'estrelas': for (let j = 0; j < 8; j++) { const a = j / 8 * TAU, rr = j % 2 ? .32 : 1; x.lineTo(Math.sin(a) * rr, -Math.cos(a) * rr); } x.closePath(); x.fill(); break;
+      default: x.arc(0, 0, .8, 0, TAU); x.stroke(); x.beginPath(); x.arc(0, 0, .3, 0, TAU); x.fill();
+    }
     x.restore();
-    desenhaAro(x, c, k, est);
-    x.save(); orn(x, c, k, est, 'frente'); x.restore();
-    pedras(x, c, k, est, !!o.selo);
-    if (o.selo) selo(x, c, est, o.classe, k);
-    if (o.faixa) faixa(x, c, est, o.faixa, o.selo, k);
+  }
+  /* partículas que saem do aro para fora (brasas, bolhas, pólen...) */
+  function particulas(x, c, k, n, vel, cor, tam, t, opc) {
+    opc = opc || {};
+    for (let i = 0; i < n; i++) {
+      const p = fr(t * vel + rnd(i * 7.3 + (opc.sem || 0))), a = rnd(i * 3.1 + 1) * TAU + (opc.gira || 0) * p, r0 = (opc.r0 || R2) * k, r = r0 + p * (opc.dist || 46) * k;
+      const px = c + Math.cos(a) * r + (opc.ondula ? Math.sin(p * TAU * 2 + i) * opc.ondula * k : 0), py = c + Math.sin(a) * r - (opc.sobe ? p * opc.sobe * k : 0);
+      x.globalAlpha = vida(p) * (opc.alfa || 1); x.beginPath(); x.arc(px, py, (tam + rnd(i) * tam) * k * (opc.encolhe ? 1 - p * .6 : 1), 0, TAU); x.fillStyle = cor; x.fill();
+    }
+    x.globalAlpha = 1;
+  }
+  /* brilho que corre pelo aro (reflexo do metal) */
+  function reflexo(x, c, k, t, cor, vezes) {
+    for (let j = 0; j < (vezes || 1); j++) {
+      const a = TAU * (t + j / (vezes || 1)) - Math.PI / 2;
+      x.save(); x.globalCompositeOperation = 'lighter';
+      for (let s = 0; s < 14; s++) { x.beginPath(); x.arc(c, c, (R2 - 1) * k, a - s * .035, a - s * .035 - .035, true); x.strokeStyle = hex(cor, .5 * (1 - s / 14)); x.lineWidth = 3.2 * k; x.stroke(); }
+      x.restore();
+    }
+  }
+  /* cintilar das pedras engastadas */
+  function cintila(x, c, k, t, comSelo) {
+    const r = (R1 + R2) / 2 * k;
+    [-90, 0, 180, ...(comSelo ? [] : [90]), -45, -135, 45, 135].forEach((g, i) => {
+      const v = Math.max(0, sinT(t, 1, i * .37)); if (v < .55) return; const a = (v - .55) / .45, tt = g * Math.PI / 180, px = c + Math.cos(tt) * r, py = c + Math.sin(tt) * r, L = (i < 4 ? 14 : 9) * k * a;
+      x.save(); x.globalCompositeOperation = 'lighter'; x.translate(px - 3 * k, py - 3 * k); x.rotate(Math.PI / 4 * a);
+      const g2 = x.createRadialGradient(0, 0, 0, 0, 0, L); g2.addColorStop(0, '#ffffffee'); g2.addColorStop(1, '#ffffff00'); x.fillStyle = g2;
+      x.beginPath(); x.moveTo(0, -L); x.lineTo(L * .14, 0); x.lineTo(0, L); x.lineTo(-L * .14, 0); x.closePath(); x.fill();
+      x.beginPath(); x.moveTo(-L, 0); x.lineTo(0, L * .14); x.lineTo(L, 0); x.lineTo(0, -L * .14); x.closePath(); x.fill(); x.restore();
+    });
+  }
+  /* anel com os símbolos do elemento girando em volta da moldura (pedido do dono: "o símbolo do vento girando em volta") */
+  function orbita(x, c, k, t, est, n, dir) {
+    const R = (R2 + 32) * k, giro = TAU * t * (dir || 1);
+    x.save(); x.globalCompositeOperation = 'lighter';
+    x.beginPath(); x.arc(c, c, R, 0, TAU); x.strokeStyle = hex(est.luz, .22); x.lineWidth = 1.2 * k; x.setLineDash([2 * k, 6 * k]); x.lineDashOffset = -t * 64 * k; x.stroke(); x.setLineDash([]);
+    for (let i = 0; i < n; i++) {
+      const a = giro + i / n * TAU - Math.PI / 2;
+      // rastro do símbolo
+      for (let s = 1; s <= 10; s++) { x.beginPath(); x.arc(c, c, R, a - s * .045 * (dir || 1), a - (s - 1) * .045 * (dir || 1), (dir || 1) < 0); x.strokeStyle = hex(est.luz, .4 * (1 - s / 10)); x.lineWidth = (5 - s * .35) * k; x.stroke(); }
+      x.save(); x.translate(c + Math.cos(a) * R, c + Math.sin(a) * R); x.rotate(a + Math.PI / 2);
+      const gl = x.createRadialGradient(0, 0, 0, 0, 0, 20 * k); gl.addColorStop(0, hex(est.luz, .75)); gl.addColorStop(1, hex(est.luz, 0)); x.fillStyle = gl; x.beginPath(); x.arc(0, 0, 20 * k, 0, TAU); x.fill();
+      simbolo(x, est.enf, 12 * k, '#ffffff', k); x.restore();
+    }
+    x.restore();
+  }
+  /* efeitos de cada estilo: (x, c, k, est, t, fase) */
+  const EFX = {
+    chamas(x, c, k, est, t, fase) {
+      if (fase === 'tras') {
+        volta(x, c, 22, i => { const h = (30 + 26 * Math.abs(sinT(t, 2, rnd(i)))) * k, cv = sinT(t, 3, rnd(i + 4)) * 6 * k; lingua(x, R2 * k - 4 * k, h, 6.5 * k, cv);
+          const g = x.createLinearGradient(0, -R2 * k, 0, -R2 * k - h); g.addColorStop(0, '#ff5a0acc'); g.addColorStop(.6, '#ffb020aa'); g.addColorStop(1, '#fff2b000'); x.fillStyle = g; x.fill(); }, .07);
+      } else {
+        x.save(); x.globalCompositeOperation = 'lighter'; particulas(x, c, k, 46, 1, '#ffb040', 1.2, t, { dist: 56, sobe: 26, ondula: 4, encolhe: true }); x.restore();
+        orbita(x, c, k, t, est, 2, 1);
+      }
+    },
+    ondas(x, c, k, est, t, fase) {
+      if (fase === 'tras') {
+        x.save(); x.translate(c, c); x.rotate(TAU * t / 12); x.translate(-c, -c);
+        volta(x, c, 12, () => { const b = (R2 + 12) * k; x.beginPath(); x.arc(0, -b, 10 * k, Math.PI * 1.1, Math.PI * 1.9); x.strokeStyle = '#e8f8ffaa'; x.lineWidth = 2 * k; x.stroke(); });
+        x.restore();
+      } else {
+        particulas(x, c, k, 34, 1, '#d8f4ff', 1.6, t, { dist: 44, sobe: 30, ondula: 5, alfa: .8 });
+        x.save(); x.globalCompositeOperation = 'lighter'; for (let j = 0; j < 3; j++) { const p = fr(t + j / 3); x.beginPath(); x.arc(c, c, (R2 + 4 + p * 40) * k, 0, TAU); x.strokeStyle = hex('#7ac8ff', .35 * (1 - p)); x.lineWidth = 2 * k; x.stroke(); } x.restore();
+        orbita(x, c, k, t, est, 3, -1);
+      }
+    },
+    pedras(x, c, k, est, t, fase) {
+      if (fase !== 'frente') return;
+      for (let i = 0; i < 9; i++) { const a = TAU * (t + i / 9) - Math.PI / 2, R = (R2 + 32 + (i % 3) * 6) * k; x.save(); x.translate(c + Math.cos(a) * R, c + Math.sin(a) * R); x.rotate(TAU * t * (i % 2 ? 2 : -2) + i);
+        const s = (4 + (i % 3) * 2) * k; x.beginPath(); x.moveTo(-s, -s * .4); x.lineTo(-s * .2, -s); x.lineTo(s, -s * .3); x.lineTo(s * .6, s); x.lineTo(-s * .7, s * .6); x.closePath();
+        const g = x.createLinearGradient(-s, -s, s, s); g.addColorStop(0, '#e8d8a8'); g.addColorStop(1, '#3a2a12'); x.fillStyle = g; x.fill(); x.strokeStyle = '#140c04'; x.lineWidth = .8 * k; x.stroke(); x.restore(); }
+      particulas(x, c, k, 24, 1, '#c8b080', 1, t, { dist: 30, alfa: .6 });
+      volta(x, c, 9, i => { const v = Math.max(0, sinT(t, 1, i / 9)); x.save(); x.globalCompositeOperation = 'lighter'; const g = x.createRadialGradient(0, -(R2 + 22) * k, 0, 0, -(R2 + 22) * k, 22 * k); g.addColorStop(0, hex('#ffcf6b', .5 * v)); g.addColorStop(1, '#0000'); x.fillStyle = g; x.beginPath(); x.arc(0, -(R2 + 22) * k, 22 * k, 0, TAU); x.fill(); x.restore(); }, Math.PI / 9);
+    },
+    ventos(x, c, k, est, t, fase) {
+      if (fase === 'tras') {
+        for (let i = 0; i < 6; i++) { const a = TAU * (t * 2 + i / 6), R = (R2 + 14 + (i % 2) * 10) * k; x.beginPath(); x.arc(c, c, R, a, a + 1.1); x.strokeStyle = hex('#e8ffff', .45); x.lineWidth = (2.5 - (i % 2)) * k; x.lineCap = 'round'; x.stroke(); }
+      } else {
+        x.save(); x.globalCompositeOperation = 'lighter';
+        for (let i = 0; i < 26; i++) { const p = fr(t * 2 + rnd(i)), a = TAU * (p + rnd(i + 9)), R = (R2 + 8 + rnd(i + 3) * 40) * k; x.beginPath(); x.arc(c, c, R, a, a + .25 + rnd(i) * .2); x.strokeStyle = hex('#ffffff', .5 * vida(p)); x.lineWidth = 1.3 * k; x.stroke(); }
+        x.restore();
+        // folhinhas levadas pelo vento
+        for (let i = 0; i < 8; i++) { const a = TAU * (t * 2 + i / 8), R = (R2 + 20 + Math.sin(i * 2.1) * 12) * k; x.save(); x.translate(c + Math.cos(a) * R, c + Math.sin(a) * R); x.rotate(TAU * t * 4 + i); x.beginPath(); x.ellipse(0, 0, 4.5 * k, 2 * k, 0, 0, TAU); x.fillStyle = i % 2 ? '#bff5dc' : '#8ad8d8'; x.fill(); x.restore(); }
+        orbita(x, c, k, t, est, 3, 1);
+      }
+    },
+    raios(x, c, k, est, t, fase) {
+      const slot = Math.floor(t * 12);
+      if (fase === 'tras') {
+        x.save(); x.globalCompositeOperation = 'lighter';
+        for (let i = 0; i < 10; i++) { if (rnd(i * 31 + slot * 7) < .55) continue; const a = i / 10 * TAU + rnd(i + slot) * .3; x.save(); x.translate(c, c); x.rotate(a); x.translate(0, -R2 * k + 2 * k);
+          let px = 0, py = 0; x.beginPath(); x.moveTo(0, 0); for (let j = 0; j < 6; j++) { px += (rnd(i * 13 + j + slot * 5) - .5) * 16 * k; py -= (6 + rnd(i * 3 + j + slot) * 6) * k; x.lineTo(px, py); }
+          [[8 * k, '#5a4aff44'], [3 * k, '#b8d8ff'], [1.2 * k, '#fff']].forEach(([w, cor]) => { x.strokeStyle = cor; x.lineWidth = w; x.stroke(); }); x.restore(); }
+        x.restore();
+      } else {
+        x.save(); x.globalCompositeOperation = 'lighter';
+        for (let j = 0; j < 2; j++) { const a = TAU * (t * 2 + j / 2); for (let s = 0; s < 18; s++) { const aa = a - s * .03; x.beginPath(); x.arc(c + Math.cos(aa) * (R1 + R2) / 2 * k, c + Math.sin(aa) * (R1 + R2) / 2 * k, (3.5 - s * .17) * k, 0, TAU); x.fillStyle = hex('#cfe8ff', .9 * (1 - s / 18)); x.fill(); } }
+        x.globalAlpha = .35 + .3 * Math.abs(sinT(t, 6)); const g = x.createRadialGradient(c, c, R2 * k, c, c, (R2 + 40) * k); g.addColorStop(0, '#8a6aff66'); g.addColorStop(1, '#8a6aff00'); x.fillStyle = g; x.beginPath(); x.arc(c, c, (R2 + 40) * k, 0, TAU); x.arc(c, c, R2 * k, 0, TAU, true); x.fill('evenodd'); x.globalAlpha = 1;
+        x.restore();
+        orbita(x, c, k, t, est, 2, -1);
+      }
+    },
+    sol(x, c, k, est, t, fase) {
+      if (fase === 'tras') {
+        x.save(); x.translate(c, c); x.rotate(TAU * t / 16); x.translate(-c, -c);
+        volta(x, c, 16, () => { const h = 50 * k, w = 5 * k; x.beginPath(); x.moveTo(-w, -R2 * k); x.lineTo(0, -R2 * k - h); x.lineTo(w, -R2 * k); x.closePath(); const g = x.createLinearGradient(0, -R2 * k, 0, -R2 * k - h); g.addColorStop(0, '#fff6c8cc'); g.addColorStop(1, '#fff6c800'); x.fillStyle = g; x.fill(); }, TAU / 32);
+        x.restore();
+        x.save(); x.globalCompositeOperation = 'lighter'; x.globalAlpha = .5 + .5 * sinT(t, 2); const gl = x.createRadialGradient(c, c, R2 * k, c, c, 254 * k); gl.addColorStop(0, '#fff0a066'); gl.addColorStop(1, '#fff0a000'); x.fillStyle = gl; x.beginPath(); x.arc(c, c, 254 * k, 0, TAU); x.fill(); x.restore();
+      } else {
+        x.save(); x.globalCompositeOperation = 'lighter'; particulas(x, c, k, 30, 1, '#fffbe0', 1.2, t, { dist: 50, alfa: .9 }); x.restore();
+        orbita(x, c, k, t, est, 2, 1);
+      }
+    },
+    espinhos(x, c, k, est, t, fase) {
+      if (fase === 'tras') {
+        for (let i = 0; i < 18; i++) { const p = fr(t + rnd(i)), a = rnd(i + 7) * TAU, r = (R2 + p * 40) * k; x.globalAlpha = vida(p) * .55; const g = x.createRadialGradient(c + Math.cos(a) * r, c + Math.sin(a) * r - p * 14 * k, 0, c + Math.cos(a) * r, c + Math.sin(a) * r - p * 14 * k, (8 + p * 12) * k); g.addColorStop(0, '#2a0a4a'); g.addColorStop(1, '#2a0a4a00'); x.fillStyle = g; x.beginPath(); x.arc(c + Math.cos(a) * r, c + Math.sin(a) * r - p * 14 * k, (8 + p * 12) * k, 0, TAU); x.fill(); }
+        x.globalAlpha = 1;
+      } else {
+        x.save(); x.globalCompositeOperation = 'lighter'; x.globalAlpha = .4 + .35 * sinT(t, 1); const g = x.createRadialGradient(c, c, R1 * k, c, c, (R2 + 30) * k); g.addColorStop(0, '#8a4aff00'); g.addColorStop(.6, '#8a4aff55'); g.addColorStop(1, '#8a4aff00'); x.fillStyle = g; x.beginPath(); x.arc(c, c, (R2 + 30) * k, 0, TAU); x.fill(); x.globalAlpha = 1;
+        particulas(x, c, k, 22, 1, '#c8a8ff', 1, t, { dist: 40, gira: -1.2 }); x.restore();
+        orbita(x, c, k, t, est, 3, -1);
+      }
+    },
+    estrelas(x, c, k, est, t, fase) {
+      if (fase !== 'frente') return;
+      x.save(); x.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 24; i++) { const v = Math.max(0, sinT(t, 1 + (i % 3), rnd(i))), a = rnd(i + 2) * TAU, r = (R2 + 10 + rnd(i + 5) * 40) * k; if (v < .2) continue; x.save(); x.translate(c + Math.cos(a) * r, c + Math.sin(a) * r); const s = (2 + v * 5) * k; x.beginPath(); for (let j = 0; j < 8; j++) { const aa = j / 8 * TAU, rr = j % 2 ? s * .25 : s; x.lineTo(Math.sin(aa) * rr, -Math.cos(aa) * rr); } x.fillStyle = hex('#fff4fc', v); x.fill(); x.restore(); }
+      // cometa
+      const a = TAU * t - Math.PI / 2, R = (R2 + 36) * k; for (let s = 0; s < 22; s++) { const aa = a - s * .03; x.beginPath(); x.arc(c + Math.cos(aa) * R, c + Math.sin(aa) * R, (4 - s * .16) * k, 0, TAU); x.fillStyle = hex(s % 2 ? '#ff9ae0' : '#ffffff', .9 * (1 - s / 22)); x.fill(); }
+      x.restore();
+      orbita(x, c, k, t, est, 2, -1);
+    },
+    contas(x, c, k, est, t, fase) {
+      if (fase !== 'frente') return;
+      reflexo(x, c, k, t, est.m[0], 2);
+      x.save(); x.globalCompositeOperation = 'lighter'; particulas(x, c, k, 18, 1, hex(est.luz, 1), 1, t, { dist: 34, alfa: .7 }); x.restore();
+    },
+    runas(x, c, k, est, t, fase) {
+      if (fase !== 'frente') return;
+      // onda de luz que percorre as runas
+      x.save(); x.globalCompositeOperation = 'lighter';
+      const mid = (R1 + R2) / 2 * k;
+      for (let i = 0; i < 24; i++) { const a = i / 24 * TAU - Math.PI / 2, d = fr((a + Math.PI / 2) / TAU - t), v = Math.max(0, 1 - Math.min(d, 1 - d) * 6); if (!v) continue;
+        const g = x.createRadialGradient(c + Math.cos(a) * mid, c + Math.sin(a) * mid, 0, c + Math.cos(a) * mid, c + Math.sin(a) * mid, 12 * k); g.addColorStop(0, hex(est.luz, .9 * v)); g.addColorStop(1, hex(est.luz, 0)); x.fillStyle = g; x.beginPath(); x.arc(c + Math.cos(a) * mid, c + Math.sin(a) * mid, 12 * k, 0, TAU); x.fill(); }
+      particulas(x, c, k, 20, 1, hex(est.luz, 1), 1, t, { dist: 30, sobe: 14, encolhe: true });
+      x.restore();
+    },
+    chifres(x, c, k, est, t, fase) {
+      if (fase === 'tras') {
+        for (let i = 0; i < 14; i++) { const p = fr(t + rnd(i)), a = rnd(i + 3) * TAU, r = (R2 + p * 36) * k, px = c + Math.cos(a) * r, py = c + Math.sin(a) * r - p * 20 * k; x.globalAlpha = vida(p) * .5; const g = x.createRadialGradient(px, py, 0, px, py, (10 + p * 12) * k); g.addColorStop(0, '#1a0a0a'); g.addColorStop(1, '#1a0a0a00'); x.fillStyle = g; x.beginPath(); x.arc(px, py, (10 + p * 12) * k, 0, TAU); x.fill(); }
+        x.globalAlpha = 1;
+      } else {
+        x.save(); x.globalCompositeOperation = 'lighter'; particulas(x, c, k, 40, 1, '#ff7a2a', 1.1, t, { dist: 50, sobe: 30, ondula: 3, encolhe: true });
+        x.globalAlpha = .3 + .3 * Math.abs(sinT(t, 2)); const g = x.createRadialGradient(c, c, R1 * k, c, c, R2 * k); g.addColorStop(0, '#ff3a0a00'); g.addColorStop(.7, '#ff3a0a55'); g.addColorStop(1, '#ff3a0a00'); x.fillStyle = g; x.beginPath(); x.arc(c, c, R2 * k, 0, TAU); x.fill(); x.restore();
+      }
+    },
+    folhas(x, c, k, est, t, fase) {
+      if (fase !== 'frente') return;
+      for (let i = 0; i < 12; i++) { const p = fr(t + rnd(i)), a = TAU * (rnd(i + 1) + p * .35), R = (R2 + 14 + p * 30) * k; x.save(); x.globalAlpha = vida(p); x.translate(c + Math.cos(a) * R, c + Math.sin(a) * R + p * 16 * k); x.rotate(TAU * p * 2 + i);
+        x.beginPath(); x.moveTo(0, -6 * k); x.quadraticCurveTo(5 * k, 0, 0, 6 * k); x.quadraticCurveTo(-5 * k, 0, 0, -6 * k); x.fillStyle = i % 2 ? '#7ac88a' : '#c8f0b0'; x.fill(); x.restore(); }
+      x.save(); x.globalCompositeOperation = 'lighter'; particulas(x, c, k, 20, 1, '#e8fff0', 1, t, { dist: 36, alfa: .7 }); x.restore();
+      reflexo(x, c, k, t, '#ffffff', 1);
+    },
+    flores(x, c, k, est, t, fase) {
+      if (fase !== 'frente') return;
+      for (let i = 0; i < 16; i++) { const p = fr(t + rnd(i)), a = TAU * (rnd(i + 2) + p * .5), R = (R2 + 10 + p * 34) * k; x.save(); x.globalAlpha = vida(p); x.translate(c + Math.cos(a) * R, c + Math.sin(a) * R); x.rotate(TAU * p * 3 + i);
+        x.beginPath(); x.ellipse(0, 0, 4 * k, 2.4 * k, 0, 0, TAU); x.fillStyle = ['#ffd8e8', '#fff0b0', '#e8e0ff'][i % 3]; x.fill(); x.restore(); }
+      x.save(); x.globalCompositeOperation = 'lighter'; particulas(x, c, k, 18, 1, '#fff0a0', 1, t, { dist: 30, alfa: .8 }); x.restore();
+    },
+    louros(x, c, k, est, t, fase) {
+      if (fase !== 'frente') return;
+      reflexo(x, c, k, t, '#fff1c4', 2);
+      x.save(); x.globalCompositeOperation = 'lighter'; particulas(x, c, k, 24, 1, '#ffe8a0', 1.1, t, { dist: 40, sobe: 20 }); x.restore();
+    },
+    presas(x, c, k, est, t, fase) {
+      if (fase !== 'frente') return;
+      reflexo(x, c, k, t, '#ffffff', 1);
+      x.save(); x.globalCompositeOperation = 'lighter'; particulas(x, c, k, 26, 1, hex(est.luz, 1), 1.1, t, { dist: 44, sobe: 24, encolhe: true }); x.restore();
+    }
+  };
+  /* camadas fixas: a = ornamentos de trás + sombra + retrato + aro + ornamentos da frente + pedras; b = selo e faixa */
+  function preparaAnim(N, o) {
+    const c = N / 2, k = N / 512, est = (o.fam === 'el' ? EL : o.fam === 'raca' ? RACA : CLASSICA)[o.est] || EL['Sem Mana'];
+    const A = document.createElement('canvas'), B = document.createElement('canvas'); A.width = A.height = B.width = B.height = N;
+    pintaPartes(A.getContext('2d'), N, o, est, 'a'); pintaPartes(B.getContext('2d'), N, o, est, 'b');
+    const efx = EFX[est.enf] || EFX.contas;
+    return (x, t) => {
+      x.clearRect(0, 0, N, N); x.lineJoin = 'round';
+      if (o.brilho) { const gl = x.createRadialGradient(c, c, R2 * k - 6 * k, c, c, 254 * k), v = .75 + .25 * sinT(t, 1); gl.addColorStop(0, hex(est.luz, .5 * v)); gl.addColorStop(.35, hex(est.luz, .16 * v)); gl.addColorStop(1, hex(est.luz, 0)); x.fillStyle = gl; x.beginPath(); x.arc(c, c, 254 * k, 0, TAU); x.fill(); }
+      x.save(); efx(x, c, k, est, t, 'tras'); x.restore();
+      x.drawImage(A, 0, 0);
+      x.save(); efx(x, c, k, est, t, 'frente'); x.restore();
+      x.save(); cintila(x, c, k, t, !!o.selo); x.restore();
+      x.drawImage(B, 0, 0);
+    };
+  }
+
+  /* ---------- PNG com DPI (Owlbear: o tamanho do token vem do DPI da imagem) ----------
+     DPI = tamanho do aro em px: o aro ocupa 1 quadrado da grade e os ornamentos passam um pouco para fora, como nos tokens prontos. */
+  const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let j = 0; j < 8; j++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = t[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }; })();
+  const dpiDo = N => Math.round(N * (2 * (R2 + 5)) / 512);
+  async function pngComDpi(blob, dpi) {
+    const b = new Uint8Array(await blob.arrayBuffer()), ppm = Math.round(dpi / 0.0254);
+    const dados = new Uint8Array(13); const dv = new DataView(dados.buffer); dados.set([0x70, 0x48, 0x59, 0x73]); dv.setUint32(4, ppm); dv.setUint32(8, ppm); dados[12] = 1;
+    const ch = new Uint8Array(21), cv = new DataView(ch.buffer); cv.setUint32(0, 9); ch.set(dados, 4); cv.setUint32(17, CRC(dados));
+    // tira pHYs que já exista e põe o novo logo depois do IHDR
+    const partes = [b.slice(0, 33)]; let p = 33;
+    while (p < b.length) { const len = new DataView(b.buffer, p, 4).getUint32(0), tipo = String.fromCharCode(...b.slice(p + 4, p + 8)); if (tipo !== 'pHYs') partes.push(b.slice(p, p + 12 + len)); p += 12 + len; }
+    partes.splice(1, 0, ch);
+    return new Blob(partes, { type: 'image/png' });
+  }
+
+  /* ---------- WebM com transparência (VP8 + canal alfa) ----------
+     O WebCodecs não codifica alfa; então são dois codificadores VP8: um com as cores e outro com a transparência (alfa no plano Y),
+     juntos num WebM onde o alfa vai em BlockAdditional (AlphaMode 1), como os vídeos transparentes que o Owlbear e o Chrome tocam. */
+  const ebml = (() => {
+    const num = (v, n) => { const a = new Uint8Array(n); for (let i = n - 1; i >= 0; i--) { a[i] = v & 255; v = Math.floor(v / 256); } return a; };
+    const tam = n => { if (n < 127) return Uint8Array.of(0x80 | n); if (n < 16383) return Uint8Array.of(0x40 | (n >> 8), n & 255); if (n < 2097151) return Uint8Array.of(0x20 | (n >> 16), (n >> 8) & 255, n & 255); const a = num(n, 8); a[0] = 0x01; return a; };
+    const junta = arr => { let L = 0; arr.forEach(a => L += a.length); const r = new Uint8Array(L); let o = 0; arr.forEach(a => { r.set(a, o); o += a.length; }); return r; };
+    const idB = id => { const a = []; while (id > 0) { a.unshift(id & 255); id = Math.floor(id / 256); } return Uint8Array.from(a); };
+    const el = (id, corpo) => { const d = corpo instanceof Uint8Array ? corpo : junta(corpo); return junta([idB(id), tam(d.length), d]); };
+    const uint = (id, v) => { let n = 1; while (v >= 2 ** (8 * n) && n < 8) n++; return el(id, num(v, n)); };
+    const str = (id, s) => el(id, new TextEncoder().encode(s));
+    const flt = (id, v) => { const a = new Uint8Array(8); new DataView(a.buffer).setFloat64(0, v); return el(id, a); };
+    return { el, uint, str, flt, junta, num };
+  })();
+  async function webmAlfa(N, quadro, n, fps, aoProgresso) {
+    if (typeof VideoEncoder === 'undefined') throw new Error('sem VideoEncoder');
+    const cfg = { codec: 'vp8', width: N, height: N, bitrate: N >= 1000 ? 6e6 : 3e6, framerate: fps };
+    if (!(await VideoEncoder.isConfigSupported(cfg)).supported) throw new Error('VP8 indisponível');
+    const cores = [], alfas = []; let erro = null;
+    const ec = new VideoEncoder({ output: ch => { const d = new Uint8Array(ch.byteLength); ch.copyTo(d); cores.push({ d, key: ch.type === 'key', ts: ch.timestamp }); }, error: e => { erro = e; } });
+    const ea = new VideoEncoder({ output: ch => { const d = new Uint8Array(ch.byteLength); ch.copyTo(d); alfas.push(d); }, error: e => { erro = e; } });
+    ec.configure(cfg); ea.configure(Object.assign({}, cfg, { bitrate: cfg.bitrate / 2 }));
+    const cv = document.createElement('canvas'); cv.width = cv.height = N; const x = cv.getContext('2d', { willReadFrequently: true });
+    const Y = N * N, buf = new Uint8Array(Y * 1.5); buf.fill(128, Y);
+    for (let i = 0; i < n; i++) {
+      quadro(x, i / n);
+      const ts = Math.round(i * 1e6 / fps), key = i % fps === 0;
+      const fc = new VideoFrame(cv, { timestamp: ts, alpha: 'discard' }); ec.encode(fc, { keyFrame: key }); fc.close();
+      const px = x.getImageData(0, 0, N, N).data; for (let j = 0, q = 3; j < Y; j++, q += 4) buf[j] = px[q];
+      const fa = new VideoFrame(buf, { format: 'I420', codedWidth: N, codedHeight: N, timestamp: ts }); ea.encode(fa, { keyFrame: key }); fa.close();
+      if (aoProgresso) aoProgresso((i + 1) / n);
+      if (i % 6 === 5) { await new Promise(r => setTimeout(r, 0)); await ec.flush(); await ea.flush(); }
+      if (erro) throw erro;
+    }
+    await ec.flush(); await ea.flush(); ec.close(); ea.close();
+    if (erro) throw erro;
+    const E = ebml, dur = n * 1000 / fps;
+    const cab = E.el(0x1A45DFA3, [E.uint(0x4286, 1), E.uint(0x42F7, 1), E.uint(0x42F2, 4), E.uint(0x42F3, 8), E.str(0x4282, 'webm'), E.uint(0x4287, 4), E.uint(0x4285, 2)]);
+    const info = E.el(0x1549A966, [E.uint(0x2AD7B1, 1000000), E.flt(0x4489, dur), E.str(0x4D80, 'Almas Impuras Ficha'), E.str(0x5741, 'Almas Impuras Ficha')]);
+    const trilha = E.el(0x1654AE6B, [E.el(0xAE, [E.uint(0xD7, 1), E.uint(0x73C5, 1), E.uint(0x83, 1), E.uint(0x9C, 0), E.str(0x86, 'V_VP8'), E.uint(0x56AA, 0),
+      E.el(0xE0, [E.uint(0xB0, N), E.uint(0xBA, N), E.uint(0x53C0, 1)])])]);
+    const blocos = cores.map((f, i) => {
+      const rel = Math.round(f.ts / 1000), cabB = E.junta([Uint8Array.of(0x81), E.num(rel & 0xFFFF, 2), Uint8Array.of(0)]);
+      const parts = [E.el(0xA1, E.junta([cabB, f.d]))];
+      if (alfas[i]) parts.push(E.el(0x75A1, [E.el(0xA6, [E.uint(0xEE, 1), E.el(0xA5, alfas[i])])]));
+      if (!f.key && i > 0) parts.push(E.el(0xFB, Uint8Array.of(0xFF & -Math.round((f.ts - cores[i - 1].ts) / 1000))));
+      return E.el(0xA0, parts);
+    });
+    const cluster = E.el(0x1F43B675, [E.uint(0xE7, 0), ...blocos]);
+    const seg = E.el(0x18538067, [info, trilha, cluster]);
+    return new Blob([cab, seg], { type: 'video/webm' });
+  }
+  /* WebP animado (alternativa sem vídeo): quadros WebP do navegador juntos num arquivo com ANIM/ANMF */
+  async function webpAnimado(N, quadro, n, fps, aoProgresso) {
+    const cv = document.createElement('canvas'); cv.width = cv.height = N; const x = cv.getContext('2d');
+    const le = (v, b) => { const a = new Uint8Array(b); for (let i = 0; i < b; i++) a[i] = (v >> (8 * i)) & 255; return a; };
+    const chunk = (tipo, d) => { const pad = d.length & 1; const r = new Uint8Array(8 + d.length + pad); r.set(new TextEncoder().encode(tipo)); r.set(le(d.length, 4), 4); r.set(d, 8); return r; };
+    const junta = ebml.junta, frames = [], dms = Math.round(1000 / fps);
+    for (let i = 0; i < n; i++) {
+      quadro(x, i / n);
+      const w = new Uint8Array(await (await new Promise(ok => cv.toBlob(ok, 'image/webp', .72))).arrayBuffer());
+      const corpo = []; let p = 12; while (p < w.length) { const tipo = String.fromCharCode(...w.slice(p, p + 4)), len = w[p + 4] | w[p + 5] << 8 | w[p + 6] << 16 | w[p + 7] << 24; if (tipo === 'ALPH' || tipo === 'VP8 ' || tipo === 'VP8L') corpo.push(w.slice(p, p + 8 + len + (len & 1))); p += 8 + len + (len & 1); }
+      frames.push(chunk('ANMF', junta([le(0, 3), le(0, 3), le(N - 1, 3), le(N - 1, 3), le(dms, 3), Uint8Array.of(2), ...corpo])));
+      if (aoProgresso) aoProgresso((i + 1) / n);
+      if (i % 4 === 3) await new Promise(r => setTimeout(r, 0));
+    }
+    const vp8x = chunk('VP8X', junta([Uint8Array.of(0x12, 0, 0, 0), le(N - 1, 3), le(N - 1, 3)]));
+    const anim = chunk('ANIM', junta([le(0, 4), le(0, 2)]));
+    const corpo = junta([new TextEncoder().encode('WEBP'), vp8x, anim, ...frames]);
+    return new Blob([new TextEncoder().encode('RIFF'), le(corpo.length, 4), corpo], { type: 'image/webp' });
   }
 
   /* ---------- janela ---------- */
@@ -373,8 +689,9 @@
   function carregaImg(src) { return new Promise(ok => { if (!src) return ok(null); const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; }); }
   async function abrir() {
     const mana = S.f.mana && EL[S.f.mana] ? S.f.mana : 'Sem Mana';
-    st = { fam: 'el', est: mana, selo: true, classe: temClasse(), faixa: '', faixaTipo: 'nada', brilho: true, fundo: '#1a0a0e', x: 0, y: 0, z: 1, img: await carregaImg(S.foto), N: 1024 };
-    modal(`<h2 class="titulo">Token do personagem</h2><p class="nt">Para o Owlbear Rodeo: baixe o PNG e arraste para a cena. Arraste o retrato para mover; pinça ou roda para o zoom.</p>
+    st = { fam: 'el', est: mana, selo: true, classe: temClasse(), faixa: '', faixaTipo: 'nada', brilho: true, fundo: '#1a0a0e', x: 0, y: 0, z: 1, img: await carregaImg(S.foto), N: 1024, anim: false, fmt: 'webm' };
+    modal(`<h2 class="titulo">Token do personagem</h2><p class="nt">Para o Owlbear Rodeo: baixe e arraste para a cena (o aro ocupa 1 quadrado). Arraste o retrato para mover; pinça ou roda para o zoom.</p>
+      <div class="ch tk-tipo">${[['n', 'Normal'], ['a', 'Animado']].map(([k, n]) => `<button data-tkt="${k}" class="${k === 'n' ? 'on' : ''}">${n}</button>`).join('')}</div>
       <div class="tk-prev"><canvas id="tkcv" width="512" height="512" aria-label="Prévia do token"></canvas></div>
       <div class="g g2"><label class="btn arq">Outra imagem<input type="file" id="tkimg" accept="image/*" hidden></label><button class="btn o" id="tkfoto"${S.foto ? '' : ' disabled'}>Foto da ficha</button></div>
       <label>Zoom</label><input type="range" id="tkz" min="100" max="400" value="100">
@@ -384,16 +701,25 @@
       <div class="g g2"><label class="tk-tg"><input type="checkbox" id="tkbri" checked> Brilho</label><select id="tkfx"><option value="nada">Sem faixa</option><option value="nome">Faixa: nome</option><option value="raca">Faixa: raça</option><option value="livre">Faixa: escrever</option></select></div>
       <input id="tkfxt" placeholder="Texto da faixa" hidden>
       <div class="g g2"><label class="tk-tg">Fundo <input type="color" id="tkbg" value="#1a0a0e"></label><select id="tkn"><option value="1024">1024 px (recomendado)</option><option value="512">512 px</option></select></div>
+      <div class="g tk-animop" hidden><select id="tkfmt"><option value="webm">Vídeo WebM transparente (Owlbear)</option><option value="webp">WebP animado</option></select>
+        <p class="nt">Animação de 3 s que se repete sem emenda. No Owlbear, o vídeo entra como token animado; se o tamanho não vier certo, ajuste para 1×1 na importação.</p></div>
       <div class="g g2" style="margin-top:10px"><button class="btn o" data-fecha>Fechar</button><button class="btn main" id="tkok">Baixar PNG</button></div>`);
     const m = $('#modal'); m.classList.add('tk-modal');
     const ests = () => { const L = st.fam === 'el' ? EL : st.fam === 'raca' ? RACA : CLASSICA; if (!L[st.est]) st.est = Object.keys(L)[0];
       $('#tkests').innerHTML = Object.keys(L).map(n => `<button data-tke="${esc(n)}" class="${n === st.est ? 'on' : ''}"><i style="background:radial-gradient(circle at 35% 30%,${L[n].m[0]},${L[n].m[1]} 45%,${L[n].m[3]})"></i>${esc(n)}</button>`).join(''); };
     const faixaTxt = () => st.faixaTipo === 'nome' ? nomeDe(S) : st.faixaTipo === 'raca' ? (S.f.raca || '') : st.faixaTipo === 'livre' ? $('#tkfxt').value.trim() : '';
-    const pinta = () => { st.faixa = faixaTxt(); desenha($('#tkcv'), 512, st); };
+    let raf = 0, quadro = null;
+    const laco = agora => { const cv = $('#tkcv'); if (!cv || !st.anim || !quadro) { raf = 0; return; } quadro(cv.getContext('2d'), (agora / 1000 / CICLO) % 1); raf = requestAnimationFrame(laco); };
+    const pinta = () => { st.faixa = faixaTxt();
+      if (st.anim) { quadro = preparaAnim(512, st); if (!raf) raf = requestAnimationFrame(laco); }
+      else { quadro = null; desenha($('#tkcv'), 512, st); } };
+    const rotulo = () => { $('#tkok').textContent = st.anim ? (st.fmt === 'webm' ? 'Baixar vídeo' : 'Baixar WebP') : 'Baixar PNG'; };
     ests(); pinta();
     m.addEventListener('click', e => {
       const f = e.target.closest('[data-tkf]'); if (f) { st.fam = f.dataset.tkf; m.querySelectorAll('[data-tkf]').forEach(b => b.classList.toggle('on', b === f)); ests(); pinta(); return; }
       const t = e.target.closest('[data-tke]'); if (t) { st.est = t.dataset.tke; ests(); pinta(); return; }
+      const tp = e.target.closest('[data-tkt]'); if (tp) { st.anim = tp.dataset.tkt === 'a'; m.querySelectorAll('[data-tkt]').forEach(b => b.classList.toggle('on', b === tp)); m.querySelector('.tk-animop').hidden = !st.anim;
+        if (st.anim && st.N > 512) { st.N = 512; $('#tkn').value = '512'; } rotulo(); pinta(); return; }
     });
     $('#tkfoto').onclick = async () => { st.img = await carregaImg(S.foto); st.x = st.y = 0; st.z = 1; $('#tkz').value = 100; pinta(); };
     $('#tkimg').onchange = async e => { const f = e.target.files[0]; if (!f) return; const u = URL.createObjectURL(f); st.img = await carregaImg(u); st.x = st.y = 0; st.z = 1; $('#tkz').value = 100; pinta(); };
@@ -405,6 +731,7 @@
     $('#tkfxt').oninput = pinta;
     $('#tkbg').oninput = e => { st.fundo = e.target.value; pinta(); };
     $('#tkn').onchange = e => { st.N = +e.target.value; };
+    $('#tkfmt').onchange = e => { st.fmt = e.target.value; rotulo(); };
     // arrastar e pinça na prévia
     const cv = $('#tkcv'), toques = new Map(); let pin = null;
     cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); toques.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (toques.size === 2) { const [a, b] = [...toques.values()]; pin = { d: Math.hypot(a.x - b.x, a.y - b.y), z: st.z }; } });
@@ -416,20 +743,26 @@
     cv.addEventListener('wheel', e => { e.preventDefault(); st.z = Math.min(4, Math.max(1, st.z * (e.deltaY < 0 ? 1.08 : 1 / 1.08))); $('#tkz').value = Math.round(st.z * 100); pinta(); }, { passive: false });
     $('#tkok').onclick = baixar;
   }
+  let gerando = false;
   async function baixar() {
-    const cv = document.createElement('canvas'); st.faixa = st.faixaTipo === 'livre' ? $('#tkfxt').value.trim() : st.faixa; desenha(cv, st.N, st);
-    const nome = 'Token - ' + (nomeDe(S).replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'personagem') + '.png';
-    const P = window.Capacitor && Capacitor.Plugins;
+    if (gerando) return;
+    st.faixa = st.faixaTipo === 'livre' ? $('#tkfxt').value.trim() : st.faixa;
+    const base = 'Token - ' + (nomeDe(S).replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'personagem'), bt = $('#tkok'), txt = bt.textContent;
     try {
-      if (P && P.Filesystem && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) {
-        const data = cv.toDataURL('image/png').split(',')[1], r = await P.Filesystem.writeFile({ path: nome, data, directory: 'CACHE' });
-        if (P.Share) { try { await P.Share.share({ title: nome, files: [r.uri], dialogTitle: 'Salvar ou enviar o token' }); } catch (e) { /* cancelado */ } }
+      gerando = true; bt.disabled = true;
+      if (!st.anim) {
+        const cv = document.createElement('canvas'); desenha(cv, st.N, st);
+        const blob = await pngComDpi(await new Promise(ok => cv.toBlob(ok, 'image/png')), dpiDo(st.N));
+        await salvarArquivo(blob, base + '.png');
       } else {
-        const blob = await new Promise(ok => cv.toBlob(ok, 'image/png'));
-        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+        const N = st.N, q = preparaAnim(N, st), n = CICLO * QPS, prog = p => { bt.textContent = 'Gerando… ' + Math.round(p * 100) + '%'; };
+        let blob = null, ext = 'webm';
+        if (st.fmt === 'webm') { try { blob = await webmAlfa(N, q, n, QPS, prog); } catch (e) { console.warn(e); tt('Este aparelho não gera vídeo; vai em WebP animado.'); } }
+        if (!blob) { ext = 'webp'; blob = await webpAnimado(N, q, n, QPS, prog); }
+        await salvarArquivo(blob, base + ' (animado).' + ext);
       }
-      tt('Token pronto: arraste o PNG para a cena do Owlbear Rodeo.');
-    } catch (e) { tt('Não consegui salvar o token.'); }
+    } catch (e) { console.error(e); tt('Não consegui gerar o token.'); }
+    finally { gerando = false; const b2 = $('#tkok'); if (b2) { b2.disabled = false; b2.textContent = txt; } }
   }
   /* botão ao lado da foto da ficha e no modo sessão */
   function botao() {
@@ -439,5 +772,5 @@
     (fp.querySelector('.foto-t') || fp).appendChild(b);
   }
   botao();
-  window.Token = { abrir, desenha };
+  window.Token = { abrir, desenha, _prep: preparaAnim };
 })();

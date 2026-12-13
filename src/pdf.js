@@ -270,17 +270,7 @@
   }
 
   const nomeArquivo = () => 'Ficha - ' + (nomeDe(S).replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'personagem') + '.pdf';
-  async function salvar(doc) {
-    const nome = nomeArquivo(), P = window.Capacitor && Capacitor.Plugins;
-    if (P && P.Filesystem && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) {
-      const data = doc.output('datauristring').split(',')[1];
-      const r = await P.Filesystem.writeFile({ path: nome, data, directory: 'CACHE' });
-      if (P.Share) { try { await P.Share.share({ title: nome, files: [r.uri], dialogTitle: 'Salvar ou enviar o PDF' }); } catch (e) { /* cancelado */ } }
-      return;
-    }
-    const a = document.createElement('a'); a.href = URL.createObjectURL(doc.output('blob')); a.download = nome;
-    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
-  }
+  async function salvar(doc) { await salvarArquivo(doc.output('blob'), nomeArquivo()); }
 
   let ocupado = false;
   async function exportar(id) {

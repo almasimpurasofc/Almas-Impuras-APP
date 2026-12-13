@@ -15,6 +15,18 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-13 · Claude (conta Pro) · direto no `main` · 0.2.18
+- **Token animado** (`token.js`): "Normal" | "Animado" na janela. `preparaAnim(N,o)` guarda as camadas fixas (`pintaPartes` 'a' moldura+retrato
+  e 'b' selo+faixa) e a cada quadro desenha `EFX[estilo](x,c,k,est,t,'tras'|'frente')`, `cintila` (pedras) e `orbita` (símbolos do
+  elemento girando em volta com rastro; pedido do dono). Ciclo 3 s a 24 qps, frequências inteiras em t (emenda sem pulo).
+- **WebM com transparência**: WebCodecs não codifica alfa ("Alpha encoding is not currently supported"), então `webmAlfa` usa dois
+  VideoEncoder VP8 (cores e alfa no plano Y, VideoFrame I420) e monta o WebM à mão (EBML; alfa em BlockAdditions, AlphaMode 1).
+  Conferido no Chromium: canto alfa 0, aro/retrato 255, 3 s, ~1,7 MB a 512 px. Sem VideoEncoder: `webpAnimado` (ANIM/ANMF).
+- **Owlbear 1×1**: o Owlbear usa o DPI da imagem (sem DPI, 150 px por quadrado → 1024 px = 6,83×6,83). `pngComDpi` grava `pHYs` com
+  DPI = diâmetro do aro em px (`dpiDo`: 406 a 512 px, 812 a 1024) → o aro ocupa 1 quadrado, ornamentos passam para fora.
+- **Baixar no aplicativo** (`salvarArquivo` em `compartilhar.js`): grava em Documentos/Almas Impuras (`DOCUMENTS`, como a Forja) e mostra
+  `.salvo-aviso` com Compartilhar/OK; sem acesso, cache + compartilhar. Token e PDF usam.
+
 ## 2026-12-13 · Claude (conta Pro) · direto no `main` · 0.2.17
 - **Modo sessão, opção marcada** (pedido do dono): `MODO = {pv, pm}` em `sessao.js`. Tocar em Dano/Cura/Temporários (Gastar/Recuperar/Temporários)
   sem valor digitado marca a opção (`.ss-acoes button.on`, dourado); − e + passam a mexer nela (dano: + tira PV usando os temporários antes,

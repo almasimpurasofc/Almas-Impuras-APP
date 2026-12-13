@@ -636,3 +636,9 @@ html.em-sessao,html.em-sessao body{overflow:hidden}
 .ss-per{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 9px;border-radius:7px;border:1px solid var(--tBtnBorda);background:linear-gradient(180deg,var(--tC),var(--tD));color:var(--ink);text-align:left;cursor:pointer;min-width:0}
 .ss-per span{font-size:12px;line-height:1.2;min-width:0;overflow:hidden;text-overflow:ellipsis}.ss-per span i{display:block;font-style:normal;font-size:9.5px;color:var(--mut);letter-spacing:.06em}
 .ss-per b{font:400 17px var(--display);color:var(--ouro2)}.ss-per.tr span::before{content:'●';color:var(--ouro2);font-size:8px;margin-right:4px;vertical-align:2px}
+/* aviso "Salvo em Documentos" (aplicativo) */
+.salvo-aviso{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;width:min(420px,92vw);display:grid;gap:6px;padding:12px 14px;border-radius:10px;
+  background:linear-gradient(180deg,var(--tC,#2a0d12),var(--tD,#14060a));border:1px solid var(--ouro2,#d3a85c);box-shadow:0 10px 28px #000c;color:var(--ink,#f3e4cc)}
+.salvo-aviso b{font:400 16px var(--display);color:var(--ouro2,#f0d08a)}.salvo-aviso span{font-size:12.5px;color:var(--mut,#cdb79a);word-break:break-word}
+.salvo-aviso div{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.tk-tipo{margin:2px 0 6px}
