@@ -59,7 +59,7 @@
     <div class="ss-topo"><button class="ss-voltar" data-ss="sair" aria-label="Sair do modo sessão">${SVG.volta}<span>Ficha</span></button><span class="ss-selo">Modo sessão</span><button class="ss-dado" data-ss="dados" aria-label="Abrir os dados">${SVG.dado}</button></div>
     <div class="ss-rolo">
       <section class="ss-heroi">${S.foto ? `<img class="ss-foto" src="${S.foto}" alt="">` : `<span class="ss-foto vazia">${SVG.livro}</span>`}
-        <div><h2>${esc(nomeDe(S))}</h2><p>${esc(det || 'Personagem')}</p></div></section>
+        <div><h2>${esc(nomeDe(S))}</h2><p>${esc(det || 'Personagem')}</p><button class="ss-add ss-tk" data-ss="token"><span>Token (Owlbear)</span></button></div></section>
       ${divisor}
       <section class="ss-vitais">${vital('pv', 'Pontos de vida', 'pvm', 'pvt')}${vital('pm', 'Pontos de mana', 'pmm', 'pmt')}</section>
       <section class="ss-defesa">
@@ -138,6 +138,7 @@
     const a = b.dataset.ss, o = ss(), i = +b.dataset.i;
     if (a === 'sair') fechar();
     else if (a === 'dados') Dados3D.abrir();
+    else if (a === 'token') { if (window.Token) Token.abrir(); }
     else if (a === 'ini') rola('Iniciativa', num(v('ini')));
     else if (a === 'menos' || a === 'mais') { const k = b.dataset.k, q = qtd(k) || 1, max = num(v(k + 'm')) || Infinity; setF(k, Math.min(max, Math.max(0, num(v(k)) + (a === 'mais' ? q : -q)))); grava(); }
     else if (a === 'dano' || a === 'gasta') {

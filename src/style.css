@@ -612,3 +612,15 @@ html.em-sessao,html.em-sessao body{overflow:hidden}
 .ss-opcoes button:disabled{opacity:.4}.ss-opcoes b{font:400 15px var(--display);color:var(--ouro2)}.ss-opcoes small{color:var(--mut);font-size:12px}
 #sessao .ss-div svg{width:100%;height:100%;stroke-width:1.1}
 .ss-defesa button span{padding-right:12px}.ss-defesa button i{top:6px;right:5px}
+/* criador de token (0.2.15) */
+#modal.tk-modal{z-index:16}
+.tk-prev{display:grid;place-items:center;margin:4px 0 8px;padding:10px;border-radius:10px;background:repeating-conic-gradient(#2a2026 0 25%,#1a1418 0 50%) 0 0/18px 18px;box-shadow:inset 0 0 0 1px var(--tBorda)}
+.tk-prev canvas{width:min(280px,72vw);height:auto;aspect-ratio:1;touch-action:none;cursor:grab}
+.tk-btn{width:100%;margin-top:6px}
+.tk-ests{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tk-ests button{display:flex;align-items:center;gap:6px;padding:5px 10px 5px 5px;border-radius:99px;border:1px solid var(--tBtnBorda);background:#0005;color:var(--ink);font:600 12px var(--body);cursor:pointer}
+.tk-ests button.on{border-color:var(--ouro);box-shadow:0 0 8px rgba(var(--tG),.6);color:var(--ouro2)}
+.tk-ests i{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1px #0008}
+.tk-tg{display:flex!important;align-items:center;gap:8px;margin:0!important;font:600 13px var(--body)!important;text-transform:none!important;letter-spacing:0!important;color:var(--ink)!important}
+.tk-tg input[type=color]{width:44px;height:30px;padding:0;border:1px solid var(--tBorda);background:none}
+.ss-tk{margin:6px 0 0!important}

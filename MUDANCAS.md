@@ -15,6 +15,11 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-13 · Claude (conta Pro) · direto no `main` · versão 0.2.15
+- **Criador de token** (`src/token.js`, `Token.abrir()`, botões `#tkbtn` na foto e no modo sessão): canvas desenha retrato recortado + aro +
+  enfeites por código (`EL` por mana, `RACA` para as 9 raças de `SGL.r`, `CLASSICA`), selo de classe (`ICONE`, caminhos SVG) e faixa
+  (nome/raça/livre). PNG 512/1024 com fundo transparente; Android salva no cache e compartilha (como o PDF).
+
 ## 2026-12-13 · Claude (conta Pro) · direto no `main` · versão 0.2.14
 - **Modo sessão** (`src/sessao.js`, CSS "MODO SESSÃO" no fim do `style.css`): botão `#ssbtn` no topo da ficha abre `#sessao` (tela cheia, z 12,
   abaixo dos dados e das janelas). Dados em `S.ss = {cond:[{n,d,r}], cont:[{n,v,max}], mag:[{n,r}], log:[...]}` (vai com a ficha/nuvem).

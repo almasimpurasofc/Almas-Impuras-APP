@@ -51,6 +51,8 @@ Atenção: o clique global de `app.js` troca de aba em qualquer botão com `data
 `src/rolagens.js`: totais tocáveis (`.rolavel`), `Dados3D.rolarCom({pool,mod,rotulo,depois})`, arma `[data-ra]`, desfazer (`save()` → `Desfazer.marca()`), assistente de nível (opcional, `#nvbtn`).
 `src/sessao.js`: modo sessão (`#sessao`, dados em `S.ss`), condições do livro p. 71–72.
 
+`src/token.js`: criador de token PNG (Owlbear), molduras por elemento/raça/clássicas, selo de classe.
+
 ## Windows
 `app/windows` (Electron 45, `com.almasimpuras.ficha`): serve `app/android/www` por `app://ficha/`; `window.almasApp` (preload) faz a abertura oferecer o .exe novo (`versao.json` campo `exe`). O job `windows` de `.github/workflows/apk.yml` gera `Almas-Impuras-Ficha-Setup.exe` e `-Portatil.exe` e publica junto do .apk.
 
