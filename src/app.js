@@ -277,7 +277,7 @@ function preencher(){
 /* ficha de um amigo: aparece no lugar da sua, com tudo travado (só leitura) */
 function trava(on){$$('#fh input,#fh select,#fh textarea,#fh button').forEach(e=>e.disabled=on)}
 function verFicha(f,de){if(!VER)VER={antes:S};VER.cur=S=arruma(JSON.parse(JSON.stringify(f)));S.id='ver';
-  document.body.classList.add('ver');$('#verb').innerHTML=`<span>Ficha de <b>${esc(nomeDe(S))}</b>, de ${esc(de)} · só leitura</span><button class="btn o" data-t="5">Voltar</button>`;
+  document.body.classList.add('ver');$('#verb').innerHTML=`<span>Ficha de <b>${esc(nomeDe(S))}</b>, de ${esc(de)} · só leitura</span><button class="btn o" data-pdf="">PDF</button><button class="btn o" data-t="5">Voltar</button>`;
   $('#verb').hidden=false;preencher();trava(true);$$('#fh > details').forEach((d,i)=>d.open=i<9);aba(0);scrollTo(0,0)}
 function sairVer(quieto){if(!VER)return;S=VER.antes;VER=null;document.body.classList.remove('ver');$('#verb').hidden=true;trava(false);preencher()}
 function abrir(id){sairVer(1);B.atual=id;S=B.fichas[id];gravar();preencher();if($('#t1').classList.contains('on'))lst()}
@@ -285,7 +285,7 @@ function abrir(id){sairVer(1);B.atual=id;S=B.fichas[id];gravar();preencher();if(
 /* ---------- lista de personagens ---------- */
 let confirma=null;
 function rp(){$('#lp').innerHTML=lista().map(x=>{const m=x.foto?`<img src="${x.foto}" alt="">`:x.f.mana&&x.f.mana!='Sem Mana'?gi(x.f.mana):esc(nomeDe(x)[0]);const det=[classesDe(x),x.f.raca,nivelDe(x)?'nível '+nivelDe(x):''].filter(Boolean).join(' · ')||'Ficha em branco';
-  return `<div class="pers${x.id==B.atual?' atual':''}"><span class="selo">${m}</span><div class="pinfo"><b>${esc(nomeDe(x))}</b><span>${esc(det)}</span><div class="acoes">${x.id==B.atual?'<button class="on" data-t="0">Aberto · ver ficha</button>':`<button data-ab="${x.id}">Abrir</button>`}<button data-sh="${x.id}">Compartilhar</button><button data-du="${x.id}">Duplicar</button><button data-ap="${x.id}" class="${confirma==x.id?'cf':''}">${confirma==x.id?'Toque de novo para excluir':'Excluir'}</button></div></div></div>`}).join('')}
+  return `<div class="pers${x.id==B.atual?' atual':''}"><span class="selo">${m}</span><div class="pinfo"><b>${esc(nomeDe(x))}</b><span>${esc(det)}</span><div class="acoes">${x.id==B.atual?'<button class="on" data-t="0">Aberto · ver ficha</button>':`<button data-ab="${x.id}">Abrir</button>`}<button data-sh="${x.id}">Compartilhar</button><button data-pdf="${x.id}">PDF</button><button data-du="${x.id}">Duplicar</button><button data-ap="${x.id}" class="${confirma==x.id?'cf':''}">${confirma==x.id?'Toque de novo para excluir':'Excluir'}</button></div></div></div>`}).join('')}
 
 /* ---------- sistema (classes, raças, origens, talentos) ---------- */
 const fx=s=>esc(s).replace(/\u0001/g,'<b>').replace(/\u0002/g,'</b>').replace(/\u0003/g,'<i>').replace(/\u0004/g,'</i>');

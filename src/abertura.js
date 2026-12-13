@@ -12,6 +12,12 @@
   const tela = document.getElementById('abertura');
   if (!tela) return;
   const q = s => tela.querySelector(s);
+  // enquanto a abertura está na frente, a ficha de trás não rola nem recebe toque ou tecla (só os botões da própria abertura)
+  const ativa = () => !tela.hidden && !tela.classList.contains('saindo');
+  const trava = () => document.documentElement.classList.toggle('abrindo', ativa());
+  const bloqueia = e => { if (ativa() && !(e.target.closest && e.target.closest('.ab-botoes'))) { e.preventDefault(); e.stopPropagation(); } };
+  ['touchmove', 'wheel', 'keydown'].forEach(t => window.addEventListener(t, bloqueia, { passive: false, capture: true }));
+  trava();
   q('.ab-runas').innerHTML = ['Fogo', 'Água', 'Terra', 'Ar', 'Eletricidade', 'Luz', 'Trevas', 'Criação'].map((e, i) => `<span style="--i:${i}">${gi(e)}</span>`).join('');
   const status = (t, pontos) => { q('.ab-status').innerHTML = esc(t) + (pontos ? '<i>.</i><i>.</i><i>.</i>' : ''); };
   // "0.2.10" > "0.2.9"
@@ -25,12 +31,12 @@
   }
 
   function sair() {
-    tela.classList.add('saindo');
-    setTimeout(() => { tela.hidden = true; tela.classList.remove('saindo', 'pronta'); q('.ab-botoes').innerHTML = ''; }, 600);
+    tela.classList.add('saindo'); trava();
+    setTimeout(() => { tela.hidden = true; trava(); tela.classList.remove('saindo', 'pronta'); q('.ab-botoes').innerHTML = ''; }, 600);
   }
 
   function verificar() {
-    tela.hidden = false; tela.classList.remove('saindo');
+    tela.hidden = false; tela.classList.remove('saindo'); trava(); scrollTo(0, 0);
     status('Verificando atualizações', true); q('.ab-botoes').innerHTML = '';
     const t0 = Date.now();
     return remota().then(v => new Promise(ok => setTimeout(() => {

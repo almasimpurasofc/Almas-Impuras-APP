@@ -230,6 +230,9 @@ details.sp{margin:0 0 10px;padding:10px 14px}
 #abertura{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:24px;text-align:center;
   background:radial-gradient(90% 60% at 50% 40%,#4a1020,#14040a 75%),#14040a;transition:opacity .5s}
 #abertura[hidden]{display:none}
+/* abertura na frente: nada rola atrás dela (nem aparece a barra de rolagem) */
+html.abrindo,html.abrindo body{overflow:hidden;overscroll-behavior:none}
+#abertura{touch-action:none;overscroll-behavior:none}
 #abertura.saindo{opacity:0;pointer-events:none}
 .ab-in{width:min(420px,100%);padding:34px 22px 22px;border:1px solid #a87a3c;border-radius:8px;
   background-image:var(--o-tl),var(--o-tr),var(--o-bl),var(--o-br),radial-gradient(120% 80% at 50% 0%,rgba(160,28,44,.35),transparent 65%);

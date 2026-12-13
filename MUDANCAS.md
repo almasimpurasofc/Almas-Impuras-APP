@@ -15,6 +15,16 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-13 · Claude (conta Pro) · direto no `main` · versão 0.2.9
+- **Exportar PDF** (`src/pdf.js`, `FichaPDF.exportar(id)`; botões `[data-pdf]` em Personagens, Compartilhar e na barra da ficha de amigo):
+  jsPDF 2.5.2 (`jspdf.umd.min.js` na raiz, carregado só ao exportar) com Marcellus/Montserrat em TTF (`fontes/pdf/`, convertidas dos woff2;
+  Montserrat variável instanciada em 500 e 700). A4 em texto, pergaminho com moldura carmesim e fios de ouro, na ordem da ficha; totais
+  calculados lidos da tela (`#m_for`, `#s_i`, `#bc_t`...), então batem com o que o jogador vê. Só seções preenchidas. Foto recortada em círculo.
+  Site/Windows: baixa o .pdf. Android: `@capacitor/filesystem` (novo no `app/android/package.json`) grava no cache e abre o `Share` com o arquivo.
+- **Dados trocavam de aba**: os botões dos tipos usavam `data-t`, que o clique global de `app.js` trata como troca de aba (a ficha sumia e o
+  botão do dado também). Agora `data-tipo`.
+- **Abertura**: `html.abrindo` (overflow hidden) e bloqueio de `touchmove/wheel/keydown` enquanto "Verificando atualizações" está na frente.
+
 ## 2026-12-13 · Claude (conta Pro) · direto no `main` · versão 0.2.8
 - **Dados de resina** (`src/dados3d.js`, `ESTILOS`): casca translúcida `MeshPhysicalMaterial` (opacidade por estilo, verniz, furta-cor) com um
   mapa de ambiente feito na hora (`PMREMGenerator` de um "estúdio" com 3 janelas de luz) e, dentro, um núcleo arredondado (icosaedro deformado
