@@ -15,6 +15,16 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-13 · Claude (conta Pro) · direto no `main` · 0.2.17
+- **Modo sessão, opção marcada** (pedido do dono): `MODO = {pv, pm}` em `sessao.js`. Tocar em Dano/Cura/Temporários (Gastar/Recuperar/Temporários)
+  sem valor digitado marca a opção (`.ss-acoes button.on`, dourado); − e + passam a mexer nela (dano: + tira PV usando os temporários antes,
+  − devolve; cura: + cura, − tira; temporários: ±). Com valor digitado o botão aplica na hora, como antes. `tira()` concentra o dano/gasto.
+- **Modo sessão, perícias**: `<details class="ss-pers">` com as 36 perícias (`SK`, total de `#s_i`), toque rola (`data-ssr`); ● = de classe.
+- **Token, molduras refeitas** (`token.js`): R1 156 / R2 198 (sobra espaço para os ornamentos). Aro em metal cônico com reflexos, gravação,
+  canal rebaixado (`canal`) com filigrana em relevo, filetes com bisel, contas, pedras lapidadas (`gema`, cor `est.gema`), medalhão serrilhado
+  da classe, faixa com pontas dobradas. Ornamentos por estilo em `ORN` (fase 'tras' atrás do aro e 'frente'). `semFiligrana` em Anão,
+  Demônio, Meio-Demônio e Ferro rúnico. ~20–30 ms por token de 512 px.
+
 ## 2026-12-13 · Claude (conta Pro) · direto no `main` · 0.2.16
 - **Média no subir de nível** (pedido do dono): `superior(n,'Vida'|'Mana')` em `rolagens.js` lê "Pontos de Vida/Mana nos Níveis Superiores:
   1d10 (ou 6) + ..." da classe (média do livro = arredondada para cima, bônus fixo como o +3 do Elementar, CON quando o texto cita).

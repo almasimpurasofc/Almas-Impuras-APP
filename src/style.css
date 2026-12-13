@@ -626,3 +626,13 @@ html.em-sessao,html.em-sessao body{overflow:hidden}
 .ss-tk{margin:6px 0 0!important}
 .nv-pvpm{margin-top:8px;display:grid;gap:6px}.nv-pvpm .nv-l{grid-template-columns:1fr auto auto}
 .nv-media{text-transform:none;letter-spacing:normal;font-family:inherit;font-weight:400;margin:4px 0 2px;display:flex;gap:8px;align-items:center;font-size:13px;color:var(--ink);cursor:pointer}.nv-media input{width:18px;height:18px;accent-color:var(--tA,var(--ouro2))}
+/* sessão 0.2.17: opção marcada (− e + mexem nela) e perícias para rolar */
+.ss-acoes button.on{background:linear-gradient(180deg,#f4d98e,#c79a3c 55%,#9c7128);color:#2a1206;border-color:var(--ouro2);box-shadow:0 0 0 1px var(--ouro2) inset,0 0 12px var(--tG,#c9a24a55)}
+.ss-dica{margin:6px 2px 0;font-size:11.5px;color:var(--mut);line-height:1.35}.ss-dica b{color:var(--ouro2);font-weight:600}
+.ss-pers{margin-top:4px}.ss-pers>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px}.ss-pers>summary::-webkit-details-marker{display:none}
+.ss-pers>summary::after{content:'';width:8px;height:8px;border-right:2px solid var(--ouro2);border-bottom:2px solid var(--ouro2);transform:rotate(45deg);margin-left:auto;transition:transform .25s}
+.ss-pers[open]>summary::after{transform:rotate(-135deg)}.ss-pers>summary small{font:400 10.5px var(--body);letter-spacing:0;text-transform:none;color:var(--mut)}
+.ss-perlista{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ss-per{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 9px;border-radius:7px;border:1px solid var(--tBtnBorda);background:linear-gradient(180deg,var(--tC),var(--tD));color:var(--ink);text-align:left;cursor:pointer;min-width:0}
+.ss-per span{font-size:12px;line-height:1.2;min-width:0;overflow:hidden;text-overflow:ellipsis}.ss-per span i{display:block;font-style:normal;font-size:9.5px;color:var(--mut);letter-spacing:.06em}
+.ss-per b{font:400 17px var(--display);color:var(--ouro2)}.ss-per.tr span::before{content:'●';color:var(--ouro2);font-size:8px;margin-right:4px;vertical-align:2px}

@@ -41,7 +41,18 @@
       ${barra(k, v(k), v(max), v(temp))}
       <div class="ss-ajuste"><button data-ss="menos" data-k="${k}" aria-label="Menos 1">${SVG.menos}</button><input type="number" inputmode="numeric" id="ssq_${k}" placeholder="valor" aria-label="Quantidade de ${nome}">
         <button data-ss="mais" data-k="${k}" aria-label="Mais 1">${SVG.mais}</button></div>
-      <div class="ss-acoes">${k === 'pv' ? '<button data-ss="dano">Dano</button><button data-ss="cura">Cura</button><button data-ss="temp" data-k="pvt">Temporários</button>' : '<button data-ss="gasta">Gastar</button><button data-ss="recupera">Recuperar</button><button data-ss="temp" data-k="pmt">Temporários</button>'}</div></div>`;
+      <div class="ss-acoes">${(k === 'pv' ? [['dano', 'Dano'], ['cura', 'Cura'], ['temp', 'Temporários']] : [['gasta', 'Gastar'], ['recupera', 'Recuperar'], ['temp', 'Temporários']]).map(([a, n]) => `<button data-ss="${a}" data-k="${a === 'temp' ? k + 't' : k}" class="${MODO[k] === a ? 'on' : ''}" aria-pressed="${MODO[k] === a}">${n}</button>`).join('')}</div>
+      <p class="ss-dica">${MODO[k] ? `− e + mudam <b>${{ dano: 'o dano', cura: 'a cura', gasta: 'o gasto', recupera: 'a recuperação', temp: 'os temporários' }[MODO[k]]}</b> (1 ou o valor digitado). Toque de novo para desmarcar.` : 'Marque Dano, Cura ou Temporários e use − e +.'}</p></div>`;
+  }
+  /* opção marcada de cada barra (só nesta tela): − e + mexem nela */
+  const MODO = { pv: '', pm: '' };
+  let perAberta = false;
+  function pericias() {
+    const tr = i => !!(S.pr && S.pr['sk_' + i]);
+    return SK.map(([n, a], i) => {
+      const nome = n.endsWith('|') ? n.slice(0, -1) + (v('sn' + i) ? ' (' + v('sn' + i) + ')' : '') : n;
+      return `<button class="ss-per${tr(i) ? ' tr' : ''}" data-ssr="s_${i}" data-rot="${esc(nome)}"><span>${esc(nome)}<i>${a.toUpperCase()}</i></span><b>${esc(tela('s_' + i) || '+0')}</b></button>`;
+    }).join('');
   }
   function render() {
     if (!aberto()) return;
@@ -73,6 +84,7 @@
       <h3 class="ss-h">Salvaguardas</h3><section class="ss-testes">${sal}</section>
       <h3 class="ss-h">Ataques</h3><section class="ss-testes">${atq}</section>
       ${armas ? `<section class="ss-armas">${armas}</section>` : ''}
+      <details class="ss-pers"${perAberta ? ' open' : ''}><summary class="ss-h">Perícias <small>toque para rolar · ● de classe</small></summary><section class="ss-perlista">${pericias()}</section></details>
       ${divisor}
       <h3 class="ss-h">Condições <button class="ss-add" data-ss="addcond">${SVG.mais}<span>Condição</span></button></h3>
       <section class="ss-chips">${conds || '<p class="ss-vazio">Nenhuma condição. Que dure.</p>'}</section>
@@ -87,6 +99,7 @@
       <ol class="ss-log">${log || '<p class="ss-vazio">As rolagens que você fizer aparecem aqui.</p>'}</ol>
     </div>`;
     const sc2 = box.querySelector('.ss-rolo'); if (sc2) sc2.scrollTop = y;
+    const dp = box.querySelector('.ss-pers'); if (dp) dp.addEventListener('toggle', () => { perAberta = dp.open; });
   }
   function abrir() {
     if (VER) return;
@@ -97,6 +110,13 @@
   function fechar() { if (!aberto()) return false; box.hidden = true; document.documentElement.classList.remove('em-sessao'); preencher(); return true; }
   const grava = () => { save(); render(); };
   const setF = (k, val) => { S.f[k] = String(val); const e = document.querySelector(`#fh [data-f="${k}"]`); if (e) e.value = S.f[k]; };
+  /* dano/gasto: os temporários absorvem primeiro; PV a 0 = Morrendo */
+  function tira(k, q, a) {
+    const o = ss(), tk = k + 't', t = num(v(tk)), usaT = Math.min(t, q); if (usaT) setF(tk, t - usaT);
+    setF(k, Math.max(0, num(v(k)) - (q - usaT)));
+    if (k === 'pv' && num(v('pv')) === 0 && !o.cond.some(c => c.n === 'Morrendo')) o.cond.push({ n: 'Morrendo', d: COND_CITADAS.find(c => c[0] === 'Morrendo')[1], r: 0 });
+    grava(); tt((a === 'dano' ? 'Dano: ' : 'Gastou ') + q + (usaT ? ` (${usaT} dos temporários)` : '') + '.');
+  }
   const qtd = k => { const e = document.getElementById('ssq_' + k); const n = Math.abs(num(e && e.value)); return n || 0; };
 
   /* janelas pequenas do modo sessão (usam o #modal da ficha, que fica por cima) */
@@ -140,15 +160,23 @@
     else if (a === 'dados') Dados3D.abrir();
     else if (a === 'token') { if (window.Token) Token.abrir(); }
     else if (a === 'ini') rola('Iniciativa', num(v('ini')));
-    else if (a === 'menos' || a === 'mais') { const k = b.dataset.k, q = qtd(k) || 1, max = num(v(k + 'm')) || Infinity; setF(k, Math.min(max, Math.max(0, num(v(k)) + (a === 'mais' ? q : -q)))); grava(); }
-    else if (a === 'dano' || a === 'gasta') {
-      const k = a === 'dano' ? 'pv' : 'pm', tk = k + 't', q = qtd(k); if (!q) { tt('Digite o valor no campo do meio.'); return; }
-      const t = num(v(tk)), usaT = Math.min(t, q); if (usaT) setF(tk, t - usaT);
-      setF(k, Math.max(0, num(v(k)) - (q - usaT))); grava(); tt((a === 'dano' ? 'Dano: ' : 'Gastou ') + q + (usaT ? ` (${usaT} dos temporários)` : '') + '.');
-      if (k === 'pv' && num(v('pv')) === 0 && !o.cond.some(c => c.n === 'Morrendo')) { o.cond.push({ n: 'Morrendo', d: COND_CITADAS.find(c => c[0] === 'Morrendo')[1], r: 0 }); grava(); }
+    else if (a === 'menos' || a === 'mais') {
+      const k = b.dataset.k, q = qtd(k) || 1, max = num(v(k + 'm')) || Infinity, m = MODO[k], sobe = a === 'mais';
+      if (!m) { setF(k, Math.min(max, Math.max(0, num(v(k)) + (sobe ? q : -q)))); grava(); return; }
+      if (m === 'temp') { setF(k + 't', Math.max(0, num(v(k + 't')) + (sobe ? q : -q))); grava(); tt('Temporários: ' + num(v(k + 't')) + '.'); return; }
+      if ((m === 'dano' || m === 'gasta') && sobe) { tira(k, q, m); return; }
+      /* cura/recuperação (+) e o − do dano/gasto (desfaz) devolvem; o − da cura tira, sem mexer nos temporários */
+      const volta = (m === 'cura' || m === 'recupera') ? sobe : true;
+      setF(k, Math.min(max, Math.max(0, num(v(k)) + (volta ? q : -q)))); if (k === 'pv' && num(v('pv')) > 0) o.cond = o.cond.filter(c => c.n !== 'Morrendo'); grava();
     }
-    else if (a === 'cura' || a === 'recupera') { const k = a === 'cura' ? 'pv' : 'pm', q = qtd(k); if (!q) { tt('Digite o valor no campo do meio.'); return; } const max = num(v(k + 'm')) || Infinity; setF(k, Math.min(max, num(v(k)) + q)); if (k === 'pv') o.cond = o.cond.filter(c => c.n !== 'Morrendo'); grava(); }
-    else if (a === 'temp') { const k = b.dataset.k, base = k.slice(0, 2), q = qtd(base); setF(k, q); grava(); tt(q ? q + ' temporários.' : 'Temporários zerados.'); }
+    else if ((a === 'dano' || a === 'gasta' || a === 'cura' || a === 'recupera' || a === 'temp') && !qtd(b.dataset.k.slice(0, 2))) {
+      const k = b.dataset.k.slice(0, 2); MODO[k] = MODO[k] === a ? '' : a; render();
+    }
+    else if (a === 'dano' || a === 'gasta') {
+      const k = a === 'dano' ? 'pv' : 'pm', q = qtd(k); MODO[k] = a; tira(k, q, a);
+    }
+    else if (a === 'cura' || a === 'recupera') { const k = a === 'cura' ? 'pv' : 'pm', q = qtd(k); MODO[k] = a; const max = num(v(k + 'm')) || Infinity; setF(k, Math.min(max, num(v(k)) + q)); if (k === 'pv') o.cond = o.cond.filter(c => c.n !== 'Morrendo'); grava(); }
+    else if (a === 'temp') { const k = b.dataset.k, base = k.slice(0, 2), q = qtd(base); MODO[base] = 'temp'; setF(k, q); grava(); tt(q + ' temporários.'); }
     else if (a === 'addcond') janelaCond();
     else if (a === 'vercond') mostra(o.cond[i].n, o.cond[i].d, o.cond[i].r);
     else if (a === 'tiracond') { o.cond.splice(i, 1); grava(); }
