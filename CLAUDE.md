@@ -41,6 +41,7 @@ Foto do personagem: `S.foto` (dataURL WebP 384 px; `fotoDe` abre a janela de rec
 ## Dados 3D (0.2.7)
 `src/dados3d.js`: botão `#dadobtn` (só na aba Ficha, `body[data-aba]`), bandeja `#dados`. Three.js 0.170 (`three.module.min.js` na raiz, no `WEB` do build e no cache do `sw.js`) via `import()`.
 O valor é sorteado (crypto) e a animação termina com a face sorteada para cima (`qFinal`); d10 é geometria própria, d100 = d10 de dezenas + d10, d3 = d6 com 1–3. `Dados3D.conferir()` devolve a face de cima de cada dado (teste: 108/108).
+Estilos de resina (0.2.8): `ESTILOS` por tema (casca translúcida + núcleo com textura de canvas + números ouro/cobre/prata), escolhidos na bandeja (`localStorage['ficha:dado']`, 'auto' = do tema).
 
 ## Windows
 `app/windows` (Electron 45, `com.almasimpuras.ficha`): serve `app/android/www` por `app://ficha/`; `window.almasApp` (preload) faz a abertura oferecer o .exe novo (`versao.json` campo `exe`). O job `windows` de `.github/workflows/apk.yml` gera `Almas-Impuras-Ficha-Setup.exe` e `-Portatil.exe` e publica junto do .apk.

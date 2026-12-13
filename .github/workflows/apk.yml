@@ -58,9 +58,14 @@ jobs:
             unset ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD
           fi
           chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon \
-            -PversionCode=${{ github.run_number }} \
-            -PversionName="${{ steps.v.outputs.numero }}-${{ steps.v.outputs.fase }}"
+          # o Maven Central às vezes responde 429 (muitas requisições): tenta de novo
+          for t in 1 2 3 4; do
+            ./gradlew assembleRelease --no-daemon \
+              -PversionCode=${{ github.run_number }} \
+              -PversionName="${{ steps.v.outputs.numero }}-${{ steps.v.outputs.fase }}" && break
+            [ $t = 4 ] && exit 1
+            echo "Falhou (tentativa $t), esperando para tentar de novo"; sleep $((t*45))
+          done
           cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/Almas-Impuras-Ficha.apk"
       - uses: actions/upload-artifact@v4
         with: { name: android, path: Almas-Impuras-Ficha.apk, if-no-files-found: error }

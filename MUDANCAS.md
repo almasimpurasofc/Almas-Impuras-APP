@@ -15,6 +15,18 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-13 · Claude (conta Pro) · direto no `main` · versão 0.2.8
+- **Dados de resina** (`src/dados3d.js`, `ESTILOS`): casca translúcida `MeshPhysicalMaterial` (opacidade por estilo, verniz, furta-cor) com um
+  mapa de ambiente feito na hora (`PMREMGenerator` de um "estúdio" com 3 janelas de luz) e, dentro, um núcleo arredondado (icosaedro deformado
+  e cortado pelas faces) com textura de canvas: `veu` (redemoinhos/nuvens, fios, pontos), `folha` (lascas metalizadas; `holo` furta-cor) ou
+  `nebulosa`. Números em ouro, cobre ou prata (`NUM`). Um estilo por tema (Carmesim, Brasa, Maré, Jade, Bruma, Relâmpago, Holograma, Abismo,
+  Nebulosa), inspirados nas fotos de dados de resina que o dono mandou.
+- **Escolher o estilo na bandeja** (`#ddEstilos`): "Do tema" (padrão) ou qualquer um; fica em `localStorage['ficha:dado']`. Trocar o estilo
+  refaz os dados da mesa na mesma posição (`reestiliza`); mesa vazia mostra um d20 de amostra (`vitrine`).
+- Câmera se aproxima conforme a largura ocupada pelos dados (`R.ancho`); o resultado (`#ddRes`) ocupa sempre o mesmo lugar (a bandeja
+  pulava ao rolar). Conferência: 108 rolagens com a face certa para cima.
+- Workflow `apk.yml`: até 4 tentativas do `gradlew` (o Maven Central respondeu 429 numa montagem do TCG).
+
 ## 2026-12-13 · Claude (conta Pro) · direto no `main` · versão 0.2.7
 - **Dados 3D** (`src/dados3d.js`, Three.js `three.module.min.js` carregado só ao abrir): d100, d20, d12, d10, d8, d6, d4 e d3, até 12 por vez,
   modificador, histórico; o dado gira e quica até assentar na face sorteada (conferido: 108 rolagens, todas com a face certa para cima).

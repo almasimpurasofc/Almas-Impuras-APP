@@ -452,7 +452,14 @@ body:not([data-aba="0"]) .dadobtn{display:none}
 .dd-mesa canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .dd-dica{position:absolute;inset:auto 12px 12px;margin:0;text-align:center;color:var(--mut);font-size:13px}
 .dd-res{display:flex;flex-direction:column;align-items:center;margin:-2px 0 10px;padding:6px 14px 8px;border-radius:10px;background:#0006;box-shadow:0 0 0 1px var(--tBorda);text-align:center}
-.dd-res[hidden]{display:none}
+.dd-res{min-height:62px;justify-content:center}
+.dd-res.vazio small{color:var(--mut);font-size:12.5px;letter-spacing:.06em}
+/* estilo dos dados (0.2.8): bolinhas de resina para escolher, rolando para os lados */
+.dd-estilos{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;margin:0 -14px 10px;padding:2px 14px 4px;scrollbar-width:none;overscroll-behavior-x:contain}
+.dd-estilos::-webkit-scrollbar{display:none}
+.dd-est{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:58px;padding:5px 4px 4px;border-radius:8px;border:1px solid transparent;background:#0004;color:var(--mut);font:500 10.5px var(--body);cursor:pointer}
+.dd-est i{width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 1px #fff5,inset -3px -4px 8px #0007,0 2px 5px #0008}
+.dd-est.on{border-color:var(--ouro);color:var(--ouro2);background:#0007;box-shadow:0 0 8px rgba(var(--tG),.45)}
 .dd-total{font:400 38px/1 var(--display);color:var(--ouro2);text-shadow:0 0 14px rgba(var(--tG),.7)}
 .dd-res small{color:var(--ink);font-size:12px}.dd-crit{color:#ffe36e;font-style:normal;font-weight:700}.dd-falha{color:var(--red);font-style:normal;font-weight:700}
 .dd-tipos{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
