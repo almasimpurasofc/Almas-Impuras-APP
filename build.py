@@ -3,7 +3,7 @@
 import hashlib, json, os, re, shutil
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
-VERSAO = '0.2.18'
+VERSAO = '0.2.19'
 REVISAO = 0        # correção publicada sem mudar o número (volta a 0 quando VERSAO sobe); vira 0.2.5.1 para o app avisar
 FASE = 'Alpha'
 NUMERO = VERSAO + (f'.{REVISAO}' if REVISAO else '')
@@ -11,7 +11,7 @@ NOME = f'{VERSAO} {FASE}' + (f' · revisão {REVISAO}' if REVISAO else '')
 
 src = lambda n: open('src/' + n, encoding='utf-8').read()
 REL = 'https://github.com/almasimpurasofc/Almas-Impuras-APP/releases/latest/download/'
-js = '\n'.join([src('dados.js'), src('equip.js'), src('conta.js'), src('app.js'), src('compartilhar.js'), src('amigos.js'), src('config.js'), src('dados3d.js'), src('rolagens.js'), src('sessao.js'), src('token.js'), src('pdf.js'), src('abertura.js')])
+js = '\n'.join([src('dados.js'), src('equip.js'), src('conta.js'), src('app.js'), src('compartilhar.js'), src('amigos.js'), src('config.js'), src('dados3d.js'), src('rolagens.js'), src('mestre.js'), src('ferramentas.js'), src('sessao.js'), src('token.js'), src('pdf.js'), src('abertura.js')])
 html = src('index.html').replace('/*CSS*/', src('style.css')).replace('/*VERSAO*/', NOME).replace('/*JS*/', js.replace('</script', '<\\/script'))
 # BUILD: impressão digital do conteúdo; a tela de abertura compara com o versao.json do site
 BUILD = hashlib.sha1(html.encode()).hexdigest()[:8]

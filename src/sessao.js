@@ -47,6 +47,12 @@
   /* opção marcada de cada barra (só nesta tela): − e + mexem nela */
   const MODO = { pv: '', pm: '' };
   let perAberta = false;
+  /* magias conhecidas: um toque abre "lançar" (gasta os PM, rola o dano/cura, mostra a CD) */
+  function magias() {
+    const kn = [...SP, ...(B.custom || [])].filter(s => (S.known || []).includes(s.n)).sort((a, b) => a.n.localeCompare(b.n, 'pt'));
+    if (!kn.length) return '';
+    return `<h3 class="ss-h">Magias <small class="ss-hs">toque para lançar</small></h3><section class="ss-magias">${kn.map(s => `<button class="ss-mg" data-ssm="${esc(s.n)}"><b>${esc(s.n)}</b><small>${esc([s.p, s.c].filter(Boolean).join(' · '))}</small></button>`).join('')}</section>`;
+  }
   function pericias() {
     const tr = i => !!(S.pr && S.pr['sk_' + i]);
     return SK.map(([n, a], i) => {
@@ -84,6 +90,8 @@
       <h3 class="ss-h">Salvaguardas</h3><section class="ss-testes">${sal}</section>
       <h3 class="ss-h">Ataques</h3><section class="ss-testes">${atq}</section>
       ${armas ? `<section class="ss-armas">${armas}</section>` : ''}
+      <h3 class="ss-h">Combate</h3><section class="ss-ini" id="ssIni"></section>
+      ${magias()}
       <details class="ss-pers"${perAberta ? ' open' : ''}><summary class="ss-h">Perícias <small>toque para rolar · ● de classe</small></summary><section class="ss-perlista">${pericias()}</section></details>
       ${divisor}
       <h3 class="ss-h">Condições <button class="ss-add" data-ss="addcond">${SVG.mais}<span>Condição</span></button></h3>
@@ -99,6 +107,8 @@
       <ol class="ss-log">${log || '<p class="ss-vazio">As rolagens que você fizer aparecem aqui.</p>'}</ol>
     </div>`;
     const sc2 = box.querySelector('.ss-rolo'); if (sc2) sc2.scrollTop = y;
+    const iniEl = box.querySelector('#ssIni'), oi = o.ini || (o.ini = { lista: [], rod: 1, vez: 0 });
+    if (window.Iniciativa && iniEl) Iniciativa.render(iniEl, oi, { grava: () => save(), eu: { n: nomeDe(S), mod: num(v('ini')) || 0 }, aoRodada: passaRodada });
     const dp = box.querySelector('.ss-pers'); if (dp) dp.addEventListener('toggle', () => { perAberta = dp.open; });
   }
   function abrir() {
@@ -151,7 +161,15 @@
     modal(`<h2 class="titulo">${esc(titulo)}</h2>${rod ? `<p class="nt">Faltam ${rod} rodada(s).</p>` : ''}<p>${esc(texto || 'Sem descrição. Combine o efeito com o mestre.')}</p><button class="btn o" data-fecha style="width:100%">Fechar</button>`);
   }
 
+  // só o que tem duração conta: chega a zero → termina (avisando o que acabou)
+  function passaRodada() {
+    const o = ss(), acabou = [];
+    o.cond = o.cond.filter(c => { if (!c.r) return true; c.r--; if (c.r <= 0) { acabou.push(c.n); return false; } return true; });
+    o.mag = o.mag.filter(m => { if (!m.r) return true; m.r--; if (m.r <= 0) { acabou.push(m.n); return false; } return true; });
+    grava(); tt(acabou.length ? 'Terminou: ' + acabou.join(', ') + '.' : 'Rodada passada.');
+  }
   box.addEventListener('click', e => {
+    const mg = e.target.closest('[data-ssm]'); if (mg) { if (window.Magia) Magia.lancar(mg.dataset.ssm); return; }
     const r = e.target.closest('[data-ssr]');
     if (r) { rola(r.dataset.rot, num(tela(r.dataset.ssr))); return; }
     const b = e.target.closest('[data-ss]'); if (!b) return;
@@ -186,13 +204,7 @@
     else if (a === 'addmag') janelaMag();
     else if (a === 'vermag') { const m = o.mag[i], s = [...SP, ...(B.custom || [])].find(x => x.n === m.n); mostra(m.n, s ? [s.e, s.c, s.p, s.t, s.a, s.d].filter(Boolean).join(' · ') : '', m.r); }
     else if (a === 'tiramag') { o.mag.splice(i, 1); grava(); }
-    else if (a === 'rodada') {
-      // só o que tem duração conta: chega a zero → termina (avisando o que acabou)
-      const acabou = [];
-      o.cond = o.cond.filter(c => { if (!c.r) return true; c.r--; if (c.r <= 0) { acabou.push(c.n); return false; } return true; });
-      o.mag = o.mag.filter(m => { if (!m.r) return true; m.r--; if (m.r <= 0) { acabou.push(m.n); return false; } return true; });
-      grava(); tt(acabou.length ? 'Terminou: ' + acabou.join(', ') + '.' : 'Rodada passada.');
-    }
+    else if (a === 'rodada') passaRodada();
     else if (a === 'descanso') { setF('pv', v('pvm') || v('pv')); setF('pm', v('pmm') || v('pm')); o.cond = o.cond.filter(c => c.n !== 'Morrendo'); grava(); tt('Descansou: PV e PM ao máximo.'); }
     else if (a === 'limpa') { o.cond = []; o.mag = []; grava(); tt('Condições e magias ativas encerradas.'); }
     else if (a === 'limpalog') { o.log = []; grava(); }

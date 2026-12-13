@@ -642,3 +642,68 @@ html.em-sessao,html.em-sessao body{overflow:hidden}
 .salvo-aviso b{font:400 16px var(--display);color:var(--ouro2,#f0d08a)}.salvo-aviso span{font-size:12.5px;color:var(--mut,#cdb79a);word-break:break-word}
 .salvo-aviso div{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
 .tk-tipo{margin:2px 0 6px}
+/* ---- Mestre (0.2.19): cartões rápidos de NPC e jogadores ---- */
+.me-topo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.me-filtro{display:grid;gap:6px;margin-bottom:8px}.me-filtro .ch{margin:0}
+.me-h{display:flex;align-items:baseline;gap:8px;margin:14px 2px 8px;font:400 15px var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--ouro2)}.me-h small{font:600 11px var(--body);color:var(--mut)}
+.me-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px}
+.me-card{position:relative;display:grid;gap:8px;padding:12px;border-radius:12px;border:1px solid var(--tBorda);background:linear-gradient(180deg,var(--tC),var(--tD));box-shadow:0 6px 18px #0008,inset 0 1px 0 #ffffff12}
+.me-card::before{content:"";position:absolute;inset:4px;border:1px solid rgba(var(--tG),.25);border-radius:9px;pointer-events:none}
+.me-card.aberta{border-color:var(--ouro);box-shadow:0 0 0 1px var(--ouro),0 6px 18px #0008}
+.me-card.jog{border-style:dashed}
+.me-card .me-cab{display:flex;gap:10px;align-items:center}
+.me-foto{flex:none;width:52px;height:52px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#0006;box-shadow:0 0 0 2px var(--ouro),0 0 10px rgba(var(--tG),.5)}
+.me-foto img{width:100%;height:100%;object-fit:cover}.me-foto span{font:400 22px var(--display);color:var(--ouro2)}
+.me-nome{min-width:0;display:grid}.me-nome b{font:400 17px var(--display);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.me-nome small{font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.me-vital{display:grid;gap:4px}.me-vt{display:flex;align-items:center;gap:6px}.me-vt span{font:700 10.5px var(--body);letter-spacing:.12em;color:var(--mut);width:22px}
+.me-vt b{font:400 18px var(--display);color:var(--ink);margin-right:auto}.me-vt b small{font-size:12px;color:var(--mut)}.me-vt em{font:600 11px var(--body);color:#9fd0ff;font-style:normal}
+.me-vt button{width:30px;height:26px;border-radius:6px;border:1px solid var(--tBtnBorda);background:#0005;color:var(--ouro2);font:600 16px var(--body);line-height:1;cursor:pointer}
+.me-barra{position:relative;height:7px;border-radius:4px;background:#0008;overflow:hidden;box-shadow:inset 0 1px 2px #000}
+.me-barra i,.me-barra b{position:absolute;top:0;bottom:0;left:0}.me-barra.pv i{background:linear-gradient(90deg,#7a0c18,#e0354a)}.me-barra.pm i{background:linear-gradient(90deg,#0c2a7a,#3a8aff)}.me-barra b{background:#9fd0ffaa}
+.me-num{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.me-num>*{display:grid;place-items:center;padding:5px 2px;border-radius:7px;border:1px solid var(--tBtnBorda);background:#0004;color:var(--ink)}
+.me-num span{font:600 10px var(--body);color:var(--mut);letter-spacing:.06em}.me-num b{font:400 17px var(--display);color:var(--ouro2)}.me-num button{cursor:pointer}
+.me-atr{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.me-atr div{display:grid;place-items:center;padding:4px 0;border-radius:6px;background:#0004}.me-atr span{font:700 9.5px var(--body);color:var(--mut)}.me-atr b{font:400 15px var(--display);color:var(--ink)}.me-atr small{font-size:9.5px;color:var(--mut)}
+.me-sal{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11.5px;color:var(--mut)}.me-sal b{color:var(--ink);font-weight:600}
+.me-cond{display:flex;flex-wrap:wrap;gap:4px}.me-cond i{font:600 11px var(--body);font-style:normal;padding:2px 8px;border-radius:99px;background:#5a0a16;color:#ffd8de;border:1px solid #a02a3a}
+.me-card .me-pe{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:6px}.me-card .me-pe .btn{padding:7px 6px;font-size:12px}
+.me-x{color:#ffb0b8!important}
+.me-atrin label{display:grid;gap:2px;font:700 10.5px var(--body)!important;letter-spacing:.08em}
+.me-copias{display:grid;gap:6px;max-height:50vh;overflow:auto}.me-copias button{display:grid;text-align:left;padding:8px 10px;border-radius:8px;border:1px solid var(--tBtnBorda);background:#0005;color:var(--ink);cursor:pointer}.me-copias small{color:var(--mut)}
+.npcb{margin-bottom:8px}
+/* combate (iniciativa) — Mestre e modo sessão */
+.ini-topo{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px;color:var(--ink)}.ini-topo>b{font:400 16px var(--display);color:var(--ouro2)}.ini-topo span{font-size:12.5px;color:var(--mut)}
+.ini-lista{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:4px}
+.ini-lista li{display:grid;grid-template-columns:56px 1fr 30px;gap:8px;align-items:center;padding:5px 6px;border-radius:8px;border:1px solid var(--tBtnBorda);background:#0004}
+.ini-lista li.vez{border-color:var(--ouro);background:linear-gradient(90deg,rgba(var(--tG),.28),#0004);box-shadow:inset 3px 0 0 var(--ouro)}
+.ini-lista input{padding:5px;text-align:center;font:400 16px var(--display)}.ini-lista span{display:grid;color:var(--ink)}.ini-lista small{font-size:10.5px;color:var(--mut)}
+.ini-lista button{height:28px;border-radius:6px;border:1px solid var(--tBtnBorda);background:#0005;color:var(--mut);cursor:pointer}
+.ini-add{display:grid;grid-template-columns:1fr 70px auto;gap:6px;margin-bottom:6px}
+.ini-acoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:6px}
+#sessao .ss-ini{display:block;padding:10px;border-radius:10px;border:1px solid var(--tBorda);background:#0003}
+/* magias com um toque */
+.ss-magias{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ss-mg{display:grid;text-align:left;gap:1px;padding:7px 9px;border-radius:8px;border:1px solid var(--tBtnBorda);background:linear-gradient(180deg,var(--tC),var(--tD));color:var(--ink);cursor:pointer}
+.ss-mg b{font:400 14px var(--display);color:var(--ouro2)}.ss-mg small{font-size:11px;color:var(--mut)}.ss-hs{font:400 10.5px var(--body);letter-spacing:0;text-transform:none;color:var(--mut)}
+.mg-info{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}.mg-info span{padding:3px 9px;border-radius:99px;background:#0005;border:1px solid var(--tBtnBorda);font-size:12px;color:var(--mut)}.mg-info b{color:var(--ouro2)}
+.mg-tx{max-height:30vh;overflow:auto}.mg-dados{display:flex;flex-wrap:wrap;gap:6px}.neg{color:#ff8a8a}
+/* inventário visual (0.2.19) */
+.inv{margin:10px 0 4px}.inv-dica{margin:0 0 6px}
+.inv-zonas{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.inv-z{min-height:92px;padding:8px;border-radius:10px;border:1px dashed var(--tBtnBorda);background:#0003;transition:border-color .15s,background-color .15s}
+.inv-z.alvo{border-style:solid;border-color:var(--ouro);background:rgba(var(--tG),.18)}
+.inv-z.cheio{border-color:#e0354a;background:#5a0a1633}.inv-z.solto{border-style:dotted;opacity:.9}
+.inv-zt{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}.inv-zt b{font:400 14px var(--display);color:var(--ouro2);letter-spacing:.08em}.inv-zt span{font-size:11.5px;color:var(--mut)}.inv-z.cheio .inv-zt span{color:#ff8a96;font-weight:700}
+.inv-cap{height:4px;border-radius:2px;background:#0008;overflow:hidden;margin-bottom:6px}.inv-cap i{display:block;height:100%;background:linear-gradient(90deg,var(--ouro),var(--ouro2))}.inv-z.cheio .inv-cap i{background:#e0354a}
+.inv-pecas{display:flex;flex-wrap:wrap;gap:5px}
+.inv-p{display:grid;text-align:left;gap:0;padding:4px 8px;border-radius:7px;border:1px solid var(--tBtnBorda);background:linear-gradient(180deg,var(--tC),var(--tD));color:var(--ink);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;max-width:100%}
+.inv-p b{font:600 12px var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.inv-p small{font-size:10px;color:var(--mut)}
+.inv-p.t-arm{box-shadow:inset 3px 0 0 #c8323f}.inv-p.t-arv{box-shadow:inset 3px 0 0 #3f8fb5}.inv-p.t-eq{box-shadow:inset 3px 0 0 #d3a85c}
+.inv-p.saindo{opacity:.35}.inv-fantasma{position:fixed;left:0;top:0;z-index:50;pointer-events:none;opacity:.92;box-shadow:0 10px 24px #000c}
+.inv-vazio{font-size:11px;color:var(--mut);font-style:normal}
+.inv-alerta{margin:8px 0 0;padding:7px 10px;border-radius:8px;background:#5a0a16;border:1px solid #a02a3a;color:#ffd8de;font-size:12.5px}
+.inv-esc{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+/* versões da ficha */
+.hv-lista{display:grid;gap:6px;max-height:55vh;overflow:auto}.hv{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:8px 10px;border-radius:8px;border:1px solid var(--tBtnBorda);background:#0004}
+.hv b{font:400 14px var(--display);color:var(--ouro2)}.hv small{display:block;font-size:11.5px;color:var(--mut)}.hv .btn{padding:6px 10px;font-size:12px}

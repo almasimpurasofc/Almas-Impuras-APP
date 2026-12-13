@@ -285,7 +285,7 @@ function abrir(id){sairVer(1);B.atual=id;S=B.fichas[id];gravar();preencher();if(
 
 /* ---------- lista de personagens ---------- */
 let confirma=null;
-function rp(){$('#lp').innerHTML=lista().map(x=>{const m=x.foto?`<img src="${x.foto}" alt="">`:x.f.mana&&x.f.mana!='Sem Mana'?gi(x.f.mana):esc(nomeDe(x)[0]);const det=[classesDe(x),x.f.raca,nivelDe(x)?'nível '+nivelDe(x):''].filter(Boolean).join(' · ')||'Ficha em branco';
+function rp(){$('#lp').innerHTML=lista().filter(x=>!x.npc).map(x=>{const m=x.foto?`<img src="${x.foto}" alt="">`:x.f.mana&&x.f.mana!='Sem Mana'?gi(x.f.mana):esc(nomeDe(x)[0]);const det=[classesDe(x),x.f.raca,nivelDe(x)?'nível '+nivelDe(x):''].filter(Boolean).join(' · ')||'Ficha em branco';
   return `<div class="pers${x.id==B.atual?' atual':''}"><span class="selo">${m}</span><div class="pinfo"><b>${esc(nomeDe(x))}</b><span>${esc(det)}</span><div class="acoes">${x.id==B.atual?'<button class="on" data-t="0">Aberto · ver ficha</button>':`<button data-ab="${x.id}">Abrir</button>`}<button data-sh="${x.id}">Compartilhar</button><button data-pdf="${x.id}">PDF</button><button data-du="${x.id}">Duplicar</button><button data-ap="${x.id}" class="${confirma==x.id?'cf':''}">${confirma==x.id?'Toque de novo para excluir':'Excluir'}</button></div></div></div>`}).join('')}
 
 /* ---------- sistema (classes, raças, origens, talentos) ---------- */
@@ -345,9 +345,9 @@ if(window.Conta){
 
 /* ---------- eventos ---------- */
 function tt(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt.h);tt.h=setTimeout(()=>e.classList.remove('on'),2800)}
-const ABAS={0:'t0',1:'t1',2:'tsys',3:'tf',4:'tc',5:'tam',6:'tcfg'};
+const ABAS={0:'t0',1:'t1',2:'tsys',3:'tf',4:'tc',5:'tam',6:'tcfg',7:'tme'};
 function aba(n){if(n!=0&&VER)sairVer(1);aba.n=+n;document.body.dataset.aba=n;$$('main>section').forEach(s=>s.classList.toggle('on',s.id==ABAS[n]));$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==n));
-  if(n==1)lst();if(n==2)montarSistema();if(n==3){confirma=null;rp()}if(n==4)rconta();if(n==5&&window.Amigos)Amigos.render();if(n==6&&window.Config)Config.render();scrollTo(0,0)}
+  if(n==1)lst();if(n==2)montarSistema();if(n==3){confirma=null;rp()}if(n==4)rconta();if(n==5&&window.Amigos)Amigos.render();if(n==6&&window.Config)Config.render();if(n==7&&window.Mestre)Mestre.render();if(window.Mestre)Mestre.faixaNpc();scrollTo(0,0)}
 aba.n=0;document.body.dataset.aba=0;
 
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset;

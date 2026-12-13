@@ -15,6 +15,18 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-13 · Claude (conta Pro) · direto no `main` · 0.2.19
+- **Aba Mestre** (pedido do dono; `src/mestre.js`, nav `data-t=7`, seção `#tme`): NPCs = fichas com `npc:true` em `B.fichas` (nuvem igual,
+  fora da lista de Personagens: `rp` filtra). Cartões (`cartao`) calculam mods/salvaguardas/ataques trocando `S` por um instante (`calc`).
+  Novo NPC (janela curta, quantidade), copiar personagem, duplicar, excluir (2 toques), PV/PM ±1. "Ficha completa" = `abrir(id)` + faixa
+  `#npcb` "Voltar ao Mestre". Jogadores = `B.social.fichas` de amigos (`verFicha`); a tela se atualiza sozinha (assinatura a cada 3 s).
+- **Iniciativa** (`window.Iniciativa`, mesmo arquivo): `B.mestre.ini` no Mestre e `S.ss.ini` no modo sessão (`passaRodada` ao virar).
+- **Magia com um toque** (`Magia.lancar`): custo (PM, temporários antes), CD = `cdBase()+CATB`, dados do texto, magia ativa com rodadas.
+- **Inventário visual + versões** (`src/ferramentas.js`): `rs` embrulhado desenha `#inv` (arrastar por ponteiro, toque escolhe), aviso de
+  sobrecarga. Versões em `localStorage['ficha:hist:<id>']` (sem foto, 12, a cada 3 min) via `Desfazer.marca`; botão "Versões" em Personagens.
+- **Token**: `st.cel` (1/2/3: DPI ÷ cel) e `st.vida` (barra de PV em arco, `barraVida`).
+- Atenção: `section{display:none}` no CSS geral — seção nova dentro do modo sessão precisa de `display` próprio.
+
 ## 2026-12-13 · Claude (conta Pro) · direto no `main` · 0.2.18
 - **Token animado** (`token.js`): "Normal" | "Animado" na janela. `preparaAnim(N,o)` guarda as camadas fixas (`pintaPartes` 'a' moldura+retrato
   e 'b' selo+faixa) e a cada quadro desenha `EFX[estilo](x,c,k,est,t,'tras'|'frente')`, `cintila` (pedras) e `orbita` (símbolos do

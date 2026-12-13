@@ -53,6 +53,10 @@ Atenção: o clique global de `app.js` troca de aba em qualquer botão com `data
 
 `src/token.js`: criador de token (Owlbear), molduras por elemento/raça/clássicas, selo de classe. PNG com `pHYs` (aro = 1 quadrado); animado (0.2.18): `preparaAnim` + `EFX`, WebM VP8 com alfa montado à mão (`webmAlfa`) ou WebP animado. Arquivos salvos por `salvarArquivo` (Documentos/Almas Impuras no app).
 
+## Mestre, combate, inventário (0.2.19)
+`src/mestre.js`: aba Mestre (nav `data-t=7`, `#tme`), NPCs = fichas `npc:true` (fora de Personagens), cartões rápidos, jogadores = fichas visíveis dos amigos; `Iniciativa` (Mestre em `B.mestre.ini`, sessão em `S.ss.ini`); `Magia.lancar`.
+`src/ferramentas.js`: inventário visual (`#inv`, embrulha `rs`) e versões da ficha (`ficha:hist:<id>`, via `Desfazer.marca`).
+
 ## Windows
 `app/windows` (Electron 45, `com.almasimpuras.ficha`): serve `app/android/www` por `app://ficha/`; `window.almasApp` (preload) faz a abertura oferecer o .exe novo (`versao.json` campo `exe`). O job `windows` de `.github/workflows/apk.yml` gera `Almas-Impuras-Ficha-Setup.exe` e `-Portatil.exe` e publica junto do .apk.
 
