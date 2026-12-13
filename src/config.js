@@ -77,13 +77,51 @@
   };
   aba.n = abaOriginal.n;
   Object.defineProperty(window.aba, 'n', { get: () => abaOriginal.n, set: v => { abaOriginal.n = v; } });
-  // a seção que abre: o conteúdo desce e aparece (só transform/opacity; o resto da página não é redesenhado)
-  document.addEventListener('toggle', e => {
-    const d = e.target;
-    if (!(d instanceof HTMLDetailsElement) || !d.open || calmo() || d.dataset.semAnim) return;
-    const filhos = [...d.children].filter(x => x.tagName !== 'SUMMARY');
-    filhos.forEach((x, i) => x.animate && x.animate([{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }], { duration: 240, delay: Math.min(i, 4) * 25, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'backwards' }));
-  }, true);
+  // a seção que abre/fecha: a altura cresce e encolhe suave (o resto da página desliza junto, sem pular) e o conteúdo desce e aparece
+  const animando = new WeakMap();
+  document.addEventListener('click', e => {
+    const sm = e.target.closest && e.target.closest('summary');
+    const d = sm && sm.parentElement;
+    if (!(d instanceof HTMLDetailsElement) || sm !== d.querySelector(':scope>summary') || calmo() || d.dataset.semAnim || !d.animate) return;
+    e.preventDefault();
+    const ant = animando.get(d); if (ant) ant.cancel();
+    const de = d.getBoundingClientRect().height, abrindo = !d.open;
+    if (abrindo) d.open = true;
+    const ate = abrindo ? d.scrollHeight + (d.offsetHeight - d.clientHeight) : sm.getBoundingClientRect().height + (de - d.clientHeight) + parseFloat(getComputedStyle(d).paddingTop) + parseFloat(getComputedStyle(d).paddingBottom);
+    d.style.overflow = 'hidden';
+    const a = d.animate([{ height: de + 'px' }, { height: ate + 'px' }], { duration: abrindo ? 320 : 260, easing: 'cubic-bezier(.2,.8,.3,1)' });
+    animando.set(d, a);
+    if (abrindo) [...d.children].filter(x => x.tagName !== 'SUMMARY').forEach((x, i) => x.animate && x.animate([{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }], { duration: 260, delay: Math.min(i, 4) * 25, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'backwards' }));
+    a.onfinish = () => { if (!abrindo) d.open = false; d.style.overflow = ''; animando.delete(d); };
+    a.oncancel = () => { d.style.overflow = ''; };
+  });
+
+  /* ---------- janelas (#modal): a página de trás não rola junto ---------- */
+  new MutationObserver(() => root.classList.toggle('travado', !!document.getElementById('modal'))).observe(document.body, { childList: true });
+
+  /* ---------- barra de rolagem do tema ----------
+     A do navegador (e a do Android, no aplicativo) não aparece; enquanto algo rola, um fio fino na cor do tema surge na borda direita
+     da área que rola e some logo depois. Só transform/opacity. */
+  const fio = document.createElement('div'); fio.id = 'rolagem'; fio.setAttribute('aria-hidden', 'true'); document.body.appendChild(fio);
+  let alvoR = null, rafR = 0, someR = 0, altR = -1;
+  function desenhaFio() {
+    rafR = 0;
+    const el = alvoR; if (!el) return;
+    const doc = el === document.scrollingElement, vis = doc ? innerHeight : el.clientHeight, tot = el.scrollHeight;
+    if (tot <= vis + 2) { fio.classList.remove('on'); return; }
+    const r = doc ? { top: 0, right: innerWidth } : el.getBoundingClientRect();
+    const h = Math.max(30, Math.round(vis * vis / tot)), y = r.top + 4 + (vis - h - 8) * Math.min(1, Math.max(0, el.scrollTop / (tot - vis)));
+    if (h !== altR) { fio.style.height = h + 'px'; altR = h; }
+    fio.style.transform = `translate3d(${Math.round(r.right - 6)}px,${y.toFixed(1)}px,0)`;
+    fio.classList.add('on');
+    clearTimeout(someR); someR = setTimeout(() => fio.classList.remove('on'), 800);
+  }
+  addEventListener('scroll', e => {
+    const t = e.target;
+    alvoR = t === document || t === window ? document.scrollingElement : t;
+    if (!alvoR || (alvoR !== document.scrollingElement && alvoR.scrollHeight <= alvoR.clientHeight + 2)) return;
+    if (!rafR) rafR = requestAnimationFrame(desenhaFio);
+  }, { capture: true, passive: true });
 
   /* ---------- tela de configurações ---------- */
   function render() {

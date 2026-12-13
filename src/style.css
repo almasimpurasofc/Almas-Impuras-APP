@@ -491,3 +491,12 @@ header,nav{overflow:hidden}
    html também tem fundo), então a imagem nunca aparecia. Com papel de parede o body fica sem fundo: a imagem aparece atrás de tudo,
    com o véu do tema por cima (controle "Escurecer"), e os cartões ficam translúcidos para ela aparecer entre eles. */
 body.com-wall{background:transparent}
+
+/* 0.2.12: barra de rolagem do tema (a da web não aparece) — config.js desenha #rolagem enquanto rola */
+*{scrollbar-width:none}*::-webkit-scrollbar{width:0;height:0;display:none}
+#rolagem{position:fixed;top:0;left:0;width:4px;border-radius:3px;z-index:30;pointer-events:none;opacity:0;transition:opacity .35s;will-change:transform,opacity;
+  background:linear-gradient(180deg,var(--ouro2),rgba(var(--tG),.95));box-shadow:0 0 6px rgba(var(--tG),.7),0 0 0 1px #0008}
+#rolagem.on{opacity:.9;transition:opacity .12s}
+/* janela aberta: a ficha de trás não rola junto (e rolar até o fim da lista não arrasta a página) */
+html.travado,html.travado body{overflow:hidden;overscroll-behavior:none}
+#modal,.mbox{overscroll-behavior:contain}

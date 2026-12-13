@@ -15,6 +15,14 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-13 · Claude (conta Pro) · direto no `main` · versão 0.2.12
+- **Janelas (`#modal`)**: a ficha de trás rolava junto (vídeo do dono em Adicionar arma). `html.travado` (MutationObserver em `config.js`)
+  e `overscroll-behavior:contain` no `#modal`/`.mbox`.
+- **Barra de rolagem do tema**: a nativa sumiu (`scrollbar-width:none` em tudo; no Android `setVerticalScrollBarEnabled(false)` no
+  `MainActivity.java`); `#rolagem` (fio na cor do tema) aparece enquanto qualquer área rola (`config.js`).
+- **Seções abrindo**: o clique no `summary` anima a altura do `<details>` (abrir e fechar) além do conteúdo descendo; respeita `calmo()` e
+  `data-sem-anim`.
+
 ## 2026-12-13 · Claude (conta Pro) · direto no `main` · versão 0.2.11
 - **Posição e zoom do papel de parede** (`src/config.js`): `cfg.wx`, `cfg.wy` (0–100, `background-position`) e `cfg.wz` (1–4, escala em volta do
   mesmo ponto) em `ficha:cfg`. A imagem foi para `#wall .wimg` (variáveis `--wimg`, `--wpos`, `--wz`; só transform). Na prévia (`.wprev`,

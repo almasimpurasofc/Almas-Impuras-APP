@@ -11,6 +11,7 @@ function fecharModal(){const m=$('#modal');if(m){m.remove();return true}return f
 
 /* ---------- notas de atualização (a mais nova primeiro) ---------- */
 const NOTAS=[
+  ['0.2.12',['As seções da ficha abrem e fecham suavemente, sem a página pular.','Com uma janela aberta (como Adicionar arma ou armadura), a ficha de trás não rola mais junto.','Nova barra de rolagem na cor do tema, que só aparece enquanto você rola (a do navegador saiu).']],
   ['0.2.11',['Papel de parede ajustável: em Configurações, arraste a prévia para escolher a parte da imagem que aparece e use a pinça (ou a roda do mouse, ou o controle de Zoom) para aproximar. "Centralizar" volta ao começo.']],
   ['0.2.10',['Papel de parede funcionando: a imagem escolhida em Configurações aparece ao fundo de todas as telas, como os tapetes do TCG, com os cartões translúcidos por cima. O controle "Escurecer" deixa a imagem mais clara ou mais escura.']],
   ['0.2.9',['Exportar ficha em PDF: em Personagens, toque em "PDF" (ou em Compartilhar › Exportar PDF). Sai uma ficha completa em A4, no estilo do grimório, com foto, atributos, perícias, ataques, salvaguardas, armas, armaduras, equipamentos, magias conhecidas, talentos e textos. No aplicativo, abre o compartilhar para salvar ou enviar.','Tocar num tipo de dado não esconde mais a ficha (o botão do dado também trocava de aba sem querer).','Enquanto verifica atualizações, a ficha de trás não rola mais.']],

@@ -14,6 +14,9 @@ public class MainActivity extends BridgeActivity {
             WebSettings s = getBridge().getWebView().getSettings();
             s.setTextZoom(100);
             getBridge().getWebView().setOverScrollMode(android.view.View.OVER_SCROLL_NEVER);
+            // sem a barra de rolagem do Android: a ficha desenha a sua, na cor do tema (src/config.js, #rolagem)
+            getBridge().getWebView().setVerticalScrollBarEnabled(false);
+            getBridge().getWebView().setHorizontalScrollBarEnabled(false);
         }
     }
 }
