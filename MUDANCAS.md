@@ -15,7 +15,7 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
-## 2026-12-14 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.5.6
+## 2026-12-14 · Claude · branch `claude/affectionate-thompson-k7owh8`, publicado no `main` · 0.5.6
 - **Graduações, "a INT que você tinha ou recebeu naquele nível"** (dono): `c.gu` marca o último nível ganho da ficha (um só, posto pelo `gdSync`
   quando um nível novo aparece). O livro (dados) só traz o aumento racial, sem os níveis de aumento de atributo, então mudar a INT (`change`, `gdFixa`)
   abre a pergunta "Recebi no <classe> Nº nível" (grava em `c.gi[c.gu]`) ou "Só para os próximos níveis" (não muda nada). Não pergunta quando o
