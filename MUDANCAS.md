@@ -15,6 +15,11 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-14 · Claude (conta Pro) · direto no `main` · 0.5.1
+- **Owlbear**: confirmado pelo dono que o Owlbear ignora o `pHYs` (continuou 6,83×6,83 = 1024/150). Nova opção padrão "Pronto para o Owlbear"
+  (`st.obr`, `tamanho()` em `token.js`): imagem/vídeo com 150 px por quadrado (150, 300, 450). Alta resolução continua (1024/512) com a dica
+  `#tkobr` de ajustar o Grid size em SETTINGS na importação.
+
 ## 2026-12-13 · Claude (conta Pro) · direto no `main` · 0.5.0 (número pedido pelo dono)
 - **Diário da campanha** (pedido do dono: numa aba já existente, sem botão novo na barra): seção em Mestre (`mestre.js`, `#meDia`).
   `B.diario = {e:{id:{id,t,at,data,titulo,txt}}, x:{id:ts}}`, mesclado na nuvem por `mesclarDiario` (`app.js`, vence o `at` mais novo).
