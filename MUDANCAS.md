@@ -15,6 +15,13 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-14 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.5.6
+- **Graduações, "a INT que você tinha ou recebeu naquele nível"** (dono): `c.gu` marca o último nível ganho da ficha (um só, posto pelo `gdSync`
+  quando um nível novo aparece). O livro (dados) só traz o aumento racial, sem os níveis de aumento de atributo, então mudar a INT (`change`, `gdFixa`)
+  abre a pergunta "Recebi no <classe> Nº nível" (grava em `c.gi[c.gu]`) ou "Só para os próximos níveis" (não muda nada). Não pergunta quando o
+  modificador não muda, nem quando preenche níveis vazios. Fichas antigas: o marcador cai no último nível da última classe.
+  Se o dono disser em quais níveis vem o aumento de atributo, dá para decidir sozinho em vez de perguntar.
+
 ## 2026-12-14 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.5.5 (número pedido pelo dono; não existe 0.5.4), publicado no `main`
 - **Dados das magias** (`dados.js`): Armadura de Terra (7 PM), Espírito da Sorte e Névoa Congelante (6 PM) tinham "Tempo de Conjuração: 1 Ação Padrão"
   dentro do custo e o tempo vazio. Separados. Conferidas as 38 magias: nenhuma outra com campo misturado ou vazio.
