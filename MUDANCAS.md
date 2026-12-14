@@ -15,6 +15,10 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-14 · Claude (conta Pro) · direto no `main` · 0.5.2
+- **Token** (pedido do dono): a opção "Pronto para o Owlbear" (150 px por quadrado) saiu: entrava 1×1, mas com qualidade ruim. Padrão = 1024 px;
+  a dica `#tkobr` (sempre visível) explica ajustar a grade em Edit Defaults no Owlbear. O `pHYs` continua no PNG (o Owlbear não lê).
+
 ## 2026-12-14 · Claude (conta Pro) · direto no `main` · 0.5.1
 - **Owlbear**: confirmado pelo dono que o Owlbear ignora o `pHYs` (continuou 6,83×6,83 = 1024/150). Nova opção padrão "Pronto para o Owlbear"
   (`st.obr`, `tamanho()` em `token.js`): imagem/vídeo com 150 px por quadrado (150, 300, 450). Alta resolução continua (1024/512) com a dica

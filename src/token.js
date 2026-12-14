@@ -698,7 +698,7 @@
   function carregaImg(src) { return new Promise(ok => { if (!src) return ok(null); const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; }); }
   async function abrir() {
     const mana = S.f.mana && EL[S.f.mana] ? S.f.mana : 'Sem Mana';
-    st = { fam: 'el', est: mana, selo: true, classe: temClasse(), faixa: '', faixaTipo: 'nada', brilho: true, fundo: '#1a0a0e', x: 0, y: 0, z: 1, img: await carregaImg(S.foto), N: 1024, obr: true, anim: false, fmt: 'webm', cel: 1, vida: null };
+    st = { fam: 'el', est: mana, selo: true, classe: temClasse(), faixa: '', faixaTipo: 'nada', brilho: true, fundo: '#1a0a0e', x: 0, y: 0, z: 1, img: await carregaImg(S.foto), N: 1024, anim: false, fmt: 'webm', cel: 1, vida: null };
     modal(`<h2 class="titulo">Token do personagem</h2><p class="nt">Para o Owlbear Rodeo: baixe e arraste para a cena (o token inteiro ocupa 1 quadrado). Arraste o retrato para mover; pinça ou roda para o zoom.</p>
       <div class="ch tk-tipo">${[['n', 'Normal'], ['a', 'Animado']].map(([k, n]) => `<button data-tkt="${k}" class="${k === 'n' ? 'on' : ''}">${n}</button>`).join('')}</div>
       <div class="tk-prev"><canvas id="tkcv" width="512" height="512" aria-label="Prévia do token"></canvas></div>
@@ -709,9 +709,9 @@
       <div class="g g2" style="margin-top:8px"><label class="tk-tg"><input type="checkbox" id="tksel" checked> Selo da classe</label><select id="tkcl">${CLASSES.map(c => `<option${c === st.classe ? ' selected' : ''}>${c}</option>`).join('')}</select></div>
       <div class="g g2"><label class="tk-tg"><input type="checkbox" id="tkbri" checked> Brilho</label><select id="tkfx"><option value="nada">Sem faixa</option><option value="nome">Faixa: nome</option><option value="raca">Faixa: raça</option><option value="livre">Faixa: escrever</option></select></div>
       <input id="tkfxt" placeholder="Texto da faixa" hidden>
-      <div class="g g2"><label class="tk-tg">Fundo <input type="color" id="tkbg" value="#1a0a0e"></label><select id="tkn"><option value="obr">Pronto para o Owlbear (entra no tamanho certo)</option><option value="1024">Alta resolução 1024 px</option><option value="512">512 px</option></select></div>
+      <div class="g g2"><label class="tk-tg">Fundo <input type="color" id="tkbg" value="#1a0a0e"></label><select id="tkn"><option value="1024">1024 px (alta resolução)</option><option value="512">512 px</option></select></div>
       <div class="g g2"><select id="tkcel"><option value="1">Ocupa 1×1 na grade</option><option value="2">Ocupa 2×2 (grande)</option><option value="3">Ocupa 3×3 (enorme)</option></select><label class="tk-tg"><input type="checkbox" id="tkvida"> Barra de vida</label></div>
-      <p class="nt" id="tkobr" hidden>Em alta resolução, o Owlbear não lê o tamanho sozinho: na importação, abra <b>SETTINGS</b> e ponha o tamanho da grade (DPI/Grid size) em <b>1024</b> (ou 512), dividido pelos quadrados que o token ocupa. "Pronto para o Owlbear" usa os 150 px por quadrado que ele espera e entra certo sem ajustar nada.</p>
+      <p class="nt" id="tkobr">No Owlbear: depois de importar, abra o token em <b>Edit Defaults</b>, toque no botão de grade (canto de baixo, à direita) e ajuste a grade para ocupar o token inteiro (1×1, ou 2×2/3×3 se escolheu). Ele guarda o ajuste para esse personagem.</p>
       <div class="g tk-animop" hidden><select id="tkfmt"><option value="webm">Vídeo WebM transparente (Owlbear)</option><option value="webp">WebP animado</option></select>
         <p class="nt">Animação de 3 s que se repete sem emenda. No Owlbear, o vídeo entra como token animado; se o tamanho não vier certo, ajuste para 1×1 na importação.</p></div>
       <div class="g g2" style="margin-top:10px"><button class="btn o" data-fecha>Fechar</button><button class="btn main" id="tkok">Baixar PNG</button></div>`);
@@ -730,7 +730,7 @@
       const f = e.target.closest('[data-tkf]'); if (f) { st.fam = f.dataset.tkf; m.querySelectorAll('[data-tkf]').forEach(b => b.classList.toggle('on', b === f)); ests(); pinta(); return; }
       const t = e.target.closest('[data-tke]'); if (t) { st.est = t.dataset.tke; ests(); pinta(); return; }
       const tp = e.target.closest('[data-tkt]'); if (tp) { st.anim = tp.dataset.tkt === 'a'; m.querySelectorAll('[data-tkt]').forEach(b => b.classList.toggle('on', b === tp)); m.querySelector('.tk-animop').hidden = !st.anim;
-        if (st.anim && !st.obr && st.N > 512) { st.N = 512; $('#tkn').value = '512'; } rotulo(); pinta(); return; }
+        if (st.anim && st.N > 512) { st.N = 512; $('#tkn').value = '512'; } rotulo(); pinta(); return; }
     });
     $('#tkfoto').onclick = async () => { st.img = await carregaImg(S.foto); st.x = st.y = 0; st.z = 1; $('#tkz').value = 100; pinta(); };
     $('#tkimg').onchange = async e => { const f = e.target.files[0]; if (!f) return; const u = URL.createObjectURL(f); st.img = await carregaImg(u); st.x = st.y = 0; st.z = 1; $('#tkz').value = 100; pinta(); };
@@ -741,7 +741,7 @@
     $('#tkfx').onchange = e => { st.faixaTipo = e.target.value; $('#tkfxt').hidden = st.faixaTipo !== 'livre'; pinta(); };
     $('#tkfxt').oninput = pinta;
     $('#tkbg').oninput = e => { st.fundo = e.target.value; pinta(); };
-    $('#tkn').onchange = e => { st.obr = e.target.value === 'obr'; if (!st.obr) st.N = +e.target.value; $('#tkobr').hidden = st.obr; };
+    $('#tkn').onchange = e => { st.N = +e.target.value; };
     $('#tkfmt').onchange = e => { st.fmt = e.target.value; rotulo(); };
     $('#tkcel').onchange = e => { st.cel = +e.target.value; };
     $('#tkvida').onchange = e => { const a = parseFloat(S.f.pv) || 0, m = parseFloat(S.f.pvm) || a || 1; st.vida = e.target.checked ? { a, m } : null; if (e.target.checked && !S.f.pv) tt('Preencha os PV na ficha para a barra mostrar a vida.'); pinta(); };
@@ -756,8 +756,8 @@
     cv.addEventListener('wheel', e => { e.preventDefault(); st.z = Math.min(4, Math.max(1, st.z * (e.deltaY < 0 ? 1.08 : 1 / 1.08))); $('#tkz').value = Math.round(st.z * 100); pinta(); }, { passive: false });
     $('#tkok').onclick = baixar;
   }
-  /* Owlbear: sem ler o DPI do arquivo, ele usa 150 px por quadrado; "Pronto para o Owlbear" já sai nesse tamanho  */
-  const tamanho = () => st.obr ? 150 * (st.cel || 1) : st.N;
+  /* tamanho do arquivo (o Owlbear não lê o DPI: o jogador ajusta a grade em Edit Defaults) */
+  const tamanho = () => st.N;
   let gerando = false;
   async function baixar() {
     if (gerando) return;
