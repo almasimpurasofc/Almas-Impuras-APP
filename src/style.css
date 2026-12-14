@@ -253,6 +253,19 @@ html.abrindo,html.abrindo body{overflow:hidden;overscroll-behavior:none}
 .ab-botoes:empty{display:none}
 .ab-botoes small{color:var(--mut);font-size:12px}
 .ab-ver{display:block;margin-top:14px;font:600 10px var(--body);letter-spacing:.2em;text-transform:uppercase;color:var(--ouro)}
+/* login da abertura (0.6.0) */
+#abertura.login{touch-action:auto;overflow-y:auto;align-items:start}
+#abertura.login .ab-in{margin:auto 0}
+.ab-login{display:flex;flex-direction:column;gap:8px;text-align:left}
+.ab-login input{width:100%}
+.ab-l2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ab-login .linkbtn{align-self:center}
+.ab-msg{min-height:1.2em;margin:0;font-size:12px;text-align:center;color:#ff9a8a}.ab-msg.ok{color:var(--ouro2)}
+.ab-msg:empty{min-height:0}
+.ab-ou{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.2em}
+.ab-ou::before,.ab-ou::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--tA,#d3a85c),transparent);opacity:.5}
+.ab-chk{display:flex;align-items:center;justify-content:center;gap:8px;margin:0;font:400 12px var(--body);text-transform:none;letter-spacing:0;color:var(--mut)}
+.ab-chk input[type=checkbox]{flex:none;margin:0}
 @keyframes abRuna{0%,100%{opacity:.25}40%{opacity:1;color:var(--ouro2);filter:drop-shadow(0 0 6px #d3a85c)}}
 @keyframes abPonto{0%,100%{opacity:.2}50%{opacity:1}}
 @keyframes abEntra{from{opacity:0;transform:translateY(10px) scale(.98)}}

@@ -15,7 +15,9 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
-## 2026-12-14 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.6.0 (ainda não publicado no `main`)
+## 2026-12-14 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.6.0, publicado no `main`
+- **Login na abertura** (dono): depois de "Verificando atualizações", "Fazendo login" (`abertura.js` `login()`, `Conta.pronto`/`Conta.ligada` em `conta.js`);
+  sem conta, tela de entrar/criar conta/esqueci a senha + "Entrar como convidado" (opção "Não perguntar de novo", `ficha:convidado`). Estilos `.ab-login` etc.
 - **Mesa** (`src/mesa.js`, novo; cartão "Mesas" na aba Mestre): mestre cria mesa, convida amigos; cena com imagem, mural de avisos, próxima sessão/local,
   NPCs, itens, magias e habilidades compartilhados (jogador guarda na ficha), presentes (PO/item), conversa com dados rápidos e rolagens da ficha, combate
   compartilhado (`B.mestre.ini`). Dados `B.mesas`, `B.mesasJ`, `B.mesasX` (na nuvem, `mesclarMesas`). Ver CLAUDE.md › Mesa.

@@ -15,6 +15,7 @@
   const V = '10.12.2', SDK = ['app', 'auth', 'firestore'].map(n => `https://www.gstatic.com/firebasejs/${V}/firebase-${n}-compat.js`);
   let auth = null, db = null, user = null, loading = null, bridge = null, timer = 0, error = '', working = false, synced = '';
   const subs = [];
+  let prontoOk; const pronto = new Promise(r => { prontoOk = r; }); // resolve quando o Firebase diz se há alguém conectado (ou falha)
   const emit = () => subs.forEach(f => { try { f(); } catch (e) { /* a tela cuida */ } });
   const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('Sem conexão com o serviço de contas.')); document.head.appendChild(s); });
   const MSG = {
@@ -34,11 +35,13 @@
       auth = fb.auth(); db = fb.firestore();
       auth.onAuthStateChanged(async u => {
         user = u; error = ''; synced = '';
+        prontoOk();
+        if (u) { try { localStorage.removeItem('ficha:convidado'); } catch (e) { /* sem armazenamento */ } } // entrou: a abertura volta a pedir login se sair da conta
         emit();
         if (u) { try { await pull(); } catch (e) { error = 'Entrou, mas não consegui sincronizar: ' + (MSG[e && e.code] || e.message || e); emit(); } }
       });
       return true;
-    })().catch(e => { error = e.message; loading = null; emit(); return false; });
+    })().catch(e => { error = e.message; loading = null; prontoOk(); emit(); return false; });
     return loading;
   }
   const ref = () => db.collection('users').doc(user.uid);
@@ -85,6 +88,7 @@
     cfg: { apiKey: FIREBASE.apiKey, projectId: FIREBASE.projectId },
     social,
     configured: () => !!FIREBASE,
+    pronto: () => pronto, ligada: () => !!auth,
     user: () => user, error: () => error, working: () => working, synced: () => synced,
     label: () => user ? (user.email || 'Conta') : '',
     subscribe: f => subs.push(f),

@@ -15,7 +15,7 @@
   // enquanto a abertura está na frente, a ficha de trás não rola nem recebe toque ou tecla (só os botões da própria abertura)
   const ativa = () => !tela.hidden && !tela.classList.contains('saindo');
   const trava = () => document.documentElement.classList.toggle('abrindo', ativa());
-  const bloqueia = e => { if (ativa() && !(e.target.closest && e.target.closest('.ab-botoes'))) { e.preventDefault(); e.stopPropagation(); } };
+  const bloqueia = e => { if (ativa() && !(e.target.closest && (e.target.closest('.ab-botoes') || (tela.classList.contains('login') && e.type !== 'keydown' && tela.contains(e.target))))) { e.preventDefault(); e.stopPropagation(); } };
   ['touchmove', 'wheel', 'keydown'].forEach(t => window.addEventListener(t, bloqueia, { passive: false, capture: true }));
   trava();
   q('.ab-runas').innerHTML = ['Fogo', 'Água', 'Terra', 'Ar', 'Eletricidade', 'Luz', 'Trevas', 'Criação'].map((e, i) => `<span style="--i:${i}">${gi(e)}</span>`).join('');
@@ -62,6 +62,52 @@
     }, Math.max(0, MIN_MS - (Date.now() - t0)))));
   }
 
-  verificar().then(sair).then(() => { if (window.depoisAbertura) setTimeout(window.depoisAbertura, 650); });
+  /* depois das atualizações: "Fazendo login"; sem conta, a tela de entrar (ou seguir como convidado) */
+  const espera = ms => new Promise(r => setTimeout(r, ms));
+  async function login() {
+    const K = window.Conta;
+    if (!K || !K.configured() || navigator.onLine === false) return;
+    tela.classList.remove('pronta'); q('.ab-botoes').innerHTML = ''; status('Fazendo login', true);
+    const t0 = Date.now();
+    await Promise.race([K.pronto(), espera(9000)]);
+    await espera(Math.max(0, 900 - (Date.now() - t0)));
+    tela.classList.add('pronta');
+    if (K.user()) { status('Conectado como ' + K.label()); await espera(800); return; }
+    let conv = false; try { conv = localStorage.getItem('ficha:convidado') === '1'; } catch (e) { /* sem armazenamento */ }
+    if (!K.ligada()) { status('Não deu para conectar: entrando como convidado'); await espera(1400); return; }
+    if (conv) { status('Entrando como convidado'); await espera(700); return; }
+    status('Entre na sua conta');
+    tela.classList.add('login');
+    const b = q('.ab-botoes');
+    b.innerHTML = `<form class="ab-login" autocomplete="on"><input id="abmail" type="email" autocomplete="email" inputmode="email" placeholder="E-mail" aria-label="E-mail"><input id="absenha" type="password" autocomplete="current-password" placeholder="Senha (mínimo 6 caracteres)" aria-label="Senha">
+      <div class="ab-l2"><button type="submit" class="btn main" data-abl="entrar">Entrar</button><button type="button" class="btn" data-abl="criar">Criar conta</button></div>
+      <button type="button" class="linkbtn" data-abl="esq">Esqueci a senha</button><p class="ab-msg"></p></form>
+      <div class="ab-ou"><span>ou</span></div>
+      <button type="button" class="btn o" data-abl="conv">Entrar como convidado</button>
+      <label class="ab-chk"><input type="checkbox" id="abconv"> Não perguntar de novo neste aparelho</label>
+      <small>Com a conta, as fichas ficam na nuvem e abrem em qualquer aparelho (é a mesma do Almas Impuras TCG), e dá para usar Amigos e Mesa. Como convidado, tudo fica salvo só neste aparelho; dá para entrar depois em Conta.</small>`;
+    const msg = b.querySelector('.ab-msg'), mail = b.querySelector('#abmail'), senha = b.querySelector('#absenha');
+    return new Promise(ok => {
+      let feito = false;
+      const fim = () => { if (feito) return; feito = true; tela.classList.remove('login'); b.innerHTML = ''; ok(); };
+      K.subscribe(() => {
+        if (feito) return;
+        if (K.user()) { status('Conectado como ' + K.label()); b.innerHTML = ''; setTimeout(fim, 800); return; }
+        msg.textContent = K.working() ? 'Aguarde…' : K.error(); msg.classList.toggle('ok', /Enviei/.test(K.error()));
+        b.querySelectorAll('button').forEach(x => { x.disabled = K.working(); });
+      });
+      const faz = a => {
+        if (a === 'conv') { try { if (b.querySelector('#abconv').checked) localStorage.setItem('ficha:convidado', '1'); } catch (e) { /* sem armazenamento */ } status('Entrando como convidado'); setTimeout(fim, 500); return; }
+        const m = mail.value.trim();
+        if (!m) { msg.textContent = 'Escreva o e-mail.'; mail.focus(); return; }
+        if (a === 'esq') { K.reset(m); return; }
+        K.email(m, senha.value, a === 'criar');
+      };
+      b.querySelector('form').onsubmit = ev => { ev.preventDefault(); faz('entrar'); };
+      b.onclick = ev => { const x = ev.target.closest('[data-abl]'); if (x && x.type !== 'submit') faz(x.dataset.abl); };
+    });
+  }
+
+  verificar().then(login).then(sair).then(() => { if (window.depoisAbertura) setTimeout(window.depoisAbertura, 650); });
   window.Abertura = { verificar: () => verificar().then(sair), nativo };
 })();

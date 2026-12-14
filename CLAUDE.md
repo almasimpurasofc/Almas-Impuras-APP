@@ -79,7 +79,8 @@ Foco Elemental (Elementar): `S.foco` (nomes), aba `#gab` no Grimório e cartão 
 ## Atualizações
 `build.py` grava `BUILD` (hash do conteúdo) no app e em `versao.json` (com o link do .apk). Ao abrir, `src/abertura.js` busca o `versao.json`
 do site (`almasimpurasofc.github.io/Almas-Impuras-APP/`): no aplicativo, se o número da versão do site for maior, oferece baixar o .apk;
-no site, build diferente = cache antigo, recarrega uma vez. Por isso: subir `VERSAO` a cada publicação.
+no site, build diferente = cache antigo, recarrega uma vez.
+Depois vem `login()` (0.6.0): "Fazendo login" espera `Conta.pronto()` (primeiro `onAuthStateChanged`, até 9 s); sem conta mostra a tela de entrar/criar/esqueci + "Entrar como convidado" (`ficha:convidado` = não perguntar de novo; apagado ao entrar numa conta). Sem internet ou sem o serviço de contas, segue como convidado. Por isso: subir `VERSAO` a cada publicação.
 
 ## Notas de atualização
 `NOTAS` em `src/compartilhar.js` (a mais nova primeiro): a cada `VERSAO` nova, acrescente a entrada dela em linguagem de jogador.
