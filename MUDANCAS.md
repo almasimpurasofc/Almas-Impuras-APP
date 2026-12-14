@@ -29,9 +29,16 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
   Capacidade = nível de Elementar em categorias (`catPeso`: Comum 1 … Divina 5, Profana = valor da CD Profana); passar do limite deixa vermelho
   e avisa, não bloqueia. Sem Elementar tudo some, mas `S.foco` fica guardado. Modo sessão lança as do foco; PDF tem a seção; compartilhar leva as
   magias criadas do foco.
+- **Foco, nível por categoria** (dono): Comum 1º, Incomum 3º, Sagrada 5º, Lendária 7º, Divina 9º nível de Elementar (`FOCN`, `focoPode`).
+  ◈ apagado (`.star.foco.nao`) e aviso ao tocar; magia já guardada acima do nível mostra "Precisa de Elementar Nº nível" no cartão. Profana não vai
+  para o foco (sem nível definido: perguntar ao dono se mudar).
+- **Humanos** (dono): `grHum()` = nível total se a raça é Humano, somado às restantes; Extras virou "Extras (outros)" com o automático no placeholder
+  e o aviso `#grh`. PDF soma os dois em Extras.
+- **CD Profana = base + 6** (dono): `CATB.Profana = 6`, o campo manual `cd_pf` saiu (fichas antigas ficam com o valor guardado, sem uso).
+- Apagadas as 62 capturas de teste da raiz (autorizado pelo dono; nada as usava).
 - A Forja é do TCG (não é pendência do APP).
-- Pendências: Humanos (Versatilidade) ganham +1 graduação no 1º nível e a cada nível; o app não soma sozinho (usar "Extras"). Perguntar ao dono.
-  62 capturas de teste (`af_*.png`, `tn_*.png`, `me*.png`, `nv1.png`, `ss2*.png`, `an_*.png`) na raiz, sem uso: perguntar se pode apagar.
+- Dados: o custo da Armadura de Terra traz junto "Tempo de Conjuração: 1 Ação Padrão" (não mexido).
+- Não deixar capturas de teste na raiz (são servidas pelo GitHub Pages): usar a pasta de rascunho.
 
 ## 2026-12-14 · Claude (conta Pro) · direto no `main` · 0.5.2
 - **Token** (pedido do dono): a opção "Pronto para o Owlbear" (150 px por quadrado) saiu: entrava 1×1, mas com qualidade ruim. Padrão = 1024 px;

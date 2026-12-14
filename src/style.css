@@ -731,3 +731,4 @@ html.em-sessao,html.em-sessao body{overflow:hidden}
 .foco-i>span{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;min-width:0}.foco-i>span svg{width:18px;height:18px}
 .foco-i b{color:var(--ouro2);font-weight:600}.foco-i small{flex-basis:100%;font-size:12px;opacity:.8}
 .foco-i .btn{padding:4px 10px;flex:none}
+.star.foco.nao{opacity:.3}.foco-av{color:var(--red)!important;opacity:1!important}

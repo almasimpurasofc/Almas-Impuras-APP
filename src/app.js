@@ -13,7 +13,7 @@ const GD={'Assassino':3,'Berserker':2,'Caçador':3,'Discípulo de Gaia':3,'Eleme
 const CA={'Assassino':'int','Berserker':'int','Caçador':'int','Discípulo de Gaia':'sab','Elementar':'int','Escudeiro':'int','Guerreiro':'int','Monge':'int','Paladino':'car','Samurai':'int'};
 // perícias de classe (índices de SK)
 const CSK={"Assassino":[0,2,5,12,13,17,19,21,22,23,24,27,28,29,30,31,32,33,26],"Berserker":[0,1,6,14,19,22,27,28,29,30,34],"Caçador":[1,6,10,13,14,19,20,21,22,25,27,28,29,30,31,32,34],"Discípulo de Gaia":[1,3,6,10,14,19,25,27,28,29,30,31,32,34,35],"Elementar":[3,4,7,11,20,24,26,28,29,35],"Escudeiro":[1,2,6,8,17,19,22,27,28,29,31,32,33,34],"Guerreiro":[1,6,8,13,19,22,27,28,29,31,32,34],"Monge":[0,2,6,11,16,19,20,28,29,30,31,32,33],"Paladino":[1,3,6,15,16,17,20,25,28,29,31,32,33],"Samurai":[0,1,2,5,6,17,19,22,27,28,29,31,32,33]};
-const CATB={'Comum':1,'Incomum':2,'Sagrada':3,'Lendária':4,'Divina':5}; // CD = base + categoria (Profana: valor manual)
+const CATB={'Comum':1,'Incomum':2,'Sagrada':3,'Lendária':4,'Divina':5,'Profana':6}; // CD = base + categoria
 const CT={},CP={},PR={A:[12,48],M:[9,24],R:[8,0]},PN={A:'Alta',M:'Média',R:'Ruim'},PF=(x,L)=>Math.floor((PR[x][1]+PR[x][0]*L)/24);CLS.forEach(c=>{CT[c.n]=c.b;CP[c.n]=c.p});
 
 /* ---------- banco de fichas ---------- */
@@ -129,7 +129,7 @@ $('#fh').innerHTML=C('Personagem',FOTO+G(F('nome','Nome')+SG('raca','Raça','r')
 +C('Vida, mana e defesa',G(ST('pv','PV atuais')+N('pvm','PV máximos')+N('dc','Dano por contusão')+N('pvt','PV temporários')+ST('pm','PM atuais')+N('pmm','PM máximos')+N('pmt','PM temporários')+N('ca','Classe de armadura')+F('ini','Iniciativa')+F('desl','Deslocamento')+AU('pp','Percepção passiva')+AU('fp','Fluxo elemental passivo')),1)
 +C('Atributos',`<div class="ats">${AT.map(([k,n])=>`<div class="at"><label>${n.slice(0,3)}</label><small>${n}</small><input data-f="${k}" ${NM} placeholder="10"><span class="md" id="m_${k}"></span><div class="tp"><input data-f="${k}_t" ${NM} placeholder="temp."><b id="t_${k}"></b></div></div>`).join('')}</div><p class="nt">Mod. = (valor − 10) ÷ 2, para baixo. Com valor temporário preenchido, ele é que vale nos cálculos.</p>`,1)
 +C('Classes e níveis','<div id="cl"></div><button class="btn o" data-ca="1">+ Adicionar classe</button><p class="nt">Pode combinar quantas classes quiser. Ao escolher uma classe, as perícias de classe dela são marcadas sozinhas.</p><p class="nt" id="csm"></p>',1)
-+C('Perícias',`<div class="g g4">${AU('gr_c','Das classes')}${N('gr_x','Extras')}${AU('gr_g','Gastas')}${AU('gr_r','Restantes')}</div><p class="nt">Graduações das classes: cada nível dá as graduações da classe + o mod. de INT que você tinha ao ganhar aquele nível (não é retroativo; o valor temporário não conta).</p><details class="gdn-d"><summary><label style="margin:0">▸ Graduações por nível</label></summary><p class="nt">A INT de cada nível fica guardada quando ele é ganho. Se precisar, corrija aqui.</p><div class="gdn" id="gdn"></div></details>`
++C('Perícias',`<div class="g g4">${AU('gr_c','Das classes')}${N('gr_x','Extras (outros)')}${AU('gr_g','Gastas')}${AU('gr_r','Restantes')}</div><p class="nt">Graduações das classes: cada nível dá as graduações da classe + o mod. de INT que você tinha ao ganhar aquele nível (não é retroativo; o valor temporário não conta).</p><p class="nt" id="grh" hidden></p><details class="gdn-d"><summary><label style="margin:0">▸ Graduações por nível</label></summary><p class="nt">A INT de cada nível fica guardada quando ele é ganho. Se precisar, corrija aqui.</p><div class="gdn" id="gdn"></div></details>`
   +TB('26px 1fr 48px 48px 42px',['T','Perícia','Grad.','Outros','Total'],SK.map(([n,a,t],i)=>`<input type="checkbox" data-p="sk_${i}" aria-label="Treinada"><span class="sn" id="sn${i}">${n.endsWith('|')?n.slice(0,-1)+' (<input data-f="sn${i}">)':n+(t?'*':'')} <i>${a.toUpperCase()}</i></span><input data-f="sg${i}" ${NM}><input data-f="so${i}" ${NM}><b id="s_${i}"></b>`).join(''))
   +'<p class="nt">T = perícia de classe (marcada sozinha pelas suas classes; dá para mudar à mão). Total = mod. + graduações + outros, +2 se for de classe e tiver 1 graduação ou mais. * só pode ser usada com treino.</p>',0)
 +C('Bônus base de ataque',TB('1.3fr 1fr .8fr 1fr 1fr .9fr',['','BBA','Atrib.','Mágico','Outros','Total'],BB.map(([n,a,p])=>`${NB(n)}<input data-f="${p}_b" ${NM}>${a?`<b id="${p}_a"></b>`:`<input data-f="${p}_a" ${NM}>`}<input data-f="${p}_m" ${NM}><input data-f="${p}_o" ${NM}><b id="${p}_t"></b>`).join(''))+'<p class="nt">Corpo a corpo usa FOR e distância DES. No ataque mágico, o atributo em branco usa o de conjuração.</p>',1)
@@ -137,8 +137,8 @@ $('#fh').innerHTML=C('Personagem',FOTO+G(F('nome','Nome')+SG('raca','Raça','r')
 +C('Armas',LB('arm'),0)+C('Armaduras e itens de proteção',LB('arv'),0)
 +C('Equipamentos',G(N('mo_pp','Platina (pp)')+N('mo_po','Ouro (po)')+N('mo_pa','Prata (pa)')+N('mo_pc','Cobre (pc)'),4)+'<h3>Espaços</h3><div id="spc"></div>'+LB('eq'),0)
 +C('Magias',G(`<div><label>Atributo de conjuração</label><select data-f="conj"><option value="">Automático</option>${AT.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select></div>${AU('cj_m','Mod.')}${N('cd_o','Outros')}${AU('cd','CD base')}`)
-  +`<div class="g g3" style="margin-top:10px">${Object.keys(CATB).map(c=>AU('cd_'+CATB[c],c)).join('')}${N('cd_pf','Profana','placeholder="—"')}</div>`
-  +'<p class="nt" id="cjn"></p><p class="nt">CD base = 10 + mod. de conjuração + outros. Cada categoria soma: Comum +1, Incomum +2, Sagrada +3, Lendária +4, Divina +5. A Profana você preenche.</p><h3>Magias conhecidas</h3><div id="kc" class="nt"></div><p class="nt">Marque as magias com ★ no Grimório.</p>',1)
+  +`<div class="g g3" style="margin-top:10px">${Object.keys(CATB).map(c=>AU('cd_'+CATB[c],c)).join('')}</div>`
+  +'<p class="nt" id="cjn"></p><p class="nt">CD base = 10 + mod. de conjuração + outros. Cada categoria soma: Comum +1, Incomum +2, Sagrada +3, Lendária +4, Divina +5, Profana +6.</p><h3>Magias conhecidas</h3><div id="kc" class="nt"></div><p class="nt">Marque as magias com ★ no Grimório.</p>',1)
 +C('Foco Elemental','<div id="focox"></div>',1).replace('<details class="card"','<details class="card" id="fococ"')
 +C('Talentos','<div class="ch" id="tlf"></div><div id="L_tal"></div><button class="btn o" data-tla="1">+ Adicionar talento</button><h3>Anotações</h3><textarea data-f="talentos" '+TX+' placeholder="Outras anotações sobre talentos"></textarea>',0)+TA('excl','Habilidades especiais')+TAA('raciais','Informações raciais','raca')+TAA('origem','Origem','orig')+TAA('classeinfo','Informações da classe','cls')+TA('adic','Informações adicionais')
 +TA('magicos','Itens mágicos')+TA('hist','História do personagem')+TA('regras','Regras importantes')+TA('nt','Notas');
@@ -164,6 +164,8 @@ const gdDe=c=>c.n=='Outra'?(ok(c.g)?nu(c.g):null):GD[c.n];
 function gdSync(){S.cls.forEach(c=>{const L=Math.floor(nu(c.l));if(L<1)return;if(!Array.isArray(c.gi))c.gi=[];while(c.gi.length<L)c.gi.push(intB())})}
 function gdFixa(){const v=intB();if(v==null)return;let m=0;S.cls.forEach(c=>(c.gi||[]).forEach((x,k)=>{if(x==null){c.gi[k]=v;m=1}}));if(m)save()}
 const gdNivel=(c,k)=>{const g=gdDe(c);return g==null?0:g+gdMod((c.gi||[])[k])};
+/* Humanos (Versatilidade): +1 graduação no 1º nível e a cada nível, somada sozinha às extras */
+const grHum=()=>String(S.f.raca||'').trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()=='humano'?nivelDe(S):0;
 const gradC=()=>S.cls.reduce((s,c)=>{const L=Math.floor(nu(c.l));let t=0;for(let k=0;k<L;k++)t+=gdNivel(c,k);return s+t},0);
 function rgd(){const el=$('#gdn');if(!el||el.contains(document.activeElement))return;const nc=c=>c.n=='Outra'?(c.o||'Outra'):c.n;
   el.innerHTML=S.cls.map((c,i)=>{const L=Math.floor(nu(c.l));if(L<1||!c.n||gdDe(c)==null)return '';const g=gdDe(c);
@@ -171,16 +173,17 @@ function rgd(){const el=$('#gdn');if(!el||el.contains(document.activeElement))re
   el.closest('details').hidden=!el.innerHTML;if(el.innerHTML)el.insertAdjacentHTML('afterbegin','<i>Nível</i><i>INT</i><i>Mod.</i><i>Grad.</i>')}
 const cdBase=()=>10+em(conjA())+nu(S.f.cd_o);
 /* Foco Elemental (característica do Elementar): S.foco = nomes das magias guardadas; cabe nível de Elementar em categorias
-   (cada magia ocupa a sua categoria: Comum 1 … Divina 5; Profana = o valor da CD Profana). Sem Elementar a opção não existe. */
+   (cada magia ocupa a sua categoria: Comum 1 … Divina 5). Nível de Elementar para guardar: Comum 1, Incomum 3, Sagrada 5, Lendária 7,
+   Divina 9 (Profana nunca, por enquanto: FOCN). Sem Elementar a opção não existe. */
 const nvEl=()=>S.cls.reduce((s,c)=>s+(c.n=='Elementar'?Math.floor(nu(c.l))||0:0),0);
-const catPeso=c=>CATB[c]||(c=='Profana'&&ok(S.f.cd_pf)?+S.f.cd_pf:0);
+const catPeso=c=>CATB[c]||0,FOCN={'Comum':1,'Incomum':3,'Sagrada':5,'Lendária':7,'Divina':9},focoPode=c=>FOCN[c]!=null&&nvEl()>=FOCN[c];
 const focoM=()=>{const f=S.foco||[];return [...SP,...B.custom].filter(s=>f.includes(s.n)).sort((a,b)=>CATS.indexOf(a.c)-CATS.indexOf(b.c)||a.n.localeCompare(b.n,'pt'))};
 const focoUso=()=>focoM().reduce((a,s)=>a+catPeso(s.c),0);
 const focoCap=()=>`<div class="foco-cap${focoUso()>nvEl()?' neg':''}"><span>Categorias usadas</span><b>${focoUso()} / ${nvEl()}</b></div>`;
 function rfoco(){const card=$('#fococ'),n=nvEl();if(!card)return;card.hidden=!n;const g=$('#gab');if(g){g.hidden=!n;if(!n&&gab){gab=0;abaGrim()}}
   if(!n)return;const fm2=focoM();
-  $('#focox').innerHTML=focoCap()+(fm2.length?`<div class="foco-l">${fm2.map(s=>{const cd=cdDe(s.c);return `<div class="foco-i"><span>${gis(s.e)}<b>${esc(s.n)}</b><small>${esc(s.e)} · ${esc(s.c)} (${catPeso(s.c)})${cd!=null?' · CD '+cd:''} · ${esc(s.p)}</small></span><button class="btn o" data-fo="${esc(s.n)}" aria-label="Tirar do foco">✕</button></div>`}).join('')}</div>`:'<p class="nt">Nenhuma magia no foco ainda.</p>')
-    +'<button class="btn o" id="focog" style="margin-top:8px">Escolher magias no Grimório</button><p class="nt">Cabem categorias iguais ao seu nível de Elementar; cada magia ocupa a sua categoria (Comum 1, Incomum 2, Sagrada 3, Lendária 4, Divina 5). Magias do elemento secundário custam 50% mais PM (arredondado para cima). Transcrever de um pergaminho: 1 dia e teste de Arcanismo CD 15 + categoria (precisa de Ferramentas de Escriba). Ao subir de nível, você pode tirar uma magia do foco.</p>';
+  $('#focox').innerHTML=focoCap()+(fm2.length?`<div class="foco-l">${fm2.map(s=>{const cd=cdDe(s.c);return `<div class="foco-i"><span>${gis(s.e)}<b>${esc(s.n)}</b><small>${esc(s.e)} · ${esc(s.c)} (${catPeso(s.c)})${cd!=null?' · CD '+cd:''} · ${esc(s.p)}</small>${focoPode(s.c)?'':`<small class="foco-av">${FOCN[s.c]?'Precisa de Elementar '+FOCN[s.c]+'º nível':'Não pode ir para o foco'}</small>`}</span><button class="btn o" data-fo="${esc(s.n)}" aria-label="Tirar do foco">✕</button></div>`}).join('')}</div>`:'<p class="nt">Nenhuma magia no foco ainda.</p>')
+    +'<button class="btn o" id="focog" style="margin-top:8px">Escolher magias no Grimório</button><p class="nt">Cabem categorias iguais ao seu nível de Elementar; cada magia ocupa a sua categoria (Comum 1, Incomum 2, Sagrada 3, Lendária 4, Divina 5). Nível de Elementar para guardar: Comum 1º, Incomum 3º, Sagrada 5º, Lendária 7º, Divina 9º. Magias do elemento secundário custam 50% mais PM (arredondado para cima). Transcrever de um pergaminho: 1 dia e teste de Arcanismo CD 15 + categoria (precisa de Ferramentas de Escriba). Ao subir de nível, você pode tirar uma magia do foco.</p>';
   if(gab&&$('#t1').classList.contains('on'))$('#gfoco').innerHTML=focoCap()}
 const AN=Object.fromEntries(AT);
 // total de um bônus de ataque (bc corpo a corpo, bd distância, bg mágico)
@@ -195,7 +198,8 @@ function upd(){gdSync();CSV=csum();
   $$('[data-auto]').forEach(e=>{const r=(S.l.arm||[])[+e.dataset.li];if(r)e.placeholder=fm(ataqueAuto(r))});
   SK.forEach((s,i)=>{$('#s_'+i).textContent=fm(sk(i));$('#sn'+i).classList.toggle('cl',!!S.pr['sk_'+i])});
   $('#pp').textContent=10+sk(ix('Percepção'));$('#fp').textContent=10+sk(ix('Fluxo Elemental'));
-  const gc=gradC(),gg=SK.reduce((s,_,i)=>s+nu(S.f['sg'+i]),0),gr=gc+nu(S.f.gr_x)-gg;
+  const gc=gradC(),gg=SK.reduce((s,_,i)=>s+nu(S.f['sg'+i]),0),gh=grHum(),gr=gc+gh+nu(S.f.gr_x)-gg;
+  $('[data-f=gr_x]').placeholder=gh?'+'+gh:'';$('#grh').hidden=!gh;$('#grh').textContent=gh?`Humano (Versatilidade): +${gh} graduação(ões), 1 por nível, já somadas nas restantes. Em Extras vão só as outras.`:'';
   $('#gr_c').textContent=gc;rgd();$('#gr_g').textContent=gg;$('#gr_r').textContent=gr;$('#gr_r').classList.toggle('neg',gr<0);
   const cb=cdBase();$('#cj_m').textContent=cj?fm(em(cj)):'—';$('#cd').textContent=cb;
   Object.values(CATB).forEach(v=>$('#cd_'+v).textContent=cb+v);
@@ -351,10 +355,10 @@ $('#fc').innerHTML=CATS.map(c=>`<button data-c="${c}">${c}</button>`).join('');$
 $('#n_e').innerHTML=ELS.slice(0,8).map(e=>`<option>${e}</option>`).join('');$('#n_c').innerHTML=CATS.map(e=>`<option>${e}</option>`).join('');
 const fc=new Set,fe=new Set;let ko=false,gab=0;
 function abaGrim(){$$('#gab button').forEach(b=>b.classList.toggle('on',+b.dataset.gab==gab));$('#cm').hidden=!!gab;$('#gfoco').hidden=!gab;if(gab)$('#gfoco').innerHTML=focoCap();lst()}
-const cdDe=c=>CATB[c]?cdBase()+CATB[c]:c=='Profana'&&ok(S.f.cd_pf)?cdBase()+ +S.f.cd_pf:null;
+const cdDe=c=>CATB[c]?cdBase()+CATB[c]:null;
 function lst(){const q=$('#q').value.toLowerCase(),all=[...SP,...B.custom].filter(s=>(!q||(s.q||(s.n+' '+s.d)).toLowerCase().includes(q))&&(!fc.size||fc.has(s.c))&&(!fe.size||[...fe].some(x=>s.e.includes(x)))&&(!ko||S.known.includes(s.n))&&(!gab||(S.foco||[]).includes(s.n))).sort((a,b)=>a.n.localeCompare(b.n,'pt'));
   const el=nvEl()>0;$('#cnt').textContent=all.length+' magia(s) · ★ = conhecida por '+nomeDe(S)+(el?' · ◈ = no Foco Elemental':'');
-  $('#ls').innerHTML=all.map(s=>{const cd=cdDe(s.c);return `<details class="sp"><summary><span class="nm">${esc(s.n)}<span class="tg">${gis(s.e)}${esc(s.e)} · ${esc(s.c)} · ${esc(s.p)}${cd!=null?` · <span class="cdm">CD ${cd}</span>`:''}${s.own?' · própria':''}</span></span><button class="star${S.known.includes(s.n)?' on':''}" data-s="${esc(s.n)}" aria-label="Conhecida">★</button>${el?`<button class="star foco${(S.foco||[]).includes(s.n)?' on':''}" data-fo="${esc(s.n)}" aria-label="Foco Elemental">◈</button>`:''}</summary><dl><dt>Tempo</dt><dd>${esc(s.t)}</dd><dt>Alcance</dt><dd>${esc(s.r)}</dd><dt>Componentes</dt><dd>${esc(s.k)}</dd><dt>Duração</dt><dd>${esc(s.u)}</dd>${(s.x||[]).map(([a,v])=>`<dt>${esc(a)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>${s.q?rb(s.d):`<p class="pl">${esc(s.d)}</p>`}${s.own?`<button class="btn o" style="margin-top:8px" data-x="${esc(s.n)}">Excluir</button>`:''}</details>`}).join('')||'<p class="nt">Nenhuma magia encontrada.</p>'}
+  $('#ls').innerHTML=all.map(s=>{const cd=cdDe(s.c);return `<details class="sp"><summary><span class="nm">${esc(s.n)}<span class="tg">${gis(s.e)}${esc(s.e)} · ${esc(s.c)} · ${esc(s.p)}${cd!=null?` · <span class="cdm">CD ${cd}</span>`:''}${s.own?' · própria':''}</span></span><button class="star${S.known.includes(s.n)?' on':''}" data-s="${esc(s.n)}" aria-label="Conhecida">★</button>${el?`<button class="star foco${(S.foco||[]).includes(s.n)?' on':''}${focoPode(s.c)?'':' nao'}" data-fo="${esc(s.n)}" data-foc="${esc(s.c)}" aria-label="Foco Elemental">◈</button>`:''}</summary><dl><dt>Tempo</dt><dd>${esc(s.t)}</dd><dt>Alcance</dt><dd>${esc(s.r)}</dd><dt>Componentes</dt><dd>${esc(s.k)}</dd><dt>Duração</dt><dd>${esc(s.u)}</dd>${(s.x||[]).map(([a,v])=>`<dt>${esc(a)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>${s.q?rb(s.d):`<p class="pl">${esc(s.d)}</p>`}${s.own?`<button class="btn o" style="margin-top:8px" data-x="${esc(s.n)}">Excluir</button>`:''}</details>`}).join('')||'<p class="nt">Nenhuma magia encontrada.</p>'}
 
 /* ---------- conta ---------- */
 function rconta(){const el=$('#cx'),cb=$('#cbtn');if(!el)return;const K=window.Conta;
@@ -415,7 +419,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(t.id=='ko'){ko=!ko;t.classList.toggle('on');lst()}
   if(d.gab!=null){gab=+d.gab;abaGrim();return}
   if(t.id=='focog'){gab=1;aba(1);abaGrim();return}
-  if(d.fo!=null){e.preventDefault();if(VER)return;S.foco=S.foco||[];const i=S.foco.indexOf(d.fo);i<0?S.foco.push(d.fo):S.foco.splice(i,1);save();upd();
+  if(d.fo!=null){e.preventDefault();if(VER)return;S.foco=S.foco||[];const i=S.foco.indexOf(d.fo);if(i<0&&d.foc&&!focoPode(d.foc)){tt(FOCN[d.foc]?`Magia ${d.foc} só vai para o Foco Elemental a partir do ${FOCN[d.foc]}º nível de Elementar.`:`Magia ${d.foc} não pode ir para o Foco Elemental.`);return}i<0?S.foco.push(d.fo):S.foco.splice(i,1);save();upd();
     if(gab)lst();else t.classList.toggle('on',i<0);if(i<0&&focoUso()>nvEl())tt('Passou do limite do Foco Elemental ('+focoUso()+' de '+nvEl()+' categorias).');return}
   if(d.s){e.preventDefault();const i=S.known.indexOf(d.s);i<0?S.known.push(d.s):S.known.splice(i,1);save();upd();t.classList.toggle('on',i<0)}
   if(d.x){if(d.cf){B.custom=B.custom.filter(s=>s.n!=d.x);lista().forEach(x=>{x.known=x.known.filter(n=>n!=d.x);if(x.foco)x.foco=x.foco.filter(n=>n!=d.x)});salvarMagias();upd();lst();tt('Magia excluída.')}else{d.cf='1';t.classList.add('cf');t.textContent='Toque de novo para confirmar';setTimeout(()=>{if(t.isConnected){delete t.dataset.cf;t.classList.remove('cf');t.textContent='Excluir'}},4000)}}

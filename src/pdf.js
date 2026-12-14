@@ -170,7 +170,7 @@
     // a tabela de perícias não começa no pé da página: se ela (≈ metade das perícias por coluna) não cabe, vai inteira para a próxima
     if (y + 60 + Math.ceil(SK.length / 2) * 5.1 > H - 18) novaPagina();
     secao('Perícias');
-    campos([['Graduações das classes', tela('gr_c')], ['Extras', val('gr_x')], ['Gastas', tela('gr_g')], ['Restantes', tela('gr_r')]], 4);
+    campos([['Graduações das classes', tela('gr_c')], ['Extras', String(nu(val('gr_x')) + grHum() || '')], ['Gastas', tela('gr_g')], ['Restantes', tela('gr_r')]], 4);
     const pers = SK.map(([n, a, t], i) => ({ n: n.endsWith('|') ? n.slice(0, -1) + (val('sn' + i) ? ' (' + val('sn' + i) + ')' : '') : n + (t ? '*' : ''), a: a.toUpperCase(), cl: !!S.pr['sk_' + i], g: val('sg' + i), o: val('so' + i), tot: tela('s_' + i) }));
     const meio = Math.ceil(pers.length / 2), lh = 5.1, colW = (LARG - 6) / 2;
     const cabP = (x) => { cor(C.carmesim, 'f'); doc.rect(x, y, colW, 5.5, 'F'); fonte('Montserrat', 6.2, 'bold'); cor(C.papel);
@@ -233,7 +233,7 @@
       secao('Magias');
       const atConj = (AT.find(([k]) => k === val('conj')) || [, 'Automático'])[1];
       campos([['Atributo de conjuração', atConj], ['Mod.', tela('cj_m')], ['Outros', val('cd_o')], ['CD base', tela('cd')]], 4);
-      campos([...Object.keys(CATB).map(c => ['CD ' + c, tela('cd_' + CATB[c])]), ['CD Profana', val('cd_pf')]], 6);
+      campos([...Object.keys(CATB).map(c => ['CD ' + c, tela('cd_' + CATB[c])]), ], 6);
       if (kn.length) tabela(['Magia', 'Elemento', 'Categoria', 'Custo', 'Tempo', 'CD'], [2.6, 1.3, 1.2, 1.5, 1.7, 0.6],
         kn.map(s => { const cd = cdDe(s.c); return [s.n, s.e, s.c, s.p, s.t, cd != null ? cd : '']; }), { neg: [1], dir: [0, 0, 0, 0, 0, 1] });
     }
