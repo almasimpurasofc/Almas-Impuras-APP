@@ -15,6 +15,20 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-14 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.6.0 (ainda não publicado no `main`)
+- **Mesa** (`src/mesa.js`, novo; cartão "Mesas" na aba Mestre): mestre cria mesa, convida amigos; cena com imagem, mural de avisos, próxima sessão/local,
+  NPCs, itens, magias e habilidades compartilhados (jogador guarda na ficha), presentes (PO/item), conversa com dados rápidos e rolagens da ficha, combate
+  compartilhado (`B.mestre.ini`). Dados `B.mesas`, `B.mesasJ`, `B.mesasX` (na nuvem, `mesclarMesas`). Ver CLAUDE.md › Mesa.
+- **Quem vê a ficha** (`amigos.js`, `app.js`): chips Ninguém / Todos / amigos / mestre de mesa (`visp`, `vism`); quem perde acesso recebe `fichaoff`.
+- **Nome** muda para todos (`{t:'nome'}`). Pedido de amizade já funcionava com o outro fora do ar (caixa no Firestore); agora também notifica.
+- **Notificações**: categorias em Amigos (pedidos, mensagens, fichas, convites, mural, conversa, vez, presentes, mesa, lembrete). Android com app fechado:
+  `@capacitor/background-runner@3` + `@capacitor/local-notifications@8` (`app/android/runners/caixa.js`, `capacitor.config.json`, flatDir no
+  `app/build.gradle`, permissões no manifesto, `ic_stat_ficha.xml`). Site/Windows avisam só com a página aberta/em segundo plano.
+- **Bug**: `diario`, `prefs`, `mesas…` não entravam no `get` do `Conta.bind` (diário e preferências nunca subiam para a nuvem). Corrigido.
+- Testes (Firebase falso, 3 contas): 19 conferências da mesa/amigos + os antigos, sem erros.
+- Pendências: conferir num Android de verdade (runner a cada ~15 min; otimização de bateria pode atrasar); a leitura REST da caixa usa as mesmas regras
+  do Firestore (dono lê) — confirmar no aparelho; o refresh token fica guardado no armazenamento do runner (só no aparelho).
+
 ## 2026-12-14 · Claude · branch `claude/affectionate-thompson-k7owh8`, publicado no `main` · 0.5.6
 - **Graduações, "a INT que você tinha ou recebeu naquele nível"** (dono): `c.gu` marca o último nível ganho da ficha (um só, posto pelo `gdSync`
   quando um nível novo aparece). O livro (dados) só traz o aumento racial, sem os níveis de aumento de atributo, então mudar a INT (`change`, `gdFixa`)

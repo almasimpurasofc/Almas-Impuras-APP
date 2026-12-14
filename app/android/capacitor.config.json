@@ -13,6 +13,21 @@
     "androidScheme": "https"
   },
   "plugins": {
-    "SystemBars": { "style": "DARK", "insetsHandling": "css" }
+    "SystemBars": {
+      "style": "DARK",
+      "insetsHandling": "css"
+    },
+    "BackgroundRunner": {
+      "label": "com.almasimpuras.ficha.caixa",
+      "src": "runners/caixa.js",
+      "event": "conferir",
+      "repeat": true,
+      "interval": 15,
+      "autoStart": true
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_ficha",
+      "iconColor": "#d3a85c"
+    }
   }
 }

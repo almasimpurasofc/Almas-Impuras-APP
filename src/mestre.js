@@ -88,10 +88,12 @@
   document.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('me-dia')) diarioAberto = e.target.open; }, true);
   function render() {
     const box = document.getElementById('me'); if (!box) return;
+    if (window.Mesa && Mesa.aberta()) { Mesa.render(); return; }
     const q = semAc(busca.trim()), passa = x => !q || semAc(nomeDe(x) + ' ' + (x.f.raca || '') + ' ' + classesDe(x)).includes(q);
     const N = npcs().filter(passa), J = jogadores().filter(o => passa(o.f));
     box.innerHTML = `<div class="me-topo"><button class="btn main" id="meNovo">＋ Novo NPC</button><button class="btn o" id="meCopia">Copiar um personagem</button></div>
       <div class="me-filtro"><input type="search" id="meq" placeholder="Buscar NPC ou jogador…" value="${esc(busca)}"><div class="ch">${[['', 'Todos'], ['n', 'NPCs'], ['j', 'Jogadores']].map(([k, n]) => `<button data-mf="${k}" class="${filtro === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>
+      <details class="card me-mesas" open><summary><h2>Mesas</h2></summary><div id="meMesa">${window.Mesa ? Mesa.lista() : ''}</div></details>
       <details class="card me-comb" ${M().ini.lista.length ? 'open' : ''}><summary><h2>Combate</h2></summary><div id="meIni"></div></details>
       <details class="card me-dia" ${diarioAberto ? 'open' : ''}><summary><h2>Diário da campanha</h2></summary><div id="meDia">${diario()}</div></details>
       ${filtro !== 'j' ? `<h3 class="me-h">NPCs <small>${N.length}</small></h3><div class="me-grade">${N.map(x => cartao(x)).join('') || '<p class="nt">Nenhum NPC ainda. Crie um com "＋ Novo NPC": só o essencial (PV, PM, CA, atributos), e abra a ficha completa quando precisar.</p>'}</div>` : ''}
@@ -127,7 +129,7 @@
       }
       gravar(); if (window.Conta) Conta.touch(); fecharModal(); render(); tt(q > 1 ? q + ' NPCs criados.' : 'NPC criado.');
     };
-    setTimeout(() => document.getElementById('mnN').focus(), 50);
+    setTimeout(() => { const n = document.getElementById('mnN'); if (n) n.focus(); }, 50);
   }
   function copiaPersonagem() {
     const L = lista().filter(x => !x.npc);
@@ -161,7 +163,7 @@
   /* atualiza sozinho quando chegam fichas novas dos jogadores (e quando a nuvem traz NPCs de outro aparelho) */
   let assinatura = '';
   const assina = () => JSON.stringify([Object.keys(B.fichas).length, npcs().map(x => x.atualizado), jogadores().map(o => o.at), Object.values((B.diario || {}).e || {}).map(e => e.at)]);
-  setInterval(() => { if (aba.n === 7 && !document.getElementById('modal') && document.activeElement?.id !== 'meq' && !document.activeElement?.closest?.('#meDia') && assina() !== assinatura) render(); }, 3000);
+  setInterval(() => { if (aba.n === 7 && !(window.Mesa && Mesa.aberta()) && !document.getElementById('modal') && document.activeElement?.id !== 'meq' && !document.activeElement?.closest?.('#meDia') && assina() !== assinatura) render(); }, 3000);
   /* faixa na ficha quando a aberta é um NPC */
   function faixaNpc() {
     let fx = document.getElementById('npcb'); const t0 = document.getElementById('t0'); if (!t0) return;
@@ -169,7 +171,7 @@
     if (!fx) { fx = document.createElement('div'); fx.id = 'npcb'; fx.className = 'verb npcb'; t0.prepend(fx); }
     fx.hidden = false; fx.innerHTML = `<span>NPC · <b>${esc(nomeDe(S))}</b></span><button class="btn o" data-t="7">Voltar ao Mestre</button>`;
   }
-  window.Mestre = { render, faixaNpc, calc };
+  window.Mestre = { render, faixaNpc, calc, cartao };
 
   /* ---------- Iniciativa: ordem do combate, rodada e vez ----------
      store = {lista:[{id,n,v,ref,txt}], rod, vez}; opc = {grava, mestre, aoRodada, eu:{n, mod}} */

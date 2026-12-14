@@ -82,6 +82,7 @@
   };
   window.Conta = {
     wall,
+    cfg: { apiKey: FIREBASE.apiKey, projectId: FIREBASE.projectId },
     social,
     configured: () => !!FIREBASE,
     user: () => user, error: () => error, working: () => working, synced: () => synced,

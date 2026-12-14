@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ícone das notificações (barra de status): um d20 em silhueta branca -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M12,1.5L21.5,7v10L12,22.5L2.5,17V7L12,1.5zM12,4.3L6.2,14.5h11.6L12,4.3zM4.5,8.6v6.6l1.7,-1L4.5,8.6zM19.5,8.6l-1.7,5.6 1.7,1V8.6zM7.1,16.2l-1.6,0.9 5.5,3.2v-1.9L7.1,16.2zM16.9,16.2L13,18.4v1.9l5.5,-3.2 -1.6,-0.9z"/>
+</vector>

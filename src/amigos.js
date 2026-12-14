@@ -31,44 +31,92 @@ window.mesclarSocial=function(a,b){const r={cod:a.cod||b.cod||'',nome:a.nomeAt>=
 /* ---------- envio ---------- */
 function envia(cod,m){const k=K();if(!k||!So().cod)return Promise.reject(new Error('sem conta'));return k.enviar(cod,Object.assign({de:So().cod,nome:meuNome(),id:novoId()},m))}
 // a ficha que os amigos veem: sem identificação do aparelho
-const fichaVer=x=>{const {id,criada,atualizado,vis,...r}=x;return r};
-function publica(x,so){if(!x||!x.vis)return;const f=JSON.stringify(fichaVer(x));
-  amigos().filter(a=>a.estado=='amigo'&&(!so||a.cod==so)).forEach(a=>envia(a.cod,{t:'ficha',fid:x.id,at:x.atualizado||Date.now(),f}).catch(()=>{}))}
-function despublica(fid){amigos().filter(a=>a.estado=='amigo').forEach(a=>envia(a.cod,{t:'fichaoff',fid,at:Date.now()}).catch(()=>{}))}
+const fichaVer=x=>{const {id,criada,atualizado,vis,visp,vism,...r}=x;return r};
+/* quem vê a ficha: x.vis liga; x.visp = 'todos' (ou ausente, como antes da 0.6) ou a lista de códigos escolhidos;
+   x.vism = mesas (em que eu jogo) cujo mestre também vê. Só amigos recebem. */
+const mestreDe=mid=>{const j=(B.mesasJ||{})[mid];return j&&j.estado=='jogador'?j.mestre:''};
+function alvos(x){if(!x||!x.vis)return [];const am=amigos().filter(a=>a.estado=='amigo').map(a=>a.cod),ok=new Set;
+  if(x.visp==null||x.visp=='todos')am.forEach(c=>ok.add(c));else (x.visp||[]).forEach(c=>{if(am.includes(c))ok.add(c)});
+  (x.vism||[]).forEach(m=>{const c=mestreDe(m);if(c&&am.includes(c))ok.add(c)});return [...ok]}
+function publica(x,so){const al=alvos(x);if(!al.length)return;const f=JSON.stringify(fichaVer(x)),ms=(x.vism||[]).filter(mestreDe);
+  al.filter(c=>!so||c==so).forEach(c=>envia(c,{t:'ficha',fid:x.id,at:x.atualizado||Date.now(),f,mesas:ms.filter(m=>mestreDe(m)==c)}).catch(()=>{}))}
+function despublica(fid,cods){(cods||amigos().filter(a=>a.estado=='amigo').map(a=>a.cod)).forEach(c=>envia(c,{t:'fichaoff',fid,at:Date.now()}).catch(()=>{}))}
 const publicaTodas=cod=>lista().filter(x=>x.vis).forEach(x=>publica(x,cod));
 const espera={};
 // mudanças numa ficha visível saem para os amigos alguns segundos depois da última edição
 function mudou(x){clearTimeout(espera[x.id]);espera[x.id]=setTimeout(()=>{delete espera[x.id];const y=B.fichas[x.id];if(y&&y.vis)publica(y)},8000)}
-function visMudou(x){clearTimeout(espera[x.id]);if(x.vis){publica(x);tt(amigos().some(a=>a.estado=='amigo')?'Os seus amigos já podem ver esta ficha.':'Quando você tiver amigos, eles vão poder ver esta ficha.')}else{despublica(x.id);if(x.f)tt('Os amigos não veem mais esta ficha.')}}
+function visMudou(x,antes){clearTimeout(espera[x.id]);const ag=alvos(x),sai=antes?antes.filter(c=>!ag.includes(c)):null;
+  if(x.vis)publica(x);if(!x.vis)despublica(x.id,sai||undefined);else if(sai&&sai.length)despublica(x.id,sai)}
+/* escolha na ficha (cartão Personagem): Todos os amigos / cada amigo / o mestre de cada mesa em que você joga */
+function visUI(x){const el=$('#visx');if(!el)return;if(VER||!x){el.hidden=true;return}el.hidden=false;
+  const C_=window.Conta,am=amigos().filter(a=>a.estado=='amigo').sort((a,b)=>(a.nome||'').localeCompare(b.nome||'','pt')),
+    ms=Object.values(B.mesasJ||{}).filter(j=>j.estado=='jogador'),todos=x.vis&&(x.visp==null||x.visp=='todos'),
+    tem=c=>x.vis&&(todos||(x.visp||[]).includes(c)),temM=m=>x.vis&&(x.vism||[]).includes(m),ninguem=!alvos(x).length&&!(x.vis&&todos);
+  if(!C_||!C_.user()){el.innerHTML='<b>Quem pode ver esta ficha</b><small>Entre na conta (ícone no alto) e adicione amigos para escolher quem vê esta ficha.</small>';return}
+  el.innerHTML=`<b>Quem pode ver esta ficha</b><small>Só para ler, na aba Amigos e na Mesa. As mudanças chegam sozinhas.</small>
+    <div class="ch vis-ch"><button data-vs="0" class="${ninguem?'on':''}">Ninguém</button><button data-vs="*" class="${todos?'on':''}">Todos os amigos</button>
+    ${am.map(a=>`<button data-vs="${esc(a.cod)}" class="${tem(a.cod)?'on':''}">${esc(a.nome)}</button>`).join('')}
+    ${ms.map(j=>`<button data-vsm="${esc(j.id)}" class="vis-m${temM(j.id)?' on':''}">🎲 Mestre · ${esc(j.nome||'Mesa')}</button>`).join('')}</div>
+    ${!am.length?'<small>Você ainda não tem amigos: adicione na aba Amigos.</small>':''}`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-vs],[data-vsm]');if(!b||!b.closest('#visx')||VER||!S)return;
+  const x=S,antes=alvos(x),am=amigos().filter(a=>a.estado=='amigo').map(a=>a.cod);let L=x.vis?(x.visp==null||x.visp=='todos'?am.slice():(x.visp||[]).slice()):[],M=x.vis?(x.vism||[]).slice():[],T=x.vis&&(x.visp==null||x.visp=='todos');
+  const v=b.dataset.vs,m=b.dataset.vsm;
+  if(v=='0'){L=[];M=[];T=false}
+  else if(v=='*'){T=!T;if(!T)L=[]}
+  else if(v){T=false;L=L.includes(v)?L.filter(c=>c!=v):[...L,v];if(am.length&&am.every(c=>L.includes(c)))T=true}
+  else if(m){M=M.includes(m)?M.filter(z=>z!=m):[...M,m]}
+  x.visp=T?'todos':L;x.vism=M;x.vis=T||L.length>0||M.length>0;save();visUI(x);visMudou(x,antes);
+  const n=alvos(x).length;tt(!x.vis?'Ninguém vê esta ficha.':n?'Esta ficha aparece para '+n+(n>1?' pessoas.':' pessoa.'):'Quando houver amigos, eles vão ver esta ficha.')});
 
 /* ---------- recebimento ---------- */
-function avisa(m,cod){tt(m);try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
-  try{if('Notification' in window&&Notification.permission=='granted'&&document.visibilityState!='visible'){const n=new Notification('Almas Impuras · Ficha',{body:m,icon:'icon-192.png'});n.onclick=()=>{window.focus();abrirAmigo(cod);n.close()}}}catch(e){}}
+/* avisos: na tela (toast) e, com o app em segundo plano, notificação do sistema. No aplicativo Android usa LocalNotifications;
+   com o app fechado quem avisa é o Background Runner (runners/caixa.js), que confere a caixa de entrada a cada ~15 min. */
+const plug=n=>{const c=window.Capacitor;return c&&c.isNativePlatform&&c.isNativePlatform()&&c.Plugins&&c.Plugins[n]};
+function sistema(m,cod){try{const P=plug('LocalNotifications');
+  if(P){P.schedule({notifications:[{id:1+Math.floor(Math.random()*2e9),title:'Almas Impuras · Ficha',body:m,smallIcon:'ic_stat_ficha',iconColor:'#d3a85c',extra:{cod:cod||''}}]}).catch(()=>{});return}
+  if('Notification' in window&&Notification.permission=='granted'){const n=new Notification('Almas Impuras · Ficha',{body:m,icon:'icon-192.png'});n.onclick=()=>{window.focus();if(cod)abrirAmigo(cod);n.close()}}}catch(e){}}
+/* tipos de aviso: cada um pode ser desligado (só no aparelho; o Background Runner recebe a mesma escolha) */
+const AV={am:'Pedidos de amizade e aceites',msg:'Mensagens dos amigos',fichas:'Amigo liberou uma ficha',conv:'Convites de mesa',mural:'Mural de avisos, cena nova e sessão marcada',chat:'Conversa da mesa',vez:'Sua vez no combate',pres:'Presentes do mestre',mesa:'Jogador entrou ou saiu da sua mesa',lemb:'Lembrete 1 hora antes da sessão'};
+const avPref=()=>{try{return JSON.parse(localStorage.getItem('ficha:avisos')||'{}')||{}}catch(e){return {}}},avOn=c=>!c||avPref()[c]!==false;
+function avisa(m,cod,cat){tt(m);if(!avOn(cat))return;try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}if(document.visibilityState!='visible')sistema(m,cod)}
+let notif='?';
+async function notifVe(){try{const P=plug('LocalNotifications');if(P){const r=await P.checkPermissions();notif=r.display=='granted'?'ok':r.display=='denied'?'negado':'pedir'}
+  else notif=!('Notification' in window)?'sem':Notification.permission=='granted'?'ok':Notification.permission=='denied'?'negado':'pedir'}catch(e){notif='sem'}return notif}
+async function notifPede(){try{const P=plug('LocalNotifications');if(P){const r=await P.requestPermissions();notif=r.display=='granted'?'ok':'negado'}
+  else if('Notification' in window){notif=(await Notification.requestPermission())=='granted'?'ok':'negado'}}catch(e){notif='negado'}
+  localStorage.setItem('ficha:notifpediu','1');runner();render();if(window.Mesa)Mesa.lembretes();
+  tt(notif=='ok'?'Avisos ligados: pedidos de amizade, mensagens e convites de mesa chegam como notificação.':'Os avisos ficaram desligados. Dá para ligar nas configurações do aparelho.')}
+/* Background Runner: guarda o que ele precisa para conferir a caixa sozinho (chave do Firebase, sessão da conta e o código) */
+function runner(){const P=plug('BackgroundRunner');if(!P)return;const u=window.Conta&&Conta.user(),s=So();
+  const det=u&&s.cod&&notif=='ok'?{k:Conta.cfg.apiKey,p:Conta.cfg.projectId,rt:u.refreshToken||'',cod:s.cod,av:avPref()}:{};
+  P.dispatchEvent({label:'com.almasimpuras.ficha.caixa',event:'config',details:det}).catch(()=>{})}
 function recebe(d){const s=So(),de=limpaCod(d.de);if(!de||de==s.cod)return;const a=s.amigos[de],nome=String(d.nome||'Amigo').slice(0,30).trim()||'Amigo',ag=Date.now();
-  if(a&&a.estado!='removido'&&nome!=a.nome&&d.t!='remove')a.nome=nome;
+  if(a&&a.estado!='removido'&&nome!=a.nome&&d.t!='remove'){a.nome=nome;if(window.Mesa)Mesa.nomeAmigo(de,nome)}
+  if(String(d.t||'').startsWith('mesa')){if(window.Mesa)Mesa.recebe(d,de,nome,!!(a&&a.estado=='amigo'));guarda();render();return}
   switch(d.t){
+    case 'nome':break; // o nome novo já foi trocado acima
     case 'pedido':
       if(a&&a.estado=='amigo'){envia(de,{t:'aceito'}).catch(()=>{});break}
-      if(a&&a.estado=='enviado'){a.estado='amigo';a.at=ag;envia(de,{t:'aceito'}).catch(()=>{});publicaTodas(de);avisa(nome+' agora é seu amigo.',de);break}
-      s.amigos[de]={nome,estado:'recebido',at:ag};avisa(nome+' quer ser seu amigo.',de);break;
+      if(a&&a.estado=='enviado'){a.estado='amigo';a.at=ag;envia(de,{t:'aceito'}).catch(()=>{});publicaTodas(de);avisa(nome+' agora é seu amigo.',de,'am');break}
+      s.amigos[de]={nome,estado:'recebido',at:ag};avisa(nome+' quer ser seu amigo.',de,'am');break;
     case 'aceito':
-      if(a&&(a.estado=='enviado'||a.estado=='amigo')){const novo=a.estado!='amigo';a.estado='amigo';a.at=ag;if(novo){publicaTodas(de);avisa(nome+' aceitou o seu pedido de amizade.',de)}}break;
+      if(a&&(a.estado=='enviado'||a.estado=='amigo')){const novo=a.estado!='amigo';a.estado='amigo';a.at=ag;if(novo){publicaTodas(de);avisa(nome+' aceitou o seu pedido de amizade.',de,'am')}}break;
     case 'remove':
       if(a){s.amigos[de]={nome:a.nome,estado:'removido',at:ag};s.fichas[de]={}}break;
     case 'msg':{if(!a||a.estado!='amigo')break;const t=String(d.txt||'').slice(0,800).trim(),id=String(d.id||'').slice(0,24);if(!t||!id)break;
       const l=s.conv[de]=s.conv[de]||[];if(l.some(x=>x.id==id))break;l.push({id,de:0,txt:t,t:+d.quando||ag});if(l.length>100)l.splice(0,l.length-100);
-      if(!(ver==de&&aba.n==5&&document.visibilityState=='visible')){NL[de]=(NL[de]||0)+1;gravaNL();avisa(nome+': '+t,de)}break}
+      if(!(ver==de&&aba.n==5&&document.visibilityState=='visible')){NL[de]=(NL[de]||0)+1;gravaNL();avisa(nome+': '+t,de,'msg')}break}
     case 'ficha':{if(!a||a.estado!='amigo')break;const fid=String(d.fid||'').slice(0,40);if(!fid||typeof d.f!='string'||d.f.length>400000)break;
       let f;try{f=JSON.parse(d.f)}catch(e){break}if(!f||typeof f!='object'||!f.f)break;
-      const o=s.fichas[de]=s.fichas[de]||{},at=+d.at||ag;if(o[fid]&&(o[fid].at||0)>at)break;const nova=!o[fid]||o[fid].off;o[fid]={f,at};
-      if(nova)avisa(nome+' deixou você ver a ficha de '+(((f.f||{}).nome||'').trim()||'um personagem')+'.',de);break}
+      const o=s.fichas[de]=s.fichas[de]||{},at=+d.at||ag;if(o[fid]&&(o[fid].at||0)>at)break;const nova=!o[fid]||o[fid].off;o[fid]={f,at,mesas:Array.isArray(d.mesas)?d.mesas.slice(0,20).map(String):[]};
+      if(nova)avisa(nome+' deixou você ver a ficha de '+(((f.f||{}).nome||'').trim()||'um personagem')+'.',de,'fichas');break}
     case 'fichaoff':{const fid=String(d.fid||'').slice(0,40),o=s.fichas[de]=s.fichas[de]||{};o[fid]={off:1,at:+d.at||ag};break}
   }
   guarda();render()}
 
 /* ---------- liga a caixa quando a conta entra ---------- */
 async function liga(){const k=K(),u=window.Conta&&Conta.user();
-  if(!k||!u){if(ligado&&window.Conta&&Conta.social)Conta.social.parar();ligado='';render();return}
+  if(!k||!u){if(ligado&&window.Conta&&Conta.social){Conta.social.parar();runner()}ligado='';render();return}
   if(!Conta.synced())return; // espera a 1ª sincronização trazer o código salvo
   const s=So();
   if(ligado==u.uid+'|'+s.cod)return;
@@ -77,7 +125,7 @@ async function liga(){const k=K(),u=window.Conta&&Conta.user();
     if(!s.cod){for(let i=0;i<5&&!s.cod;i++){const c=novoCod();if(await k.registrar(c))s.cod=c}guarda()}
     else if(!await k.registrar(s.cod)){s.cod='';ligado='';return liga()}
     k.ouvir(s.cod,recebe,e=>{erroCaixa=e&&e.code=='permission-denied'?'A nuvem recusou a caixa de entrada (confira as regras do Firestore).':'Caixa de entrada desligada: '+(e&&e.message||e);ligado='';render()});
-    ligado=u.uid+'|'+s.cod;erroCaixa='';
+    ligado=u.uid+'|'+s.cod;erroCaixa='';await notifVe();runner();
   }catch(e){ligado='';erroCaixa='Não consegui ligar os amigos: '+(e&&e.code=='permission-denied'?'a nuvem recusou o acesso (confira as regras do Firestore).':(e&&e.message||e))}
   render()}
 if(window.Conta){Conta.subscribe(()=>setTimeout(liga,0));setTimeout(liga,2500)}
@@ -90,7 +138,10 @@ function lista_(){const s=So(),L=amigos(),rec=L.filter(a=>a.estado=='recebido'),
   return `<div class="caixa"><div class="meucod"><div><label>Seu código de amigo</label><b>${esc(s.cod||'…')}</b></div><button class="btn o" id="amcp"${s.cod?'':' disabled'}>Copiar</button></div>
     <label>Seu nome para os amigos</label><input id="amnome" maxlength="30" value="${esc(s.nome||'')}" placeholder="Aventureiro" ${TX}>
     <label style="margin-top:12px">Adicionar amigo</label><div class="amadd"><input id="amcod" placeholder="Código do amigo (ex.: F7K3QX9)" autocapitalize="characters" autocomplete="off" value="${esc(txt)}"><button class="btn main" id="amadd">Pedir</button></div>
-    <p class="nt">Mande o seu código para o amigo e peça o dele. A amizade vale quando um aceita o pedido do outro.</p>${erroCaixa?`<p class="msg">${esc(erroCaixa)}</p>`:''}</div>
+    <p class="nt">Mande o seu código para o amigo e peça o dele. A amizade vale quando um aceita o pedido do outro. O amigo não precisa estar com o app aberto: o pedido fica guardado e chega quando ele abrir (ou como notificação, se ele ligou os avisos).</p>${erroCaixa?`<p class="msg">${esc(erroCaixa)}</p>`:''}</div>
+  ${notif=='pedir'?`<div class="caixa am-notif"><b>🔔 Avisos</b><small>Receba pedidos de amizade, mensagens e convites de mesa como notificação${plug('LocalNotifications')?', mesmo com o app fechado (o Android confere a cada 15 minutos, mais ou menos)':' enquanto o app estiver aberto ou em segundo plano'}.</small><button class="btn main" id="amnot">Ligar avisos</button></div>`
+    :notif=='negado'?`<p class="nt">🔔 Os avisos estão desligados nas configurações do aparelho/navegador.</p>`
+    :notif=='ok'?`<details class="caixa am-notif"><summary><b>🔔 Avisos ligados</b> <small>· escolher quais</small></summary><div class="am-avs">${Object.entries(AV).map(([k,n])=>`<label><input type="checkbox" data-avc="${k}" ${avOn(k)?'checked':''}> ${n}</label>`).join('')}</div><small>${plug('BackgroundRunner')?'Com o app fechado, o Android confere a cada 15 minutos, mais ou menos (alguns celulares economizam bateria e atrasam: deixe o app sem restrição de bateria).':'Com o site fechado não chegam avisos; no aplicativo Android chegam.'}</small></details>`:''}
   ${rec.length?`<h3>Pedidos de amizade</h3>${rec.map(a=>`<div class="amg">${av(a.nome)}<div class="ami"><b>${esc(a.nome)}</b><small>${esc(a.cod)} · quer ser seu amigo</small></div><button class="btn main" data-amok="${a.cod}">Aceitar</button><button class="btn o" data-amno="${a.cod}">Recusar</button></div>`).join('')}`:''}
   <h3>Amigos</h3>${am.length?am.map(a=>{const n=fichasDe(a.cod).length,u=NL[a.cod]||0,l=(So().conv[a.cod]||[]).slice(-1)[0];
     return `<button class="amg amb" data-amv="${a.cod}">${av(a.nome)}<div class="ami"><b>${esc(a.nome)}</b><small>${n?n+' ficha'+(n>1?'s':'')+' para ver':'Nenhuma ficha visível'}${l?' · '+esc((l.de?'Você: ':'')+l.txt).slice(0,60):''}</small></div>${u?`<i class="nl">${u}</i>`:''}<span class="seta">›</span></button>`}).join(''):'<p class="nt">Nenhum amigo ainda.</p>'}
@@ -113,13 +164,16 @@ function render(){badge();const el=$('#am');if(!el||aba.n!=5)return;
 function abrirAmigo(cod){ver=cod||null;confirmaRm=null;if(aba.n!=5)aba(5);else render();scrollTo(0,0)}
 
 document.addEventListener('input',e=>{const t=e.target;
-  if(t.id=='amnome'){So().nome=t.value.slice(0,30);So().nomeAt=Date.now();clearTimeout(render.n);render.n=setTimeout(guarda,1200)}
+  if(t.id=='amnome'){So().nome=t.value.slice(0,30);So().nomeAt=Date.now();clearTimeout(render.n);render.n=setTimeout(guarda,1200);
+    clearTimeout(render.nm);render.nm=setTimeout(()=>{amigos().filter(a=>a.estado=='amigo'||a.estado=='enviado').forEach(a=>envia(a.cod,{t:'nome'}).catch(()=>{}));if(window.Mesa)Mesa.meuNomeMudou()},2500)}
   if(t.id=='amcod')txt=t.value;
   if(t.id=='amtxt'){t.style.height='auto';t.style.height=Math.min(t.scrollHeight,140)+'px'}});
+document.addEventListener('change',e=>{const c=e.target.dataset&&e.target.dataset.avc;if(!c)return;const p=avPref();p[c]=e.target.checked;localStorage.setItem('ficha:avisos',JSON.stringify(p));runner();if(c=='lemb'&&window.Mesa)Mesa.lembretes()});
 document.addEventListener('keydown',e=>{if(e.target.id=='amtxt'&&e.key=='Enter'&&!e.shiftKey&&!matchMedia('(pointer: coarse)').matches){e.preventDefault();$('#amenv').click()}
   if(e.target.id=='amcod'&&e.key=='Enter'){e.preventDefault();$('#amadd').click()}});
 document.addEventListener('click',async e=>{const t=e.target.closest('button,.bal');if(!t)return;const d=t.dataset,s=So();
   if(d.amv!=null){abrirAmigo(d.amv);return}
+  if(t.id=='amnot'){notifPede();return}
   if(t.id=='amcp'){try{await copiar(s.cod);tt('Código copiado: '+s.cod)}catch(x){tt('Seu código: '+s.cod)}return}
   if(t.id=='amadd'){const cod=limpaCod($('#amcod').value);
     if(!cod){tt('Escreva o código do amigo.');return}if(cod==s.cod){tt('Esse é o seu código.');return}
@@ -150,6 +204,8 @@ async function mandaMsg(cod,txt){const s=So();if(!s.amigos||!s.amigos[cod])retur
   for(let i=0;i<txt.length;i+=780){const m={id:novoId(),de:1,txt:txt.slice(i,i+780),t:Date.now()};(s.conv[cod]=s.conv[cod]||[]).push(m);guarda();try{await envia(cod,{t:'msg',id:m.id,txt:m.txt});m.ok=1}catch(x){m.err=1;ok=false}}
   guarda();return ok}
 const listaAmigos=()=>Object.entries((So().amigos)||{}).filter(([,a])=>a.estado=='amigo').map(([cod,a])=>({cod,nome:a.nome||cod}));
-window.Amigos={render,mudou,visMudou,abrir:abrirAmigo,mandaMsg,lista:listaAmigos};
+window.Amigos={render,mudou,visMudou,visUI,alvos,abrir:abrirAmigo,mandaMsg,lista:listaAmigos,envia,avisa,meuCod:()=>So().cod||'',meuNome,novoId,avOn,plug,
+  pedeAvisos:()=>{if(notif=='pedir'&&!localStorage.getItem('ficha:notifpediu'))notifPede()}};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'&&notif!='ok')notifVe().then(()=>{if(notif=='ok')runner()})});
 badge();
 })();

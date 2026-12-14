@@ -46,8 +46,9 @@ const classesDe=x=>x.cls.filter(c=>c.n).map(c=>(c.n=='Outra'?(c.o||'Outra'):c.n)
 function mesclarDiario(a,b){a=a||{e:{},x:{}};b=b||{e:{},x:{}};const x={...(a.x||{})};Object.entries(b.x||{}).forEach(([k,v])=>{x[k]=Math.max(x[k]||0,v)});const e={};new Set([...Object.keys(a.e||{}),...Object.keys(b.e||{})]).forEach(id=>{const p=(a.e||{})[id],q=(b.e||{})[id],m=!p?q:!q?p:((q.at||0)>(p.at||0)?q:p);if(m&&!(x[id]>=(m.at||0)))e[id]=m});return{e,x}}
 function mesclar(R){
   if(!R||!R.fichas)return false;
-  const antes=JSON.stringify([B.fichas,B.apagadas,B.custom,B.social,B.prefsAt,B.diario]);
+  const antes=JSON.stringify([B.fichas,B.apagadas,B.custom,B.social,B.prefsAt,B.diario,B.mesas,B.mesasJ]);
   if(R.diario)B.diario=mesclarDiario(B.diario,R.diario);
+  if(window.mesclarMesas)mesclarMesas(R);
   if(R.social)B.social=mesclarSocial(B.social||{},R.social);
   const ap={...B.apagadas};Object.entries(R.apagadas||{}).forEach(([k,v])=>{ap[k]=Math.max(ap[k]||0,v)});
   const ids=new Set([...Object.keys(B.fichas),...Object.keys(R.fichas)]),F={};
@@ -57,7 +58,7 @@ function mesclar(R){
   if(R.prefs&&(R.prefsAt||0)>(B.prefsAt||0)){B.prefs=R.prefs;B.prefsAt=R.prefsAt;setTimeout(()=>window.Prefs&&Prefs.aplica(B.prefs),0)}
   if(!Object.keys(B.fichas).length){const x=novaFicha();B.fichas[x.id]=x}
   if(!B.fichas[B.atual])B.atual=lista()[0].id;
-  S=B.fichas[B.atual];if(JSON.stringify([B.fichas,B.apagadas,B.custom,B.social,B.prefsAt,B.diario])==antes)return false;gravar();return true;
+  S=B.fichas[B.atual];if(JSON.stringify([B.fichas,B.apagadas,B.custom,B.social,B.prefsAt,B.diario,B.mesas,B.mesasJ])==antes)return false;gravar();return true;
 }
 
 /* ---------- montagem da ficha ---------- */
@@ -125,7 +126,7 @@ function rl(k){const L=S.l[k]||[];
     ${k=='arm'?`<button class="btn rola-arma" style="grid-column:span 6" data-ra="${i}">Rolar ataque</button>`:''}<button class="btn o rm" style="grid-column:span 6" data-lr="${k},${i}">Remover</button></div>`}).join('')||`<p class="nt">Nenhum${k=='eq'?' item':k=='arm'?'a arma':'a armadura'} ainda.</p>`}
 $('#fh').innerHTML=C('Personagem',FOTO+G(F('nome','Nome')+SG('raca','Raça','r')+SG('orig','Origem','o')+F('alin','Alinhamento')+F('div','Divindade')+F('tam','Tamanho')+F('idi','Idiomas')+AU('ntl','Nível total'))
   +'<label style="margin-top:12px">Mana primordial</label><div class="mg" id="mg"></div>'
-  +`<details style="margin-top:10px"><summary><label style="margin:0">▸ Aparência</label></summary><div style="margin-top:8px">${G(F('idade','Idade')+F('sexo','Sexo')+F('alt','Altura')+F('peso','Peso')+F('olhos','Olhos')+F('cab','Cabelo')+F('pele','Pele'))}</div></details>`+`<label class="vis"><input type="checkbox" id="visf"><span><b>Permitir que amigos visualizem essa ficha</b><small>Os seus amigos veem esta ficha (só para ler) no seu perfil, na aba Amigos.</small></span></label>`,1)
+  +`<details style="margin-top:10px"><summary><label style="margin:0">▸ Aparência</label></summary><div style="margin-top:8px">${G(F('idade','Idade')+F('sexo','Sexo')+F('alt','Altura')+F('peso','Peso')+F('olhos','Olhos')+F('cab','Cabelo')+F('pele','Pele'))}</div></details>`+`<div class="vis" id="visx"></div>`,1)
 +C('Vida, mana e defesa',G(ST('pv','PV atuais')+N('pvm','PV máximos')+N('dc','Dano por contusão')+N('pvt','PV temporários')+ST('pm','PM atuais')+N('pmm','PM máximos')+N('pmt','PM temporários')+N('ca','Classe de armadura')+F('ini','Iniciativa')+F('desl','Deslocamento')+AU('pp','Percepção passiva')+AU('fp','Fluxo elemental passivo')),1)
 +C('Atributos',`<div class="ats">${AT.map(([k,n])=>`<div class="at"><label>${n.slice(0,3)}</label><small>${n}</small><input data-f="${k}" ${NM} placeholder="10"><span class="md" id="m_${k}"></span><div class="tp"><input data-f="${k}_t" ${NM} placeholder="temp."><b id="t_${k}"></b></div></div>`).join('')}</div><p class="nt">Mod. = (valor − 10) ÷ 2, para baixo. Com valor temporário preenchido, ele é que vale nos cálculos.</p>`,1)
 +C('Classes e níveis','<div id="cl"></div><button class="btn o" data-ca="1">+ Adicionar classe</button><p class="nt">Pode combinar quantas classes quiser. Ao escolher uma classe, as perícias de classe dela são marcadas sozinhas.</p><p class="nt" id="csm"></p>',1)
@@ -315,7 +316,7 @@ function rs(){SPC.forEach(([k])=>{const m=smax(k),its=[];
 /* carrega o personagem atual em todos os campos */
 function preencher(){
   $$('#fh [data-f]').forEach(e=>e.value=S.f[e.dataset.f]??'');$$('[data-p]').forEach(e=>e.checked=!!S.pr[e.dataset.p]);
-  rc();['arm','arv','eq'].forEach(rl);rm();upd();$('#visf').checked=!!S.vis;rtal();['raciais','origem','classeinfo'].forEach(avisoAuto);rfoto();
+  rc();['arm','arv','eq'].forEach(rl);rm();upd();if(window.Amigos)Amigos.visUI(S);rtal();['raciais','origem','classeinfo'].forEach(avisoAuto);rfoto();
 }
 /* ficha de um amigo: aparece no lugar da sua, com tudo travado (só leitura) */
 function trava(on){$$('#fh input,#fh select,#fh textarea,#fh button').forEach(e=>e.disabled=on)}
@@ -383,7 +384,7 @@ function rconta(){const el=$('#cx'),cb=$('#cbtn');if(!el)return;const K=window.C
   <button class="linkbtn" id="cesq">Esqueci a senha</button><p class="msg${/Enviei/.test(err)?' ok':''}">${w?'Aguarde…':esc(err)}</p><p class="nt">Já tem conta no Almas Impuras TCG? Use o mesmo e-mail e senha.</p></div>`}
 if(window.Conta){
   Conta.subscribe(()=>{const f=document.activeElement;if(!(f&&/^c(mail|senha)$/.test(f.id)))rconta();else{const m=$('#cx .msg');if(m)m.textContent=Conta.working()?'Aguarde…':Conta.error()}rp()});
-  Conta.bind({get:()=>({v:3,fichas:B.fichas,apagadas:B.apagadas,custom:B.custom,customAt:B.customAt||0,social:B.social}),merge:R=>{if(mesclar(R)){if(VER){VER.antes=S;S=VER.cur}else preencher();rp();if($('#t1').classList.contains('on'))lst();if(window.Amigos)Amigos.render()}}});
+  Conta.bind({get:()=>({v:3,fichas:B.fichas,apagadas:B.apagadas,custom:B.custom,customAt:B.customAt||0,social:B.social,diario:B.diario,prefs:B.prefs,prefsAt:B.prefsAt||0,mesas:B.mesas,mesasJ:B.mesasJ,mesasX:B.mesasX}),merge:R=>{if(mesclar(R)){if(VER){VER.antes=S;S=VER.cur}else preencher();rp();if($('#t1').classList.contains('on'))lst();if(window.Amigos)Amigos.render();if(window.Mesa)Mesa.render()}}});
 }
 
 /* ---------- eventos ---------- */
@@ -400,7 +401,6 @@ document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
   else if(d.gi!=null){const[i,k]=d.gi.split(',').map(Number),c=S.cls[i];if(c){(c.gi=c.gi||[])[k]=ok(t.value)?t.value:intB();save();upd();const m=t.nextElementSibling;m.textContent=fm(gdMod(c.gi[k]));m.nextElementSibling.textContent=gdNivel(c,k)}}
   else if(d.cl!=null){const c=S.cls[+d.cl],antes=c.n;c[d.ck]=t.value;if(d.ck=='n'){trocaClasse(antes);rc()}save();upd();if(d.ck=='l')autoDepois('classeinfo')}
   else if(d.lk){const r=S.l[d.lk][+d.li];if(r){r[d.lc]=t.value;save();if(d.lc=='e'||d.lc=='q'||d.lc=='n')rs();if(d.lk=='arm'&&(d.lc=='p'||d.lc=='a')){const b=t.closest('.it').querySelector('[data-auto]');if(b)b.placeholder=fm(ataqueAuto(r))}}}
-  else if(t.id=='visf'){S.vis=t.checked;save();if(window.Amigos)Amigos.visMudou(S)}
   else if(t.id=='q')lst();else if(t.id=='tq')lt()});
 
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
