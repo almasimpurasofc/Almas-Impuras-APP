@@ -13,7 +13,7 @@ Referências no Google Drive do dono: livro "Almas Impuras 2e.pdf" e "Ficha Alma
 
 ## Dados
 - `localStorage['ai-fichas']` = `{v:3, atual, fichas:{id:{id,criada,atualizado,f,pr,known,l,cls,sp}}, apagadas:{id:ts}, custom:[magias criadas], customAt}`.
-  `f` campos (`data-f`), `pr` caixas marcadas (`sk_i` = perícia de classe), `known` magias conhecidas, `l` listas (arm, arv, eq), `cls` classes `{n,l,o,p0..p2,g,gi}` (`gi` = INT normal de cada nível ao ser ganho, ver Automações), `sp` espaços (antigo, não usado desde a 0.2.5), `vis` = amigos podem ver.
+  `f` campos (`data-f`), `pr` caixas marcadas (`sk_i` = perícia de classe), `known` magias conhecidas, `l` listas (arm, arv, eq), `foco` magias no Foco Elemental (só com Elementar, ver Automações), `cls` classes `{n,l,o,p0..p2,g,gi}` (`gi` = INT normal de cada nível ao ser ganho, ver Automações), `sp` espaços (antigo, não usado desde a 0.2.5), `vis` = amigos podem ver.
   Linhas de `l`: arm `{n,k custo,b ataque,d,c,a,e espaços,p,s local}`, arv `{n,k,c CA,m Des máx.,f Força,x penalidade,l desloc.,e,p,s}`, eq `{n,q,e,s}` (`l` texto antigo do local, lido por `locDe`).
   `s` = 'corpo' | 'cinto' | 'bolsa' | '' : os espaços (`e`, aceita "0,5"; em eq × `q`) enchem as bolinhas do local (`rs` em `app.js`). Máximos `f.e_corpo` (vazio = 3 + mod. FOR), `f.e_cinto`, `f.e_bolsa`.
   `social` (amigos, ver abaixo) viaja junto com as fichas.
@@ -68,6 +68,7 @@ Ficha com `vis`: vai para os amigos ao marcar, ao aceitar amizade e 8 s depois d
 
 ## Automações (iguais à Ficha 2e V1.1)
 Mod. = ⌊(v−10)/2⌋ (o temporário substitui); salvaguardas fracionadas `PR` (bônus fixo uma vez, o maior); BBA pela tabela da classe; perícias de classe `CSK` marcadas ao escolher a classe; graduações por nível = `GD` + mod. da INT guardada naquele nível (`c.gi[k]`, sem o temporário; não é retroativo: `gdSync` guarda a INT atual nos níveis novos, `null` se a INT está vazia e `gdFixa` preenche no `change` da INT; tabela "Graduações por nível" em Perícias, `rgd`); conjuração `CA` (classe de nível mais alto ou escolhido); CD = 10 + mod. + outros + categoria (Comum 1 … Divina 5, Profana manual); percepção e fluxo passivos = 10 + total.
+Foco Elemental (Elementar): `S.foco` (nomes), aba `#gab` no Grimório e cartão `#fococ` na ficha só com `nvEl()` ≥ 1; cabe nível de Elementar em categorias (`catPeso`, `focoUso`).
 
 ## Atualizações
 `build.py` grava `BUILD` (hash do conteúdo) no app e em `versao.json` (com o link do .apk). Ao abrir, `src/abertura.js` busca o `versao.json`

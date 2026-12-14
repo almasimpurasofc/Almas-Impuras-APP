@@ -237,6 +237,14 @@
       if (kn.length) tabela(['Magia', 'Elemento', 'Categoria', 'Custo', 'Tempo', 'CD'], [2.6, 1.3, 1.2, 1.5, 1.7, 0.6],
         kn.map(s => { const cd = cdDe(s.c); return [s.n, s.e, s.c, s.p, s.t, cd != null ? cd : '']; }), { neg: [1], dir: [0, 0, 0, 0, 0, 1] });
     }
+    // ---- Foco Elemental (só com Elementar) ----
+    const fo = nvEl() ? focoM() : [];
+    if (fo.length) {
+      secao('Foco Elemental');
+      campos([['Categorias usadas', focoUso() + ' / ' + nvEl()]], 2);
+      tabela(['Magia', 'Elemento', 'Categoria', 'Custo', 'Tempo', 'CD'], [2.6, 1.3, 1.2, 1.5, 1.7, 0.6],
+        fo.map(s => { const cd = cdDe(s.c); return [s.n, s.e, s.c, s.p, s.t, cd != null ? cd : '']; }), { neg: [1], dir: [0, 0, 0, 0, 0, 1] });
+    }
 
     const tal = L('tal');
     if (tal.length || val('talentos')) {

@@ -19,7 +19,7 @@ const CT={},CP={},PR={A:[12,48],M:[9,24],R:[8,0]},PN={A:'Alta',M:'Média',R:'Rui
 /* ---------- banco de fichas ---------- */
 const CHAVE='ai-fichas',uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const novaFicha=nome=>({id:uid(),criada:Date.now(),atualizado:Date.now(),f:{nome:nome||''},pr:{},known:[],l:{},cls:[],sp:{}});
-const arruma=x=>{x.f=x.f||{};x.pr=x.pr||{};x.known=x.known||[];x.l=x.l||{};x.cls=x.cls||[];x.sp=x.sp||{};x.criada=x.criada||Date.now();x.atualizado=x.atualizado||Date.now();return x};
+const arruma=x=>{x.f=x.f||{};x.pr=x.pr||{};x.known=x.known||[];x.l=x.l||{};x.cls=x.cls||[];x.sp=x.sp||{};if(!Array.isArray(x.foco))x.foco=[];x.criada=x.criada||Date.now();x.atualizado=x.atualizado||Date.now();return x};
 let B=null,S=null,VER=null; // VER: vendo a ficha de um amigo (só leitura)
 try{B=JSON.parse(localStorage.getItem(CHAVE))}catch(e){B=null}
 if(!B||!B.fichas){
@@ -139,6 +139,7 @@ $('#fh').innerHTML=C('Personagem',FOTO+G(F('nome','Nome')+SG('raca','Raça','r')
 +C('Magias',G(`<div><label>Atributo de conjuração</label><select data-f="conj"><option value="">Automático</option>${AT.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select></div>${AU('cj_m','Mod.')}${N('cd_o','Outros')}${AU('cd','CD base')}`)
   +`<div class="g g3" style="margin-top:10px">${Object.keys(CATB).map(c=>AU('cd_'+CATB[c],c)).join('')}${N('cd_pf','Profana','placeholder="—"')}</div>`
   +'<p class="nt" id="cjn"></p><p class="nt">CD base = 10 + mod. de conjuração + outros. Cada categoria soma: Comum +1, Incomum +2, Sagrada +3, Lendária +4, Divina +5. A Profana você preenche.</p><h3>Magias conhecidas</h3><div id="kc" class="nt"></div><p class="nt">Marque as magias com ★ no Grimório.</p>',1)
++C('Foco Elemental','<div id="focox"></div>',1).replace('<details class="card"','<details class="card" id="fococ"')
 +C('Talentos','<div class="ch" id="tlf"></div><div id="L_tal"></div><button class="btn o" data-tla="1">+ Adicionar talento</button><h3>Anotações</h3><textarea data-f="talentos" '+TX+' placeholder="Outras anotações sobre talentos"></textarea>',0)+TA('excl','Habilidades especiais')+TAA('raciais','Informações raciais','raca')+TAA('origem','Origem','orig')+TAA('classeinfo','Informações da classe','cls')+TA('adic','Informações adicionais')
 +TA('magicos','Itens mágicos')+TA('hist','História do personagem')+TA('regras','Regras importantes')+TA('nt','Notas');
 
@@ -169,6 +170,18 @@ function rgd(){const el=$('#gdn');if(!el||el.contains(document.activeElement))re
     return Array.from({length:L},(_,k)=>{const v=(c.gi||[])[k];return `<span>${esc(nc(c))} ${k+1}º</span><input data-gi="${i},${k}" ${NM} value="${v==null?'':esc(v)}"${VER?' disabled':''} placeholder="${intB()??10}" aria-label="INT no nível"><b>${fm(gdMod(v))}</b><b id="gdv${i}_${k}">${gdNivel(c,k)}</b>`}).join('')}).join('');
   el.closest('details').hidden=!el.innerHTML;if(el.innerHTML)el.insertAdjacentHTML('afterbegin','<i>Nível</i><i>INT</i><i>Mod.</i><i>Grad.</i>')}
 const cdBase=()=>10+em(conjA())+nu(S.f.cd_o);
+/* Foco Elemental (característica do Elementar): S.foco = nomes das magias guardadas; cabe nível de Elementar em categorias
+   (cada magia ocupa a sua categoria: Comum 1 … Divina 5; Profana = o valor da CD Profana). Sem Elementar a opção não existe. */
+const nvEl=()=>S.cls.reduce((s,c)=>s+(c.n=='Elementar'?Math.floor(nu(c.l))||0:0),0);
+const catPeso=c=>CATB[c]||(c=='Profana'&&ok(S.f.cd_pf)?+S.f.cd_pf:0);
+const focoM=()=>{const f=S.foco||[];return [...SP,...B.custom].filter(s=>f.includes(s.n)).sort((a,b)=>CATS.indexOf(a.c)-CATS.indexOf(b.c)||a.n.localeCompare(b.n,'pt'))};
+const focoUso=()=>focoM().reduce((a,s)=>a+catPeso(s.c),0);
+const focoCap=()=>`<div class="foco-cap${focoUso()>nvEl()?' neg':''}"><span>Categorias usadas</span><b>${focoUso()} / ${nvEl()}</b></div>`;
+function rfoco(){const card=$('#fococ'),n=nvEl();if(!card)return;card.hidden=!n;const g=$('#gab');if(g){g.hidden=!n;if(!n&&gab){gab=0;abaGrim()}}
+  if(!n)return;const fm2=focoM();
+  $('#focox').innerHTML=focoCap()+(fm2.length?`<div class="foco-l">${fm2.map(s=>{const cd=cdDe(s.c);return `<div class="foco-i"><span>${gis(s.e)}<b>${esc(s.n)}</b><small>${esc(s.e)} · ${esc(s.c)} (${catPeso(s.c)})${cd!=null?' · CD '+cd:''} · ${esc(s.p)}</small></span><button class="btn o" data-fo="${esc(s.n)}" aria-label="Tirar do foco">✕</button></div>`}).join('')}</div>`:'<p class="nt">Nenhuma magia no foco ainda.</p>')
+    +'<button class="btn o" id="focog" style="margin-top:8px">Escolher magias no Grimório</button><p class="nt">Cabem categorias iguais ao seu nível de Elementar; cada magia ocupa a sua categoria (Comum 1, Incomum 2, Sagrada 3, Lendária 4, Divina 5). Magias do elemento secundário custam 50% mais PM (arredondado para cima). Transcrever de um pergaminho: 1 dia e teste de Arcanismo CD 15 + categoria (precisa de Ferramentas de Escriba). Ao subir de nível, você pode tirar uma magia do foco.</p>';
+  if(gab&&$('#t1').classList.contains('on'))$('#gfoco').innerHTML=focoCap()}
 const AN=Object.fromEntries(AT);
 // total de um bônus de ataque (bc corpo a corpo, bd distância, bg mágico)
 const bbT=p=>{const a=(BB.find(x=>x[2]==p)||[])[1];return bs(p,0)+(a?em(a):ok(S.f[p+'_a'])?+S.f[p+'_a']:em(conjA()))+nu(S.f[p+'_m'])+nu(S.f[p+'_o'])};
@@ -190,7 +203,7 @@ function upd(){gdSync();CSV=csum();
   $('#ntl').textContent=nivelDe(S);
   $('#csm').textContent=CSV?`Automático: BBA ${fm(CSV[0])} · Fort ${fm(CSV[1])} · Ref ${fm(CSV[2])} · Von ${fm(CSV[3])} · ${gc} graduações. Multiclasse: as frações das salvaguardas se somam e o bônus inicial conta uma vez (o maior).`:'';
   const kn=[...SP,...B.custom].filter(s=>S.known.includes(s.n));$('#kc').innerHTML=CATS.map((c,i)=>`<span style="margin-right:12px;white-space:nowrap">${PL[i]}: <b>${kn.filter(s=>s.c==c).length}</b></span>`).join('');
-  rs();$('#hnome').textContent=nomeDe(S)}
+  rfoco();rs();$('#hnome').textContent=nomeDe(S)}
 
 const PI=(c,i)=>c.n=='Outra'?[0,1,2].map(j=>`<select data-cl="${i}" data-ck="p${j}" style="grid-column:span 2"><option value="">${['Fort.','Ref.','Von.'][j]}…</option>${['A','M','R'].map(x=>`<option value="${x}"${c['p'+j]==x?' selected':''}>${['Fort.','Ref.','Von.'][j]} ${PN[x]}</option>`).join('')}</select>`).join('')+`<input data-cl="${i}" data-ck="g" ${NM} placeholder="Graduações por nível" value="${esc(c.g)}" style="grid-column:span 6">`
   :CP[c.n]?`<span class="nt" style="grid-column:span 6;margin:2px 0">Fort. ${PN[CP[c.n][0]]} · Ref. ${PN[CP[c.n][1]]} · Von. ${PN[CP[c.n][2]]} · ${GD[c.n]} graduações/nível · conjura com ${AN[CA[c.n]]}</span>`:'';
@@ -336,11 +349,12 @@ $('#sp5').innerHTML=`<p class="nt c">Toque em ＋ para pôr a armadura ou o escu
 /* ---------- grimório de magias ---------- */
 $('#fc').innerHTML=CATS.map(c=>`<button data-c="${c}">${c}</button>`).join('');$('#fe').innerHTML=ELS.map(c=>`<button data-e="${c}">${gi(c)}${c}</button>`).join('');
 $('#n_e').innerHTML=ELS.slice(0,8).map(e=>`<option>${e}</option>`).join('');$('#n_c').innerHTML=CATS.map(e=>`<option>${e}</option>`).join('');
-const fc=new Set,fe=new Set;let ko=false;
+const fc=new Set,fe=new Set;let ko=false,gab=0;
+function abaGrim(){$$('#gab button').forEach(b=>b.classList.toggle('on',+b.dataset.gab==gab));$('#cm').hidden=!!gab;$('#gfoco').hidden=!gab;if(gab)$('#gfoco').innerHTML=focoCap();lst()}
 const cdDe=c=>CATB[c]?cdBase()+CATB[c]:c=='Profana'&&ok(S.f.cd_pf)?cdBase()+ +S.f.cd_pf:null;
-function lst(){const q=$('#q').value.toLowerCase(),all=[...SP,...B.custom].filter(s=>(!q||(s.q||(s.n+' '+s.d)).toLowerCase().includes(q))&&(!fc.size||fc.has(s.c))&&(!fe.size||[...fe].some(x=>s.e.includes(x)))&&(!ko||S.known.includes(s.n))).sort((a,b)=>a.n.localeCompare(b.n,'pt'));
-  $('#cnt').textContent=all.length+' magia(s) · ★ = conhecida por '+nomeDe(S);
-  $('#ls').innerHTML=all.map(s=>{const cd=cdDe(s.c);return `<details class="sp"><summary><span class="nm">${esc(s.n)}<span class="tg">${gis(s.e)}${esc(s.e)} · ${esc(s.c)} · ${esc(s.p)}${cd!=null?` · <span class="cdm">CD ${cd}</span>`:''}${s.own?' · própria':''}</span></span><button class="star${S.known.includes(s.n)?' on':''}" data-s="${esc(s.n)}" aria-label="Conhecida">★</button></summary><dl><dt>Tempo</dt><dd>${esc(s.t)}</dd><dt>Alcance</dt><dd>${esc(s.r)}</dd><dt>Componentes</dt><dd>${esc(s.k)}</dd><dt>Duração</dt><dd>${esc(s.u)}</dd>${(s.x||[]).map(([a,v])=>`<dt>${esc(a)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>${s.q?rb(s.d):`<p class="pl">${esc(s.d)}</p>`}${s.own?`<button class="btn o" style="margin-top:8px" data-x="${esc(s.n)}">Excluir</button>`:''}</details>`}).join('')||'<p class="nt">Nenhuma magia encontrada.</p>'}
+function lst(){const q=$('#q').value.toLowerCase(),all=[...SP,...B.custom].filter(s=>(!q||(s.q||(s.n+' '+s.d)).toLowerCase().includes(q))&&(!fc.size||fc.has(s.c))&&(!fe.size||[...fe].some(x=>s.e.includes(x)))&&(!ko||S.known.includes(s.n))&&(!gab||(S.foco||[]).includes(s.n))).sort((a,b)=>a.n.localeCompare(b.n,'pt'));
+  const el=nvEl()>0;$('#cnt').textContent=all.length+' magia(s) · ★ = conhecida por '+nomeDe(S)+(el?' · ◈ = no Foco Elemental':'');
+  $('#ls').innerHTML=all.map(s=>{const cd=cdDe(s.c);return `<details class="sp"><summary><span class="nm">${esc(s.n)}<span class="tg">${gis(s.e)}${esc(s.e)} · ${esc(s.c)} · ${esc(s.p)}${cd!=null?` · <span class="cdm">CD ${cd}</span>`:''}${s.own?' · própria':''}</span></span><button class="star${S.known.includes(s.n)?' on':''}" data-s="${esc(s.n)}" aria-label="Conhecida">★</button>${el?`<button class="star foco${(S.foco||[]).includes(s.n)?' on':''}" data-fo="${esc(s.n)}" aria-label="Foco Elemental">◈</button>`:''}</summary><dl><dt>Tempo</dt><dd>${esc(s.t)}</dd><dt>Alcance</dt><dd>${esc(s.r)}</dd><dt>Componentes</dt><dd>${esc(s.k)}</dd><dt>Duração</dt><dd>${esc(s.u)}</dd>${(s.x||[]).map(([a,v])=>`<dt>${esc(a)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>${s.q?rb(s.d):`<p class="pl">${esc(s.d)}</p>`}${s.own?`<button class="btn o" style="margin-top:8px" data-x="${esc(s.n)}">Excluir</button>`:''}</details>`}).join('')||'<p class="nt">Nenhuma magia encontrada.</p>'}
 
 /* ---------- conta ---------- */
 function rconta(){const el=$('#cx'),cb=$('#cbtn');if(!el)return;const K=window.Conta;
@@ -399,8 +413,12 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(d.sa!=null){const[k,g,j]=d.sa.split(',');adicionarItem(k,[+g,+j]);return}
   if(d.c||d.e){const s=d.c?fc:fe,v=d.c||d.e;s.has(v)?s.delete(v):s.add(v);t.classList.toggle('on');lst()}
   if(t.id=='ko'){ko=!ko;t.classList.toggle('on');lst()}
+  if(d.gab!=null){gab=+d.gab;abaGrim();return}
+  if(t.id=='focog'){gab=1;aba(1);abaGrim();return}
+  if(d.fo!=null){e.preventDefault();if(VER)return;S.foco=S.foco||[];const i=S.foco.indexOf(d.fo);i<0?S.foco.push(d.fo):S.foco.splice(i,1);save();upd();
+    if(gab)lst();else t.classList.toggle('on',i<0);if(i<0&&focoUso()>nvEl())tt('Passou do limite do Foco Elemental ('+focoUso()+' de '+nvEl()+' categorias).');return}
   if(d.s){e.preventDefault();const i=S.known.indexOf(d.s);i<0?S.known.push(d.s):S.known.splice(i,1);save();upd();t.classList.toggle('on',i<0)}
-  if(d.x){if(d.cf){B.custom=B.custom.filter(s=>s.n!=d.x);lista().forEach(x=>x.known=x.known.filter(n=>n!=d.x));salvarMagias();upd();lst();tt('Magia excluída.')}else{d.cf='1';t.classList.add('cf');t.textContent='Toque de novo para confirmar';setTimeout(()=>{if(t.isConnected){delete t.dataset.cf;t.classList.remove('cf');t.textContent='Excluir'}},4000)}}
+  if(d.x){if(d.cf){B.custom=B.custom.filter(s=>s.n!=d.x);lista().forEach(x=>{x.known=x.known.filter(n=>n!=d.x);if(x.foco)x.foco=x.foco.filter(n=>n!=d.x)});salvarMagias();upd();lst();tt('Magia excluída.')}else{d.cf='1';t.classList.add('cf');t.textContent='Toque de novo para confirmar';setTimeout(()=>{if(t.isConnected){delete t.dataset.cf;t.classList.remove('cf');t.textContent='Excluir'}},4000)}}
   if(t.id=='ad'){const g=i=>$('#n_'+i).value.trim(),n=g('n');if(!n){$('#ms').textContent='Dê um nome à magia.';return}
     if([...SP,...B.custom].some(s=>s.n.toLowerCase()==n.toLowerCase())){$('#ms').textContent='Já existe uma magia com esse nome.';return}
     B.custom.push({n,e:g('e'),c:g('c'),p:g('p')||'—',t:g('t')||'—',r:g('r')||'—',k:g('k')||'—',u:g('u')||'—',d:g('d'),own:1});S.known.push(n);salvarMagias();save();upd();$$('[id^=n_]').forEach(x=>{if(x.tagName!='SELECT')x.value=''});$('#ms').textContent='Magia salva e marcada como conhecida por '+nomeDe(S)+'.';lst()}

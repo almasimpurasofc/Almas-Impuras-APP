@@ -717,3 +717,17 @@ html.em-sessao,html.em-sessao body{overflow:hidden}
 .di textarea{min-height:110px}
 .di-acoes{display:grid;grid-template-columns:1fr 1fr;gap:6px}.di-acoes .btn{padding:7px;font-size:12px}
 .di-amigos{display:grid;gap:6px;max-height:40vh;overflow:auto}.di-amigos label{display:flex!important;gap:8px;align-items:center;text-transform:none!important;letter-spacing:0!important;font:500 14px var(--body)!important;color:var(--ink)!important}
+
+/* ===== FOCO ELEMENTAL (Elementar): aba no Grimório e cartão na ficha ===== */
+#gab[hidden],#gfoco[hidden],#fococ[hidden],#cm[hidden]{display:none!important}
+.gab{margin:0 0 10px}.gab button{flex:1;font-size:14px;padding:9px 12px}
+.gab button.on,.ch button.on{border-color:var(--ouro)}
+.star.foco{font-size:22px}
+.foco-cap{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;margin:4px 0 10px;border:1px solid var(--tBorda);border-radius:6px;background:linear-gradient(180deg,var(--tCard1),var(--tCard2))}
+.foco-cap span{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ouro)}.foco-cap b{font:400 20px var(--display);color:var(--ouro2)}
+.foco-cap.neg b{color:var(--red,#e05a5a)}
+.foco-l{display:grid;gap:6px}
+.foco-i{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--tBtnBorda);border-radius:6px}
+.foco-i>span{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;min-width:0}.foco-i>span svg{width:18px;height:18px}
+.foco-i b{color:var(--ouro2);font-weight:600}.foco-i small{flex-basis:100%;font-size:12px;opacity:.8}
+.foco-i .btn{padding:4px 10px;flex:none}

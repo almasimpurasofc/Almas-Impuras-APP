@@ -23,6 +23,12 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
   Diminuir o nível não apaga `gi` (redigitar o nível não perde a história).
 - **Correções do livro pelo dono**: Samurai 2 graduações/nível (`GD`), Caçador Dado de Vida 1d10 e níveis superiores 1d10 (ou 6) (`dados.js`),
   Placas Parcial penalidade -4 (`equip.js`). Decidido: **não existe mais BP**; a ficha é a correta (CD = 10 + mod. + outros + categoria; ataque mágico = BBA + atributo).
+- **Foco Elemental** (pedido do dono; só existe com 1+ nível de Elementar, `nvEl`): `S.foco` = nomes das magias guardadas (separado de `known`).
+  Grimório: abas `#gab` (Magias | ◈ Foco Elemental, `gab`/`abaGrim` em `app.js`), `#gfoco` com as categorias usadas; botão ◈ `[data-fo]` em cada
+  magia. Ficha: cartão `#fococ` logo depois de Magias (`rfoco`, chamado no `upd`), lista com ✕ e "Escolher magias no Grimório" (`#focog`).
+  Capacidade = nível de Elementar em categorias (`catPeso`: Comum 1 … Divina 5, Profana = valor da CD Profana); passar do limite deixa vermelho
+  e avisa, não bloqueia. Sem Elementar tudo some, mas `S.foco` fica guardado. Modo sessão lança as do foco; PDF tem a seção; compartilhar leva as
+  magias criadas do foco.
 - A Forja é do TCG (não é pendência do APP).
 - Pendências: Humanos (Versatilidade) ganham +1 graduação no 1º nível e a cada nível; o app não soma sozinho (usar "Extras"). Perguntar ao dono.
   62 capturas de teste (`af_*.png`, `tn_*.png`, `me*.png`, `nv1.png`, `ss2*.png`, `an_*.png`) na raiz, sem uso: perguntar se pode apagar.
