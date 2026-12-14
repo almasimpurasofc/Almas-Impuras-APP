@@ -15,6 +15,10 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-14 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.5.3 revisão 1
+- **Dados das magias** (`dados.js`): Armadura de Terra (7 PM), Espírito da Sorte e Névoa Congelante (6 PM) tinham "Tempo de Conjuração: 1 Ação Padrão"
+  dentro do custo e o tempo vazio. Separados. Conferidas as 38 magias: nenhuma outra com campo misturado ou vazio.
+
 ## 2026-12-14 · Claude · branch `claude/affectionate-thompson-k7owh8`, publicado no `main` · 0.5.3
 - **Graduações não retroativas** (correção do dono): cada nível de classe guarda a INT normal de quando foi ganho em `c.gi[k]` (`app.js`:
   `gdSync` no começo do `upd`, `gdFixa` no `change` da INT para os níveis criados com a INT vazia, `gdNivel`, `gradC`). Exemplo do dono:

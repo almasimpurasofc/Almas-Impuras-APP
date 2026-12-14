@@ -1,5 +1,5 @@
 // Almas Impuras - funciona offline. Com internet, sempre busca a versão mais nova primeiro.
-const V='almas-impuras-0.5.3';
+const V='almas-impuras-0.5.3.1';
 const BASE=['./','./index.html','./manifest.webmanifest','./logo.webp','./icon-192.png','./icon-512.png','./fontes/fontes.css','./fontes/marcellus-400-latin.woff2','./fontes/montserrat-latin.woff2','./three.module.min.js','./jspdf.umd.min.js','./fontes/pdf/marcellus.ttf','./fontes/pdf/montserrat.ttf','./fontes/pdf/montserrat-b.ttf'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(BASE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
