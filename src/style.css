@@ -94,6 +94,9 @@ nav button.on{color:var(--ouro2);background:radial-gradient(80% 90% at 50% 100%,
 .tb{display:grid;gap:6px;align-items:center;margin-bottom:6px}
 .tb input:not([type=checkbox]){padding:6px 2px;text-align:center}
 .tb b{text-align:center;color:var(--ouro2);font:400 17px var(--display)}
+.gdn-d{margin-top:8px}.gdn{display:grid;grid-template-columns:1fr 56px 44px 48px;gap:6px;align-items:center;margin:6px 0 10px}
+.gdn i{font-style:normal;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ouro);text-align:center}.gdn i:first-child{text-align:left}
+.gdn input{padding:6px 2px;text-align:center}.gdn b{text-align:center;color:var(--ouro2);font:400 16px var(--display)}.gdn span{font-size:14px}
 .tb .h{font:600 9.5px var(--body);color:var(--ouro);text-align:center;text-transform:uppercase;letter-spacing:.06em}
 .tb .nm2{font:400 14px var(--display);color:var(--ink);text-align:left}
 .sn{font-size:13px;line-height:1.25}

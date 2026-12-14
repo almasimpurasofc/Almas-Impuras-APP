@@ -61,7 +61,7 @@ const ARMADURAS=[
     ['Brunea','14 + Des (máx. 2)','','2','-4','50 PO'],
     ['Cota de Malha Parcial','15 + Des (máx. 2)','13','2','-3','150 PO'],
     ['Couraça de Peitoral','15 + Des (máx. 2)','13','2','-5','200 PO'],
-    ['Placas Parcial','16 + Des (máx. 2)','13','2','','400 PO']]],
+    ['Placas Parcial','16 + Des (máx. 2)','13','2','-4','400 PO']]],
   ['Armaduras pesadas','10 minutos para vestir ou despir',[
     ['Loriga Segmentada','15','13','3','-4','200 PO'],
     ['Cota de Malha','17','15','3','-5','250 PO'],

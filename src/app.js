@@ -8,7 +8,7 @@ const fm=n=>(n>=0?'+':'')+n,ok=v=>v!==''&&v!=null&&!isNaN(+v),nu=v=>ok(v)?+v:0,f
 
 /* ---------- regras da ficha (Ficha 2e V 1.1) ---------- */
 // graduações por nível de cada classe (somadas ao mod. de Inteligência)
-const GD={'Assassino':3,'Berserker':2,'Caçador':3,'Discípulo de Gaia':3,'Elementar':4,'Escudeiro':2,'Guerreiro':2,'Monge':3,'Paladino':3,'Samurai':3};
+const GD={'Assassino':3,'Berserker':2,'Caçador':3,'Discípulo de Gaia':3,'Elementar':4,'Escudeiro':2,'Guerreiro':2,'Monge':3,'Paladino':3,'Samurai':2};
 // atributo de conjuração de cada classe
 const CA={'Assassino':'int','Berserker':'int','Caçador':'int','Discípulo de Gaia':'sab','Elementar':'int','Escudeiro':'int','Guerreiro':'int','Monge':'int','Paladino':'car','Samurai':'int'};
 // perícias de classe (índices de SK)
@@ -129,7 +129,7 @@ $('#fh').innerHTML=C('Personagem',FOTO+G(F('nome','Nome')+SG('raca','Raça','r')
 +C('Vida, mana e defesa',G(ST('pv','PV atuais')+N('pvm','PV máximos')+N('dc','Dano por contusão')+N('pvt','PV temporários')+ST('pm','PM atuais')+N('pmm','PM máximos')+N('pmt','PM temporários')+N('ca','Classe de armadura')+F('ini','Iniciativa')+F('desl','Deslocamento')+AU('pp','Percepção passiva')+AU('fp','Fluxo elemental passivo')),1)
 +C('Atributos',`<div class="ats">${AT.map(([k,n])=>`<div class="at"><label>${n.slice(0,3)}</label><small>${n}</small><input data-f="${k}" ${NM} placeholder="10"><span class="md" id="m_${k}"></span><div class="tp"><input data-f="${k}_t" ${NM} placeholder="temp."><b id="t_${k}"></b></div></div>`).join('')}</div><p class="nt">Mod. = (valor − 10) ÷ 2, para baixo. Com valor temporário preenchido, ele é que vale nos cálculos.</p>`,1)
 +C('Classes e níveis','<div id="cl"></div><button class="btn o" data-ca="1">+ Adicionar classe</button><p class="nt">Pode combinar quantas classes quiser. Ao escolher uma classe, as perícias de classe dela são marcadas sozinhas.</p><p class="nt" id="csm"></p>',1)
-+C('Perícias',`<div class="g g4">${AU('gr_c','Das classes')}${N('gr_x','Extras')}${AU('gr_g','Gastas')}${AU('gr_r','Restantes')}</div><p class="nt">Graduações das classes = soma de nível × (graduações da classe + mod. INT).</p>`
++C('Perícias',`<div class="g g4">${AU('gr_c','Das classes')}${N('gr_x','Extras')}${AU('gr_g','Gastas')}${AU('gr_r','Restantes')}</div><p class="nt">Graduações das classes: cada nível dá as graduações da classe + o mod. de INT que você tinha ao ganhar aquele nível (não é retroativo; o valor temporário não conta).</p><details class="gdn-d"><summary><label style="margin:0">▸ Graduações por nível</label></summary><p class="nt">A INT de cada nível fica guardada quando ele é ganho. Se precisar, corrija aqui.</p><div class="gdn" id="gdn"></div></details>`
   +TB('26px 1fr 48px 48px 42px',['T','Perícia','Grad.','Outros','Total'],SK.map(([n,a,t],i)=>`<input type="checkbox" data-p="sk_${i}" aria-label="Treinada"><span class="sn" id="sn${i}">${n.endsWith('|')?n.slice(0,-1)+' (<input data-f="sn${i}">)':n+(t?'*':'')} <i>${a.toUpperCase()}</i></span><input data-f="sg${i}" ${NM}><input data-f="so${i}" ${NM}><b id="s_${i}"></b>`).join(''))
   +'<p class="nt">T = perícia de classe (marcada sozinha pelas suas classes; dá para mudar à mão). Total = mod. + graduações + outros, +2 se for de classe e tiver 1 graduação ou mais. * só pode ser usada com treino.</p>',0)
 +C('Bônus base de ataque',TB('1.3fr 1fr .8fr 1fr 1fr .9fr',['','BBA','Atrib.','Mágico','Outros','Total'],BB.map(([n,a,p])=>`${NB(n)}<input data-f="${p}_b" ${NM}>${a?`<b id="${p}_a"></b>`:`<input data-f="${p}_a" ${NM}>`}<input data-f="${p}_m" ${NM}><input data-f="${p}_o" ${NM}><b id="${p}_t"></b>`).join(''))+'<p class="nt">Corpo a corpo usa FOR e distância DES. No ataque mágico, o atributo em branco usa o de conjuração.</p>',1)
@@ -156,13 +156,24 @@ let CSV=null;
 const bs=(p,i)=>ok(S.f[p+'_b'])?+S.f[p+'_b']:(CSV?CSV[i]:0);
 // atributo de conjuração: o escolhido, ou o da classe de nível mais alto
 const conjA=()=>{if(S.f.conj)return S.f.conj;let a='',m=0;S.cls.forEach(c=>{const L=Math.floor(nu(c.l));if(CA[c.n]&&L>m){m=L;a=CA[c.n]}});return a};
-const gradC=()=>S.cls.reduce((s,c)=>{const L=Math.floor(nu(c.l));if(L<1)return s;const g=c.n=='Outra'?nu(c.g):GD[c.n];return g==null?s:s+L*(g+em('int'))},0);
+/* graduações: não são retroativas. Cada nível da classe guarda a INT normal (sem o temporário) de quando foi ganho em c.gi[k];
+   vazio (null) = ainda sem INT na ficha, segue a INT atual até ela ser preenchida (gdFixa). */
+const intB=()=>ok(S.f.int)?+S.f.int:null,gdMod=v=>fl(v==null?(intB()??10):+v);
+const gdDe=c=>c.n=='Outra'?(ok(c.g)?nu(c.g):null):GD[c.n];
+function gdSync(){S.cls.forEach(c=>{const L=Math.floor(nu(c.l));if(L<1)return;if(!Array.isArray(c.gi))c.gi=[];while(c.gi.length<L)c.gi.push(intB())})}
+function gdFixa(){const v=intB();if(v==null)return;let m=0;S.cls.forEach(c=>(c.gi||[]).forEach((x,k)=>{if(x==null){c.gi[k]=v;m=1}}));if(m)save()}
+const gdNivel=(c,k)=>{const g=gdDe(c);return g==null?0:g+gdMod((c.gi||[])[k])};
+const gradC=()=>S.cls.reduce((s,c)=>{const L=Math.floor(nu(c.l));let t=0;for(let k=0;k<L;k++)t+=gdNivel(c,k);return s+t},0);
+function rgd(){const el=$('#gdn');if(!el||el.contains(document.activeElement))return;const nc=c=>c.n=='Outra'?(c.o||'Outra'):c.n;
+  el.innerHTML=S.cls.map((c,i)=>{const L=Math.floor(nu(c.l));if(L<1||!c.n||gdDe(c)==null)return '';const g=gdDe(c);
+    return Array.from({length:L},(_,k)=>{const v=(c.gi||[])[k];return `<span>${esc(nc(c))} ${k+1}º</span><input data-gi="${i},${k}" ${NM} value="${v==null?'':esc(v)}"${VER?' disabled':''} placeholder="${intB()??10}" aria-label="INT no nível"><b>${fm(gdMod(v))}</b><b id="gdv${i}_${k}">${gdNivel(c,k)}</b>`}).join('')}).join('');
+  el.closest('details').hidden=!el.innerHTML;if(el.innerHTML)el.insertAdjacentHTML('afterbegin','<i>Nível</i><i>INT</i><i>Mod.</i><i>Grad.</i>')}
 const cdBase=()=>10+em(conjA())+nu(S.f.cd_o);
 const AN=Object.fromEntries(AT);
 // total de um bônus de ataque (bc corpo a corpo, bd distância, bg mágico)
 const bbT=p=>{const a=(BB.find(x=>x[2]==p)||[])[1];return bs(p,0)+(a?em(a):ok(S.f[p+'_a'])?+S.f[p+'_a']:em(conjA()))+nu(S.f[p+'_m'])+nu(S.f[p+'_o'])};
 
-function upd(){CSV=csum();
+function upd(){gdSync();CSV=csum();
   AT.forEach(([k])=>{$('#m_'+k).textContent=fm(em(k));$('#t_'+k).textContent=bm(k+'_t')});
   SV.forEach(([n,a,p],i)=>{$('#'+p+'_a').textContent=fm(em(a));$('[data-f='+p+'_b]').placeholder=CSV?fm(CSV[i+1]):'';$('#'+p+'_t').textContent=fm(bs(p,i+1)+em(a)+nu(S.f[p+'_m'])+nu(S.f[p+'_o']))});
   const cj=conjA();
@@ -172,7 +183,7 @@ function upd(){CSV=csum();
   SK.forEach((s,i)=>{$('#s_'+i).textContent=fm(sk(i));$('#sn'+i).classList.toggle('cl',!!S.pr['sk_'+i])});
   $('#pp').textContent=10+sk(ix('Percepção'));$('#fp').textContent=10+sk(ix('Fluxo Elemental'));
   const gc=gradC(),gg=SK.reduce((s,_,i)=>s+nu(S.f['sg'+i]),0),gr=gc+nu(S.f.gr_x)-gg;
-  $('#gr_c').textContent=gc;$('#gr_g').textContent=gg;$('#gr_r').textContent=gr;$('#gr_r').classList.toggle('neg',gr<0);
+  $('#gr_c').textContent=gc;rgd();$('#gr_g').textContent=gg;$('#gr_r').textContent=gr;$('#gr_r').classList.toggle('neg',gr<0);
   const cb=cdBase();$('#cj_m').textContent=cj?fm(em(cj)):'—';$('#cd').textContent=cb;
   Object.values(CATB).forEach(v=>$('#cd_'+v).textContent=cb+v);
   $('#cjn').textContent=cj?`Conjuração por ${AN[cj]}${S.f.conj?' (escolhido)':' (automático pela classe de nível mais alto)'}.`:'Escolha uma classe ou um atributo de conjuração.';
@@ -357,6 +368,7 @@ document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
   if(d.f){S.f[d.f]=t.value;save();upd();if(d.sg)sug(t);if(d.f=='raca')autoDepois('raciais');if(d.f=='orig')autoDepois('origem');if(AUTO[d.f])avisoAuto(d.f)}
   else if(d.tk!=null){const r=(S.l.tal||[])[+d.tk];if(r){r[d.tc]=t.value;save();if(d.tc=='n'||d.tc=='c'){const sm=t.closest('details').querySelector('summary .nm');if(d.tc=='c')rtal();else if(sm)sm.firstChild.textContent=t.value||'Talento sem nome'}}}
   else if(d.p){S.pr[d.p]=t.checked;save();upd()}
+  else if(d.gi!=null){const[i,k]=d.gi.split(',').map(Number),c=S.cls[i];if(c){(c.gi=c.gi||[])[k]=ok(t.value)?t.value:intB();save();upd();const m=t.nextElementSibling;m.textContent=fm(gdMod(c.gi[k]));m.nextElementSibling.textContent=gdNivel(c,k)}}
   else if(d.cl!=null){const c=S.cls[+d.cl],antes=c.n;c[d.ck]=t.value;if(d.ck=='n'){trocaClasse(antes);rc()}save();upd();if(d.ck=='l')autoDepois('classeinfo')}
   else if(d.lk){const r=S.l[d.lk][+d.li];if(r){r[d.lc]=t.value;save();if(d.lc=='e'||d.lc=='q'||d.lc=='n')rs();if(d.lk=='arm'&&(d.lc=='p'||d.lc=='a')){const b=t.closest('.it').querySelector('[data-auto]');if(b)b.placeholder=fm(ataqueAuto(r))}}}
   else if(t.id=='visf'){S.vis=t.checked;save();if(window.Amigos)Amigos.visMudou(S)}
@@ -417,6 +429,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
 
 preencher();
 
+document.addEventListener('change',e=>{if(e.target.dataset.f=='int')gdFixa()});
 document.addEventListener('change',async e=>{if(e.target.id!='fotof'||!e.target.files[0]||VER)return;
   const f=e.target.files[0];e.target.value='';
   try{S.foto=await fotoDe(f);save();rfoto();rp();tt('Foto de '+nomeDe(S)+' salva.')}catch(x){if(x.message!='cancelado')tt('Não consegui usar essa imagem.')}});

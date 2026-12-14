@@ -15,6 +15,18 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-14 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.5.3
+- **Graduações não retroativas** (correção do dono): cada nível de classe guarda a INT normal de quando foi ganho em `c.gi[k]` (`app.js`:
+  `gdSync` no começo do `upd`, `gdFixa` no `change` da INT para os níveis criados com a INT vazia, `gdNivel`, `gradC`). Exemplo do dono:
+  Elementar 1 com INT 15 (6) + nível 2 com INT 16 (7) = 13, não 14. O temporário não conta mais (também no assistente de nível, `rolagens.js`).
+  Tabela editável "Graduações por nível" em Perícias (`#gdn`, `rgd`, `data-gi`). Fichas antigas: todos os níveis recebem a INT atual (o dono corrige ali).
+  Diminuir o nível não apaga `gi` (redigitar o nível não perde a história).
+- **Correções do livro pelo dono**: Samurai 2 graduações/nível (`GD`), Caçador Dado de Vida 1d10 e níveis superiores 1d10 (ou 6) (`dados.js`),
+  Placas Parcial penalidade -4 (`equip.js`). Decidido: **não existe mais BP**; a ficha é a correta (CD = 10 + mod. + outros + categoria; ataque mágico = BBA + atributo).
+- A Forja é do TCG (não é pendência do APP).
+- Pendências: Humanos (Versatilidade) ganham +1 graduação no 1º nível e a cada nível; o app não soma sozinho (usar "Extras"). Perguntar ao dono.
+  62 capturas de teste (`af_*.png`, `tn_*.png`, `me*.png`, `nv1.png`, `ss2*.png`, `an_*.png`) na raiz, sem uso: perguntar se pode apagar.
+
 ## 2026-12-14 · Claude (conta Pro) · direto no `main` · 0.5.2
 - **Token** (pedido do dono): a opção "Pronto para o Owlbear" (150 px por quadrado) saiu: entrava 1×1, mas com qualidade ruim. Padrão = 1024 px;
   a dica `#tkobr` (sempre visível) explica ajustar a grade em Edit Defaults no Owlbear. O `pHYs` continua no PNG (o Owlbear não lê).

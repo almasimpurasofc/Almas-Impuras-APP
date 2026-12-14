@@ -99,7 +99,7 @@
       const v = $('#nvcl').value, nova = v.startsWith('+') ? v.slice(1) : null, i = nova ? -1 : +v, n = nova || S.cls[i].n;
       const L = nova ? 1 : (Math.floor(nu(S.cls[i].l)) || 0) + 1, { antes, depois } = simula(i, nova);
       const lin = (r, a, b) => `<div class="nv-l"><span>${r}</span><b>${a}</b><i>→</i><b class="${a !== b ? 'muda' : ''}">${b}</b></div>`;
-      const intM = Math.floor(((nu(S.f.int_t) || nu(S.f.int) || 10) - 10) / 2), gd = (GD[n] || 0) + intM, dv = dadoVida(n), car = caracteristicas(n, L);
+      const intM = Math.floor(((ok(S.f.int) ? +S.f.int : 10) - 10) / 2), gd = (GD[n] || 0) + intM, dv = dadoVida(n), car = caracteristicas(n, L);
       $('#nvres').innerHTML = lin('Nível total', totalNivel(), totalNivel() + 1) + lin('BBA', fm(antes[0]), fm(depois[0])) + lin('Fortitude', fm(antes[1]), fm(depois[1])) + lin('Reflexo', fm(antes[2]), fm(depois[2])) + lin('Vontade', fm(antes[3]), fm(depois[3]))
         + `<div class="nv-l"><span>Graduações de perícia</span><b class="muda">+${Math.max(0, gd)}</b></div>`
         + (car && car !== '–' ? `<p class="nv-car"><span>Novo no ${L}º nível de ${esc(n)}</span>${esc(car)}</p>` : '')
