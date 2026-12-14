@@ -15,7 +15,7 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
-## 2026-12-14 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.5.3
+## 2026-12-14 · Claude · branch `claude/affectionate-thompson-k7owh8`, publicado no `main` · 0.5.3
 - **Graduações não retroativas** (correção do dono): cada nível de classe guarda a INT normal de quando foi ganho em `c.gi[k]` (`app.js`:
   `gdSync` no começo do `upd`, `gdFixa` no `change` da INT para os níveis criados com a INT vazia, `gdNivel`, `gradC`). Exemplo do dono:
   Elementar 1 com INT 15 (6) + nível 2 com INT 16 (7) = 13, não 14. O temporário não conta mais (também no assistente de nível, `rolagens.js`).
@@ -30,8 +30,8 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
   e avisa, não bloqueia. Sem Elementar tudo some, mas `S.foco` fica guardado. Modo sessão lança as do foco; PDF tem a seção; compartilhar leva as
   magias criadas do foco.
 - **Foco, nível por categoria** (dono): Comum 1º, Incomum 3º, Sagrada 5º, Lendária 7º, Divina 9º nível de Elementar (`FOCN`, `focoPode`).
-  ◈ apagado (`.star.foco.nao`) e aviso ao tocar; magia já guardada acima do nível mostra "Precisa de Elementar Nº nível" no cartão. Profana não vai
-  para o foco (sem nível definido: perguntar ao dono se mudar).
+  ◈ apagado (`.star.foco.nao`) e aviso ao tocar; magia já guardada acima do nível mostra "Precisa de Elementar Nº nível" no cartão. Profana nunca vai
+  para o foco (confirmado pelo dono: magias profanas são adquiridas de outras formas, nem o Elementar no nível máximo conjura).
 - **Humanos** (dono): `grHum()` = nível total se a raça é Humano, somado às restantes; Extras virou "Extras (outros)" com o automático no placeholder
   e o aviso `#grh`. PDF soma os dois em Extras.
 - **CD Profana = base + 6** (dono): `CATB.Profana = 6`, o campo manual `cd_pf` saiu (fichas antigas ficam com o valor guardado, sem uso).

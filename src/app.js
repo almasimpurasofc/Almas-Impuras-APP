@@ -174,7 +174,7 @@ function rgd(){const el=$('#gdn');if(!el||el.contains(document.activeElement))re
 const cdBase=()=>10+em(conjA())+nu(S.f.cd_o);
 /* Foco Elemental (característica do Elementar): S.foco = nomes das magias guardadas; cabe nível de Elementar em categorias
    (cada magia ocupa a sua categoria: Comum 1 … Divina 5). Nível de Elementar para guardar: Comum 1, Incomum 3, Sagrada 5, Lendária 7,
-   Divina 9 (Profana nunca, por enquanto: FOCN). Sem Elementar a opção não existe. */
+   Divina 9 (Profana nunca: é adquirida de outras formas; FOCN). Sem Elementar a opção não existe. */
 const nvEl=()=>S.cls.reduce((s,c)=>s+(c.n=='Elementar'?Math.floor(nu(c.l))||0:0),0);
 const catPeso=c=>CATB[c]||0,FOCN={'Comum':1,'Incomum':3,'Sagrada':5,'Lendária':7,'Divina':9},focoPode=c=>FOCN[c]!=null&&nvEl()>=FOCN[c];
 const focoM=()=>{const f=S.foco||[];return [...SP,...B.custom].filter(s=>f.includes(s.n)).sort((a,b)=>CATS.indexOf(a.c)-CATS.indexOf(b.c)||a.n.localeCompare(b.n,'pt'))};
