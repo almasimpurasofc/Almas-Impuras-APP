@@ -7,13 +7,13 @@
   const CUSTO = { 8: 0, 9: 1, 10: 2, 11: 3, 12: 4, 13: 5, 14: 7, 15: 9 }, PONTOS = 27, PADRAO = [15, 14, 13, 12, 10, 8];
   const MET = { compra: 'Compra de pontos', padrao: 'Conjunto padrão', aleatorio: 'Geração aleatória' };
   const K = AT.map(a => a[0]);
-  /* ordem de importância dos atributos em cada classe (o primeiro é o principal; a conjuração e a vida vêm logo depois) */
+  /* ordem de importância dos atributos em cada classe (o primeiro é o principal), conferida pelo dono */
   const ORD = {
-    'Assassino': ['des', 'int', 'con', 'sab', 'car', 'for'], 'Berserker': ['for', 'con', 'des', 'sab', 'int', 'car'],
+    'Assassino': ['des', 'int', 'for', 'con', 'sab', 'car'], 'Berserker': ['for', 'con', 'des', 'sab', 'int', 'car'],
     'Caçador': ['des', 'sab', 'con', 'for', 'int', 'car'], 'Discípulo de Gaia': ['sab', 'con', 'des', 'int', 'car', 'for'],
-    'Elementar': ['int', 'con', 'des', 'sab', 'car', 'for'], 'Escudeiro': ['con', 'for', 'des', 'sab', 'car', 'int'],
+    'Elementar': ['int', 'con', 'des', 'sab', 'car', 'for'], 'Escudeiro': ['con', 'for', 'car', 'des', 'sab', 'int'],
     'Guerreiro': ['for', 'con', 'des', 'sab', 'int', 'car'], 'Monge': ['des', 'sab', 'con', 'for', 'int', 'car'],
-    'Paladino': ['car', 'for', 'con', 'sab', 'des', 'int'], 'Samurai': ['for', 'des', 'con', 'sab', 'int', 'car']
+    'Paladino': ['car', 'for', 'con', 'sab', 'des', 'int'], 'Samurai': ['des', 'sab', 'con', 'for', 'int', 'car']
   };
   const PESO = [100, 30, 10, 3, 1, 0.3];
   const R = n => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; };
