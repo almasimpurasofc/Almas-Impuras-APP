@@ -327,14 +327,18 @@ function trava(on){$$('#fh input,#fh select,#fh textarea,#fh button').forEach(e=
 function verFicha(f,de){if(!VER)VER={antes:S};VER.cur=S=arruma(JSON.parse(JSON.stringify(f)));S.id='ver';
   document.body.classList.add('ver');$('#verb').innerHTML=`<span>Ficha de <b>${esc(nomeDe(S))}</b>, de ${esc(de)} · só leitura</span><button class="btn o" data-pdf="">PDF</button><button class="btn o" id="vertk">Token</button><button class="btn o" data-t="5">Voltar</button>`;
   $('#vertk').onclick=()=>{if(window.Token)Token.abrir()};
-  $('#verb').hidden=false;preencher();trava(true);{const tk=$('#tkbtn');if(tk)tk.disabled=false}$$('#fh > details').forEach((d,i)=>d.open=i<9);aba(0);scrollTo(0,0)}
+  $('#verb').hidden=false;preencher();trava(true);{const tk=$('#tkbtn');if(tk)tk.disabled=false}$$('#fh details.card').forEach((d,i)=>d.open=(d.dataset.i!=null?+d.dataset.i:i)<9);aba(0);scrollTo(0,0)}
 function sairVer(quieto){if(!VER)return;S=VER.antes;VER=null;document.body.classList.remove('ver');$('#verb').hidden=true;trava(false);preencher()}
 function abrir(id){sairVer(1);B.atual=id;S=B.fichas[id];gravar();preencher();if($('#t1').classList.contains('on'))lst()}
 
 /* ---------- lista de personagens ---------- */
 let confirma=null;
-function rp(){$('#lp').innerHTML=lista().filter(x=>!x.npc).map(x=>{const m=x.foto?`<img src="${x.foto}" alt="">`:x.f.mana&&x.f.mana!='Sem Mana'?gi(x.f.mana):esc(nomeDe(x)[0]);const det=[classesDe(x),x.f.raca,nivelDe(x)?'nível '+nivelDe(x):''].filter(Boolean).join(' · ')||'Ficha em branco';
-  return `<div class="pers${x.id==B.atual?' atual':''}"><span class="selo">${m}</span><div class="pinfo"><b>${esc(nomeDe(x))}</b><span>${esc(det)}</span><div class="acoes">${x.id==B.atual?'<button class="on" data-t="0">Aberto · ver ficha</button>':`<button data-ab="${x.id}">Abrir</button>`}<button data-sh="${x.id}">Compartilhar</button><button data-pdf="${x.id}">PDF</button><button data-du="${x.id}">Duplicar</button><button data-ap="${x.id}" class="${confirma==x.id?'cf':''}">${confirma==x.id?'Toque de novo para excluir':'Excluir'}</button></div></div></div>`}).join('')}
+let pmenu=null;
+function rp(){const nn=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)?n:null},br=(a,m,c)=>m?`<i class="pb ${c}"><i style="width:${Math.max(0,Math.min(100,(a||0)/m*100))}%"></i></i>`:'';
+  $('#lp').innerHTML=lista().filter(x=>!x.npc).map(x=>{const m=x.foto?`<img src="${x.foto}" alt="">`:x.f.mana&&x.f.mana!='Sem Mana'?gi(x.f.mana):esc(nomeDe(x)[0]);const det=[classesDe(x),x.f.raca,nivelDe(x)?'nível '+nivelDe(x):''].filter(Boolean).join(' · ')||'Ficha em branco';
+  const f=x.f,pv=nn(f.pv),pvm=nn(f.pvm),pm=nn(f.pm),pmm=nn(f.pmm),st=[pvm!=null?`<span class="ps"><small>PV</small><b>${pv??'–'}/${pvm}</b>${br(pv,pvm,'pv')}</span>`:'',pmm!=null?`<span class="ps"><small>PM</small><b>${pm??'–'}/${pmm}</b>${br(pm,pmm,'pm')}</span>`:'',ok(f.ca)?`<span class="ps"><small>CA</small><b>${esc(f.ca)}</b></span>`:''].join(''),ab=pmenu==x.id||confirma==x.id;
+  return `<div class="pers${x.id==B.atual?' atual':''}${ab?' menu':''}"><span class="selo">${m}</span><div class="pinfo"><b>${esc(nomeDe(x))}</b><span>${esc(det)}</span>${st?`<div class="pst">${st}</div>`:''}<div class="acoes">${x.id==B.atual?'<button class="on" data-t="0">Aberto · ver ficha</button>':`<button class="on" data-ab="${x.id}">Abrir</button>`}<button class="pmb" data-pm="${x.id}" aria-label="Mais opções" aria-expanded="${ab}">⋯</button></div>
+  <div class="acoes pmenu"><button data-sh="${x.id}">Compartilhar</button><button data-pdf="${x.id}">PDF</button><button data-du="${x.id}">Duplicar</button><button data-hist="${x.id}">Versões</button><button data-ap="${x.id}" class="${confirma==x.id?'cf':''}">${confirma==x.id?'Toque de novo para excluir':'Excluir'}</button></div></div></div>`}).join('')}
 
 /* ---------- sistema (classes, raças, origens, talentos) ---------- */
 const fx=s=>esc(s).replace(/\u0001/g,'<b>').replace(/\u0002/g,'</b>').replace(/\u0003/g,'<i>').replace(/\u0004/g,'</i>');
@@ -348,12 +352,22 @@ document.addEventListener('focusout',e=>{const t=e.target;if(t.dataset.sg)setTim
 // escolher sem tirar o foco antes do toque terminar
 document.addEventListener('pointerdown',e=>{if(e.target.closest('.sug'))e.preventDefault()});
 const tf=new Set;let lt=()=>{};
+const clIco=n=>{const p=window.Token&&Token.ICONE&&Token.ICONE[n];return `<span class="sis-ic">${p?`<svg viewBox="0 0 24 24"><path d="${p}"/></svg>`:esc(n[0])}</span>`};
 function montarSistema(){if(montarSistema.ok)return;montarSistema.ok=1;
 $('#sp0').innerHTML=`<details class="card"><summary><h2>Progressão do BBA</h2></summary>${tb(['Nível',...['B','M','R'].map(x=>BN[x]+' ('+CLS.filter(c=>CB[c.n]==x).map(c=>c.n).join(', ')+')')],[...Array(10)].map((_,j)=>[(j+1)+'°',...['B','M','R'].map(x=>ataques(Math.floor(BQ[x]*(j+1)/4)))]))}<p class="nt">Boa: nível × 1 · Média: nível × 0,75 · Baixa: nível × 0,5, arredondando para baixo. Multiclasse: somam-se as frações das classes e arredonda-se no fim (ex.: Elementar 1 + Escudeiro 1 = 0,5 + 0,75 = +1). A partir de +5, ataque extra com −4 (+5 / +1).</p></details>`+`<details class="card"><summary><h2>Progressão das salvaguardas</h2></summary>${tb(['Nível','Alta','Média','Ruim'],[...Array(10)].map((_,j)=>[(j+1)+'°',...['A','M','R'].map(x=>'+'+PF(x,j+1))]))}<p class="nt">Alta: 2 + nível × 0,5 · Média: 1 + nível × 0,375 · Ruim: nível ÷ 3, sempre arredondando para baixo. Multiclasse: somam-se as frações das classes e arredonda-se no fim; o bônus inicial vale uma vez, o maior.</p></details>`
-  +CLS.map((c,i)=>`<details class="card"><summary><h2>${esc(c.n)}</h2></summary><p class="nt">Salvaguardas: Fort. ${PN[c.p[0]]} · Ref. ${PN[c.p[1]]} · Von. ${PN[c.p[2]]} · ${GD[c.n]} graduações/nível · conjura com ${AN[CA[c.n]]}</p>${rb(c.i)}${c.t?'<h3>Progressão</h3>'+tb(c.t.h,c.t.r,1):''}${c.m?'<h3>Magias conhecidas por nível</h3>'+tb(['Nível',...c.m.h],c.m.r.map((r,j)=>[(j+1)+'°',...r])):''}${c.s.map(([h,bs])=>`<h3>${esc(h)}</h3>${rb(bs)}`).join('')}<button class="btn main" style="margin-top:10px" data-ac="${i}">Adicionar à ficha atual</button></details>`).join('');
-const INT=b=>b.length?`<details class="card"><summary><h2>Introdução</h2></summary>${rb(b)}</details>`:'';
-const EL=(a,k)=>a.map(e=>`<details class="card"><summary><h2>${esc(e.n)}</h2></summary>${rb(e.b)}<button class="btn main" style="margin-top:10px" data-ur="${k},${esc(e.n)}">${k=='raca'?'Definir como raça da ficha atual':'Definir como origem da ficha atual'}</button></details>`).join('');
-$('#sp1').innerHTML=INT(SYS.r.i)+EL(SYS.r.e,'raca');$('#sp2').innerHTML=INT(SYS.o.i)+EL(SYS.o.e,'orig');
+  +`<input id="sq0" class="sisq" type="search" placeholder="Buscar classe…">`
+  +CLS.map((c,i)=>{const dv=((c.s.map(([h,bs])=>blocosTxt(bs)).join(' ')).match(/Dado de Vida:\s*(\d+d\d+)/)||[])[1]||'',res=[dv&&'Dado de Vida '+dv,'BBA '+(BN[CB[c.n]]||'–'),CA[c.n]&&'conjura com '+AN[CA[c.n]],GD[c.n]+' graduações/nível'].filter(Boolean).join(' · ');
+    return `<details class="card sis" data-q="${esc(semAc(c.n))}"><summary>${clIco(c.n)}<span class="nm">${esc(c.n)}<span class="tg">${esc(res)}</span></span></summary><div class="livro"><div class="lv-cab"><small>Classe básica</small><h1>${esc(c.n)}</h1><i class="lv-fil"></i></div>
+    <div class="lv-caixa"><b>Resumo</b><p>${esc(res)}. Salvaguardas: Fortitude ${PN[c.p[0]]}, Reflexo ${PN[c.p[1]]}, Vontade ${PN[c.p[2]]}.</p></div>${rb(c.i)}${c.t?`<p class="lv-tt">Tabela: ${esc(c.n)}</p>`+tb(c.t.h,c.t.r,1):''}${c.m?'<p class="lv-tt">Magias conhecidas por nível</p>'+tb(['Nível',...c.m.h],c.m.r.map((r,j)=>[(j+1)+'°',...r])):''}${c.s.map(([h,bs])=>`<h3>${esc(h)}</h3>${rb(bs)}`).join('')}</div><button class="btn main" style="margin-top:10px" data-ac="${i}">Adicionar à ficha atual</button></details>`}).join('');
+const INT=(b,t)=>b.length?`<details class="card sis"><summary><h2>Introdução</h2></summary><div class="livro"><div class="lv-cab"><small>${t}</small><h1>Introdução</h1><i class="lv-fil"></i></div>${rb(b)}</div></details>`:'';
+// resumo da raça (tamanho, deslocamento, atributos) ou da origem (primeira frase)
+const resEl=e=>{const P=e.b.filter(b=>b.k=='p').map(b=>b.t),cmp=n=>{const x=P.find(t=>t.startsWith('\u0001'+n));return x?x.replace(/\u0001[^\u0002]*\u0002\s*/,'').trim().replace(/\.$/,''):''};
+  const tam=cmp('Tamanho'),des=cmp('Deslocamento'),at=(P.join(' ').match(/Você recebe ([^.]*?) (?:em|no) [A-ZÁ-Ú][^.]*\./)||[''])[0].replace(/^Você recebe /,'').replace(/\.$/,'');
+  if(tam||des)return [tam,des&&'desloc. '+des,at].filter(Boolean).join(' · ');
+  const t=limpo(P[0]||'').replace(/\s+/g,' ');return t.length>110?t.slice(0,t.lastIndexOf(' ',108))+'…':t};
+const EL=(a,k)=>a.map(e=>`<details class="card sis" data-q="${esc(semAc(e.n))}"><summary><span class="sis-ic">${esc(e.n[0])}</span><span class="nm">${esc(e.n)}<span class="tg">${esc(resEl(e))}</span></span></summary><div class="livro"><div class="lv-cab"><small>${k=='raca'?'Raça':'Origem'}</small><h1>${esc(e.n)}</h1><i class="lv-fil"></i></div>${rb(e.b)}</div><button class="btn main" style="margin-top:10px" data-ur="${k},${esc(e.n)}">${k=='raca'?'Definir como raça da ficha atual':'Definir como origem da ficha atual'}</button></details>`).join('');
+$('#sp1').innerHTML=INT(SYS.r.i,'Raças')+`<input id="sq1" class="sisq" type="search" placeholder="Buscar raça…">`+EL(SYS.r.e,'raca');$('#sp2').innerHTML=INT(SYS.o.i,'Origens')+`<input id="sq2" class="sisq" type="search" placeholder="Buscar origem…">`+EL(SYS.o.e,'orig');
+['sq0','sq1','sq2'].forEach(id=>{const q=$('#'+id);q.addEventListener('input',()=>{const v=semAc(q.value.trim());q.parentNode.querySelectorAll('details.sis[data-q]').forEach(d=>d.hidden=!!v&&!d.dataset.q.includes(v))})});
 SYS.t.e.sort((a,b)=>a.n.localeCompare(b.n,'pt'));
 $('#sp3').innerHTML=INT(SYS.t.i)+`<input id="tq" type="search" placeholder="Buscar talento…"><div class="ch" id="tcs">${['Geral','Marcial','Conjuração','Classe'].map(c=>`<button data-tg="${c}">${c}</button>`).join('')}</div><p id="tcnt" class="nt"></p><div id="tls"></div>`;
 lt=function(){const q=$('#tq').value.toLowerCase(),L=SYS.t.e.filter(t=>(!q||(t.n+' '+t.pre+' '+t.b.map(b=>b.t||'').join(' ')).replace(/[\u0001-\u0004]/g,'').toLowerCase().includes(q))&&(!tf.size||tf.has(t.c)));
@@ -373,9 +387,11 @@ $('#n_e').innerHTML=ELS.slice(0,8).map(e=>`<option>${e}</option>`).join('');$('#
 const fc=new Set,fe=new Set;let ko=false,gab=0;
 function abaGrim(){$$('#gab button').forEach(b=>b.classList.toggle('on',+b.dataset.gab==gab));$('#cm').hidden=!!gab;$('#gfoco').hidden=!gab;if(gab)$('#gfoco').innerHTML=focoCap();lst()}
 const cdDe=c=>CATB[c]?cdBase()+CATB[c]:null;
+// cores dos elementos no Grimório (0.9.0; desliga em Configurações › Ajudas da ficha)
+const ECOR={Fogo:'#e0601a','Água':'#4aa0e0',Terra:'#a8823c',Ar:'#7ad0d0',Eletricidade:'#8a6aff',Luz:'#f0d070',Trevas:'#8a4aff','Criação':'#d86ae0'};
 function lst(){const q=$('#q').value.toLowerCase(),all=[...SP,...B.custom].filter(s=>(!q||(s.q||(s.n+' '+s.d)).toLowerCase().includes(q))&&(!fc.size||fc.has(s.c))&&(!fe.size||[...fe].some(x=>s.e.includes(x)))&&(!ko||S.known.includes(s.n))&&(!gab||(S.foco||[]).includes(s.n))).sort((a,b)=>a.n.localeCompare(b.n,'pt'));
   const el=nvEl()>0;$('#cnt').textContent=all.length+' magia(s) · ★ = conhecida por '+nomeDe(S)+(el?' · ◈ = no Foco Elemental':'');
-  $('#ls').innerHTML=all.map(s=>{const cd=cdDe(s.c);return `<details class="sp"><summary><span class="nm">${esc(s.n)}<span class="tg">${gis(s.e)}${esc(s.e)} · ${esc(s.c)} · ${esc(s.p)}${cd!=null?` · <span class="cdm">CD ${cd}</span>`:''}${s.own?' · própria':''}</span></span><button class="star${S.known.includes(s.n)?' on':''}" data-s="${esc(s.n)}" aria-label="Conhecida">★</button>${el?`<button class="star foco${(S.foco||[]).includes(s.n)?' on':''}${focoPode(s.c)?'':' nao'}" data-fo="${esc(s.n)}" data-foc="${esc(s.c)}" aria-label="Foco Elemental">◈</button>`:''}</summary><dl><dt>Tempo</dt><dd>${esc(s.t)}</dd><dt>Alcance</dt><dd>${esc(s.r)}</dd><dt>Componentes</dt><dd>${esc(s.k)}</dd><dt>Duração</dt><dd>${esc(s.u)}</dd>${(s.x||[]).map(([a,v])=>`<dt>${esc(a)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>${s.q?rb(s.d):`<p class="pl">${esc(s.d)}</p>`}${s.own?`<button class="btn o" style="margin-top:8px" data-x="${esc(s.n)}">Excluir</button>`:''}</details>`}).join('')||'<p class="nt">Nenhuma magia encontrada.</p>'}
+  $('#ls').innerHTML=all.map(s=>{const cd=cdDe(s.c),ec=ELS.find(e=>String(s.e).includes(e));return `<details class="sp"${ec&&ECOR[ec]?` style="--ec:${ECOR[ec]}"`:''}><summary><span class="nm">${esc(s.n)}<span class="tg">${gis(s.e)}${esc(s.e)} · <span class="cat cat-${semAc(s.c||'')}">${esc(s.c)}</span> · ${esc(s.p)}${cd!=null?` · <span class="cdm">CD ${cd}</span>`:''}${s.own?' · própria':''}</span></span><button class="star${S.known.includes(s.n)?' on':''}" data-s="${esc(s.n)}" aria-label="Conhecida">★</button>${el?`<button class="star foco${(S.foco||[]).includes(s.n)?' on':''}${focoPode(s.c)?'':' nao'}" data-fo="${esc(s.n)}" data-foc="${esc(s.c)}" aria-label="Foco Elemental">◈</button>`:''}</summary><dl><dt>Tempo</dt><dd>${esc(s.t)}</dd><dt>Alcance</dt><dd>${esc(s.r)}</dd><dt>Componentes</dt><dd>${esc(s.k)}</dd><dt>Duração</dt><dd>${esc(s.u)}</dd>${(s.x||[]).map(([a,v])=>`<dt>${esc(a)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>${s.q?rb(s.d):`<p class="pl">${esc(s.d)}</p>`}${s.own?`<button class="btn o" style="margin-top:8px" data-x="${esc(s.n)}">Excluir</button>`:''}</details>`}).join('')||'<p class="nt">Nenhuma magia encontrada.</p>'}
 
 /* ---------- conta ---------- */
 function rconta(){const el=$('#cx'),cb=$('#cbtn');if(!el)return;const K=window.Conta;
@@ -396,7 +412,7 @@ if(window.Conta){
 function tt(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt.h);tt.h=setTimeout(()=>e.classList.remove('on'),2800)}
 const ABAS={0:'t0',1:'t1',2:'tsys',3:'tf',4:'tc',5:'tam',6:'tcfg',7:'tme'};
 function aba(n){if(n!=0&&VER)sairVer(1);aba.n=+n;document.body.dataset.aba=n;$$('main>section').forEach(s=>s.classList.toggle('on',s.id==ABAS[n]));$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==n));
-  if(n==1)lst();if(n==2)montarSistema();if(n==3){confirma=null;rp()}if(n==4)rconta();if(n==5&&window.Amigos)Amigos.render();if(n==6&&window.Config)Config.render();if(n==7&&window.Mestre)Mestre.render();if(window.Mestre)Mestre.faixaNpc();scrollTo(0,0)}
+  if(n==1)lst();if(n==2)montarSistema();if(n==3){confirma=null;pmenu=null;rp()}if(n==4)rconta();if(n==5&&window.Amigos)Amigos.render();if(n==6&&window.Config)Config.render();if(n==7&&window.Mestre)Mestre.render();if(window.Mestre)Mestre.faixaNpc();scrollTo(0,0)}
 aba.n=0;document.body.dataset.aba=0;
 
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
@@ -446,6 +462,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(t.id=='nova'){const x=novaFicha();B.fichas[x.id]=x;abrir(x.id);aba(0);$('[data-f=nome]').focus();tt('Novo personagem criado. Comece pelo nome.')}
   if(d.ab){abrir(d.ab);aba(0);tt('Ficha de '+nomeDe(S)+' aberta.')}
   if(d.du){const o=B.fichas[d.du],x={...JSON.parse(JSON.stringify(o)),id:uid(),criada:Date.now(),atualizado:Date.now()};x.f.nome=nomeDe(o)+' (cópia)';delete x.vis;B.fichas[x.id]=x;gravar();if(window.Conta)Conta.touch();rp();tt('Ficha duplicada.')}
+  if(d.pm){pmenu=pmenu==d.pm?null:d.pm;if(confirma&&confirma!=pmenu)confirma=null;rp();return}
   if(d.ap){if(confirma!=d.ap){confirma=d.ap;rp();return}
     confirma=null;if(B.fichas[d.ap].vis&&window.Amigos)Amigos.visMudou({id:d.ap,vis:false});delete B.fichas[d.ap];B.apagadas[d.ap]=Date.now();
     if(!Object.keys(B.fichas).length){const x=novaFicha();B.fichas[x.id]=x}

@@ -91,7 +91,7 @@
     if (window.Mesa && Mesa.aberta()) { Mesa.render(); return; }
     const q = semAc(busca.trim()), passa = x => !q || semAc(nomeDe(x) + ' ' + (x.f.raca || '') + ' ' + classesDe(x)).includes(q);
     const N = npcs().filter(passa), J = jogadores().filter(o => passa(o.f));
-    box.innerHTML = `<div class="me-topo"><button class="btn main" id="meNovo">＋ Novo NPC</button><button class="btn o" id="meCopia">Copiar um personagem</button></div>
+    box.innerHTML = `<div class="me-topo"><button class="btn main" id="meNovo">＋ Novo NPC</button><button class="btn o" id="meAle">🎲 NPC aleatório</button><button class="btn o" id="meCopia">Copiar um personagem</button></div>
       <div class="me-filtro"><input type="search" id="meq" placeholder="Buscar NPC ou jogador…" value="${esc(busca)}"><div class="ch">${[['', 'Todos'], ['n', 'NPCs'], ['j', 'Jogadores']].map(([k, n]) => `<button data-mf="${k}" class="${filtro === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>
       <details class="card me-mesas" open><summary><h2>Mesas</h2></summary><div id="meMesa">${window.Mesa ? Mesa.lista() : ''}</div></details>
       <details class="card me-comb" ${M().ini.lista.length ? 'open' : ''}><summary><h2>Combate</h2></summary><div id="meIni"></div></details>
@@ -142,6 +142,7 @@
     const f = e.target.closest('[data-mf]'); if (f) { filtro = f.dataset.mf; render(); return; }
     if (e.target.closest('#meNovo')) return novoNpc();
     if (e.target.closest('#meCopia')) return copiaPersonagem();
+    if (e.target.closest('#meAle')) return window.NpcGen && NpcGen.abrir(() => render());
     const di = e.target.closest('[data-di]');
     if (di) {
       const a = di.dataset.di, art = di.closest('[data-did]'), id = art && art.dataset.did;

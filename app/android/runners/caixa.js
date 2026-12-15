@@ -23,6 +23,9 @@ function texto(f, cfg, vez) {
   if (op === 'convite') return on('conv') ? `${nome} convidou você para a mesa “${s('mn') || 'Mesa'}”.` : '';
   if (op === 'fala') return s('k') === 'chat' && on('chat') ? `💬 ${nome}: ${s('txt').slice(0, 140)}` : '';
   if (op === 'presente') { const po = s('po'); return on('pres') ? `🎁 ${nome} mandou um presente na mesa${po && po !== '0' ? ': ' + po + ' PO' : ''}.` : ''; }
+  if (op === 'teste') return on('mesa') ? `🎲 ${nome} pede um teste de ${s('tn') || 'd20'}${s('sec') === '1' ? ' (secreto)' : s('cd') && s('cd') !== '0' ? ' (CD ' + s('cd') + ')' : ''}.` : '';
+  if (op === 'resultado') return on('mesa') ? `🎲 ${nome} rolou o teste: ${s('total')}.` : '';
+  if (op === 'presenca') return on('mesa') ? `📅 ${nome}: ${({ vou: 'vou', talvez: 'talvez', nao: 'não vou' })[s('s')] || ''} na sessão.` : '';
   if (op === 'aceita') return on('mesa') ? `${nome} entrou na sua mesa.` : '';
   if (op === 'sai') return on('mesa') ? `${nome} saiu da sua mesa.` : '';
   if (op === 'tirar') return on('mural') ? (s('fim') ? `${nome} encerrou a mesa.` : `Você saiu de uma mesa de ${nome}.`) : '';

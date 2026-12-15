@@ -17,6 +17,15 @@
     try { gravar(); } catch (e) { /* ainda carregando */ }
     if (window.Conta) Conta.touch();
   }
+  /* ajudas da ficha (0.9.0): tudo ligado por padrão; cfg.aj[k] === false desliga (src/ajudas.js lê com Config.aj) */
+  const AJ = [['dado', 'Esconder o dado ao rolar a tela', 'O botão do dado some enquanto a página rola e volta quando ela para.'],
+    ['colunas', 'Duas colunas em tela larga', 'No computador, no tablet ou no celular deitado, a ficha e as listas ficam lado a lado.'],
+    ['resumo', 'Resumo fixo da ficha', 'Ao rolar a ficha, uma faixa no topo mostra PV, PM, CA, iniciativa e deslocamento.'],
+    ['atalhos', 'Atalhos das seções', 'Botões no topo da ficha para ir direto a cada parte, abrir ou fechar tudo.'],
+    ['barras', 'Barras de PV e PM', 'Barras de vida e mana no cartão "Vida, mana e defesa".'],
+    ['confere', 'Conferência da ficha', 'Botão que mostra o que está faltando ou sobrando (graduações, espaços, PV, campos vazios…).'],
+    ['cores', 'Cores dos elementos no Grimório', 'Cada magia com a cor do seu elemento e a categoria colorida.']];
+  const aj = k => !(cfg.aj && cfg.aj[k] === false);
   const fraco = () => (navigator.deviceMemory || 8) <= 3 || (navigator.hardwareConcurrency || 8) <= 4;
   const leve = () => cfg.desempenho === 'on' || (cfg.desempenho === 'auto' && fraco());
   const calmo = () => leve() || matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -141,7 +150,9 @@
       <div class="g g2" style="margin-top:8px"><label class="btn arq">Escolher imagem<input type="file" id="cfgimg" accept="image/*" hidden></label><button class="btn o" id="cfgsem"${wall.hidden ? ' disabled' : ''}>Remover</button></div>
       <label style="margin-top:12px" for="cfgesc">Escurecer a imagem: <b id="cfgescv">${Math.round(cfg.escurece * 100)}%</b></label><input type="range" id="cfgesc" min="0" max="90" step="5" value="${Math.round(cfg.escurece * 100)}"></details>
     <details class="card" open data-sem-anim="1"><summary><h2>Desempenho</h2></summary><p class="nt">Para celulares mais fracos: tira as animações do tema e as transições. ${cfg.desempenho === 'auto' ? (fraco() ? 'Neste aparelho, o automático está ligado.' : 'Neste aparelho, o automático está desligado.') : ''}</p>
-      <div class="ch">${[['auto', 'Automático'], ['on', 'Ligado'], ['off', 'Desligado']].map(([v, l]) => `<button data-desemp="${v}" class="${cfg.desempenho === v ? 'on' : ''}">${l}</button>`).join('')}</div></details>`;
+      <div class="ch">${[['auto', 'Automático'], ['on', 'Ligado'], ['off', 'Desligado']].map(([v, l]) => `<button data-desemp="${v}" class="${cfg.desempenho === v ? 'on' : ''}">${l}</button>`).join('')}</div></details>
+    <details class="card" open data-sem-anim="1"><summary><h2>Ajudas da ficha</h2></summary><p class="nt">Desligue o que não quiser usar. Fica só neste aparelho (e na sua conta).</p>
+      <div class="aj-ops">${AJ.map(([k, n, d]) => `<label class="aj-op"><input type="checkbox" data-aj="${k}"${aj(k) ? ' checked' : ''}><span><b>${n}</b><small>${d}</small></span></label>`).join('')}</div></details>`;
     posWall();
   }
   // arrastar na prévia move a imagem; pinça (dois dedos) e roda do mouse mudam o zoom. Só transform no fundo: não redesenha a página.
@@ -179,6 +190,7 @@
     if (t.id === 'cfgsem') { gravaImg(null).catch(() => {}); mostraWall(null); cfg.temWall = false; cfg.wallAt = Date.now(); guarda(); if (window.Conta && Conta.wall) Conta.wall.salvar('').catch(() => {}); render(); tt('Papel de parede removido.'); }
   });
   document.addEventListener('input', e => {
+    if (e.target.dataset && e.target.dataset.aj) { cfg.aj = Object.assign({}, cfg.aj, { [e.target.dataset.aj]: e.target.checked }); guarda(); document.dispatchEvent(new CustomEvent('ficha:aj', { detail: e.target.dataset.aj })); return; }
     if (e.target.id === 'cfgzoom') { cfg.wz = +e.target.value / 100; posWall(); guardaDepois(); }
     if (e.target.id === 'cfgesc') { cfg.escurece = +e.target.value / 100; wall.style.setProperty('--esc', String(cfg.escurece)); document.getElementById('cfgescv').textContent = e.target.value + '%'; clearTimeout(render.t); render.t = setTimeout(guarda, 300); }
   });
@@ -196,7 +208,7 @@
     sobe.aplicando = true;
     const wallAntes = cfg.wallAt || 0;
     Object.assign(cfg, p.cfg || {}); try { localStorage.setItem('ficha:cfg', JSON.stringify(cfg)); if (p.dado) localStorage.setItem('ficha:dado', p.dado); } catch (e) { /* sem espaço */ }
-    aplicar(); render();
+    aplicar(); render(); document.dispatchEvent(new CustomEvent('ficha:aj'));
     sobe.aplicando = false;
     if ((cfg.wallAt || 0) > wallAntes && window.Conta && Conta.wall) {
       try { const d = cfg.temWall ? await Conta.wall.ler() : null; if (d) { const b = await (await fetch(d)).blob(); await gravaImg(b); mostraWall(b); } else if (!cfg.temWall) { await gravaImg(null); mostraWall(null); } render(); } catch (e) { /* fica a imagem deste aparelho */ }
@@ -204,5 +216,5 @@
   }
   const blobUrl = b => new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(b); });
   window.Prefs = { aplica: aplicaPrefs, sobe };
-  window.Config = { render, reduz, leve, calmo };
+  window.Config = { render, reduz, leve, calmo, aj };
 })();

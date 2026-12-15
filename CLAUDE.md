@@ -57,6 +57,12 @@ Atenção: o clique global de `app.js` troca de aba em qualquer botão com `data
 `src/mestre.js`: aba Mestre (nav `data-t=7`, `#tme`), NPCs = fichas `npc:true` (fora de Personagens), cartões rápidos, jogadores = fichas visíveis dos amigos; `Iniciativa` (Mestre em `B.mestre.ini`, sessão em `S.ss.ini`); `Magia.lancar`.
 `src/ferramentas.js`: inventário visual (`#inv`, embrulha `rs`) e versões da ficha (`ficha:hist:<id>`, via `Desfazer.marca`).
 
+## Ajudas e NPC aleatório (0.9.0)
+`src/ajudas.js`: dado some ao rolar, duas colunas (`html.larga`, `.fcol`), resumo fixo `#resumo`, atalhos `#ajbar`, barras `.vbar`, conferência (`Ajudas.conferir`). Cada uma desliga em Configurações › Ajudas da ficha (`Config.aj(k)`, `cfg.aj`, evento `ficha:aj`); cartões da ficha guardam a ordem em `data-i`.
+Sistema no estilo do livro (`details.sis`, `.livro`, fontes em `fontes/livro/`); Grimório com `ECOR`/`--ec`; Personagens com menu ⋯ (`pmenu`).
+`src/npcgen.js`: `NpcGen.abrir/gera/nome` (botão `#meAle` no Mestre). Mesa: ops `teste`, `resultado`, `presenca`.
+Atenção: o clique global de `app.js` também usa `data-d` (botões +/−); não use esse atributo para outra coisa.
+
 ## Windows
 `app/windows` (Electron 45, `com.almasimpuras.ficha`): serve `app/android/www` por `app://ficha/`; `window.almasApp` (preload) faz a abertura oferecer o .exe novo (`versao.json` campo `exe`). O job `windows` de `.github/workflows/apk.yml` gera `Almas-Impuras-Ficha-Setup.exe` e `-Portatil.exe` e publica junto do .apk.
 

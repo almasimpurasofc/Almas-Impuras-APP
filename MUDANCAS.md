@@ -15,9 +15,22 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
-## 2026-12-15 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.6.2 (não publicado)
-- **Token da ficha de outra pessoa** (dono): em `verFicha` (amigo, Jogadores do Mestre, NPC da mesa) o `#tkbtn` fica ativo depois do `trava(true)` e o `#verb` ganhou
-  o botão "Token" (`#vertk`); `token.js` não bloqueia mais com `VER`. O token lê a cópia (`S`), nada é gravado (teste confere `B.fichas` intacto).
+## 2026-12-15 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.9.0, publicado no `main` (inclui a 0.6.2)
+- Lista de sugestões aprovada pelo dono (itens 1–12), com opção de desligar em Configurações › Ajudas da ficha (`AJ` e `Config.aj(k)` em `config.js`, `cfg.aj`, evento `ficha:aj`).
+- **`src/ajudas.js`** (novo): dado some ao rolar (`body.rolando`); duas colunas em tela larga (`html.larga`, `.fcol` dentro de `#fh`, ordem original volta no estreito);
+  resumo fixo `#resumo` (PV/PM, CA, Inic., Desl., menu ☰ `#rsmenu`); atalhos `#ajbar` (seções, abrir/fechar tudo, "Conferir ficha" com contador `#ajcn`); barras `.vbar`;
+  conferência `pontos()`/`conferir()` (sem a pendência de magias conhecidas, a pedido do dono); `html.sem-cores` desliga as cores do Grimório. Cartões da ficha têm `data-i` (ordem original).
+- **Personagens** (`rp` em `app.js`): foto 64 px, PV/PM/CA com mini barras, ações no menu ⋯ (`data-pm`, `pmenu`).
+- **Sistema no estilo do livro** (pf1 "Grimório Clássico" do repositório Almas-Impuras-Livro): `details.sis` com ícone (`Token.ICONE`), resumo e busca (`#sq0..2`);
+  conteúdo em `.livro` (pergaminho, `.lv-*`); fontes do livro em `fontes/livro/` (OFL) no `fontes.css`.
+- **Grimório**: borda pela cor do elemento (`ECOR`, `--ec`) e categoria colorida (`.cat-*`).
+- **Mesa** (`mesa.js`): ops `teste` (mestre→jogador: `{tid,tipo,tn,cd,sec}`), `resultado` e `presenca` (jogador→mestre); `m.testes`, `m.seg` (dados secretos do mestre), `m.jog[cód].pres`;
+  rótulos de rolagem "Teste: …" e "Em segredo". Textos no runner (`caixa.js`). Atenção: `data-d` é usado pelo clique global de `app.js` (botões +/−); os dados secretos usam `data-sd`.
+- **NPC aleatório** (`src/npcgen.js`, botão `#meAle` no Mestre): `NpcGen.gera({raca,cls,nv,nome})` = 4d6 na ordem da classe (`ORD`) + bônus da raça (texto do livro; "à sua escolha" vai no principal),
+  PV/PM do texto da classe (1º nível cheio, depois a média), kit `KIT` por classe (`linhaDoLivro`), CA da armadura + escudo, magias pela tabela `c.m`, perícias de classe. Nomes por sílabas (`NOMES`) + link
+  para fantasynamegenerators.com por raça (`LINK`; não deu para conferir os endereços daqui).
+- 0.6.2 (não tinha sido publicada): token da ficha de outra pessoa (`#vertk`, `#tkbtn` ativo em `verFicha`).
+- Pendências com o dono: +6/+3 (livro) × +6/+2 (regra dos −4) no 9º nível Média; "Ladino" × Assassino; Firebase Blaze ("Não foi possível concluir", falta o código do erro).
 
 ## 2026-12-15 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.6.1, publicado no `main`
 - **BBA fracionado por classe** (dono, com a tabela Boa/Média/Baixa): `csum` em `app.js` soma nível × 1 / 0,75 / 0,5 por classe (`CB`, `BQ`) e arredonda no fim.

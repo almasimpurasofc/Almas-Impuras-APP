@@ -787,5 +787,5 @@
     (fp.querySelector('.foto-t') || fp).appendChild(b);
   }
   botao();
-  window.Token = { abrir, desenha, _prep: preparaAnim };
+  window.Token = { abrir, desenha, _prep: preparaAnim, ICONE };
 })();
