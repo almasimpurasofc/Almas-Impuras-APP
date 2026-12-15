@@ -15,6 +15,10 @@ const CA={'Assassino':'int','Berserker':'int','Caçador':'int','Discípulo de Ga
 const CSK={"Assassino":[0,2,5,12,13,17,19,21,22,23,24,27,28,29,30,31,32,33,26],"Berserker":[0,1,6,14,19,22,27,28,29,30,34],"Caçador":[1,6,10,13,14,19,20,21,22,25,27,28,29,30,31,32,34],"Discípulo de Gaia":[1,3,6,10,14,19,25,27,28,29,30,31,32,34,35],"Elementar":[3,4,7,11,20,24,26,28,29,35],"Escudeiro":[1,2,6,8,17,19,22,27,28,29,31,32,33,34],"Guerreiro":[1,6,8,13,19,22,27,28,29,31,32,34],"Monge":[0,2,6,11,16,19,20,28,29,30,31,32,33],"Paladino":[1,3,6,15,16,17,20,25,28,29,31,32,33],"Samurai":[0,1,2,5,6,17,19,22,27,28,29,31,32,33]};
 const CATB={'Comum':1,'Incomum':2,'Sagrada':3,'Lendária':4,'Divina':5,'Profana':6}; // CD = base + categoria
 const CT={},CP={},PR={A:[12,48],M:[9,24],R:[8,0]},PN={A:'Alta',M:'Média',R:'Ruim'},PF=(x,L)=>Math.floor((PR[x][1]+PR[x][0]*L)/24);CLS.forEach(c=>{CT[c.n]=c.b;CP[c.n]=c.p});
+/* BBA por classe (tabela do livro): Boa = nível × 1, Média = nível × 0,75, Baixa = nível × 0,5. Multiclasse: somam-se as frações e arredonda-se no fim
+   (em quartos, para não errar na vírgula). A progressão de cada classe vem da tabela dela (BBA do 10º nível: 10, 7 ou 5). */
+const BQ={B:4,M:3,R:2},BN={B:'Boa',M:'Média',R:'Baixa'},CB={};CLS.forEach(c=>{const x=c.b&&c.b[9]&&c.b[9][0];CB[c.n]=x>=10?'B':x>=7?'M':x?'R':''});
+const ataques=b=>{const r=[b];for(let x=b-4;b>=5&&x>=1;x-=4)r.push(x);return r.map(fm).join(' / ')};
 
 /* ---------- banco de fichas ---------- */
 const CHAVE='ai-fichas',uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -152,8 +156,8 @@ function rm(){$('#mg').innerHTML=Object.keys(MI).map(m=>`<button data-mp="${m}" 
 /* ---------- cálculos ---------- */
 const em=a=>a?fl(ok(S.f[a+'_t'])?+S.f[a+'_t']:ok(S.f[a])?+S.f[a]:10):0,bm=k=>ok(S.f[k])?fm(fl(+S.f[k])):'';
 const sk=i=>em(SK[i][1])+nu(S.f['sg'+i])+nu(S.f['so'+i])+(S.pr['sk_'+i]&&nu(S.f['sg'+i])>=1?2:0),ix=n=>SK.findIndex(s=>s[0]==n);
-const csum=()=>{let b=0,a=0,u=[0,0,0],k=[0,0,0];S.cls.forEach(c=>{const L=Math.floor(nu(c.l));if(L<1)return;const t=CT[c.n];if(t){b+=t[Math.min(L,10)-1][0];a=1}
-  const p=c.n=='Outra'?[c.p0,c.p1,c.p2]:(CP[c.n]||[]);p.forEach((x,i)=>{if(PR[x]){u[i]+=PR[x][0]*L;k[i]=Math.max(k[i],PR[x][1]);a=1}})});return a?[b,...u.map((v,i)=>Math.floor((v+k[i])/24))]:null};
+const csum=()=>{let b=0,a=0,u=[0,0,0],k=[0,0,0];S.cls.forEach(c=>{const L=Math.floor(nu(c.l));if(L<1)return;const pb=c.n=='Outra'?c.pb:CB[c.n];if(BQ[pb]){b+=BQ[pb]*L;a=1}
+  const p=c.n=='Outra'?[c.p0,c.p1,c.p2]:(CP[c.n]||[]);p.forEach((x,i)=>{if(PR[x]){u[i]+=PR[x][0]*L;k[i]=Math.max(k[i],PR[x][1]);a=1}})});return a?[Math.floor(b/4),...u.map((v,i)=>Math.floor((v+k[i])/24))]:null};
 let CSV=null;
 const bs=(p,i)=>ok(S.f[p+'_b'])?+S.f[p+'_b']:(CSV?CSV[i]:0);
 // atributo de conjuração: o escolhido, ou o da classe de nível mais alto
@@ -217,11 +221,11 @@ function upd(){gdSync();CSV=csum();
   Object.values(CATB).forEach(v=>$('#cd_'+v).textContent=cb+v);
   $('#cjn').textContent=cj?`Conjuração por ${AN[cj]}${S.f.conj?' (escolhido)':' (automático pela classe de nível mais alto)'}.`:'Escolha uma classe ou um atributo de conjuração.';
   $('#ntl').textContent=nivelDe(S);
-  $('#csm').textContent=CSV?`Automático: BBA ${fm(CSV[0])} · Fort ${fm(CSV[1])} · Ref ${fm(CSV[2])} · Von ${fm(CSV[3])} · ${gc} graduações. Multiclasse: as frações das salvaguardas se somam e o bônus inicial conta uma vez (o maior).`:'';
+  $('#csm').textContent=CSV?`Automático: BBA ${fm(CSV[0])}${CSV[0]>=5?' (ataques '+ataques(CSV[0])+')':''} · Fort ${fm(CSV[1])} · Ref ${fm(CSV[2])} · Von ${fm(CSV[3])} · ${gc} graduações. Multiclasse: as frações do BBA e das salvaguardas se somam (no BBA, Boa 1, Média 0,75 e Baixa 0,5 por nível) e o bônus inicial das salvaguardas conta uma vez (o maior).`:'';
   const kn=[...SP,...B.custom].filter(s=>S.known.includes(s.n));$('#kc').innerHTML=CATS.map((c,i)=>`<span style="margin-right:12px;white-space:nowrap">${PL[i]}: <b>${kn.filter(s=>s.c==c).length}</b></span>`).join('');
   rfoco();rs();$('#hnome').textContent=nomeDe(S)}
 
-const PI=(c,i)=>c.n=='Outra'?[0,1,2].map(j=>`<select data-cl="${i}" data-ck="p${j}" style="grid-column:span 2"><option value="">${['Fort.','Ref.','Von.'][j]}…</option>${['A','M','R'].map(x=>`<option value="${x}"${c['p'+j]==x?' selected':''}>${['Fort.','Ref.','Von.'][j]} ${PN[x]}</option>`).join('')}</select>`).join('')+`<input data-cl="${i}" data-ck="g" ${NM} placeholder="Graduações por nível" value="${esc(c.g)}" style="grid-column:span 6">`
+const PI=(c,i)=>c.n=='Outra'?[0,1,2].map(j=>`<select data-cl="${i}" data-ck="p${j}" style="grid-column:span 2"><option value="">${['Fort.','Ref.','Von.'][j]}…</option>${['A','M','R'].map(x=>`<option value="${x}"${c['p'+j]==x?' selected':''}>${['Fort.','Ref.','Von.'][j]} ${PN[x]}</option>`).join('')}</select>`).join('')+`<select data-cl="${i}" data-ck="pb" style="grid-column:span 3"><option value="">BBA…</option>${['B','M','R'].map(x=>`<option value="${x}"${c.pb==x?' selected':''}>BBA ${BN[x]}</option>`).join('')}</select><input data-cl="${i}" data-ck="g" ${NM} placeholder="Graduações por nível" value="${esc(c.g)}" style="grid-column:span 3">`
   :CP[c.n]?`<span class="nt" style="grid-column:span 6;margin:2px 0">Fort. ${PN[CP[c.n][0]]} · Ref. ${PN[CP[c.n][1]]} · Von. ${PN[CP[c.n][2]]} · ${GD[c.n]} graduações/nível · conjura com ${AN[CA[c.n]]}</span>`:'';
 const CO='<option value="">Escolha…</option>'+CLS.map(c=>`<option>${esc(c.n)}</option>`).join('')+'<option>Outra</option>';
 function rc(){$('#cl').innerHTML=S.cls.map((c,i)=>`<div class="it"><select data-cl="${i}" data-ck="n" style="grid-column:span 4">${CO.replace(`<option>${esc(c.n)}</option>`,`<option selected>${esc(c.n)}</option>`)}</select><input data-cl="${i}" data-ck="l" ${NM} placeholder="Nível" value="${esc(c.l)}" style="grid-column:span 2">${c.n=='Outra'?`<input data-cl="${i}" data-ck="o" placeholder="Nome da classe" value="${esc(c.o)}" style="grid-column:span 6">`:''}${PI(c,i)}<button class="btn o" style="grid-column:span 6;padding:4px" data-cr="${i}">Remover classe</button></div>`).join('')||'<p class="nt">Nenhuma classe ainda. Toque em “Adicionar classe” ou adicione pelo Sistema.</p>'}
@@ -344,7 +348,7 @@ document.addEventListener('focusout',e=>{const t=e.target;if(t.dataset.sg)setTim
 document.addEventListener('pointerdown',e=>{if(e.target.closest('.sug'))e.preventDefault()});
 const tf=new Set;let lt=()=>{};
 function montarSistema(){if(montarSistema.ok)return;montarSistema.ok=1;
-$('#sp0').innerHTML=`<details class="card"><summary><h2>Progressão das salvaguardas</h2></summary>${tb(['Nível','Alta','Média','Ruim'],[...Array(10)].map((_,j)=>[(j+1)+'°',...['A','M','R'].map(x=>'+'+PF(x,j+1))]))}<p class="nt">Alta: 2 + nível × 0,5 · Média: 1 + nível × 0,375 · Ruim: nível ÷ 3, sempre arredondando para baixo. Multiclasse: somam-se as frações das classes e arredonda-se no fim; o bônus inicial vale uma vez, o maior.</p></details>`
+$('#sp0').innerHTML=`<details class="card"><summary><h2>Progressão do BBA</h2></summary>${tb(['Nível',...['B','M','R'].map(x=>BN[x]+' ('+CLS.filter(c=>CB[c.n]==x).map(c=>c.n).join(', ')+')')],[...Array(10)].map((_,j)=>[(j+1)+'°',...['B','M','R'].map(x=>ataques(Math.floor(BQ[x]*(j+1)/4)))]))}<p class="nt">Boa: nível × 1 · Média: nível × 0,75 · Baixa: nível × 0,5, arredondando para baixo. Multiclasse: somam-se as frações das classes e arredonda-se no fim (ex.: Elementar 1 + Escudeiro 1 = 0,5 + 0,75 = +1). A partir de +5, ataque extra com −4 (+5 / +1).</p></details>`+`<details class="card"><summary><h2>Progressão das salvaguardas</h2></summary>${tb(['Nível','Alta','Média','Ruim'],[...Array(10)].map((_,j)=>[(j+1)+'°',...['A','M','R'].map(x=>'+'+PF(x,j+1))]))}<p class="nt">Alta: 2 + nível × 0,5 · Média: 1 + nível × 0,375 · Ruim: nível ÷ 3, sempre arredondando para baixo. Multiclasse: somam-se as frações das classes e arredonda-se no fim; o bônus inicial vale uma vez, o maior.</p></details>`
   +CLS.map((c,i)=>`<details class="card"><summary><h2>${esc(c.n)}</h2></summary><p class="nt">Salvaguardas: Fort. ${PN[c.p[0]]} · Ref. ${PN[c.p[1]]} · Von. ${PN[c.p[2]]} · ${GD[c.n]} graduações/nível · conjura com ${AN[CA[c.n]]}</p>${rb(c.i)}${c.t?'<h3>Progressão</h3>'+tb(c.t.h,c.t.r,1):''}${c.m?'<h3>Magias conhecidas por nível</h3>'+tb(['Nível',...c.m.h],c.m.r.map((r,j)=>[(j+1)+'°',...r])):''}${c.s.map(([h,bs])=>`<h3>${esc(h)}</h3>${rb(bs)}`).join('')}<button class="btn main" style="margin-top:10px" data-ac="${i}">Adicionar à ficha atual</button></details>`).join('');
 const INT=b=>b.length?`<details class="card"><summary><h2>Introdução</h2></summary>${rb(b)}</details>`:'';
 const EL=(a,k)=>a.map(e=>`<details class="card"><summary><h2>${esc(e.n)}</h2></summary>${rb(e.b)}<button class="btn main" style="margin-top:10px" data-ur="${k},${esc(e.n)}">${k=='raca'?'Definir como raça da ficha atual':'Definir como origem da ficha atual'}</button></details>`).join('');

@@ -15,6 +15,12 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-15 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.6.1 (não publicado)
+- **BBA fracionado por classe** (dono, com a tabela Boa/Média/Baixa): `csum` em `app.js` soma nível × 1 / 0,75 / 0,5 por classe (`CB`, `BQ`) e arredonda no fim.
+  Classe única dá o mesmo da tabela do livro; muda só a multiclasse. `Outra` ganhou o seletor `pb`. Card "Progressão do BBA" em Sistema (`#sp0`).
+- A confirmar com o dono: a tabela do livro (e a imagem) diz +6/+3 no 9º nível da Média; pela regra dos −4 seria +6/+2 (o app mostra +6/+2 no resumo e no card).
+  A imagem diz "Ladino" na Média; no app essa classe é o Assassino.
+
 ## 2026-12-14 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.6.0, publicado no `main`
 - **Login na abertura** (dono): depois de "Verificando atualizações", "Fazendo login" (`abertura.js` `login()`, `Conta.pronto`/`Conta.ligada` em `conta.js`);
   sem conta, tela de entrar/criar conta/esqueci a senha + "Entrar como convidado" (opção "Não perguntar de novo", `ficha:convidado`). Estilos `.ab-login` etc.
