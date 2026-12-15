@@ -15,7 +15,7 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
-## 2026-12-15 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.6.1 (não publicado)
+## 2026-12-15 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.6.1, publicado no `main`
 - **BBA fracionado por classe** (dono, com a tabela Boa/Média/Baixa): `csum` em `app.js` soma nível × 1 / 0,75 / 0,5 por classe (`CB`, `BQ`) e arredonda no fim.
   Classe única dá o mesmo da tabela do livro; muda só a multiclasse. `Outra` ganhou o seletor `pb`. Card "Progressão do BBA" em Sistema (`#sp0`).
 - A confirmar com o dono: a tabela do livro (e a imagem) diz +6/+3 no 9º nível da Média; pela regra dos −4 seria +6/+2 (o app mostra +6/+2 no resumo e no card).
