@@ -114,10 +114,18 @@
     modal(`<h2 class="titulo">Novo NPC</h2><p class="nt">Só o essencial; o resto você completa na ficha completa, se quiser.</p>
       <div class="g"><input id="mnN" placeholder="Nome (ex.: Bandido, Lobo Sombrio)"><div class="g g2"><input id="mnR" placeholder="Raça / tipo (opcional)"><input id="mnC" type="number" inputmode="numeric" placeholder="CA"></div>
       <div class="g g2"><input id="mnV" type="number" inputmode="numeric" placeholder="PV"><input id="mnM" type="number" inputmode="numeric" placeholder="PM (opcional)"></div>
+      <div class="g g2"><select id="mnMet">${Object.entries(Atrib.MET).map(([k, n]) => `<option value="${k}">${n}${k === 'compra' ? ' (27 pontos, padrão)' : ''}</option>`).join('')}</select><button class="btn o" id="mnDist">⚖ Distribuir atributos</button></div>
+      <p class="nt" id="mnMa" style="margin:0">Compra de 27 pontos (padrão do livro). Conjunto padrão e geração aleatória só com a permissão do mestre.</p>
       <div class="g g3 me-atrin">${AT.map(([k, n]) => `<label>${n.slice(0, 3)}<input data-mn="${k}" type="number" inputmode="numeric" placeholder="10"></label>`).join('')}</div>
       <div class="g g2"><input id="mnI" placeholder="Iniciativa (ex.: +2)"><input id="mnD" placeholder="Deslocamento (ex.: 9 m)"></div>
       <div class="g g2"><input id="mnQ" type="number" inputmode="numeric" min="1" max="20" value="1" aria-label="Quantidade"><span class="nt" style="align-self:center">quantos (cria "Nome 1", "Nome 2"…)</span></div></div>
       <div class="g g2" style="margin-top:10px"><button class="btn o" data-fecha>Cancelar</button><button class="btn main" id="mnOk">Criar</button></div>`);
+    document.getElementById('mnDist').onclick = () => {
+      const m = document.getElementById('mnMet').value, r = document.getElementById('mnR').value.trim(), ra = SYS.r.e.find(e => semAc(e.n.toLowerCase()) === semAc(r.toLowerCase())), ro = m === 'aleatorio' ? Atrib.rolaSeis() : null;
+      const b = Atrib.melhor(m, [], ra ? ra.n : '', ro && ro.r), fin = Atrib.comRaca(b.b, Atrib.bonusRaca(ra ? ra.n : ''), b.esc);
+      document.querySelectorAll('[data-mn]').forEach(e => e.value = fin[e.dataset.mn]);
+      document.getElementById('mnMa').textContent = Atrib.MET[m] + ': base ' + AT.map(([k]) => b.b[k]).join(' / ') + (ra ? ' + bônus de ' + ra.n : ' (escreva a raça antes para somar o bônus dela)') + (ro ? ' · rolado: ' + ro.r.join(', ') : '') + (m !== 'compra' ? ' · só com a permissão do mestre.' : '.');
+    };
     document.getElementById('mnOk').onclick = () => {
       const nome = document.getElementById('mnN').value.trim() || 'NPC', q = Math.max(1, Math.min(20, num(document.getElementById('mnQ').value) || 1));
       for (let i = 0; i < q; i++) {

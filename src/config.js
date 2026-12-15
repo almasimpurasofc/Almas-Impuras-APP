@@ -24,7 +24,8 @@
     ['atalhos', 'Atalhos das seções', 'Botões no topo da ficha para ir direto a cada parte, abrir ou fechar tudo.'],
     ['barras', 'Barras de PV e PM', 'Barras de vida e mana no cartão "Vida, mana e defesa".'],
     ['confere', 'Conferência da ficha', 'Botão que mostra o que está faltando ou sobrando (graduações, espaços, PV, campos vazios…).'],
-    ['cores', 'Cores dos elementos no Grimório', 'Cada magia com a cor do seu elemento e a categoria colorida.']];
+    ['cores', 'Cores dos elementos no Grimório', 'Cada magia com a cor do seu elemento e a categoria colorida.'],
+    ['atrib', 'Distribuir atributos ao criar personagem', 'Abre a compra de 27 pontos (ou o método que o mestre permitir) logo depois de criar um personagem novo.']];
   const aj = k => !(cfg.aj && cfg.aj[k] === false);
   const fraco = () => (navigator.deviceMemory || 8) <= 3 || (navigator.hardwareConcurrency || 8) <= 4;
   const leve = () => cfg.desempenho === 'on' || (cfg.desempenho === 'auto' && fraco());

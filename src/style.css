@@ -899,3 +899,24 @@ html:not(.sem-cores) .cat-lendaria{color:#c88aff}html:not(.sem-cores) .cat-divin
 .mz-presl .p-vou{color:#a8e8b4}.mz-presl .p-talvez{color:var(--ouro2)}.mz-presl .p-nao{color:#ff9a8a}.mz-presl .p-x{color:var(--mut)}
 .me-topo #meCopia{grid-column:span 2}
 html.larga .me-topo{grid-template-columns:repeat(3,1fr)}html.larga .me-topo #meCopia{grid-column:auto}
+/* VALORES DE ATRIBUTO (0.9.1) */
+.atmet{flex-wrap:wrap;margin-bottom:6px}
+.atav{margin:4px 0 8px}
+.atpt{text-align:center;padding:6px;border:1px solid var(--tO2,#6b4a2a);border-radius:8px;margin-bottom:8px}
+.atpt.ok{border-color:var(--tG,#d8b25a);color:var(--tG,#d8b25a)}
+.atrol{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.atrol span:not(.nt){min-width:34px;text-align:center;padding:4px 6px;border:1px solid var(--tO2,#6b4a2a);border-radius:6px;font-weight:700}
+.atrol .btn{margin-left:auto}
+.atls{display:grid;gap:4px}
+.atl{display:grid;grid-template-columns:1.3fr 1.6fr .6fr .6fr .5fr;align-items:center;gap:6px;padding:4px 6px;border-radius:8px;background:rgba(0,0,0,.18)}
+.atl.atcab{background:none;font-size:.72em;opacity:.7;text-transform:uppercase;letter-spacing:.05em}
+.atn{font-weight:600}
+.atctl{display:flex;align-items:center;gap:4px}
+.atctl .btn{min-width:30px;padding:2px 0;min-height:30px}
+.atctl select{width:100%;padding:4px}
+.atv{min-width:22px;text-align:center}
+.atc{opacity:.6;font-size:.72em;white-space:nowrap}
+.atb,.ate{font-size:.85em;text-align:center}
+.ate input{margin-right:2px}
+.atf{font-size:1.15em;text-align:center;color:var(--tG,#d8b25a)}
+.atmd{text-align:center;opacity:.8}

@@ -63,6 +63,9 @@ Sistema no estilo do livro (`details.sis`, `.livro`, fontes em `fontes/livro/`);
 `src/npcgen.js`: `NpcGen.abrir/gera/nome` (botão `#meAle` no Mestre). Mesa: ops `teste`, `resultado`, `presenca`.
 Atenção: o clique global de `app.js` também usa `data-d` (botões +/−); não use esse atributo para outra coisa.
 
+## Valores de atributo (0.9.1)
+`src/atributos.js` (`Atrib`): compra de 27 pontos (padrão), conjunto padrão, geração aleatória (as duas com a permissão do mestre); base + raça; `S.pa = {m,b,r,rd,esc}`; `Atrib.melhor` (pesos `ORD` por classe) usado pela ficha (`#atgen`) e pelos NPCs.
+
 ## Windows
 `app/windows` (Electron 45, `com.almasimpuras.ficha`): serve `app/android/www` por `app://ficha/`; `window.almasApp` (preload) faz a abertura oferecer o .exe novo (`versao.json` campo `exe`). O job `windows` de `.github/workflows/apk.yml` gera `Almas-Impuras-Ficha-Setup.exe` e `-Portatil.exe` e publica junto do .apk.
 

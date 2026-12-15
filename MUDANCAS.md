@@ -15,6 +15,14 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-15 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.9.1, publicado no `main`
+- **Valores de atributo** (dono, com a página do Passo 3 do livro): `src/atributos.js` (`Atrib`). Compra de Pontos de 27 (padrão; `CUSTO` 8→0 … 15→9), Conjunto Padrão
+  e Geração Aleatória (4d6, os três maiores), os dois com o aviso "só com a permissão do mestre". Base + bônus da raça (texto do livro; "à sua escolha" = rádio +2). `S.pa` guarda a distribuição.
+  Botão `#atgen` no cartão Atributos; abre sozinho ao criar personagem (opção `atrib` em Ajudas da ficha).
+- `Atrib.melhor(m, classes, raça, valores)`: testa todas as compras de exatamente 27 pontos (ou as permutações do conjunto/rolagem) e escolhe a de maior nota pelos pesos `ORD` da(s) classe(s)
+  (multiclasse pesa pelo nível). Usada em "Sugerir pela classe", no NPC aleatório (agora com método e segunda classe) e no "Distribuir" do Novo NPC.
+- A tabela "Conjunto Padrão por Classe" citada na página não está no livro do Drive (PDF nem .docx): a ordem por classe é `ORD` (a confirmar com o dono).
+
 ## 2026-12-15 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.9.0, publicado no `main` (inclui a 0.6.2)
 - Lista de sugestões aprovada pelo dono (itens 1–12), com opção de desligar em Configurações › Ajudas da ficha (`AJ` e `Config.aj(k)` em `config.js`, `cfg.aj`, evento `ficha:aj`).
 - **`src/ajudas.js`** (novo): dado some ao rolar (`body.rolando`); duas colunas em tela larga (`html.larga`, `.fcol` dentro de `#fh`, ordem original volta no estreito);
