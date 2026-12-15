@@ -325,8 +325,9 @@ function preencher(){
 /* ficha de um amigo: aparece no lugar da sua, com tudo travado (só leitura) */
 function trava(on){$$('#fh input,#fh select,#fh textarea,#fh button').forEach(e=>e.disabled=on)}
 function verFicha(f,de){if(!VER)VER={antes:S};VER.cur=S=arruma(JSON.parse(JSON.stringify(f)));S.id='ver';
-  document.body.classList.add('ver');$('#verb').innerHTML=`<span>Ficha de <b>${esc(nomeDe(S))}</b>, de ${esc(de)} · só leitura</span><button class="btn o" data-pdf="">PDF</button><button class="btn o" data-t="5">Voltar</button>`;
-  $('#verb').hidden=false;preencher();trava(true);$$('#fh > details').forEach((d,i)=>d.open=i<9);aba(0);scrollTo(0,0)}
+  document.body.classList.add('ver');$('#verb').innerHTML=`<span>Ficha de <b>${esc(nomeDe(S))}</b>, de ${esc(de)} · só leitura</span><button class="btn o" data-pdf="">PDF</button><button class="btn o" id="vertk">Token</button><button class="btn o" data-t="5">Voltar</button>`;
+  $('#vertk').onclick=()=>{if(window.Token)Token.abrir()};
+  $('#verb').hidden=false;preencher();trava(true);{const tk=$('#tkbtn');if(tk)tk.disabled=false}$$('#fh > details').forEach((d,i)=>d.open=i<9);aba(0);scrollTo(0,0)}
 function sairVer(quieto){if(!VER)return;S=VER.antes;VER=null;document.body.classList.remove('ver');$('#verb').hidden=true;trava(false);preencher()}
 function abrir(id){sairVer(1);B.atual=id;S=B.fichas[id];gravar();preencher();if($('#t1').classList.contains('on'))lst()}
 

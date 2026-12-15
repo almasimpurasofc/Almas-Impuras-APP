@@ -783,7 +783,7 @@
   function botao() {
     const fp = document.querySelector('#fh .fotoP'); if (!fp || document.getElementById('tkbtn')) return;
     const b = document.createElement('button'); b.id = 'tkbtn'; b.type = 'button'; b.className = 'btn o tk-btn'; b.textContent = 'Token (Owlbear)';
-    b.addEventListener('click', () => { if (!VER) abrir(); });
+    b.addEventListener('click', () => abrir()); // também na ficha de um amigo (só leitura): o token sai da cópia dela, nada é gravado
     (fp.querySelector('.foto-t') || fp).appendChild(b);
   }
   botao();

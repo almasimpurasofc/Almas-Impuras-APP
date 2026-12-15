@@ -15,6 +15,10 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-15 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.6.2 (não publicado)
+- **Token da ficha de outra pessoa** (dono): em `verFicha` (amigo, Jogadores do Mestre, NPC da mesa) o `#tkbtn` fica ativo depois do `trava(true)` e o `#verb` ganhou
+  o botão "Token" (`#vertk`); `token.js` não bloqueia mais com `VER`. O token lê a cópia (`S`), nada é gravado (teste confere `B.fichas` intacto).
+
 ## 2026-12-15 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.6.1, publicado no `main`
 - **BBA fracionado por classe** (dono, com a tabela Boa/Média/Baixa): `csum` em `app.js` soma nível × 1 / 0,75 / 0,5 por classe (`CB`, `BQ`) e arredonda no fim.
   Classe única dá o mesmo da tabela do livro; muda só a multiclasse. `Outra` ganhou o seletor `pb`. Card "Progressão do BBA" em Sistema (`#sp0`).
