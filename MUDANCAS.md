@@ -15,7 +15,7 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
-## 2026-12-16 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.9.2 (livro final), não publicado
+## 2026-12-16 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.9.2 (livro final), publicado no `main`
 - Fonte: Word de entrega do livro (`almasimpurasofc/almas-impuras-livro`, branch `claude/upbeat-sagan-3n26cz`, commit e5e9a58, `diagramacao/saida/entrega/Almas_Impuras_2e.docx`), lido com negrito/itálico e tabelas.
 - `src/dados.js` regerado: `SP` 52 magias (14 novas; Invocar Espírito da Natureza I com as bestas novas, Redirecionar Ataque, Transmutação Bestial I/II, "Salvaguarda de Ref./Fort." etc.); `SYS.t` talentos (categoria Classe; Agarrar Aprimorado, Ataque Poderoso, Égide, Serviçal Divino; "Proficiência com Armaduras Leve" com o nome do livro);
   `CLS` textos novos (sem Bônus de Proficiência; Papel no Grupo na abertura; tabela com as características; sem `m` por classe); `SYS.r`/`SYS.o` com os textos novos (raças com `d` = descrição) — concordância que o APP já tinha certa foi mantida (`FIX`);
