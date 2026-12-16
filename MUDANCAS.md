@@ -15,7 +15,7 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
-## 2026-12-16 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.9.4 (totais para a extensão do Owlbear)
+## 2026-12-16 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.9.4 (totais para a extensão do Owlbear), publicado no `main`
 - `src/app.js`: `totSync()` no fim do `upd()` guarda `S.tot = {sv:{fo,re,vo} (totais das salvaguardas), md (modificadores), ini, conc (Estabilidade Arcana do Elementar: +2 no 2º, +1 no 4º, 7º, 10º), arm:[{n, a ataque (o digitado ou o automático), d dano}]}`; grava no aparelho só quando muda (vai para a nuvem na próxima edição). A extensão 0.7.7 usa para rolar salvaguardas, ataques e dano pelo menu do token e no teste de concentração.
 - Notas 0.9.4. Teste: Elementar 4 com CON 14, FOR 16 e uma Espada Longa 1d8+3 → `tot` = Fort +3, Ref +2, Von +4, conc +3, Espada +5.
 - Pendente: o dono confirmar a regra da CD de concentração (a extensão usa 10 ou metade do dano).
