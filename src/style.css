@@ -920,3 +920,16 @@ html.larga .me-topo{grid-template-columns:repeat(3,1fr)}html.larga .me-topo #meC
 .ate input{margin-right:2px}
 .atf{font-size:1.15em;text-align:center;color:var(--tG,#d8b25a)}
 .atmd{text-align:center;opacity:.8}
+
+/* Habilidades e recursos (usos.js) */
+.uso-l{display:grid;gap:6px}
+.uso-i{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:6px 8px;border:1px solid var(--tBtnBorda);border-radius:6px}
+.uso-i.hab{border-color:color-mix(in srgb,var(--ouro2) 45%,var(--tBtnBorda))}
+.uso-i>span:first-child{flex:1 1 160px;min-width:0;display:flex;flex-direction:column}
+.uso-i b{color:var(--ouro2);font-weight:600}.uso-i small{font-size:12px;opacity:.75}
+.uso-c{display:flex;align-items:center;gap:4px;flex:none;margin-left:auto}
+.uso-c input{width:52px!important;min-width:0;flex:none;text-align:center;padding:4px!important}.uso-c i{opacity:.6}
+.uso-c .btn{padding:4px 9px;flex:none}
+.uso-n{margin-top:8px;align-items:center}
+.uso-dv button{min-width:0}
+.star.mdiv{font-size:20px}

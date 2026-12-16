@@ -22,6 +22,9 @@ Referências no Google Drive do dono: livro "Almas Impuras 2e.pdf" e "Ficha Alma
 - Nuvem: Firestore `users/{uid}`, campo `ficha` (JSON do banco acima); o TCG usa o campo `dados` do mesmo documento. Os dois gravam com `{merge:true}`. Mesclagem (`mesclar` em `app.js`): por personagem vence o `atualizado` mais novo; `apagadas` leva as exclusões. Cada envio lê, mescla e grava.
   Desde a 0.9.3 o app ouve o documento ao vivo (`ouveDoc` em `conta.js`). A extensão do Owlbear (`almasimpurasofc/Almas-Impuras-Owlbear`, `src/app-ficha.js`) lê e grava o mesmo campo pela REST (PV, PM, PV temp., `ss.cond`, `ss.cont` do personagem vinculado): não mudar o formato sem mudar a extensão. Desde a 0.9.4 a ficha leva `S.tot` (`totSync` em `app.js`: salvaguardas, modificadores, iniciativa, concentração, armas), lido pela extensão 0.7.7 para rolar.
 
+## Habilidades e recursos (0.9.5)
+`src/usos.js` (`window.Usos`): cartão `#usox` depois de Classes e níveis. Usos de habilidades de classe/talentos em `S.ss.cont` (`{n,v,max,hab,mf}`), criados pelo nível (`sync`); barras e contadores do jogador na mesma lista; Descanso devolve tudo (não existe Descanso Longo no sistema; Resiliência até a metade). Paladino: `S.dv = {d,m,g}`, ✠ no Grimório (`data-md`). Nomes iguais aos da `habilidades.js` da extensão (paraToken copia `x.dv` e o `hab` dos contadores).
+
 ## Ordem da ficha (pedido do dono)
 Personagem, Vida mana e defesa, Atributos, Classes e níveis, Perícias, BBA, Salvaguardas, Armas, Armaduras e itens de proteção, Equipamentos, Magias; depois Talentos e os textos.
 

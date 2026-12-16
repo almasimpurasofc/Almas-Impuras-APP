@@ -15,6 +15,12 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-16 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.9.5, publicado no `main`
+- Pedido do dono: `src/usos.js` (novo, `window.Usos`), cartão "Habilidades e recursos" (`#usox`) depois de Classes e níveis. Habilidades de classe e talentos com usos entram sozinhas em `S.ss.cont` (`{n,v,max,hab}`, mesma lista do modo sessão) com o máximo pelo nível e pelos modificadores; mudar o máximo à mão deixa fixo (`mf`). Barras e contadores do jogador na mesma lista. Botão Descanso: devolve tudo (o sistema não tem Descanso Longo; a Resiliência volta até a metade, pelo texto dela).
+- Paladino: `S.dv = {d: deuses (do livro ou escritos), m: magias divinas (uma por categoria), g: a gratuita no nível atual}`; ✠ no Grimório (`data-md`, só Paladino 2+), parecido com o ◈ do Foco.
+- Os nomes dos contadores (`Foco`, `Resiliência`, `Divina`, `Magia div.`, `KIAI`, `Kata`…) são os da `src/habilidades.js` da extensão do Owlbear (0.9.1), que os lê pelo nome com `hab`: não mudar sem mudar lá.
+- Arquivos: `src/usos.js`, `src/app.js` (cartão, `Usos.r()` no `upd`, ✠ no Grimório), `src/style.css`, `build.py`, notas.
+
 ## 2026-12-16 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.9.4 (totais para a extensão do Owlbear), publicado no `main`
 - `src/app.js`: `totSync()` no fim do `upd()` guarda `S.tot = {sv:{fo,re,vo} (totais das salvaguardas), md (modificadores), ini, conc (Estabilidade Arcana do Elementar: +2 no 2º, +1 no 4º, 7º, 10º), arm:[{n, a ataque (o digitado ou o automático), d dano}]}`; grava no aparelho só quando muda (vai para a nuvem na próxima edição). A extensão 0.7.7 usa para rolar salvaguardas, ataques e dano pelo menu do token e no teste de concentração.
 - Notas 0.9.4. Teste: Elementar 4 com CON 14, FOR 16 e uma Espada Longa 1d8+3 → `tot` = Fort +3, Ref +2, Von +4, conc +3, Espada +5.
