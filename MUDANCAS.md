@@ -15,7 +15,7 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
-## 2026-12-16 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.9.3 (ao vivo com a extensão do Owlbear)
+## 2026-12-16 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.9.3 (ao vivo com a extensão do Owlbear), publicado no `main`
 - `src/conta.js`: com conta, ouve `users/{uid}` (`onSnapshot`, `ouveDoc`) e mescla na hora o campo `ficha` gravado em outro lugar (extensão do Owlbear 0.7.0 ou outro aparelho). Pula o eco do próprio envio (`ultimoEnvio`) e espera quando há envio marcado (`timer`).
 - A extensão (Etapa 5) lê o código de compartilhar/.json e, pela conta (Firebase REST), grava PV, PM, PV temporários, `ss.cond` e `ss.cont` do personagem vinculado, com `atualizado` novo (a `mesclar` aceita). Não mexe em outros personagens nem em outros campos.
 - Notas 0.9.3. Pendências: o dono testar com a conta real; a pendência antiga das magias com área na extensão já estava feita.
