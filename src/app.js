@@ -227,7 +227,15 @@ function upd(){gdSync();CSV=csum();
   $('#ntl').textContent=nivelDe(S);
   $('#csm').textContent=CSV?`Automático: BBA ${fm(CSV[0])}${CSV[0]>=5?' (ataques '+ataques(CSV[0])+')':''} · Fort ${fm(CSV[1])} · Ref ${fm(CSV[2])} · Von ${fm(CSV[3])} · ${gc} graduações. Multiclasse: as frações do BBA e das salvaguardas se somam (no BBA, Boa 1, Média 0,75 e Baixa 0,5 por nível) e o bônus inicial das salvaguardas conta uma vez (o maior).`:'';
   const kn=[...SP,...B.custom].filter(s=>S.known.includes(s.n));$('#kc').innerHTML=CATS.map((c,i)=>`<span style="margin-right:12px;white-space:nowrap">${PL[i]}: <b>${kn.filter(s=>s.c==c).length}</b></span>`).join('')+magPode();
-  rfoco();rs();$('#hnome').textContent=nomeDe(S)}
+  rfoco();rs();$('#hnome').textContent=nomeDe(S);totSync()}
+/* totais calculados guardados na ficha (S.tot), para a extensão do Owlbear rolar sem refazer as contas:
+   salvaguardas, iniciativa, modificadores, armas (ataque e dano) e o bônus de concentração (Estabilidade Arcana do Elementar) */
+function totSync(){if(VER||!S||!S.f)return;
+  const sv={};SV.forEach(([n,a,p],i)=>{sv[p]=bs(p,i+1)+em(a)+nu(S.f[p+'_m'])+nu(S.f[p+'_o'])});
+  const md={};AT.forEach(([k])=>{md[k]=em(k)});const el=nvEl();
+  const t={sv,md,ini:ok(S.f.ini)?nu(S.f.ini):em('des'),conc:el>=2?2+(el>=4)+(el>=7)+(el>=10):0,
+    arm:(S.l.arm||[]).filter(w=>w&&(w.n||w.d)).map(w=>({n:(w.n||'Arma').trim(),a:String(w.b??'').trim()!==''?nu(w.b):ataqueAuto(w),d:String(w.d||'').trim()}))};
+  const j=JSON.stringify(t);if(j!==JSON.stringify(S.tot||null)){S.tot=t;gravar()}}
 
 const PI=(c,i)=>c.n=='Outra'?[0,1,2].map(j=>`<select data-cl="${i}" data-ck="p${j}" style="grid-column:span 2"><option value="">${['Fort.','Ref.','Von.'][j]}…</option>${['A','M','R'].map(x=>`<option value="${x}"${c['p'+j]==x?' selected':''}>${['Fort.','Ref.','Von.'][j]} ${PN[x]}</option>`).join('')}</select>`).join('')+`<select data-cl="${i}" data-ck="pb" style="grid-column:span 3"><option value="">BBA…</option>${['B','M','R'].map(x=>`<option value="${x}"${c.pb==x?' selected':''}>BBA ${BN[x]}</option>`).join('')}</select><input data-cl="${i}" data-ck="g" ${NM} placeholder="Graduações por nível" value="${esc(c.g)}" style="grid-column:span 3">`
   :CP[c.n]?`<span class="nt" style="grid-column:span 6;margin:2px 0">Fort. ${PN[CP[c.n][0]]} · Ref. ${PN[CP[c.n][1]]} · Von. ${PN[CP[c.n][2]]} · ${GD[c.n]} graduações/nível · conjura com ${AN[CA[c.n]]}</span>`:'';
