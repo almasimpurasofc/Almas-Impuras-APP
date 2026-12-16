@@ -3,7 +3,7 @@
    - colunas: em tela larga (≥ 900 px, ou celular deitado ≥ 700 px) html.larga; a ficha vai para 2 colunas (.fcol), equilibradas pela altura;
    - resumo: faixa fixa #resumo sob o cabeçalho com PV, PM, CA, iniciativa e deslocamento quando o cartão de vida sai da tela;
    - atalhos: #ajbar antes da ficha, um botão por cartão + abrir/fechar tudo;
-   - barras: barras de PV e PM no cartão "Vida, mana e defesa" (.vbar);
+   - barras: barras de PV e PM no cartão "Vida, Mana, Defesa e Outros" (.vbar);
    - confere: botão "Conferir ficha" (o que falta ou sobra), com o número de pontos a ver. */
 (function () {
   'use strict';
@@ -15,7 +15,7 @@
   // ordem original dos cartões (as colunas mudam a ordem no DOM)
   const CARDS = [...fh.querySelectorAll(':scope > details.card')];
   CARDS.forEach((d, i) => { d.dataset.i = i; });
-  const vida = CARDS.find(d => nomeCard(d) === 'Vida, mana e defesa');
+  const vida = CARDS.find(d => nomeCard(d) === 'Vida, Mana, Defesa e Outros');
 
   /* ---------- 1. dado some ao rolar ---------- */
   let tRola = 0;
@@ -123,10 +123,10 @@
     const semAt = AT.filter(([k]) => !ok(f[k])).map(([, n]) => n);
     if (semAt.length) add('aviso', 'Atributos vazios: ' + semAt.join(', ') + ' (contam como 10).', cardDe('Atributos'));
     const v = vals();
-    if (v.pvm == null) add('aviso', 'Preencha os PV máximos.', cardDe('Vida, mana e defesa'));
-    else if (v.pv != null && v.pv > v.pvm) add('erro', `PV atuais (${v.pv}) acima do máximo (${v.pvm}). Os PV temporários vão no campo deles.`, cardDe('Vida, mana e defesa'));
-    if (v.pmm != null && v.pm != null && v.pm > v.pmm) add('erro', `PM atuais (${v.pm}) acima do máximo (${v.pmm}).`, cardDe('Vida, mana e defesa'));
-    if (!ok(f.ca)) add('aviso', 'Preencha a Classe de Armadura.', cardDe('Vida, mana e defesa'));
+    if (v.pvm == null) add('aviso', 'Preencha os PV máximos.', cardDe('Vida, Mana, Defesa e Outros'));
+    else if (v.pv != null && v.pv > v.pvm) add('erro', `PV atuais (${v.pv}) acima do máximo (${v.pvm}). Os PV temporários vão no campo deles.`, cardDe('Vida, Mana, Defesa e Outros'));
+    if (v.pmm != null && v.pm != null && v.pm > v.pmm) add('erro', `PM atuais (${v.pm}) acima do máximo (${v.pmm}).`, cardDe('Vida, Mana, Defesa e Outros'));
+    if (!ok(f.ca)) add('aviso', 'Preencha a Classe de Armadura.', cardDe('Vida, Mana, Defesa e Outros'));
     // graduações
     const gr = numero((document.getElementById('gr_r') || {}).textContent);
     if (gr != null && gr > 0) add('aviso', `Sobram ${gr} graduação(ões) de perícia para distribuir.`, cardDe('Perícias'));

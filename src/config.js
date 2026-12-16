@@ -22,7 +22,7 @@
     ['colunas', 'Duas colunas em tela larga', 'No computador, no tablet ou no celular deitado, a ficha e as listas ficam lado a lado.'],
     ['resumo', 'Resumo fixo da ficha', 'Ao rolar a ficha, uma faixa no topo mostra PV, PM, CA, iniciativa e deslocamento.'],
     ['atalhos', 'Atalhos das seções', 'Botões no topo da ficha para ir direto a cada parte, abrir ou fechar tudo.'],
-    ['barras', 'Barras de PV e PM', 'Barras de vida e mana no cartão "Vida, mana e defesa".'],
+    ['barras', 'Barras de PV e PM', 'Barras de vida e mana no cartão "Vida, Mana, Defesa e Outros".'],
     ['confere', 'Conferência da ficha', 'Botão que mostra o que está faltando ou sobrando (graduações, espaços, PV, campos vazios…).'],
     ['cores', 'Cores dos elementos no Grimório', 'Cada magia com a cor do seu elemento e a categoria colorida.'],
     ['atrib', 'Distribuir atributos ao criar personagem', 'Abre a compra de 27 pontos (ou o método que o mestre permitir) logo depois de criar um personagem novo.']];
@@ -94,7 +94,7 @@
   };
   aba.n = abaOriginal.n;
   Object.defineProperty(window.aba, 'n', { get: () => abaOriginal.n, set: v => { abaOriginal.n = v; } });
-  // a seção que abre/fecha: a altura cresce e encolhe suave (o resto da página desliza junto, sem pular) e o conteúdo desce e aparece
+  // a seção que abre/fecha: o conteúdo desce e aparece / sobe e some (só transform/opacity)
   const animando = new WeakMap();
   document.addEventListener('click', e => {
     const sm = e.target.closest && e.target.closest('summary');
@@ -102,16 +102,19 @@
     if (sm && e.target.closest('button,input,select,textarea,a,label') !== null && sm.contains(e.target.closest('button,input,select,textarea,a,label'))) return;   // botões no título (★, ◈…) não abrem a seção
     if (!(d instanceof HTMLDetailsElement) || sm !== d.querySelector(':scope>summary') || calmo() || d.dataset.semAnim || !d.animate) return;
     e.preventDefault();
-    const ant = animando.get(d); if (ant) ant.cancel();
-    const de = d.getBoundingClientRect().height, abrindo = !d.open;
-    if (abrindo) d.open = true;
-    const ate = abrindo ? d.scrollHeight + (d.offsetHeight - d.clientHeight) : sm.getBoundingClientRect().height + (de - d.clientHeight) + parseFloat(getComputedStyle(d).paddingTop) + parseFloat(getComputedStyle(d).paddingBottom);
-    d.style.overflow = 'hidden';
-    const a = d.animate([{ height: de + 'px' }, { height: ate + 'px' }], { duration: abrindo ? 320 : 260, easing: 'cubic-bezier(.2,.8,.3,1)' });
-    animando.set(d, a);
-    if (abrindo) [...d.children].filter(x => x.tagName !== 'SUMMARY').forEach((x, i) => x.animate && x.animate([{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }], { duration: 260, delay: Math.min(i, 4) * 25, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'backwards' }));
-    a.onfinish = () => { if (!abrindo) d.open = false; d.style.overflow = ''; animando.delete(d); };
-    a.oncancel = () => { d.style.overflow = ''; };
+    /* desempenho (0.9.6): animar a altura recalculava a página inteira a cada quadro (abrir e fechar travavam no celular).
+       Agora só o conteúdo anima (transform/opacity): abrindo desce e aparece; fechando sobe e some, e então fecha. */
+    const ant = animando.get(d); if (ant) { ant.forEach(x => x.cancel()); animando.delete(d); }
+    const filhos = [...d.children].filter(x => x.tagName !== 'SUMMARY' && x.animate).slice(0, 6);
+    if (!d.open) {
+      d.open = true;
+      animando.set(d, filhos.map((x, i) => x.animate([{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }], { duration: 240, delay: i * 22, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'backwards' })));
+      return;
+    }
+    if (!filhos.length) { d.open = false; return; }
+    const l = filhos.map(x => x.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-6px)' }], { duration: 130, easing: 'ease-in', fill: 'forwards' }));
+    animando.set(d, l);
+    l[0].onfinish = () => { d.open = false; l.forEach(x => x.cancel()); animando.delete(d); };
   });
 
   /* ---------- janelas (#modal): a página de trás não rola junto ---------- */

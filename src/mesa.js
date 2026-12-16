@@ -93,6 +93,14 @@
       if (!amigo || m) return; delete MX()[mid]; // convidado de novo depois de sair
       MJ()[mid] = Object.assign(J || { log: [], npcs: {}, pres: [] }, { id: mid, mestre: de, mnome: nome, nome: String(d.mn || 'Mesa').slice(0, 60), desc: String(d.desc || '').slice(0, 400), estado: J && J.estado === 'jogador' ? 'jogador' : 'convite', at: Date.now() });
       if (!J || J.estado !== 'jogador') A().avisa(`${nome} convidou você para a mesa “${d.mn || 'Mesa'}”. Veja na aba Mestre.`, '', 'conv');
+    } else if (J && J.mestre === de && op === 'edita') {   // o mestre mexeu na minha ficha (só se eu deixei: x.vme e a mesa em x.vism)
+      const x = (B.fichas || {})[String(d.fid || '')]; if (!x || !x.vme || !(x.vism || []).includes(mid) || typeof d.f !== 'string' || d.f.length > 400000) return;
+      let nf; try { nf = JSON.parse(d.f); } catch (e) { return; } if (!nf || typeof nf !== 'object' || !nf.f) return;
+      const FICA = ['id', 'criada', 'atualizado', 'vis', 'visp', 'vism', 'vme', 'foto', 'npc', 'ordem'];
+      Object.keys(nf).forEach(k => { if (!FICA.includes(k)) x[k] = nf[k]; }); x.atualizado = Date.now();
+      gravar(); if (window.Conta) Conta.touch();
+      if (S === x && !VER) preencher();
+      A().avisa(`${nome} (mestre de “${J.nome}”) mexeu na ficha de ${nomeDe(x)}.`, de, 'mesa');
     } else if (J && J.mestre === de && ['estado', 'npc', 'npcoff', 'img', 'presente', 'tirar', 'teste'].includes(op)) {
       if (op === 'teste') { const x = { id: String(d.tid || '').slice(0, 30), tipo: String(d.tipo || 'livre').slice(0, 12), nome: String(d.tn || '').slice(0, 40), cd: +d.cd || 0, sec: !!d.sec, t: Date.now() }; if (!x.id) return;
         (J.testes = (J.testes || []).filter(y => y.id !== x.id)).push(x); J.testes = J.testes.slice(-10); A().avisa(`🎲 ${J.nome}: ${J.mnome} pede um teste de ${x.nome || nomeTipo(x.tipo)}${x.cd && !x.sec ? ' (CD ' + x.cd + ')' : ''}${x.sec ? ' (secreto)' : ''}.`, '', 'mesa'); }

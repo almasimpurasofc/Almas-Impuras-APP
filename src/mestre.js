@@ -24,7 +24,7 @@
     const so = B.social || {}, out = [];
     for (const [cod, fs] of Object.entries(so.fichas || {})) {
       const am = (so.amigos || {})[cod]; if (!am || am.estado !== 'amigo') continue;
-      for (const [fid, v] of Object.entries(fs || {})) if (v && v.f && !v.off) { try { const f = arruma(JSON.parse(JSON.stringify(v.f))); f.id = 'j:' + cod + ':' + fid; out.push({ f, de: am.nome || cod, at: v.at }); } catch (e) { /* ficha estragada */ } }
+      for (const [fid, v] of Object.entries(fs || {})) if (v && v.f && !v.off) { try { const f = arruma(JSON.parse(JSON.stringify(v.f))); f.id = 'j:' + cod + ':' + fid; out.push({ f, de: am.nome || cod, at: v.at, cod, fid, mesas: (v.mesas || []).filter(m => (B.mesas || {})[m]) }); } catch (e) { /* ficha estragada */ } }
     }
     return out;
   };
@@ -162,7 +162,7 @@
     const card = b.closest('.me-card'), id = card && card.dataset.id, a = b.dataset.me, x = B.fichas[id], jog = !x && jogadores().find(o => o.f.id === id);
     if (/^(pv|pm)[+-]$/.test(a) && x) { muda(x, a.slice(0, 2), a[2] === '+' ? 1 : -1); render(); return; }
     if (a === 'abrir' && x) { abrir(x.id); aba(0); return; }
-    if (a === 'ver' && jog) { verFicha(jog.f, jog.de); return; }
+    if (a === 'ver' && jog) { verFicha(jog.f, jog.de, jog.f.vme && jog.mesas.length ? { cod: jog.cod, fid: jog.fid, mid: jog.mesas[0] } : null); return; }
     if (a === 'dup' && x) { const c = JSON.parse(JSON.stringify(x)); c.id = uid(); c.criada = c.atualizado = Date.now(); const m = nomeDe(x).match(/^(.*?)(\s+(\d+))?$/); c.f.nome = m[1] + ' ' + ((+m[3] || 1) + 1); c.ordem = (x.ordem ?? x.criada) + .5; delete c.ss; B.fichas[c.id] = c; gravar(); if (window.Conta) Conta.touch(); render(); return; }
     if (a === 'apaga' && x) { if (confirmaApaga !== id) { confirmaApaga = id; b.textContent = 'Toque de novo'; setTimeout(() => { confirmaApaga = ''; }, 3000); return; }
       delete B.fichas[id]; B.apagadas[id] = Date.now(); if (B.atual === id) { const o = lista().find(y => !y.npc); if (o) { B.atual = o.id; S = o; preencher(); } } gravar(); if (window.Conta) Conta.touch(); render(); return; }

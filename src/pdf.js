@@ -138,7 +138,7 @@
     const apar = [['Idade', 'idade'], ['Sexo', 'sexo'], ['Altura', 'alt'], ['Peso', 'peso'], ['Olhos', 'olhos'], ['Cabelo', 'cab'], ['Pele', 'pele']].filter(([, k]) => val(k)).map(([r, k]) => [r, val(k)]);
     if (apar.length) campos(apar, 4);
 
-    secao('Vida, mana e defesa');
+    secao('Vida, Mana, Defesa e Outros');
     const par = (a, b) => [val(a), val(b)].some(Boolean) ? `${val(a) || '—'} / ${val(b) || '—'}` : '';
     campos([['PV (atuais / máx.)', par('pv', 'pvm')], ['PV temporários', val('pvt')], ['Dano por contusão', val('dc')], ['Classe de armadura', val('ca')],
       ['PM (atuais / máx.)', par('pm', 'pmm')], ['PM temporários', val('pmt')], ['Iniciativa', val('ini')], ['Deslocamento', val('desl')],

@@ -31,6 +31,8 @@ header img{height:50px;width:auto;flex:none;filter:drop-shadow(0 2px 4px #000)}
 
 main{padding:12px 10px calc(84px + var(--sb));max-width:760px;margin:auto}
 section{display:none}section.on{display:block}
+/* abas já vistas ficam montadas e só escondidas (content-visibility): voltar a elas não refaz o desenho */
+main>section.vista:not(.on){display:block;content-visibility:hidden;height:0;margin:0;padding:0;overflow:hidden;border:0}
 
 /* ---- molduras de grimório ---- */
 .card,details.sp,.pers,.caixa{
@@ -933,3 +935,20 @@ html.larga .me-topo{grid-template-columns:repeat(3,1fr)}html.larga .me-topo #meC
 .uso-n{margin-top:8px;align-items:center}
 .uso-dv button{min-width:0}
 .star.mdiv{font-size:20px}
+
+/* barras e contadores do jogador (usos.js, #outx) */
+#outx{margin-top:12px}
+.out-l{display:grid;gap:6px}
+.out-i{--c:#d8b25a;display:grid;gap:6px;padding:7px 8px;border:1px solid color-mix(in srgb,var(--c) 55%,var(--tBtnBorda));border-left:4px solid var(--c);border-radius:6px;background:color-mix(in srgb,var(--c) 7%,transparent)}
+.out-t{display:flex;gap:6px;align-items:center}
+.out-t input:not([type=color]){flex:1;min-width:0}
+.out-t input[type=color]{width:38px!important;height:32px;padding:2px!important;flex:none;border-radius:6px}
+.out-t .btn{padding:4px 9px;flex:none}
+.out-i .uso-c{margin-left:0}
+.out-b{display:block;height:6px;border-radius:4px;background:rgba(0,0,0,.35);overflow:hidden}
+.out-b i{display:block;height:100%;background:var(--c);transition:width .3s}
+
+/* desempenho (0.9.6): o navegador pula o desenho dos cartões fora da tela (lembra a altura deles) */
+main>section>details.card,#ls>details.sp,#tsys details.card{content-visibility:auto;contain-intrinsic-size:auto 60px}
+
+.vis-me{margin-top:8px;width:100%}.vis-me.on{border-color:var(--ouro2);color:var(--ouro2)}

@@ -57,7 +57,9 @@ function visUI(x){const el=$('#visx');if(!el)return;if(VER||!x){el.hidden=true;r
     <div class="ch vis-ch"><button data-vs="0" class="${ninguem?'on':''}">Ninguém</button><button data-vs="*" class="${todos?'on':''}">Todos os amigos</button>
     ${am.map(a=>`<button data-vs="${esc(a.cod)}" class="${tem(a.cod)?'on':''}">${esc(a.nome)}</button>`).join('')}
     ${ms.map(j=>`<button data-vsm="${esc(j.id)}" class="vis-m${temM(j.id)?' on':''}">🎲 Mestre · ${esc(j.nome||'Mesa')}</button>`).join('')}</div>
-    ${!am.length?'<small>Você ainda não tem amigos: adicione na aba Amigos.</small>':''}`}
+    ${!am.length?'<small>Você ainda não tem amigos: adicione na aba Amigos.</small>':''}
+    ${(x.vism||[]).some(m=>ms.some(j=>j.id==m))?`<button class="btn o vis-me${x.vme?' on':''}" data-vme="1">${x.vme?'✎ O mestre pode mexer nesta ficha (toque para tirar)':'✎ Deixar o mestre mexer nesta ficha'}</button><small>O mestre das mesas marcadas com 🎲 muda a ficha pela aba Mestre; as mudanças chegam aqui sozinhas.</small>`:''}`}
+document.addEventListener('click',e=>{const v=e.target.closest('[data-vme]');if(!v||!v.closest('#visx')||VER||!S)return;S.vme=!S.vme;save();visUI(S);publica(S);tt(S.vme?'O mestre da mesa pode mexer nesta ficha.':'O mestre só vê esta ficha.')});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-vs],[data-vsm]');if(!b||!b.closest('#visx')||VER||!S)return;
   const x=S,antes=alvos(x),am=amigos().filter(a=>a.estado=='amigo').map(a=>a.cod);let L=x.vis?(x.visp==null||x.visp=='todos'?am.slice():(x.visp||[]).slice()):[],M=x.vis?(x.vism||[]).slice():[],T=x.vis&&(x.visp==null||x.visp=='todos');
   const v=b.dataset.vs,m=b.dataset.vsm;

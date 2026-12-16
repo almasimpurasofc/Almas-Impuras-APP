@@ -3,11 +3,12 @@
      máximo pelo nível e pelos modificadores. Ficam em S.ss.cont ({n,v,max,hab}), a mesma lista dos contadores do modo
      sessão, e a extensão do Owlbear lê e grava pelo nome (mesmos nomes da `habilidades.js` da extensão: não mudar
      sem mudar lá). Mexer no máximo à mão deixa fixo (`mf`).
-   - Barras (com máximo) e contadores do jogador, na mesma lista.
+   - Barras (com máximo, cor) e contadores do jogador, na mesma lista, no cartão "Vida, Mana, Defesa e Outros" (#outx).
    - Paladino: S.dv = {d:[deuses], m:[magias divinas], g: a gratuita no nível atual}. Deuses do livro ou escritos; a Magia Divina é marcada no
      Grimório com ✠ (só Paladino de 2º nível), uma por categoria.
    O sistema não tem Descanso Longo: um só Descanso devolve os usos (a Resiliência volta até a metade). */
 (function () {
+  const soLe = () => VER && !VER.ed;   // vendo a ficha de outro só para ler
   const nrm = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
   const pos = x => Math.max(0, x);
   const DEUSES = [['Aqua', 'Cura Acelerada', 'Água'], ['Ignis', 'Arma Flamejante', 'Fogo'], ['Tharion', 'Escudo Rochoso', 'Terra'],
@@ -42,7 +43,7 @@
 
   /* cria/ajusta os contadores das habilidades; devolve se mudou */
   function sync() {
-    if (VER || !S) return false;
+    if (soLe() || !S) return false;
     const l = lista(), m = md(); let mudou = false; const tem = new Set();
     for (const [id, b, c, min, mx] of H) {
       const nv = nvDe(c); if (nv < min) continue;
@@ -62,49 +63,68 @@
 
   function desenha() {
     const box = $('#usox'); if (!box || !S) return;
-    const l = lista(), dis = VER ? 'disabled' : '';
+    const l = lista(), dis = soLe() ? 'disabled' : '';
     const info = id => (H.find(h => h[0] === id) || [])[5] || '';
     const linha = (k, i) => `<div class="uso-i${k.hab ? ' hab' : ''}" title="${esc(info(k.hab))}"><span><b>${esc((k.hab && NOME[k.hab]) || k.n)}</b>${k.hab ? `<small>${esc(info(k.hab))}</small>` : ''}</span>
       <span class="uso-c"><button class="btn o" data-uso="menos" data-ui="${i}" ${dis}>−</button><input ${NM} data-uso="v" data-ui="${i}" value="${esc(k.v)}" ${dis}>${k.max || !k.hab ? `<i>/</i><input ${NM} data-uso="max" data-ui="${i}" value="${esc(k.max || '')}" placeholder="—" ${dis}>` : ''}<button class="btn o" data-uso="mais" data-ui="${i}" ${dis}>＋</button>
       ${k.hab === 'resil' ? `<button class="btn o" data-uso="atingido" data-ui="${i}" ${dis} title="Atingido por um ataque">+${passo()}</button>` : ''}${k.hab ? '' : `<button class="btn o" data-uso="tira" data-ui="${i}" ${dis} aria-label="Tirar">✕</button>`}</span></div>`;
-    let h = l.length ? `<div class="uso-l">${l.map(linha).join('')}</div>` : '<p class="nt">Nenhuma habilidade com usos nas suas classes ainda. Crie barras e contadores para munição, cargas, usos…</p>';
-    if (!VER) h += `<div class="g g3 uso-n"><input id="usoN" placeholder="Nome (ex.: Flechas)"><input id="usoM" ${NM} placeholder="Máximo"><button class="btn o" data-uso="novo">+ Adicionar</button></div>
-      <p class="nt">Com máximo vira barra; sem, contador. Os mesmos aparecem no modo sessão e no token do Owlbear (vinculado).</p>
-      ${l.some(k => k.hab) ? '<button class="btn o" data-uso="descanso" style="width:100%">Descanso: recuperar os usos</button>' : ''}`;
+    const hs = l.map((k, i) => k.hab ? linha(k, i) : '').join('');
+    let h = hs ? `<div class="uso-l">${hs}</div>${soLe() ? '' : '<button class="btn o" data-uso="descanso" style="width:100%;margin-top:8px">Descanso: recuperar os usos</button>'}<p class="nt">Aparecem sozinhas pela classe e pelo nível. Também no modo sessão e no token do Owlbear (vinculado).</p>`
+      : '<p class="nt">Nenhuma habilidade com usos nas suas classes ainda. Barras e contadores seus ficam em "Vida, Mana, Defesa e Outros".</p>';
     /* Paladino: deuses e Magia Divina */
     if (nvPal()) {
       const o = dv(), conh = DEUSES.filter(d => o.d.includes(d[0])), outros = o.d.filter(n => !DEUSES.some(d => d[0] === n));
       h += `<h3>Divindade</h3><div class="ch uso-dv">${DEUSES.map(([n]) => `<button class="${o.d.includes(n) ? 'on' : ''}" data-udv="${esc(n)}" ${dis}>${esc(n)}</button>`).join('')}${outros.map(n => `<button class="on" data-udv="${esc(n)}" ${dis}>${esc(n)} ✕</button>`).join('')}</div>
-        ${VER ? '' : '<div class="g g2 uso-n"><input id="usoD" placeholder="Outra divindade (escreva o nome)"><button class="btn o" data-uso="deus">+ Divindade</button></div>'}
+        ${soLe() ? '' : '<div class="g g2 uso-n"><input id="usoD" placeholder="Outra divindade (escreva o nome)"><button class="btn o" data-uso="deus">+ Divindade</button></div>'}
         <p class="nt">${conh.length ? 'Habilidade divina: ' + conh.map(d => `<b>${esc(d[1])}</b> (${esc(d[0])})`).join(', ') + '.' : 'Escolha a sua divindade (pode ser mais de uma, ou uma que ainda não está no livro).'}</p>`;
       if (nvPal() >= 2) {
         const cat = (CAT_MD.find(([n]) => nvPal() >= n) || [, 'Comum'])[1], mags = [...SP, ...B.custom].filter(s => o.m.includes(s.n));
-        h += `<h3>Magia Divina</h3>${mags.length ? `<div class="foco-l">${mags.map(s => `<div class="foco-i"><span>${gis(s.e)}<b>${esc(s.n)}</b><small>${esc(s.e)} · ${esc(s.c)}${s.c === cat ? ' · <b>gratuita agora</b>' : ''}</small></span>${VER ? '' : `<button class="btn o" data-umd="${esc(s.n)}">Tirar</button>`}</div>`).join('')}</div>` : ''}
-          ${VER ? '' : '<button class="btn o" id="usog" style="margin-top:8px">Escolher no Grimório (✠)</button>'}<p class="nt">Uma magia ${cat} do elemento da sua divindade, 1 vez por Descanso sem gastar PM (Incomum no 4º nível, Sagrada no 7º, Lendária no 10º). Marque com ✠ no Grimório.</p>`;
+        h += `<h3>Magia Divina</h3>${mags.length ? `<div class="foco-l">${mags.map(s => `<div class="foco-i"><span>${gis(s.e)}<b>${esc(s.n)}</b><small>${esc(s.e)} · ${esc(s.c)}${s.c === cat ? ' · <b>gratuita agora</b>' : ''}</small></span>${soLe() ? '' : `<button class="btn o" data-umd="${esc(s.n)}">Tirar</button>`}</div>`).join('')}</div>` : ''}
+          ${soLe() ? '' : '<button class="btn o" id="usog" style="margin-top:8px">Escolher no Grimório (✠)</button>'}<p class="nt">Uma magia ${cat} do elemento da sua divindade, 1 vez por Descanso sem gastar PM (Incomum no 4º nível, Sagrada no 7º, Lendária no 10º). Marque com ✠ no Grimório.</p>`;
       }
     }
     box.innerHTML = h;
+    outros();
   }
 
-  function muda(fn) { if (VER) return; fn(lista()); save(); desenha(); if (window.Sessao && Sessao.aberto && Sessao.aberto()) Sessao.render(); }
+  /* barras (com máximo) e contadores do jogador, no cartão "Vida, Mana, Defesa e Outros", como na extensão do Owlbear */
+  const CORES = ['#d8b25a', '#7fc46a', '#6aa8ff', '#e0607a', '#b98cff', '#f0a05a', '#5cd8d0', '#e5e5e5'];
+  function outros() {
+    const box = $('#outx'); if (!box || !S) return;
+    const l = lista(), dis = soLe() ? 'disabled' : '';
+    const it = (k, i) => { const bar = nu(k.max) > 0, c = k.cor || CORES[i % CORES.length];
+      return `<div class="out-i${bar ? ' bar' : ''}" style="--c:${esc(c)}"><div class="out-t"><input data-uso="n" data-ui="${i}" value="${esc(k.n)}" placeholder="Nome" ${dis}>
+        ${soLe() ? '' : `<input type="color" data-uso="cor" data-ui="${i}" value="${esc(c)}" title="Cor"><button class="btn o" data-uso="tira" data-ui="${i}" aria-label="Tirar">✕</button>`}</div>
+        <div class="uso-c"><button class="btn o" data-uso="menos" data-ui="${i}" ${dis}>−</button><input ${NM} data-uso="v" data-ui="${i}" value="${esc(k.v)}" ${dis}>${bar ? `<i>/</i><input ${NM} data-uso="max" data-ui="${i}" value="${esc(k.max)}" ${dis}>` : ''}<button class="btn o" data-uso="mais" data-ui="${i}" ${dis}>＋</button></div>
+        ${bar ? `<span class="out-b"><i style="width:${Math.max(0, Math.min(100, nu(k.v) / nu(k.max) * 100))}%"></i></span>` : ''}</div>`; };
+    const its = l.map((k, i) => k.hab ? '' : it(k, i)).join('');
+    box.innerHTML = `<h3>Barras e contadores</h3>${its ? `<div class="out-l">${its}</div>` : '<p class="nt">Nenhum ainda. Barras têm máximo (cargas, munição, recursos); contadores só contam.</p>'}
+      ${soLe() ? '' : '<div class="g g2" style="margin-top:8px"><button class="btn o" data-uso="nbarra">＋ Barra</button><button class="btn o" data-uso="ncont">＋ Contador</button></div>'}
+      <p class="nt">Aparecem também no modo sessão e no token do Owlbear quando a ficha está vinculada (barra = arco no token, contador = selo).</p>`;
+  }
+
+  function muda(fn) { if (soLe()) return; fn(lista()); save(); desenha(); if (window.Sessao && Sessao.aberto && Sessao.aberto()) Sessao.render(); }
   document.addEventListener('click', e => {
-    const t = e.target.closest('[data-uso],[data-udv],[data-umd],#usog'); if (!t || !t.closest('#usox') || VER) return;
+    const t = e.target.closest('[data-uso],[data-udv],[data-umd],#usog'); if (!t || !t.closest('#usox,#outx') || soLe()) return;
     const i = +t.dataset.ui, a = t.dataset.uso;
     if (t.id === 'usog') { aba(1); return; }
     if (t.dataset.udv != null) { const n = t.dataset.udv, o = dv(); o.d = o.d.includes(n) ? o.d.filter(x => x !== n) : [...o.d, n]; save(); desenha(); return; }
     if (t.dataset.umd != null) { const o = dv(); o.m = o.m.filter(x => x !== t.dataset.umd); sync(); save(); desenha(); if (typeof lst === 'function') lst(); return; }
     if (a === 'deus') { const n = $('#usoD').value.trim().slice(0, 40); if (!n) return tt('Escreva o nome da divindade.'); const o = dv(); if (!o.d.includes(n)) o.d.push(n); save(); desenha(); return; }
-    if (a === 'novo') { const n = $('#usoN').value.trim().slice(0, 30); if (!n) return tt('Dê um nome.'); const mx = Math.max(0, Math.round(nu($('#usoM').value))); return muda(l => l.push({ n, v: mx, max: mx })); }
+    if (a === 'nbarra') return muda(l => l.push({ n: 'Recurso', v: 3, max: 3, cor: CORES[l.length % CORES.length] }));
+    if (a === 'ncont') return muda(l => l.push({ n: 'Contador', v: 0, max: 0, cor: CORES[l.length % CORES.length] }));
     if (a === 'descanso') return muda(l => l.forEach(k => { if (!k.hab) return; k.v = k.hab === 'resil' ? Math.max(nu(k.v), Math.floor(nu(k.max) / 2)) : nu(k.max); }));
     if (a === 'menos' || a === 'mais') return muda(l => { const k = l[i]; k.v = Math.max(0, nu(k.v) + (a === 'mais' ? 1 : -1)); if (k.max) k.v = Math.min(k.max, k.v); });
     if (a === 'atingido') return muda(l => { const k = l[i]; k.v = Math.min(nu(k.max), nu(k.v) + passo()); });
     if (a === 'tira') return muda(l => l.splice(i, 1));
   });
   document.addEventListener('change', e => {
-    const t = e.target; if (!t.dataset || !t.dataset.uso || !t.closest('#usox') || VER) return;
+    const t = e.target; if (!t.dataset || !t.dataset.uso || !t.closest('#usox,#outx') || soLe()) return;
+    if (t.dataset.uso === 'n') return muda(l => { l[+t.dataset.ui].n = t.value.trim().slice(0, 30) || 'Sem nome'; });
+    if (t.dataset.uso === 'cor') return muda(l => { l[+t.dataset.ui].cor = t.value; });
     const i = +t.dataset.ui, v = Math.max(0, Math.round(nu(t.value)));
     if (t.dataset.uso === 'v') muda(l => { l[i].v = l[i].max ? Math.min(l[i].max, v) : v; });
-    if (t.dataset.uso === 'max') muda(l => { l[i].max = v; if (l[i].hab) l[i].mf = 1; if (v) l[i].v = Math.min(nu(l[i].v), v); });
+    if (t.dataset.uso === 'max') muda(l => { l[i].max = Math.max(l[i].hab ? 0 : 1, v); if (l[i].hab) l[i].mf = 1; if (l[i].max) l[i].v = Math.min(nu(l[i].v), l[i].max); });
   });
 
   /* Magia Divina no Grimório: ✠ (só Paladino 2+), uma por categoria */
