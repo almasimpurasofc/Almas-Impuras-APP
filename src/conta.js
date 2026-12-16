@@ -38,20 +38,35 @@
         prontoOk();
         if (u) { try { localStorage.removeItem('ficha:convidado'); } catch (e) { /* sem armazenamento */ } } // entrou: a abertura volta a pedir login se sair da conta
         emit();
-        if (u) { try { await pull(); } catch (e) { error = 'Entrou, mas não consegui sincronizar: ' + (MSG[e && e.code] || e.message || e); emit(); } }
+        if (docOff) { docOff(); docOff = null; }
+        if (u) { try { await pull(); } catch (e) { error = 'Entrou, mas não consegui sincronizar: ' + (MSG[e && e.code] || e.message || e); emit(); } ouveDoc(); }
       });
       return true;
     })().catch(e => { error = e.message; loading = null; prontoOk(); emit(); return false; });
     return loading;
   }
   const ref = () => db.collection('users').doc(user.uid);
+  /* ao vivo (0.9.3): outra coisa gravou na conta (a extensão do Owlbear mudando PV/PM/condições, outro aparelho):
+     mescla na hora. Pula o eco do que este aparelho acabou de gravar e espera se há um envio marcado. */
+  let docOff = null, ultimoEnvio = '';
+  function ouveDoc() {
+    if (docOff || !user) return;
+    docOff = ref().onSnapshot(s => {
+      if (s.metadata.hasPendingWrites) return;
+      const d = s.exists && s.data().ficha;
+      if (!d || d === ultimoEnvio || timer) return;
+      ultimoEnvio = d;
+      try { bridge.merge(JSON.parse(d)); } catch (e) { /* dado ilegível */ }
+    }, () => { docOff = null; });
+  }
   // ler, mesclar e gravar: um aparelho não apaga o que outro salvou enquanto isso
   async function push() {
     if (!user || !bridge) return;
     const snap = await ref().get();
     const d = snap.exists && snap.data().ficha;
     if (d) { try { bridge.merge(JSON.parse(d)); } catch (e) { /* dado ilegível: vale o do aparelho */ } }
-    await ref().set({ ficha: JSON.stringify(bridge.get()), fichaAtualizada: Date.now() }, { merge: true });
+    ultimoEnvio = JSON.stringify(bridge.get());
+    await ref().set({ ficha: ultimoEnvio, fichaAtualizada: Date.now() }, { merge: true });
     synced = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); emit();
   }
   const pull = push;
@@ -93,7 +108,7 @@
     label: () => user ? (user.email || 'Conta') : '',
     subscribe: f => subs.push(f),
     bind: b => { bridge = b; if (navigator.onLine !== false) init(); else addEventListener('online', () => init(), { once: true }); },
-    touch: () => { if (!user) return; clearTimeout(timer); timer = setTimeout(() => push().catch(() => { /* tenta de novo no próximo ajuste */ }), 1500); },
+    touch: () => { if (!user) return; clearTimeout(timer); timer = setTimeout(() => { timer = null; push().catch(() => { /* tenta de novo no próximo ajuste */ }); }, 1500); },
     sync: () => run(pull),
     email: (mail, pass, create) => run(() => create ? auth.createUserWithEmailAndPassword(mail, pass) : auth.signInWithEmailAndPassword(mail, pass)),
     reset: mail => run(async () => { await auth.sendPasswordResetEmail(mail); error = 'Enviei um e-mail para redefinir a senha.'; }),

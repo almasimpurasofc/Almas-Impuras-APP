@@ -20,6 +20,7 @@ Referências no Google Drive do dono: livro "Almas Impuras 2e.pdf" e "Ficha Alma
   `social` (amigos, ver abaixo) viaja junto com as fichas.
 - A versão 0.1 usava `ai02`/`ai01` (uma ficha): é migrada para o primeiro personagem.
 - Nuvem: Firestore `users/{uid}`, campo `ficha` (JSON do banco acima); o TCG usa o campo `dados` do mesmo documento. Os dois gravam com `{merge:true}`. Mesclagem (`mesclar` em `app.js`): por personagem vence o `atualizado` mais novo; `apagadas` leva as exclusões. Cada envio lê, mescla e grava.
+  Desde a 0.9.3 o app ouve o documento ao vivo (`ouveDoc` em `conta.js`). A extensão do Owlbear (`almasimpurasofc/Almas-Impuras-Owlbear`, `src/app-ficha.js`) lê e grava o mesmo campo pela REST (PV, PM, PV temp., `ss.cond`, `ss.cont` do personagem vinculado): não mudar o formato sem mudar a extensão.
 
 ## Ordem da ficha (pedido do dono)
 Personagem, Vida mana e defesa, Atributos, Classes e níveis, Perícias, BBA, Salvaguardas, Armas, Armaduras e itens de proteção, Equipamentos, Magias; depois Talentos e os textos.
