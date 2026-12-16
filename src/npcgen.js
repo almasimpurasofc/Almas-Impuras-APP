@@ -63,8 +63,11 @@
     const arm = x.l.arv.find(a => !/Escudo|Broquel/.test(a.n)), esc_ = x.l.arv.find(a => /Escudo|Broquel/.test(a.n));
     if (arm && arm.c) { const b = +(arm.c.match(/^\d+/) || [10])[0], mx = arm.c.match(/máx\. (\d+)/); ca = b + (/Des/.test(arm.c) ? (mx ? Math.min(+mx[1], mod(at.des)) : mod(at.des)) : 0); }
     if (esc_ && esc_.c) ca += +(esc_.c.match(/\d+/) || [0])[0];
-    CL.forEach(([c, l]) => { const row = (c.m && c.m.r && c.m.r[l - 1]) || [];
-      ['Comum', 'Incomum'].forEach((cat, i) => { const q = parseInt(row[i]) || 0, pool = SP.filter(s => s.c === cat && !x.known.includes(s.n)); for (let k = 0; k < q && pool.length; k++) x.known.push(pool.splice(R(pool.length), 1)[0].n); }); });
+    /* livro final: magias conhecidas pelo nível de personagem (Tabela 3–3) + Magias Adicionais do Elementar */
+    const nvP = Math.min(10, CL.reduce((s, [, l]) => s + l, 0)), row = MCON.r[nvP - 1] || [], qt = {};
+    MCON.h.forEach((cat, i) => { qt[cat] = parseInt(row[i]) || 0; });
+    CL.forEach(([c, l]) => { if (c.n === 'Elementar') Object.entries(MADI).forEach(([n, cat]) => { if (+n <= l) qt[cat] = (qt[cat] || 0) + 1; }); });
+    Object.entries(qt).forEach(([cat, q]) => { const pool = SP.filter(s => s.c === cat && !x.known.includes(s.n)); for (let k = 0; k < q && pool.length; k++) x.known.push(pool.splice(R(pool.length), 1)[0].n); });
     Object.assign(x.f, { raca, pv: String(pv), pvm: String(pv), pm: String(pm), pmm: String(pm), ca: String(ca), desl: deslRaca(raca), tam: tamRaca(raca) });
     return x;
   }

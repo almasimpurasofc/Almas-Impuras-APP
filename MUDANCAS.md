@@ -15,6 +15,17 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-16 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.9.2 (livro final), não publicado
+- Fonte: Word de entrega do livro (`almasimpurasofc/almas-impuras-livro`, branch `claude/upbeat-sagan-3n26cz`, commit e5e9a58, `diagramacao/saida/entrega/Almas_Impuras_2e.docx`), lido com negrito/itálico e tabelas.
+- `src/dados.js` regerado: `SP` 52 magias (14 novas; Invocar Espírito da Natureza I com as bestas novas, Redirecionar Ataque, Transmutação Bestial I/II, "Salvaguarda de Ref./Fort." etc.); `SYS.t` talentos (categoria Classe; Agarrar Aprimorado, Ataque Poderoso, Égide, Serviçal Divino; "Proficiência com Armaduras Leve" com o nome do livro);
+  `CLS` textos novos (sem Bônus de Proficiência; Papel no Grupo na abertura; tabela com as características; sem `m` por classe); `SYS.r`/`SYS.o` com os textos novos (raças com `d` = descrição) — concordância que o APP já tinha certa foi mantida (`FIX`);
+  novos `CLI` (introdução do capítulo de Classes), `MCON` (Tabela 3–3, magias conhecidas por nível de personagem) e `MADI` (Magias Adicionais do Elementar). Mantido "Bênção de Aqua" (o livro escreve "Benção") e "10 minutos" em Transmutação Bestial II; tirada a frase solta "Aqui estão as descrições para os outros atributos…" (sobra de IA no livro, antes de Aprimorar Carisma).
+- Conferidos e iguais ao livro: BBA/salvaguardas das tabelas, graduações, atributo de conjuração, perícias de classe, PV/PM do 1º nível, armas, armaduras, condições.
+- `app.js`: `magQt`/`magPode` (quantas magias o livro dá, no cartão Magias); Foco Elemental pela regra nova (`conheceCat`: conhecer ao menos uma magia da categoria; `focoMsg`); Sistema › Classes com a Introdução (`INT(CLI)`, `INT` subiu para o começo de `montarSistema`); raças mostram `d`; tirada a frase "Sem proficiência, não soma o bônus de proficiência".
+  `npcgen.js`: magias do NPC pela Tabela 3–3 + `MADI`.
+- Bug relatado pelo dono: ★/◈ no título da magia abriam a descrição (a animação dos `<details>` em `config.js` abria em qualquer clique no `summary`; agora ignora botões/campos) e, com "Só as conhecidas" ligado, a lista não se atualizava (`lstFica` em `app.js`).
+- Pendências: a extensão do Owlbear (`areas.js`) ainda não tem as magias novas com área (Explosão Distorcida, Taqat Thenebris I/II…).
+
 ## 2026-12-15 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.9.1.1 (REVISAO 1), publicado no `main`
 - `ORD` em `atributos.js` conferido pelo dono: Assassino DES, INT, FOR, CON, SAB, CAR; Escudeiro CON, FOR, CAR, DES, SAB, INT; Samurai DES, SAB, CON, FOR, INT, CAR (as outras classes estavam certas).
 

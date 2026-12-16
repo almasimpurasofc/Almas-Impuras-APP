@@ -12,6 +12,7 @@ Referências no Google Drive do dono: livro "Almas Impuras 2e.pdf" e "Ficha Alma
 - Teste rápido: `python3 -m http.server` na raiz e abrir no navegador (Playwright funciona); a conta não carrega sem acesso a www.gstatic.com.
 
 ## Dados
+- Textos do livro em `src/dados.js` vêm do Word de entrega do livro (repositório almas-impuras-livro, `diagramacao/saida/entrega/Almas_Impuras_2e.docx`), lido com negrito (\u0001…\u0002), itálico (\u0003…\u0004) e tabelas; blocos `p`, `h` (z), `t` (h, r), `a` (atributos). `CLI` = introdução do capítulo de Classes; raças têm `d` (descrição).
 - `localStorage['ai-fichas']` = `{v:3, atual, fichas:{id:{id,criada,atualizado,f,pr,known,l,cls,sp}}, apagadas:{id:ts}, custom:[magias criadas], customAt}`.
   `f` campos (`data-f`), `pr` caixas marcadas (`sk_i` = perícia de classe), `known` magias conhecidas, `l` listas (arm, arv, eq), `foco` magias no Foco Elemental (só com Elementar, ver Automações), `cls` classes `{n,l,o,p0..p2,g,gi}` (`gi` = INT normal de cada nível ao ser ganho, ver Automações), `sp` espaços (antigo, não usado desde a 0.2.5), `vis` = amigos podem ver.
   Linhas de `l`: arm `{n,k custo,b ataque,d,c,a,e espaços,p,s local}`, arv `{n,k,c CA,m Des máx.,f Força,x penalidade,l desloc.,e,p,s}`, eq `{n,q,e,s}` (`l` texto antigo do local, lido por `locDe`).
@@ -83,7 +84,8 @@ Ficha com `vis`: vai para os amigos ao marcar, ao aceitar amizade e 8 s depois d
 
 ## Automações (iguais à Ficha 2e V1.1)
 Mod. = ⌊(v−10)/2⌋ (o temporário substitui); salvaguardas fracionadas `PR` (bônus fixo uma vez, o maior); BBA fracionado (0.6.1): `CB` = progressão da classe (B 1, M 0,75, R 0,5 por nível, tirada do BBA do 10º nível da tabela; `Outra` usa `c.pb`), soma em quartos (`BQ`) e arredonda no fim; `ataques(b)` = extras com −4 a partir de +5; perícias de classe `CSK` marcadas ao escolher a classe; graduações por nível = `GD` + mod. da INT guardada naquele nível (`c.gi[k]`, sem o temporário; não é retroativo: `gdSync` guarda a INT atual nos níveis novos, `null` se a INT está vazia e `gdFixa` preenche no `change` da INT; `c.gu` = último nível ganho; mudar a INT pergunta se ela foi recebida nele ou vale só para os próximos; tabela "Graduações por nível" em Perícias, `rgd`); conjuração `CA` (classe de nível mais alto ou escolhido); CD = 10 + mod. + outros + categoria (Comum 1 … Divina 5, Profana 6); Humano: +1 graduação por nível (`grHum`, somada às extras); percepção e fluxo passivos = 10 + total.
-Foco Elemental (Elementar): `S.foco` (nomes), aba `#gab` no Grimório e cartão `#fococ` na ficha só com `nvEl()` ≥ 1; cabe nível de Elementar em categorias (`catPeso`, `focoUso`); categoria só a partir do nível `FOCN` (Incomum 3, Sagrada 5, Lendária 7, Divina 9).
+Foco Elemental (Elementar): `S.foco` (nomes), aba `#gab` no Grimório e cartão `#fococ` na ficha só com `nvEl()` ≥ 1; cabe nível de Elementar em categorias (`catPeso`, `focoUso`); livro final (0.9.2): só guarda magia de uma categoria se conhece ao menos uma magia dela (`conheceCat`, `focoPode`); `FOCN` só no aviso.
+Magias conhecidas (0.9.2): `MCON` = Tabela 3–3 pelo nível de personagem, `MADI` = Magias Adicionais do Elementar (`magQt`, `magPode` no cartão Magias; `npcgen.js`).
 
 ## Atualizações
 `build.py` grava `BUILD` (hash do conteúdo) no app e em `versao.json` (com o link do .apk). Ao abrir, `src/abertura.js` busca o `versao.json`

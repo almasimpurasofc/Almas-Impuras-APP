@@ -99,6 +99,7 @@
   document.addEventListener('click', e => {
     const sm = e.target.closest && e.target.closest('summary');
     const d = sm && sm.parentElement;
+    if (sm && e.target.closest('button,input,select,textarea,a,label') !== null && sm.contains(e.target.closest('button,input,select,textarea,a,label'))) return;   // botões no título (★, ◈…) não abrem a seção
     if (!(d instanceof HTMLDetailsElement) || sm !== d.querySelector(':scope>summary') || calmo() || d.dataset.semAnim || !d.animate) return;
     e.preventDefault();
     const ant = animando.get(d); if (ant) ant.cancel();
