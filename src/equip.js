@@ -96,6 +96,12 @@ const PROPS={'Acuidade':'Usa o mod. de Destreza em vez do de Força nas jogadas 
   'Recarga':'Depois de cada ataque, recarregar exige Ação de Movimento ou Ação Bônus.'};
 
 const POCOES=[
-  {n:'Poção de Vida Menor',d:'Ao beber, você restaura 1d8 + 2 Pontos de Vida.',e:'2',k:'50 PO'},
-  {n:'Poção de Mana Menor',d:'Ao beber, você restaura 1d8 + 2 Pontos de Mana.',e:'2',k:'50 PO'}
+  {n:'Poção de Vida Menor',d:'Ao beber, você restaura 1d8 + 2 Pontos de Vida.',e:'0,5',k:'50 PO'},
+  {n:'Poção de Mana Menor',d:'Ao beber, você restaura 1d8 + 2 Pontos de Mana.',e:'0,5',k:'50 PO'}
 ];
+
+// Corrige o cadastro anterior sem sobrescrever itens homônimos personalizados.
+function corrigirPocao(r){
+  if(String(r?.e)==='2' && POCOES.some(p=>p.n===r.n && p.k===r.k && p.d===r.d))r.e='0,5';
+  return r;
+}

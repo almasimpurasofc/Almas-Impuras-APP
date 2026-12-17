@@ -12,6 +12,7 @@ const Entrega=(()=>{
       if(!['string','number'].includes(typeof r[k]))throw Error();
       item[k]=String(r[k]);
     }
+    if(tipo==='eq')corrigirPocao(item);
     const texto=JSON.stringify({t:formato,v:1,tipo,item});
     if(new Blob([texto]).size>limite)throw Error();
     return texto;

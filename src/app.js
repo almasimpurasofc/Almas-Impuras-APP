@@ -23,7 +23,7 @@ const ataques=b=>{const r=[b];for(let x=b-4;b>=5&&x>=1;x-=4)r.push(x);return r.m
 /* ---------- banco de fichas ---------- */
 const CHAVE='ai-fichas',uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const novaFicha=nome=>({id:uid(),criada:Date.now(),atualizado:Date.now(),f:{nome:nome||''},pr:{},known:[],l:{},cls:[],sp:{}});
-const arruma=x=>{x.f=x.f||{};x.pr=x.pr||{};x.known=x.known||[];x.l=x.l||{};x.cls=x.cls||[];x.sp=x.sp||{};if(!Array.isArray(x.foco))x.foco=[];x.criada=x.criada||Date.now();x.atualizado=x.atualizado||Date.now();return x};
+const arruma=x=>{x.f=x.f||{};x.pr=x.pr||{};x.known=x.known||[];x.l=x.l||{};if(Array.isArray(x.l.eq))x.l.eq.forEach(corrigirPocao);x.cls=x.cls||[];x.sp=x.sp||{};if(!Array.isArray(x.foco))x.foco=[];x.criada=x.criada||Date.now();x.atualizado=x.atualizado||Date.now();return x};
 let B=null,S=null,VER=null; // VER: vendo a ficha de um amigo (só leitura)
 try{B=JSON.parse(localStorage.getItem(CHAVE))}catch(e){B=null}
 if(!B||!B.fichas){
@@ -342,16 +342,26 @@ function linhaDoLivro(k,g,j){const[grupo,,L]=GRP(k)[g],x=L[j];
   return {n,c:ca,m:esc_?'':med?'+2':pes?'0':'Sem limite',f:fo,x:pen,l:med||pes?'−3 m':'',e,k:custo,
     p:[{'Armaduras leves':'Armadura leve','Armaduras médias':'Armadura média','Armaduras pesadas':'Armadura pesada','Escudos':'Escudo'}[grupo],GRP(k)[g][1],n=='Escudo de Corpo'?'−2 nas jogadas de ataque; prender ou desprender exige Ação Padrão':''].filter(Boolean).join(' · '),s:'corpo',lv:grupo}}
 function adicionarItem(k,ref,item){const r=item||(ref?linhaDoLivro(k,ref[0],ref[1]):{s:k=='eq'?'bolsa':'corpo'});
-  (S.l[k]=S.l[k]||[]).push(r);save();rl(k);rs();
-  const el=$('#L_'+k).lastElementChild;if(el){el.closest('details').open=true;el.classList.add('novo');setTimeout(()=>el.scrollIntoView({block:'center',behavior:'smooth'}),60)}
-  tt(ref||item?'Adicionado: '+r.n+'. Pode editar qualquer campo.':'Linha em branco adicionada.')}
-const resumoItem=(k,x)=>k=='arm'?[x[1],x[3]?x[3]+' esp.':'',x[2]].filter(Boolean).join(' · '):['CA '+x[1],x[2]?'For '+x[2]:'',x[3]+' esp.',x[4]?'pen. '+x[4]:''].filter(Boolean).join(' · ');
-function escolherItem(k){if(k=='eq')return Inventario.abrir();
-  const m=modal(`<h2 class="titulo">${k=='arm'?'Adicionar arma':'Adicionar armadura ou escudo'}</h2><p class="nt c">Escolha uma do livro para preencher tudo. Depois dá para mudar qualquer campo (modificações, materiais, magias...).</p>
-    <input type="search" id="pkq" placeholder="Buscar…" autocomplete="off"><button class="btn" data-pk="${k},," style="width:100%;margin:8px 0">Em branco (preencher à mão)</button>
-    <div class="pk">${GRP(k).map(([g,sub,L],gi_)=>`<h3>${esc(g)}${sub?` <small>${esc(sub)}</small>`:''}</h3>${L.map((x,j)=>`<button class="pki" data-pk="${k},${gi_},${j}" data-q="${esc(semAc(x[0]+' '+x[2]))}"><b>${esc(x[0])}</b><small>${esc(resumoItem(k,x))}</small></button>`).join('')}`).join('')}</div>
-    <button class="btn o lg" data-fecha style="margin-top:10px">Cancelar</button>`);
-  const q=m.querySelector('#pkq');q.addEventListener('input',()=>{const v=semAc(q.value.trim());m.querySelectorAll('.pki').forEach(b=>b.hidden=!!v&&!b.dataset.q.includes(v));m.querySelectorAll('.pk h3').forEach(h=>{let n=h.nextElementSibling,vis=false;while(n&&n.tagName!='H3'){if(!n.hidden)vis=true;n=n.nextElementSibling}h.hidden=!vis})})}
+  adicionarLote([{k,r}],!item&&!ref)}
+function adicionarLote(linhas,branco=false){
+  if(!linhas.length||VER&&!VER.ed)return;
+  const alterados=new Set();
+  for(const {k,r} of linhas){
+    (S.l[k] ||= []).push(r);
+    alterados.add(k);
+  }
+  save();
+  for(const k of alterados){
+    rl(k);
+    const ultimo=$('#L_'+k).lastElementChild;
+    ultimo.closest('details').open=true;
+    ultimo.classList.add('novo');
+  }
+  rs();
+  const {k,r}=linhas[0],el=$('#L_'+k).lastElementChild;
+  setTimeout(()=>el.scrollIntoView({block:'center',behavior:'smooth'}),60);
+  tt(branco?'Linha em branco adicionada.':linhas.length===1?'Adicionado: '+r.n+'. Pode editar qualquer campo.':linhas.length+' itens adicionados.');
+}
 const smax=k=>Math.max(0,Math.floor(k=='corpo'?(ok(S.f.e_corpo)?+S.f.e_corpo:3+em('for')):nu(S.f['e_'+k])));
 // cores das partes de cada item nas bolinhas
 const SPCOR=['#c8323f','#d3a85c','#8e3fb5','#3f8fb5','#4caf6a','#d9773a'];
@@ -584,7 +594,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(d.cr!=null){const antes=S.cls[+d.cr].n;S.cls.splice(+d.cr,1);trocaClasse(antes);save();rc();upd()}
   if(d.ac!=null){S.cls.push({n:CLS[+d.ac].n,l:'1'});trocaClasse('');save();rc();upd();tt(CLS[+d.ac].n+' adicionado à ficha de '+nomeDe(S)+'.')}
   if(d.entrega!=null)return Entrega.abrir();
-  if(d.la){escolherItem(d.la);return}
+  if(d.la){Inventario.abrir(false,d.la);return}
   if(t.id=='fotob'){if(!VER)$('#fotof').click();return}
   if(t.id=='fotox'){delete S.foto;save();rfoto();tt('Foto removida.');return}
   if(d.tla){escolherTalento();return}

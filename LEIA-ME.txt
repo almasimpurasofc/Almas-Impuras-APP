@@ -45,3 +45,9 @@ O jogador deve abrir a ficha que receberá o item e conferir o nome antes de ace
   - Arquivo. Escolha Compartilhar arquivo. Se o navegador baixar o JSON, compartilhe
     pelo gerenciador de arquivos. O jogador abre Receber por arquivo e escolhe o JSON.
     Para usar o site offline, carregue a versão atual antes de ficar sem internet.
+
+ADICIONAR ITENS EM GRUPO
+Em Equipamentos, Armas ou Armaduras, toque em Selecionar e marque os itens.
+Pode buscar e mudar de categoria sem perder as marcas. Arraste a alça de um
+item marcado até o inventário ou toque em Adicionar. Confira o número de
+itens. Sair da seleção limpa as marcas. Fora desse modo, basta um toque.

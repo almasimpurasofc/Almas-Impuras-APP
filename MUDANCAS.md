@@ -15,6 +15,13 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-17 · Codex · main · Ficha 0.12.0 Alpha
+
+- Poções menores de Vida e Mana ocupam 0,5 espaço. O título expandido compartilha a regra de talentos. Em src/equip.js, app.js e entrega.js, corrigirPocao reconhece o valor anterior apenas com nome, descrição e custo originais ao carregar ou receber itens.
+- Em src/inventario.js, app.js e style.css, Equipamentos, Armas e Armaduras usam o mesmo catálogo com filtros, toque, seleção múltipla, arraste com contagem e inclusão em um único salvamento. O envio offline continua individual. Notas, LEIA-ME e arquivos gerados atualizados.
+- Passaram python3 build.py e os seis testes em teste/. inventario.py confere toque em 360 px, grupo entre categorias, soltar fora, armas, proteções, migração e estilo calculado dos títulos. Pendente aparelho físico. Reverter este commit restaura o catálogo anterior.
+
+
 ## 2026-12-17 · Codex · main · Ficha 0.11.0 Alpha
 
 - `src/inventario.js`, `src/equip.js`, `src/app.js`, `src/index.html` e `src/style.css` reúnem armas, escudos, armaduras, poções, itens das mesas e itens avulsos da ficha em Equipamentos. Busca, categorias, toque, alça para arrastar e linha em branco. Armas e proteções vão para suas listas próprias. O app não tinha uma tabela de itens mundanos. Reaproveitamos os avulsos existentes sem atribuir valores novos.

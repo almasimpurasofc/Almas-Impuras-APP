@@ -48,7 +48,7 @@ with sync_playwright() as pw:
     tap('#sp6 .nm')
     assert '1d8 + 2 Pontos de Vida' in p.locator('#sp6 .livro').first.inner_text()
     tap('[data-pocao="1"]')
-    assert linhas('eq')[-1]['k']=='50 PO' and linhas('eq')[-1]['e']=='2'
+    assert linhas('eq')[-1]['k']=='50 PO' and linhas('eq')[-1]['e']=='0,5'
     tap('nav [data-t="0"]')
     tap('[data-entrega]')
     tap('#envItem')
@@ -88,7 +88,7 @@ with sync_playwright() as pw:
     tap('#aceitarItem')
     assert linhas('eq')[-1]['d']=='Teste do mestre' and len(linhas('eq'))==6
     dev=p.context.new_cdp_session(p)
-    def drag(sucesso):
+    def drag(sucesso,lote=False):
         a=p.locator('.inv-alca').first.bounding_box()
         z=p.locator('.inv-alvo').bounding_box()
         x,y=a['x']+20,a['y']+20
@@ -99,6 +99,7 @@ with sync_playwright() as pw:
             mover('touchMove',x+(150-x)*i/5,y+(z['y']+(12 if sucesso else -42)-y)*i/5)
             p.wait_for_timeout(60)
         p.wait_for_timeout(120)
+        if lote:assert p.locator('.inv-flutua').inner_text()=='2 itens'
         mover('touchEnd',0,0)
         p.wait_for_timeout(1100 if sucesso else 400)  # Aguarda a rolagem até o item adicionado.
     tap(add)
@@ -115,11 +116,39 @@ with sync_playwright() as pw:
     dev.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
     p.wait_for_timeout(350)
     assert p.locator('.inv-caixa').is_visible()
-    dev.detach()
+
     p.fill('.inv-caixa input','adaga')
     p.locator('.inv-item').first.drag_to(p.locator('.inv-alvo'))
     p.wait_for_timeout(350)
     assert len(linhas('arm'))==2
+    for k,categorias in [('arm',['Armas']),('arv',['Escudos','Armaduras']),('eq',[])]:
+        chave='[data-la='+k+']'
+        p.locator(chave).evaluate('b=>b.closest("details").open=true')
+        p.wait_for_timeout(700)
+        tap(chave)
+        if categorias:assert p.locator('.inv-lista h3').all_text_contents()==categorias
+        tap('.inv-acao button')
+        antes=[len(linhas(l)) for l in ['arm','arv','eq']]
+        tap('.inv-item')
+        if k=='arm':
+            p.locator('.inv-item').nth(1).tap()
+        else:
+            p.select_option('.inv-caixa select',label='Armaduras' if k=='arv' else 'Poções')
+            tap('.inv-item')
+        assert p.locator('.inv-acao .main').inner_text().endswith('(2)')
+        drag(False,True)
+        assert [len(linhas(l)) for l in ['arm','arv','eq']]==antes
+        drag(True,True)
+        assert [len(linhas(l))-i for l,i in zip(['arm','arv','eq'],antes)]=={'arm':[2,0,0],'arv':[0,2,0],'eq':[1,0,1]}[k]
+    dev.detach()
+    tap('nav [data-t="2"]')
+    tap('[data-sm="3"]')
+    def estilo(q):
+        return p.locator(q+' .lv-cab h1').first.evaluate('x=>{let s=getComputedStyle(x);return [s.fontSize,s.fontWeight,s.letterSpacing]}')
+    padrao=estilo('#tls')
+    tap('[data-sm="6"]')
+    assert estilo('#sp6')==padrao
+    assert p.evaluate('''()=>{const eq=POCOES.map(p=>({...p,e:'2',q:'2'}));eq.push({...eq[0],k:'25 PO'});arruma({l:{eq}});return eq.map(r=>espDe('eq',r))}''')==[1,1,4]
     assert not erros,erros
     print('OK · toque, arraste, poções, item avulso, arquivo e Bluetooth simulado')
     b.close()

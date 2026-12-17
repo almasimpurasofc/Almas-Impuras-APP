@@ -974,7 +974,7 @@ details.sp.sis .star{flex:none;min-width:32px;min-height:42px}
 #ls details.sp.sis .star.on{color:var(--ouro2)}
 
 /* Títulos das páginas abertas e bloco de magia do livro. */
-#sp2 .lv-cab h1,#tls .lv-cab h1,#sp4 .lv-cab h1,#sp5 .lv-cab h1{
+#sp2 .lv-cab h1,#tls .lv-cab h1,#sp4 .lv-cab h1,#sp5 .lv-cab h1,#sp6 .lv-cab h1{
   font-size:clamp(19px,5.4vw,29px);line-height:1.16;text-wrap:balance;
 }
 .lv-magia{padding:16px 15px 12px}
@@ -1042,3 +1042,10 @@ details.sp.sis .star{flex:none;min-width:32px;min-height:42px}
 .inv-flutua{position:fixed;transform:translate(-50%,-120%);pointer-events:none;border-radius:8px;background:var(--tC);color:var(--ouro2);border:1px solid var(--tBorda);padding:10px;max-width:140px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 .inv-envio{display:grid;gap:9px;overflow-wrap:anywhere}
 .inv-envio .btn{min-height:44px}
+.inv-acao{display:flex;gap:6px;justify-content:center}
+.inv-acao .btn{min-height:42px;flex:1;padding:5px}
+.inv-acao .btn[hidden]{display:none}
+.inv-item[aria-pressed]{position:relative;padding-right:32px}
+.inv-item[aria-pressed]::after{content:"";position:absolute;right:9px;width:18px;height:18px;border:1px solid var(--ouro);border-radius:5px;text-align:center}
+.inv-item[aria-pressed=true]{border-color:var(--ouro2);background:var(--tC)}
+.inv-item[aria-pressed=true]::after{content:"✓";color:var(--tA);background:var(--ouro2)}
