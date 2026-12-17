@@ -15,6 +15,12 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-17 · Codex · main · 0.9.8 Alpha
+
+- A pedido do dono, src/token.js volta à geometria de 0.9.6 (R1 156, R2 198, selo, ornamentos e efeitos em escala original). Preservados DPI e grade da imagem inteira. A 0.9.7 reduzia o espaço das animações. Sem mudanças em fichas, contas ou imagens já exportadas.
+- Família Arcanas com seis estilos vetoriais, em PNG e animações. Eclipse lunar, Aurora, Coroa de gelo, Chuva de cometas, Lâminas espectrais e Pacto de sangue. arcana usa o instante zero no PNG. O retrato permanece em primeiro plano. Reflexo sequencial nas gemas, descargas com transição de intensidade, brasas nos chifres, partículas somem antes da borda. Prévia para quando o canvas é removido.
+- build.py, notas, CLAUDE.md, index.html, sw.js e versao.json atualizados. teste/tokens.py adaptado à geometria restaurada e às 28 molduras, 560 quadros em Chromium. PNG, WebM e WebP de Eletricidade gerados e abertos. Amostra dos seis estilos em 72 quadros. Ainda sem validação física no Owlbear. Reverter o commit para voltar à 0.9.7.
+
 ## 2026-12-17 · Codex · main · 0.9.7 Alpha
 
 - src/token.js. Aro com filete passou de 406 para 466 unidades em 512. Retrato e moldura maiores na prévia, PNG e quadros WebM/WebP. Compensação do raio ao reduzir o espaço dos enfeites, chifres nos cantos e selo mais para dentro. Mesma grade 1×1/2×2/3×3 e mesmo DPI do arquivo completo. Nada muda nos dados de personagem ou nos arquivos já importados.
