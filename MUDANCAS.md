@@ -15,6 +15,11 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-17 · Codex · main · 0.9.7 Alpha
+
+- src/token.js. Aro com filete passou de 406 para 466 unidades em 512. Retrato e moldura maiores na prévia, PNG e quadros WebM/WebP. Compensação do raio ao reduzir o espaço dos enfeites, chifres nos cantos e selo mais para dentro. Mesma grade 1×1/2×2/3×3 e mesmo DPI do arquivo completo. Nada muda nos dados de personagem ou nos arquivos já importados.
+- build.py, notas em src/compartilhar.js, CLAUDE.md, index.html, sw.js e versao.json atualizados. python3 teste/tokens.py confere o centro preenchido e as bordas em 220 quadros de 22 estilos nas duas resoluções. Comparação visual de Eletricidade, Demônio e Luz no Chromium. Falta validar em sala real. Gerar novamente e substituir a imagem no Owlbear para aproveitar a mudança.
+
 ## 2026-12-16 · Claude · branch `claude/affectionate-thompson-k7owh8` · 0.9.6, publicado no `main`
 - Pedido do dono: barras (com cor) e contadores no cartão de vida, como na extensão; o cartão virou "Vida, Mana, Defesa e Outros" (nome trocado em `app.js`, `ajudas.js`, `config.js`, `pdf.js`). `outros()` em `src/usos.js` desenha `#outx`: itens de `S.ss.cont` sem `hab` (`{n,v,max,cor}`; max > 0 = barra), nome e cor editáveis, ＋ Barra / ＋ Contador. Habilidades e recursos mostra só os usos de classe. Extensão 0.9.2 usa a cor e tira do token o que sai do app.
 - Pedido do dono: o mestre da mesa pode mexer na ficha do jogador, se o jogador deixar. `S.vme` (botão "✎ Deixar o mestre mexer" em `visUI`, só com uma mesa 🎲 marcada). O mestre abre pela aba Mestre (`jogadores()` leva `cod`, `fid`, `mesas`): `verFicha(f, de, {cod,fid,mid})` destrava a ficha; `save()` com `VER.ed` chama `editaMestre` (1,5 s depois) e manda `{t:'mesa', op:'edita', mid, fid, f}`. O jogador (`mesa.js`) só aplica se `x.vme` e a mesa está em `x.vism`; mantém id, datas, quem vê, foto e npc. Teste simulado: aplica com permissão, recusa sem.
