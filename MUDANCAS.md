@@ -15,6 +15,12 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-17 · Codex · main · 0.10.2 Alpha
+
+- Referência visual do autor, Aprimorar Inteligência. src/app.js, corpoSp usa uma folha própria com título IM Fell English SC, elemento e raridade em itálico, rótulos vermelhos em negrito e valores na mesma linha. Dois filetes dourados separam título, dados e descrição. Campos extras de Explosão Ígnea e descrições próprias preservados.
+- src/style.css limita a redução de títulos às páginas de Origens, Talentos e Grimório. As outras seções mantêm os tamanhos anteriores. Sem alteração de regras ou dados salvos.
+- teste/catalogo.py verifica os valores da magia da referência, títulos, larguras 320/360/390/800, busca, inclusão de arma e estrela no Chromium. Para reverter, desfazer o commit e publicar uma nova versão com build.py.
+
 ## 2026-12-17 · Codex · main · 0.10.1 Alpha
 
 - Pedido nos dois vídeos de celular. Sistema → Talentos, Armas, Armaduras e Grimório usam o mesmo medalhão e o pergaminho das Origens. A introdução de Talentos recebeu o título que faltava.

@@ -960,8 +960,6 @@ details.sis>summary .nm,.livro{overflow-wrap:anywhere}
 .grupo-livro>.volume{margin:9px 0 0;padding:10px 12px}
 .grupo-livro>.volume>summary{gap:9px}
 .volume .livro p{text-align:left}
-.sp .livro dl{display:grid;grid-template-columns:fit-content(40%) minmax(0,1fr);gap:5px 10px;border-block:1px solid #b4862f88;padding:10px 0;font:inherit}
-.sp .livro dt{color:var(--sangue2);font-weight:700}
 details.sp.sis>summary{gap:6px}
 details.sp.sis .sis-ic{margin-right:4px}
 details.sp.sis .star{flex:none;min-width:32px;min-height:42px}
@@ -970,10 +968,27 @@ details.sp.sis .star{flex:none;min-width:32px;min-height:42px}
  details.sp.sis .sis-ic{width:36px;height:36px}
  details.sp.sis>summary .nm{font-size:16px}
  details.sp.sis>summary .tg{font-size:11.5px}
- .sp .livro dl{display:block}
- .sp .livro dt{margin-top:5px}
- .sp .livro dt:first-child{margin-top:0}
 }
 #ls details.sp.sis>.spb{margin:0;padding:0;border:0;box-shadow:none;background:none}
 #ls details.sp.sis .star:not(.on){color:var(--mut)}
 #ls details.sp.sis .star.on{color:var(--ouro2)}
+
+/* Títulos das páginas abertas e bloco de magia do livro. */
+#sp2 .lv-cab h1,#tls .lv-cab h1{
+  font-size:clamp(19px,5.4vw,29px);line-height:1.16;text-wrap:balance;
+}
+.lv-magia{padding:16px 15px 12px}
+.lv-magia h1{
+  margin:0;padding:0 0 4px;border-bottom:2px solid var(--lvouro);
+  font:400 clamp(21px,5.85vw,28px)/1.12 'IM Fell English SC',Georgia,serif;
+  color:var(--sangue);text-shadow:none;text-wrap:balance;overflow-wrap:anywhere;
+}
+.lv-magia .lv-elemento{margin:3px 0 8px;text-align:left}
+.lv-magia .lv-elemento i{color:var(--tinta)}
+.sp .lv-magia dl{
+  display:block;font:inherit;line-height:1.35;margin:0 0 8px;
+  padding-bottom:7px;border-bottom:2px solid var(--lvouro);
+}
+.lv-magia dl>div+div{margin-top:2px}
+.sp .lv-magia dt,.sp .lv-magia dd{display:inline;margin:0}
+.sp .lv-magia dt{font-weight:700;color:var(--sangue)}

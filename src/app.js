@@ -440,7 +440,15 @@ const ECOR={Fogo:'#e0601a','Água':'#4aa0e0',Terra:'#a8823c',Ar:'#7ad0d0',Eletri
 /* refaz a lista sem perder o lugar nem as magias abertas (marcar ★/◈ com um filtro ligado) */
 function lstFica(){const y=scrollY,ab=new Set($$('#ls details.sp[open] .star[data-s]').map(b=>b.dataset.s));lst();$$('#ls details.sp').forEach(d=>{const b=d.querySelector('.star[data-s]');if(b&&ab.has(b.dataset.s)){encheSp(d);d.open=true}});scrollTo(0,y)}
 /* corpo da magia só ao abrir (o Grimório troca de aba sem montar 50+ textos do livro) */
-const corpoSp=s=>`<div class="livro">${cabLivro('Magia · '+s.c,s.n)}<p><b>${esc(s.e)}</b> · ${esc(s.p)}</p><dl><dt>Tempo</dt><dd>${esc(s.t)}</dd><dt>Alcance</dt><dd>${esc(s.r)}</dd><dt>Componentes</dt><dd>${esc(s.k)}</dd><dt>Duração</dt><dd>${esc(s.u)}</dd>${(s.x||[]).map(([a,v])=>`<dt>${esc(a)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>${s.q?rb(s.d):`<p class="pl">${esc(s.d)}</p>`}</div>${s.own?`<button class="btn o" style="margin-top:8px" data-x="${esc(s.n)}">Excluir</button>`:''}`;
+const corpoSp=s=>{
+  const campos=[['Custo',s.p],['Tempo de Conjuração',s.t],['Alcance',s.r],['Componentes',s.k],['Duração',s.u],...(s.x||[])];
+  return `<div class="livro lv-magia">
+    <h1>${esc(s.n)}</h1>
+    <p class="lv-elemento"><i>${esc(s.e)}, ${esc(s.c)}</i></p>
+    <dl>${campos.map(([rotulo,valor])=>`<div><dt>${esc(rotulo)}</dt> <dd>${esc(valor)}</dd></div>`).join('')}</dl>
+    ${s.q?rb(s.d):`<p class="pl">${esc(s.d)}</p>`}
+  </div>${s.own?`<button class="btn o" style="margin-top:8px" data-x="${esc(s.n)}">Excluir</button>`:''}`;
+};
 function encheSp(d){const b=d&&d.querySelector(':scope>.spb[data-spn]');if(!b||b.dataset.ok)return;const n=b.dataset.spn,s=[...SP,...B.custom].find(x=>x.n==n);if(!s)return;b.innerHTML=corpoSp(s);b.dataset.ok=1}
 document.addEventListener('click',e=>{const sm=e.target.closest&&e.target.closest('#ls details.sp>summary');if(sm)encheSp(sm.parentElement)},true);
 document.addEventListener('toggle',e=>{if(e.target.matches&&e.target.matches('#ls details.sp')&&e.target.open)encheSp(e.target)},true);
