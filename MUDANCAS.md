@@ -15,6 +15,12 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-17 · Codex · main · 0.10.0 Alpha
+
+- Fonte: Almas Impuras 2e - Alta Qualidade.pdf, 112 páginas, enviado pelo autor. Comparação por colunas com src/dados.js. 54 magias, 34 talentos. Entraram Fissura, Passos Leves e Sede Carmesim. Lâmina de Sangue saiu do grimório oficial. Mantidos registros pessoais e dados históricos. Custos e descrições revistos, incluindo Flecha de Sangue, Flecha Gélida, Chão Escorregadio, Estouro Gélido, Explosão Distorcida. Descanso substitui a terminologia antiga.
+- Caçador e Elementar seguem os níveis das descrições (as tabelas impressas ainda têm lacunas). src/usos.js, S.ss.cont: presa, flechas-runicas e dobras. S.dobras contém as escolhas do jogador. S.ss.fimPresa é o sinal para a extensão remover a marca sem devolver usos. Guardião do Refúgio é passivo. A ficha não joga dados nem cobra os custos das dobras automaticamente.
+- src/config.js, app.js, style.css: prévia em texto seguro sob as caixas da ficha, preferência e explicação em Configurações. Texto original preservado. build.py e notas atualizados. Testes locais em teste/livro.py, Chromium 360px, sem conta de produção. Reverter commit para voltar à 0.9.9, preservando backups dos campos novos.
+
 ## 2026-12-17 · Codex · main · 0.9.9 Alpha
 
 - src/token.js. Classes tem as dez opções de CLS, com insígnias vetoriais animadas e selo sugerido conforme a escolha. Paladino · Divindades tem Aqua, Ignis, Tharion, Thenebris, Tonitrus e Tyfã com as armas favoritas da seção Divindades Maiores. Acrescentados Gaia e Deus da Luz com símbolos artísticos, sem atribuir novas regras ou nome próprio. O PNG usa o instante zero da camada externa. WebM e WebP usam o ciclo de três segundos.

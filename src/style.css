@@ -952,3 +952,4 @@ html.larga .me-topo{grid-template-columns:repeat(3,1fr)}html.larga .me-topo #meC
 main>section>details.card,#ls>details.sp,#tsys details.card{content-visibility:auto;contain-intrinsic-size:auto 60px}
 
 .vis-me{margin-top:8px;width:100%}.vis-me.on{border-color:var(--ouro2);color:var(--ouro2)}
+.textoFormatado{white-space:pre-wrap;overflow-wrap:anywhere;border-left:2px solid var(--ouro);padding:8px 12px;line-height:1.55;font-size:14px}.textoFormatado strong{font-weight:800}.textoFormatado em{font-style:italic}

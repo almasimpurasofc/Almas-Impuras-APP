@@ -11,6 +11,7 @@ function fecharModal(){const m=$('#modal');if(m){m.remove();return true}return f
 
 /* ---------- notas de atualização (a mais nova primeiro) ---------- */
 const NOTAS=[
+  ['0.10.0',['Livro atualizado. Presa Jurada, Guardião do Refúgio, Flechas Rúnicas e Dobrador de Essência com cinco dobras.','Grimório com Fissura, Passos Leves e Sede Carmesim. Lâmina de Sangue saiu do catálogo.','Anotações com **negrito** e *itálico*. Consulte Configurações.']],
   ['0.9.9',['Token do personagem ganhou as dez molduras de Classes e oito de Paladino · Divindades, incluindo Gaia e o Deus da Luz. Escolha a sua em Normal ou Animado. O selo continua editável.']],
   ['0.9.8',['O aro voltou ao tamanho anterior para dar espaço às animações. Experimente as seis molduras de Arcanas, os reflexos das pedras, as descargas elétricas e as brasas nos chifres.']],
   ['0.9.7',['Tokens do Owlbear com retrato e aro maiores. As molduras ocupam a mesma proporção da casa em PNG, WebM e WebP. Gere o token novamente para usar o novo enquadramento.']],

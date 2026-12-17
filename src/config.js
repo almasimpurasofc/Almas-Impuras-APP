@@ -144,6 +144,31 @@
     if (!rafR) rafR = requestAnimationFrame(desenhaFio);
   }, { capture: true, passive: true });
 
+  // Texto puro na ficha. Só as marcas reconhecidas viram elementos no DOM.
+  function formatar(campo) {
+    if(!campo.matches('textarea[data-f],textarea[data-tk],#fh textarea'))return;
+    let painel=campo.nextElementSibling;
+    if(!painel?.classList.contains('textoFormatado'))painel=null;
+    const texto=campo.value;
+    const marcas=/\*\*([^*]+)\*\*|\*([^*]+)\*/g;
+    if(cfg.formatar===false || !marcas.test(texto)){ painel?.remove(); return; }
+    if(!painel){
+      painel=document.createElement('div');painel.className='textoFormatado';
+      campo.after(painel);
+    }
+    painel.replaceChildren();
+    let fim=0;marcas.lastIndex=0;
+    for(const grupo of texto.matchAll(marcas)){
+      painel.append(texto.slice(fim,grupo.index));
+      const parte=document.createElement(grupo[1]?'strong':'em');
+      parte.textContent=grupo[1]||grupo[2];painel.append(parte);
+      fim=grupo.index+grupo[0].length;
+    }
+    painel.append(texto.slice(fim));
+  }
+  window.atualizarTextos=()=>document.querySelectorAll('#fh textarea').forEach(formatar);
+  document.addEventListener('input',e=>{if(e.target instanceof HTMLTextAreaElement)formatar(e.target);});
+  document.addEventListener('focusin',e=>{if(e.target instanceof HTMLTextAreaElement)formatar(e.target);});
   /* ---------- tela de configurações ---------- */
   function render() {
     const el = document.getElementById('cfgx'); if (!el) return;
@@ -154,6 +179,9 @@
       ${wall.hidden ? '' : `<label style="margin-top:10px" for="cfgzoom">Zoom: <b id="cfgzoomv">${Math.round(cfg.wz * 100)}%</b></label><div class="wzrow"><input type="range" id="cfgzoom" min="100" max="400" step="5" value="${Math.round(cfg.wz * 100)}"><button class="btn o" id="cfgcentro">Centralizar</button></div>`}
       <div class="g g2" style="margin-top:8px"><label class="btn arq">Escolher imagem<input type="file" id="cfgimg" accept="image/*" hidden></label><button class="btn o" id="cfgsem"${wall.hidden ? ' disabled' : ''}>Remover</button></div>
       <label style="margin-top:12px" for="cfgesc">Escurecer a imagem: <b id="cfgescv">${Math.round(cfg.escurece * 100)}%</b></label><input type="range" id="cfgesc" min="0" max="90" step="5" value="${Math.round(cfg.escurece * 100)}"></details>
+    <details class="card" open data-sem-anim="1"><summary><h2>Formatação de texto</h2></summary>
+    <label><input type="checkbox" id="cfgFormato" ${cfg.formatar!==false?'checked':''}> Mostrar prévia nas anotações</label>
+    <p class="nt">Digite **negrito** para <strong>negrito</strong> e *itálico* para <em>itálico</em>. A prévia aparece logo abaixo do campo. Os asteriscos continuam editáveis.</p></details>
     <details class="card" open data-sem-anim="1"><summary><h2>Desempenho</h2></summary><p class="nt">Para celulares mais fracos: tira as animações do tema e as transições. ${cfg.desempenho === 'auto' ? (fraco() ? 'Neste aparelho, o automático está ligado.' : 'Neste aparelho, o automático está desligado.') : ''}</p>
       <div class="ch">${[['auto', 'Automático'], ['on', 'Ligado'], ['off', 'Desligado']].map(([v, l]) => `<button data-desemp="${v}" class="${cfg.desempenho === v ? 'on' : ''}">${l}</button>`).join('')}</div></details>
     <details class="card" open data-sem-anim="1"><summary><h2>Ajudas da ficha</h2></summary><p class="nt">Desligue o que não quiser usar. Fica só neste aparelho (e na sua conta).</p>
@@ -200,20 +228,21 @@
     if (e.target.id === 'cfgesc') { cfg.escurece = +e.target.value / 100; wall.style.setProperty('--esc', String(cfg.escurece)); document.getElementById('cfgescv').textContent = e.target.value + '%'; clearTimeout(render.t); render.t = setTimeout(guarda, 300); }
   });
   document.addEventListener('change', async e => {
+    if(e.target.id==='cfgFormato'){cfg.formatar=e.target.checked; guarda(); atualizarTextos();return;}
     if (e.target.id !== 'cfgimg' || !e.target.files[0]) return;
     try { const b = await reduz(e.target.files[0], 1600); await gravaImg(b); cfg.wx = 50; cfg.wy = 50; cfg.wz = 1; cfg.temWall = true; cfg.wallAt = Date.now(); guarda(); mostraWall(b); render(); tt('Papel de parede aplicado. Arraste a prévia para ajustar.');
       if (window.Conta && Conta.wall) { try { const leve2 = await reduz(e.target.files[0], 1280, 'image/jpeg', 0.78); Conta.wall.salvar(await blobUrl(leve2)).catch(() => {}); } catch (er) { /* só neste aparelho */ } } }
     catch (x) { tt('Não consegui usar essa imagem.'); }
   });
 
-  aplicar();
+  aplicar(); atualizarTextos();
   /* preferências que vieram da conta (outro aparelho mexeu depois) */
   async function aplicaPrefs(p) {
     if (!p) return;
     sobe.aplicando = true;
     const wallAntes = cfg.wallAt || 0;
     Object.assign(cfg, p.cfg || {}); try { localStorage.setItem('ficha:cfg', JSON.stringify(cfg)); if (p.dado) localStorage.setItem('ficha:dado', p.dado); } catch (e) { /* sem espaço */ }
-    aplicar(); render(); document.dispatchEvent(new CustomEvent('ficha:aj'));
+    aplicar(); atualizarTextos(); render(); document.dispatchEvent(new CustomEvent('ficha:aj'));
     sobe.aplicando = false;
     if ((cfg.wallAt || 0) > wallAntes && window.Conta && Conta.wall) {
       try { const d = cfg.temWall ? await Conta.wall.ler() : null; if (d) { const b = await (await fetch(d)).blob(); await gravaImg(b); mostraWall(b); } else if (!cfg.temWall) { await gravaImg(null); mostraWall(null); } render(); } catch (e) { /* fica a imagem deste aparelho */ }

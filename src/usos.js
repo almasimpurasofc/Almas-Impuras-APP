@@ -6,7 +6,7 @@
    - Barras (com máximo, cor) e contadores do jogador, na mesma lista, no cartão "Vida, Mana, Defesa e Outros" (#outx).
    - Paladino: S.dv = {d:[deuses], m:[magias divinas], g: a gratuita no nível atual}. Deuses do livro ou escritos; a Magia Divina é marcada no
      Grimório com ✠ (só Paladino de 2º nível), uma por categoria.
-   O sistema não tem Descanso Longo: um só Descanso devolve os usos (a Resiliência volta até a metade). */
+   Um só Descanso devolve os usos (a Resiliência volta até a metade). */
 (function () {
   const soLe = () => VER && !VER.ed;   // vendo a ficha de outro só para ler
   const nrm = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -16,6 +16,9 @@
   const CAT_MD = [[10, 'Lendária'], [7, 'Sagrada'], [4, 'Incomum'], [2, 'Comum']];
   /* [id, nome no contador, classe, nível mínimo, máximo(nv, md), descrição] (o mesmo da extensão) */
   const H = [
+    ['presa', 'Presa', 'Caçador', 1, nv => 1 + (nv>=4) + (nv>=7) + (nv>=10), 'Presa Jurada: marque uma criatura na mesa. +1 no ataque e dano, mais 1 no 3º, 6º e 9º nível.'],
+    ['flechas-runicas','Flechas','Caçador',3,(nv,md)=>pos(md.sab+Math.floor(nv/2)), 'Flechas Rúnicas: modificador de Sabedoria + metade do nível. Vinculadas à mana primordial durante até 24 horas.'],
+    ['dobras','Dobras','Elementar',4,nv=>2+(nv>=6)+(nv>=8)+(nv>=10),'Dobrador de Essência: 1 dado por dobra. Começa em d4 para Comum e sobe um passo por categoria.'],
     ['foco-caca', 'Foco', 'Caçador', 1, nv => [2, 2, 2, 3, 3, 3, 4, 4, 4, 5][Math.min(10, nv) - 1], 'Foco de Caça: 1 ponto por habilidade de foco (Preparo gasta 2).'],
     ['gaia-invoca', 'Invocar', 'Discípulo de Gaia', 1, () => 1, 'Ligação Primordial: Invocar Espírito da Natureza na maior categoria, sem PM.'],
     ['surto', 'Surto', 'Elementar', 1, () => 1, 'Surto Elemental: 3 + mod. de INT rodadas; recupera mod. de INT + metade do nível em PM.'],
@@ -31,7 +34,7 @@
     ['impulso', 'Impulso', 'Guerreiro', 10, () => 1, 'Impulso Decisivo: uma Ação Padrão a mais (1 por combate).'],
     ['t-foco-exp', 'Foco exp.', 'Talento:Foco Expandido', 1, () => 1, 'Foco Expandido: guarda uma magia no Foco Elemental e solta com Ação Bônus.']
   ];
-  const NOME = { 'foco-caca': 'Foco de Caça', 'gaia-invoca': 'Invocação grátis', surto: 'Surto Elemental', resil: 'Resiliência', mente: 'Mente Paciente', 'pal-divina': 'Habilidade Divina', 'pal-magia': 'Magia Divina',
+  const NOME = { presa:'Presa Jurada', 'flechas-runicas':'Flechas Rúnicas', dobras:'Dados de Dobra', 'foco-caca': 'Foco de Caça', 'gaia-invoca': 'Invocação grátis', surto: 'Surto Elemental', resil: 'Resiliência', mente: 'Mente Paciente', 'pal-divina': 'Habilidade Divina', 'pal-magia': 'Magia Divina',
     kiai: 'KIAI', sento: 'Sentō no Kata', furia: 'Fúria Incontrolável', estrategista: 'Estrategista', grito: 'Grito de Guerra', impulso: 'Impulso Decisivo', 't-foco-exp': 'Foco Expandido' };
   const nvDe = c => c.startsWith('Talento:') ? ((S.l.tal || []).some(t => t && nrm(t.n) === nrm(c.slice(8))) ? 1 : 0)
     : S.cls.reduce((s, k) => s + (k.n === c ? Math.floor(nu(k.l)) || 0 : 0), 0);
@@ -71,6 +74,19 @@
     const hs = l.map((k, i) => k.hab ? linha(k, i) : '').join('');
     let h = hs ? `<div class="uso-l">${hs}</div>${soLe() ? '' : '<button class="btn o" data-uso="descanso" style="width:100%;margin-top:8px">Descanso: recuperar os usos</button>'}<p class="nt">Aparecem sozinhas pela classe e pelo nível. Também no modo sessão e no token do Owlbear (vinculado).</p>`
       : '<p class="nt">Nenhuma habilidade com usos nas suas classes ainda. Barras e contadores seus ficam em "Vida, Mana, Defesa e Outros".</p>';
+    const ca=nvDe('Caçador'), el=nvDe('Elementar');
+    if(ca) h+='<p class="nt">Presa Jurada · +'+(1+(ca>=3)+(ca>=6)+(ca>=9))+' no ataque e dano contra a presa.</p><button class="btn o" data-uso="soltaPresa" '+dis+'>Retirar marca da mesa</button>';
+    if(ca>=2) h+='<p class="nt">Guardião do Refúgio · ignora terreno difícil natural. Bônus pessoal de +'+Math.floor(ca/2)+' nas funções de descanso, exceto Ofício.</p>';
+    if(el>=4){
+      const limite=2+(el>=7)+(el>=10);
+      const dobras=CLS.find(c=>c.n==='Elementar').s.find(s=>s[0]==='Dobras')[1];
+      h+='<h3>Dobras conhecidas · '+(S.dobras||[]).length+' / '+limite+'</h3>';
+      for(const b of dobras){
+        const [nome,...texto]=b.t.replace(/[\u0001-\u0004]/g,'').split(':');
+        const on=(S.dobras||[]).includes(nome);
+        h+='<details><summary>'+esc(nome)+(on?' ✓':'')+'</summary><p>'+esc(texto.join(':'))+'</p><button class="btn o" data-uso="dobra" data-nome="'+esc(nome)+'" '+dis+'>'+(on?'Esquecer':'Aprender')+'</button></details>';
+      }
+    }
     /* Paladino: deuses e Magia Divina */
     if (nvPal()) {
       const o = dv(), conh = DEUSES.filter(d => o.d.includes(d[0])), outros = o.d.filter(n => !DEUSES.some(d => d[0] === n));
@@ -110,6 +126,12 @@
     if (t.id === 'usog') { aba(1); return; }
     if (t.dataset.udv != null) { const n = t.dataset.udv, o = dv(); o.d = o.d.includes(n) ? o.d.filter(x => x !== n) : [...o.d, n]; save(); desenha(); return; }
     if (t.dataset.umd != null) { const o = dv(); o.m = o.m.filter(x => x !== t.dataset.umd); sync(); save(); desenha(); if (typeof lst === 'function') lst(); return; }
+    if(a==='soltaPresa')return muda(()=>{S.ss.fimPresa=Date.now();tt('Remoção da marca registrada na ficha.');});
+    if(a==='dobra'){
+      const n=t.dataset.nome,l=S.dobras||[],nv=nvDe('Elementar');
+      if(!l.includes(n)&&l.length>=2+(nv>=7)+(nv>=10))return tt('Limite de dobras conhecidas atingido.');
+      return muda(()=>{S.dobras=l.includes(n)?l.filter(x=>x!==n):[...l,n];});
+    }
     if (a === 'deus') { const n = $('#usoD').value.trim().slice(0, 40); if (!n) return tt('Escreva o nome da divindade.'); const o = dv(); if (!o.d.includes(n)) o.d.push(n); save(); desenha(); return; }
     if (a === 'nbarra') return muda(l => l.push({ n: 'Recurso', v: 3, max: 3, cor: CORES[l.length % CORES.length] }));
     if (a === 'ncont') return muda(l => l.push({ n: 'Contador', v: 0, max: 0, cor: CORES[l.length % CORES.length] }));

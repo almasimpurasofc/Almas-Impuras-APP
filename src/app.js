@@ -334,7 +334,7 @@ function rs(){SPC.forEach(([k])=>{const m=smax(k),its=[];
 /* carrega o personagem atual em todos os campos */
 function preencher(){
   $$('#fh [data-f]').forEach(e=>e.value=S.f[e.dataset.f]??'');$$('[data-p]').forEach(e=>e.checked=!!S.pr[e.dataset.p]);
-  rc();['arm','arv','eq'].forEach(rl);rm();upd();if(window.Amigos)Amigos.visUI(S);rtal();['raciais','origem','classeinfo'].forEach(avisoAuto);rfoto();
+  rc();['arm','arv','eq'].forEach(rl);rm();upd();if(window.Amigos)Amigos.visUI(S);rtal();window.atualizarTextos?.();['raciais','origem','classeinfo'].forEach(avisoAuto);rfoto();
 }
 /* ficha de um amigo: aparece no lugar da sua, com tudo travado (só leitura) */
 function trava(on){$$('#fh input,#fh select,#fh textarea,#fh button').forEach(e=>e.disabled=on)}
