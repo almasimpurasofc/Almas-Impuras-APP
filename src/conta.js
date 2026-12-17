@@ -34,6 +34,10 @@
       if (!fb.apps.length) fb.initializeApp(FIREBASE);
       auth = fb.auth(); db = fb.firestore();
       auth.onAuthStateChanged(async u => {
+        clearTimeout(timer); timer = null;
+        ultimoEnvio = '';
+        base = {};
+        if (u) try { base = JSON.parse(localStorage.getItem('ai-sinc:' + u.uid)) || {}; } catch {}
         user = u; error = ''; synced = '';
         prontoOk();
         if (u) { try { localStorage.removeItem('ficha:convidado'); } catch (e) { /* sem armazenamento */ } } // entrou: a abertura volta a pedir login se sair da conta
@@ -48,26 +52,53 @@
   const ref = () => db.collection('users').doc(user.uid);
   /* ao vivo (0.9.3): outra coisa gravou na conta (a extensão do Owlbear mudando PV/PM/condições, outro aparelho):
      mescla na hora. Pula o eco do que este aparelho acabou de gravar e espera se há um envio marcado. */
-  let docOff = null, ultimoEnvio = '';
+  let docOff = null, ultimoEnvio = '', base = {}, fila = Promise.resolve();
+  // Só a última referência de combate, separada por conta e fora dos backups.
+  function lembrar(banco) {
+    base = Object.fromEntries(Object.entries(banco.fichas || {}).map(([id,x]) => [id, bridge.resumo(x)]));
+    try { localStorage.setItem('ai-sinc:' + user.uid, JSON.stringify(base)); } catch {}
+  }
+  function receber(d) {
+    const banco = JSON.parse(d);
+    bridge.merge(banco, base);
+    lembrar(banco);
+    ultimoEnvio = d;
+  }
   function ouveDoc() {
     if (docOff || !user) return;
-    docOff = ref().onSnapshot(s => {
-      if (s.metadata.hasPendingWrites) return;
+    const atual = user;
+    docOff = ref().onSnapshot({includeMetadataChanges:true}, s => {
+      if (user !== atual || s.metadata.hasPendingWrites || s.metadata.fromCache) return;
       const d = s.exists && s.data().ficha;
       if (!d || d === ultimoEnvio || timer) return;
-      ultimoEnvio = d;
-      try { bridge.merge(JSON.parse(d)); } catch (e) { /* dado ilegível */ }
+      try { receber(d); } catch (e) { /* dado ilegível */ }
     }, () => { docOff = null; });
   }
-  // ler, mesclar e gravar: um aparelho não apaga o que outro salvou enquanto isso
-  async function push() {
-    if (!user || !bridge) return;
-    const snap = await ref().get();
-    const d = snap.exists && snap.data().ficha;
-    if (d) { try { bridge.merge(JSON.parse(d)); } catch (e) { /* dado ilegível: vale o do aparelho */ } }
-    ultimoEnvio = JSON.stringify(bridge.get());
-    await ref().set({ ficha: ultimoEnvio, fichaAtualizada: Date.now() }, { merge: true });
-    synced = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); emit();
+  // Firestore repete a leitura se a extensão gravar entre a leitura e o commit.
+  function push() {
+    const atual = user;
+    if (!atual || !bridge) return Promise.resolve();
+    const doc = ref();
+    const envio = fila.then(async () => {
+      if (atual !== user) return;
+      const resultado = await db.runTransaction(async tx => {
+        const snap = await tx.get(doc);
+        if (atual !== user) throw new Error('A conta mudou.');
+        const d = snap.exists && snap.data().ficha;
+        if (d && d !== ultimoEnvio) receber(d);
+        const ficha = JSON.stringify(bridge.get());
+        if (ficha !== d) tx.set(doc, { ficha, fichaAtualizada: Date.now() }, { merge: true });
+        return { ficha, referencia: base };
+      });
+      if (atual !== user) return;
+      if (resultado.referencia === base) {
+        ultimoEnvio = resultado.ficha;
+        lembrar(JSON.parse(ultimoEnvio));
+      }
+      synced = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); emit();
+    });
+    fila = envio.catch(() => {});
+    return envio;
   }
   const pull = push;
   const run = async f => { working = true; error = ''; emit(); await init(); if (!auth) { working = false; emit(); return; } try { await f(); working = false; emit(); } catch (e) { fail(e); } };

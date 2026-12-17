@@ -15,6 +15,13 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-17 · Codex · codex/sincronizacao-ca-barras · Ficha 0.10.5 Alpha
+
+- src/conta.js serializa os envios e usa transação do Firestore para repetir a leitura em caso de conflito com o Owlbear. Ignora leituras do cache. A referência de combate ai-sinc:<uid> fica no aparelho, separada por conta, sem mudança de formato dos backups ou do documento remoto.
+- src/app.js compara CA, PV, PV temporários, PM, máximos, condições e contadores com a última referência. Alterações independentes nas barras são combinadas. No mesmo campo ou sem referência vale a ficha mais recente. A sessão aberta acompanha a conta. Quando só os valores vitais mudam, a tela da ficha atualiza os campos sem remontar todas as seções.
+- Notas em src/compartilhar.js e versão em build.py. Regenerados index.html, versao.json e sw.js. Usar com Owlbear 0.11.5 para receber alterações de CA da mesa.
+- Passaram python3 build.py e os cinco testes de teste/ no Chromium, incluindo sincronizacao.py com Firebase simulado (repetição da transação, PM zero, CA na sessão e dois contadores). Pendente conferir com conta e sala reais no celular. Reverter o commit restaura a versão anterior sem migração.
+
 ## 2026-12-17 · Ficha 0.10.4 — escolhas por nível de classe
 
 - src/usos.js usa o catálogo CLS e SYS.t.e do livro Alta Qualidade. Na ficha, em Habilidades e recursos, cada classe tem lista, descrição, vagas e próximo nível. Campos no próprio personagem, também enviados no JSON, link e sincronização da conta. A ordem de escolha define o que permanece ativo se baixar o nível. As demais escolhas ficam em reserva.

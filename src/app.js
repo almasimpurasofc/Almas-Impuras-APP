@@ -39,7 +39,7 @@ if(!B.fichas[B.atual])B.atual=Object.values(B.fichas).sort((a,b)=>a.criada-b.cri
 S=B.fichas[B.atual];
 const gravar=()=>{try{localStorage.setItem(CHAVE,JSON.stringify(B))}catch(e){tt('Não consegui salvar no aparelho (sem espaço?).')}};
 /* VER.ed: o mestre mexendo na ficha de um jogador que deixou (S.vme): cada mudança volta para o jogador (editaMestre) */
-const save=()=>{if(VER){if(VER.ed)editaMestre();return}if(window.Desfazer)Desfazer.marca();S.atualizado=Date.now();gravar();if(window.Conta)Conta.touch();if(S.vis&&window.Amigos)Amigos.mudou(S)};
+const save=()=>{if(VER){if(VER.ed)editaMestre();return}if(window.Desfazer)Desfazer.marca();S.atualizado=Math.max(Date.now(),(Number(S.atualizado)||0)+1);gravar();if(window.Conta)Conta.touch();if(S.vis&&window.Amigos)Amigos.mudou(S)};
 const salvarMagias=()=>{B.customAt=Date.now();gravar();if(window.Conta)Conta.touch()};
 const lista=()=>Object.values(B.fichas).sort((a,b)=>a.criada-b.criada);
 const nomeDe=x=>(x.f.nome||'').trim()||'Personagem sem nome';
@@ -49,7 +49,38 @@ const classesDe=x=>x.cls.filter(c=>c.n).map(c=>(c.n=='Outra'?(c.o||'Outra'):c.n)
 /* mescla os dados da nuvem com os do aparelho: em cada personagem vale a versão mais nova; exclusões também viajam */
 /* diário da campanha (aba Mestre): por entrada vale a edição mais nova; exclusões viajam */
 function mesclarDiario(a,b){a=a||{e:{},x:{}};b=b||{e:{},x:{}};const x={...(a.x||{})};Object.entries(b.x||{}).forEach(([k,v])=>{x[k]=Math.max(x[k]||0,v)});const e={};new Set([...Object.keys(a.e||{}),...Object.keys(b.e||{})]).forEach(id=>{const p=(a.e||{})[id],q=(b.e||{})[id],m=!p?q:!q?p:((q.at||0)>(p.at||0)?q:p);if(m&&!(x[id]>=(m.at||0)))e[id]=m});return{e,x}}
-function mesclar(R){
+// A conta e o Owlbear podem mexer em campos diferentes entre duas leituras.
+const vitaisSinc = ['ca','pv','pvm','pvt','pm','pmm'];
+function resumoSinc(x) {
+  return {at:x.atualizado, f:Object.fromEntries(vitaisSinc.map(k=>[k,x.f?.[k]])),
+    cond:structuredClone(x.ss?.cond), cont:structuredClone(x.ss?.cont)};
+}
+function mesclarPersonagem(a,b,base) {
+  if(!a || !b) return a || b;
+  const x=(b.atualizado||0)>(a.atualizado||0)?b:a;
+  if(!base || a.atualizado===base.at || b.atualizado<=base.at) return x;
+  const outro = x===a ? b : a;
+  const igual = (u,v)=>JSON.stringify(u)===JSON.stringify(v);
+  // Em conflito no mesmo campo, prevalece a edição mais recente.
+  const unir = (u,v,antes)=>igual(u,antes)?v:u;
+  const f={...x.f};
+  for(const k of vitaisSinc) f[k]=unir(f[k],outro.f?.[k],base.f[k]);
+  const ss={...x.ss};
+  ss.cond=unir(ss.cond,outro.ss?.cond,base.cond);
+  ss.cont=unir(ss.cont,outro.ss?.cont,base.cont);
+  if(ss.cont===x.ss?.cont && ss.cont && outro.ss?.cont && base.cont) {
+    const chave=c=>c.hab?'h:'+c.hab:'n:'+c.n;
+    const mapa=l=>new Map(l.map(c=>[chave(c),c]));
+    const ant=mapa(base.cont), alternativo=mapa(outro.ss.cont);
+    ss.cont=ss.cont.map(c=>{
+      const id=chave(c);
+      return alternativo.has(id)?unir(c,alternativo.get(id),ant.get(id)):c;
+    });
+  }
+  if(igual(f,x.f) && igual(ss,x.ss||{}))return x;
+  return {...x,f,...(x.ss||outro.ss?{ss}:{}),atualizado:Math.max(Date.now(),Number(x.atualizado)+1)};
+}
+function mesclar(R,base={}){
   if(!R||!R.fichas)return false;
   const antes=JSON.stringify([B.fichas,B.apagadas,B.custom,B.social,B.prefsAt,B.diario,B.mesas,B.mesasJ]);
   if(R.diario)B.diario=mesclarDiario(B.diario,R.diario);
@@ -57,7 +88,7 @@ function mesclar(R){
   if(R.social)B.social=mesclarSocial(B.social||{},R.social);
   const ap={...B.apagadas};Object.entries(R.apagadas||{}).forEach(([k,v])=>{ap[k]=Math.max(ap[k]||0,v)});
   const ids=new Set([...Object.keys(B.fichas),...Object.keys(R.fichas)]),F={};
-  ids.forEach(id=>{const a=B.fichas[id],b=R.fichas[id],x=!a?b:!b?a:((b.atualizado||0)>(a.atualizado||0)?b:a);if(x&&!(ap[id]>=(x.atualizado||0)))F[id]=arruma(x)});
+  ids.forEach(id=>{const a=B.fichas[id],b=R.fichas[id],x=mesclarPersonagem(a,b,base[id]);if(x&&!(ap[id]>=(x.atualizado||0)))F[id]=arruma(x)});
   B.fichas=F;B.apagadas=ap;
   if((R.customAt||0)>(B.customAt||0)){B.custom=R.custom||[];B.customAt=R.customAt}
   if(R.prefs&&(R.prefsAt||0)>(B.prefsAt||0)){B.prefs=R.prefs;B.prefsAt=R.prefsAt;setTimeout(()=>window.Prefs&&Prefs.aplica(B.prefs),0)}
@@ -493,7 +524,32 @@ function rconta(){const el=$('#cx'),cb=$('#cbtn');if(!el)return;const K=window.C
   <button class="linkbtn" id="cesq">Esqueci a senha</button><p class="msg${/Enviei/.test(err)?' ok':''}">${w?'Aguarde…':esc(err)}</p><p class="nt">Já tem conta no Almas Impuras TCG? Use o mesmo e-mail e senha.</p></div>`}
 if(window.Conta){
   Conta.subscribe(()=>{const f=document.activeElement;if(!(f&&/^c(mail|senha)$/.test(f.id)))rconta();else{const m=$('#cx .msg');if(m)m.textContent=Conta.working()?'Aguarde…':Conta.error()}rp()});
-  Conta.bind({get:()=>({v:3,fichas:B.fichas,apagadas:B.apagadas,custom:B.custom,customAt:B.customAt||0,social:B.social,diario:B.diario,prefs:B.prefs,prefsAt:B.prefsAt||0,mesas:B.mesas,mesasJ:B.mesasJ,mesasX:B.mesasX}),merge:R=>{if(mesclar(R)){if(VER){VER.antes=S;S=VER.cur}else preencher();rp();if($('#t1').classList.contains('on'))lst();if(window.Amigos)Amigos.render();if(window.Mesa)Mesa.render()}}});
+  Conta.bind({get:()=>({v:3,fichas:B.fichas,apagadas:B.apagadas,custom:B.custom,customAt:B.customAt||0,social:B.social,diario:B.diario,prefs:B.prefs,prefsAt:B.prefsAt||0,mesas:B.mesas,mesasJ:B.mesasJ,mesasX:B.mesasX}),resumo:resumoSinc,
+    merge:(R,base)=>{
+      const anterior=S, catalogo=B.custom;
+      if(!mesclar(R,base))return;
+      if(VER){VER.antes=S;S=VER.cur}
+      else {
+        // Uma alteração só nas barras ou CA dispensa remontar classes, equipamentos e magias.
+        const restante=x=>{
+          const f={...x.f};
+          for(const k of vitaisSinc)delete f[k];
+          return JSON.stringify({...x,f,atualizado:0});
+        };
+        if(catalogo===B.custom && anterior.id===S.id && restante(anterior)===restante(S)){
+          for(const k of vitaisSinc)if(anterior.f[k]!==S.f[k]){
+            const campo=$('#fh [data-f="'+k+'"]');
+            if(campo)campo.value=S.f[k]??'';
+          }
+        }else preencher();
+        window.Sessao?.render();
+      }
+      rp();
+      if($('#t1').classList.contains('on'))lst();
+      if(window.Amigos)Amigos.render();
+      if(window.Mesa)Mesa.render();
+    }
+  });
 }
 
 /* ---------- eventos ---------- */
