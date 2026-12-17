@@ -38,6 +38,10 @@
         </provider>
     </application>
 
+    <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />

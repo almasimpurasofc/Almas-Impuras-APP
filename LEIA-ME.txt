@@ -28,3 +28,20 @@ PARA QUEM MEXE NO CÓDIGO
 O código fica em src/ (app.js, dados.js, conta.js, style.css, index.html).
 Depois de mudar: python3 build.py  (monta o index.html e a pasta do aplicativo; suba VERSAO no build.py
 a cada versão publicada). Ícones do aplicativo: python3 app/recursos.py.
+
+EQUIPAMENTOS E ENVIO SEM INTERNET
+Abra Equipamentos e toque em Adicionar item. Use a busca ou a categoria. Toque no item
+ou arraste pela alça da esquerda até o inventário. Armas, armaduras e escudos usam
+seus próprios campos. As poções também ficam em Sistema > Poções.
+
+Em Equipamentos > Enviar ou receber, o mestre pode enviar uma cópia de um item.
+O jogador deve abrir a ficha que receberá o item e conferir o nome antes de aceitar.
+
+  - Bluetooth direto. Instale a versão 0.11.0 ou posterior nos dois Androids e pareie
+    os celulares nas configurações do sistema. Com ambos os apps abertos, o jogador
+    toca em Receber por Bluetooth. O mestre escolhe Enviar um item, seleciona o item,
+    toca em Enviar por Bluetooth e escolhe o celular do jogador. Permita a conexão
+    com dispositivos próximos quando solicitado. A espera dura até um minuto.
+  - Arquivo. Escolha Compartilhar arquivo. Se o navegador baixar o JSON, compartilhe
+    pelo gerenciador de arquivos. O jogador abre Receber por arquivo e escolhe o JSON.
+    Para usar o site offline, carregue a versão atual antes de ficar sem internet.

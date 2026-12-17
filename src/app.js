@@ -158,6 +158,7 @@ function ataqueAuto(r){const p=semAc((r.p||'')+' '+(r.a||'')),cc=bbT('bc'),di=bb
 function rl(k){const L=S.l[k]||[];
   $('#L_'+k).innerHTML=L.map((r,i)=>{const lc=locDe(k,r);
     return `<div class="it lst">${LS[k].map(([c,p,s,t])=>`<label class="lf" style="grid-column:span ${s}"><small>${p}</small><input data-lk="${k}" data-li="${i}" data-lc="${c}" value="${esc(r[c])}"${t=='dec'?' inputmode="decimal" placeholder="0"':t=='num'?' '+NM+' placeholder="1"':t=='auto'?` placeholder="${fm(ataqueAuto(r))}" data-auto="1"`:` ${TX}`}></label>`).join('')}
+    ${k==='eq'&&(r.d||r.k)?`<div class="nt" style="grid-column:1/-1">${esc([r.k,r.d].filter(Boolean).join(' · '))}</div>`:''}
     <div class="loc" style="grid-column:span 6"><small>Local</small>${SPC.map(([c,n])=>`<button class="${lc==c?'on':''}" data-ls="${k},${i},${c}">${n}</button>`).join('')}<button class="${lc?'':'on'}" data-ls="${k},${i},">Nenhum</button></div>
     ${k=='arm'?`<button class="btn rola-arma" style="grid-column:span 6" data-ra="${i}">Rolar ataque</button>`:''}<button class="btn o rm" style="grid-column:span 6" data-lr="${k},${i}">Remover</button></div>`}).join('')||`<p class="nt">Nenhum${k=='eq'?' item':k=='arm'?'a arma':'a armadura'} ainda.</p>`}
 $('#fh').innerHTML=C('Personagem',FOTO+G(F('nome','Nome')+SG('raca','Raça','r')+SG('orig','Origem','o')+F('alin','Alinhamento')+F('div','Divindade')+F('tam','Tamanho')+F('idi','Idiomas')+AU('ntl','Nível total'))
@@ -173,7 +174,7 @@ $('#fh').innerHTML=C('Personagem',FOTO+G(F('nome','Nome')+SG('raca','Raça','r')
 +C('Bônus base de ataque',TB('1.3fr 1fr .8fr 1fr 1fr .9fr',['','BBA','Atrib.','Mágico','Outros','Total'],BB.map(([n,a,p])=>`${NB(n)}<input data-f="${p}_b" ${NM}>${a?`<b id="${p}_a"></b>`:`<input data-f="${p}_a" ${NM}>`}<input data-f="${p}_m" ${NM}><input data-f="${p}_o" ${NM}><b id="${p}_t"></b>`).join(''))+'<p class="nt">Corpo a corpo usa FOR e distância DES. No ataque mágico, o atributo em branco usa o de conjuração.</p>',1)
 +C('Salvaguardas',TB('1.3fr 1fr .8fr 1fr 1fr .9fr',['','Base','Atrib.','Mágico','Outros','Total'],SV.map(([n,a,p])=>`${NB(n)}<input data-f="${p}_b" ${NM}><b id="${p}_a"></b><input data-f="${p}_m" ${NM}><input data-f="${p}_o" ${NM}><b id="${p}_t"></b>`).join(''))+'<p class="nt">Base automática pelas classes (deixe em branco); digite para substituir. Fortitude usa CON, Reflexo DES e Vontade SAB.</p>',1)
 +C('Armas',LB('arm'),0)+C('Armaduras e itens de proteção',LB('arv'),0)
-+C('Equipamentos',G(N('mo_pp','Platina (pp)')+N('mo_po','Ouro (po)')+N('mo_pa','Prata (pa)')+N('mo_pc','Cobre (pc)'),4)+'<h3>Espaços</h3><div id="spc"></div>'+LB('eq'),0)
++C('Equipamentos',G(N('mo_pp','Platina (pp)')+N('mo_po','Ouro (po)')+N('mo_pa','Prata (pa)')+N('mo_pc','Cobre (pc)'),4)+'<h3>Espaços</h3><div id="spc"></div>'+LB('eq')+'<button class="btn o" data-entrega>Enviar ou receber</button>',0)
 +C('Magias',G(`<div><label>Atributo de conjuração</label><select data-f="conj"><option value="">Automático</option>${AT.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select></div>${AU('cj_m','Mod.')}${N('cd_o','Outros')}${AU('cd','CD base')}`)
   +`<div class="g g3" style="margin-top:10px">${Object.keys(CATB).map(c=>AU('cd_'+CATB[c],c)).join('')}</div>`
   +'<p class="nt" id="cjn"></p><p class="nt">CD base = 10 + mod. de conjuração + outros. Cada categoria soma: Comum +1, Incomum +2, Sagrada +3, Lendária +4, Divina +5, Profana +6.</p><h3>Magias conhecidas</h3><div id="kc" class="nt"></div><p class="nt">Marque as magias com ★ no Grimório.</p>',1)
@@ -340,12 +341,12 @@ function linhaDoLivro(k,g,j){const[grupo,,L]=GRP(k)[g],x=L[j];
   const[n,ca,fo,e,pen,custo]=x,esc_=/Escudo/.test(grupo),med=/médias/.test(grupo),pes=/pesadas/.test(grupo);
   return {n,c:ca,m:esc_?'':med?'+2':pes?'0':'Sem limite',f:fo,x:pen,l:med||pes?'−3 m':'',e,k:custo,
     p:[{'Armaduras leves':'Armadura leve','Armaduras médias':'Armadura média','Armaduras pesadas':'Armadura pesada','Escudos':'Escudo'}[grupo],GRP(k)[g][1],n=='Escudo de Corpo'?'−2 nas jogadas de ataque; prender ou desprender exige Ação Padrão':''].filter(Boolean).join(' · '),s:'corpo',lv:grupo}}
-function adicionarItem(k,ref){const r=ref?linhaDoLivro(k,ref[0],ref[1]):{s:k=='eq'?'bolsa':'corpo'};
+function adicionarItem(k,ref,item){const r=item||(ref?linhaDoLivro(k,ref[0],ref[1]):{s:k=='eq'?'bolsa':'corpo'});
   (S.l[k]=S.l[k]||[]).push(r);save();rl(k);rs();
   const el=$('#L_'+k).lastElementChild;if(el){el.closest('details').open=true;el.classList.add('novo');setTimeout(()=>el.scrollIntoView({block:'center',behavior:'smooth'}),60)}
-  tt(ref?'Adicionado: '+r.n+'. Pode editar qualquer campo.':'Linha em branco adicionada.')}
+  tt(ref||item?'Adicionado: '+r.n+'. Pode editar qualquer campo.':'Linha em branco adicionada.')}
 const resumoItem=(k,x)=>k=='arm'?[x[1],x[3]?x[3]+' esp.':'',x[2]].filter(Boolean).join(' · '):['CA '+x[1],x[2]?'For '+x[2]:'',x[3]+' esp.',x[4]?'pen. '+x[4]:''].filter(Boolean).join(' · ');
-function escolherItem(k){if(k=='eq'){adicionarItem('eq',null);return}
+function escolherItem(k){if(k=='eq')return Inventario.abrir();
   const m=modal(`<h2 class="titulo">${k=='arm'?'Adicionar arma':'Adicionar armadura ou escudo'}</h2><p class="nt c">Escolha uma do livro para preencher tudo. Depois dá para mudar qualquer campo (modificações, materiais, magias...).</p>
     <input type="search" id="pkq" placeholder="Buscar…" autocomplete="off"><button class="btn" data-pk="${k},," style="width:100%;margin:8px 0">Em branco (preencher à mão)</button>
     <div class="pk">${GRP(k).map(([g,sub,L],gi_)=>`<h3>${esc(g)}${sub?` <small>${esc(sub)}</small>`:''}</h3>${L.map((x,j)=>`<button class="pki" data-pk="${k},${gi_},${j}" data-q="${esc(semAc(x[0]+' '+x[2]))}"><b>${esc(x[0])}</b><small>${esc(resumoItem(k,x))}</small></button>`).join('')}`).join('')}</div>
@@ -459,6 +460,7 @@ function tabelaEquip(arma){
 }
 $('#sp4').innerHTML=tabelaEquip(true)+`<p class="nt c">Toque em ＋ para pôr a arma na ficha atual, com tudo preenchido (dá para editar depois). Críticos: 20 natural, dobro dos dados.</p>`+ARMAS.map(([g,L],gi_)=>`<details class="card grupo-livro"${gi_?'':' open'}><summary><h2>${esc(g)}</h2></summary>${tbI('arm',L,gi_)}</details>`).join('')
   +`<details class="card"><summary><h2>Propriedades das armas</h2></summary><div class="livro">${cabLivro('Armas','Propriedades')}${PRT}<p><b>Arma obra-prima.</b> +1 nas jogadas de ataque, +300 PO.</p></div></details>`;
+Inventario.sistema();
 $('#sp5').innerHTML=tabelaEquip(false)+`<p class="nt c">Toque em ＋ para pôr a armadura ou o escudo na ficha atual (dá para editar depois).</p>`+ARMADURAS.map(([g,sub,L],gi_)=>`<details class="card grupo-livro"${gi_?'':' open'}><summary><h2>${esc(g)}</h2></summary><p class="nt">${esc(sub)}</p>${tbI('arv',L,gi_)}</details>`).join('')
   +`<details class="card"><summary><h2>Regras das armaduras</h2></summary><div class="livro">${cabLivro('Armaduras','Regras')}<p><b>Classe de armadura.</b> A armadura muda a CA base; escudos somam. Leves não limitam a Destreza, médias limitam a +2 e pesadas não somam Destreza.</p><p><b>Força.</b> Sem a Força mínima, a armadura ou o escudo não dá os benefícios.</p><p><b>Penalidade.</b> Vale nos testes de Destreza (Furtividade).</p><p><b>Deslocamento.</b> Médias e pesadas reduzem 3 metros; escudos não.</p><p><b>Sem proficiência.</b> −2 em todas as jogadas de ataque e testes de Força e Destreza, e não pode conjurar magias.</p><p><b>Obra-prima.</b> RD 1/Físico (não acumula entre armadura e escudo), +200 PO.</p><p><b>Escudo de Corpo.</b> −2 nas jogadas de ataque; prender ou desprender exige Ação Padrão.</p></div></details>`;
 for(const [id,tipo] of [['sp4','arma'],['sp5','armadura ou escudo']]){
@@ -581,6 +583,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(d.ca){S.cls.push({n:'',l:'1'});save();rc();upd()}
   if(d.cr!=null){const antes=S.cls[+d.cr].n;S.cls.splice(+d.cr,1);trocaClasse(antes);save();rc();upd()}
   if(d.ac!=null){S.cls.push({n:CLS[+d.ac].n,l:'1'});trocaClasse('');save();rc();upd();tt(CLS[+d.ac].n+' adicionado à ficha de '+nomeDe(S)+'.')}
+  if(d.entrega!=null)return Entrega.abrir();
   if(d.la){escolherItem(d.la);return}
   if(t.id=='fotob'){if(!VER)$('#fotof').click();return}
   if(t.id=='fotox'){delete S.foto;save();rfoto();tt('Foto removida.');return}
@@ -592,7 +595,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(d.lr){const[k,i]=d.lr.split(',');S.l[k].splice(+i,1);save();rl(k);rs()}
   if(d.ls!=null){const[k,i,c]=d.ls.split(',');const r=S.l[k][+i];if(r){r.s=c;save();t.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b==t));rs()}}
   if(d.pk!=null){const[k,g,j]=d.pk.split(',');adicionarItem(k,g==''?null:[+g,+j]);fecharModal();return}
-  if(d.sa!=null){e.preventDefault();const[k,g,j]=d.sa.split(',');adicionarItem(k,[+g,+j]);return}
+  if(d.sa!=null&&t.closest('.volume')){e.preventDefault();const[k,g,j]=d.sa.split(',');adicionarItem(k,[+g,+j]);return}
   if(d.c||d.e){const s=d.c?fc:fe,v=d.c||d.e;s.has(v)?s.delete(v):s.add(v);t.classList.toggle('on');lst()}
   if(t.id=='ko'){ko=!ko;t.classList.toggle('on');lst()}
   if(d.gab!=null){gab=+d.gab;abaGrim();return}

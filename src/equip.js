@@ -94,3 +94,8 @@ const PROPS={'Acuidade':'Usa o mod. de Destreza em vez do de Força nas jogadas 
   'Oculta':'Escondida em luva, bota, bengala...; sacar ou guardar é Ação Bônus. Achar numa revista: Investigação CD 20.',
   'Pesada':'Criaturas Pequenas ou Minúsculas recebem Perdição nos ataques com ela.',
   'Recarga':'Depois de cada ataque, recarregar exige Ação de Movimento ou Ação Bônus.'};
+
+const POCOES=[
+  {n:'Poção de Vida Menor',d:'Ao beber, você restaura 1d8 + 2 Pontos de Vida.',e:'2',k:'50 PO'},
+  {n:'Poção de Mana Menor',d:'Ao beber, você restaura 1d8 + 2 Pontos de Mana.',e:'2',k:'50 PO'}
+];

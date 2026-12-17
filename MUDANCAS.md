@@ -15,6 +15,13 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-17 · Codex · main · Ficha 0.11.0 Alpha
+
+- `src/inventario.js`, `src/equip.js`, `src/app.js`, `src/index.html` e `src/style.css` reúnem armas, escudos, armaduras, poções, itens das mesas e itens avulsos da ficha em Equipamentos. Busca, categorias, toque, alça para arrastar e linha em branco. Armas e proteções vão para suas listas próprias. O app não tinha uma tabela de itens mundanos. Reaproveitamos os avulsos existentes sem atribuir valores novos.
+- Sistema › Poções usa as duas entradas fornecidas pelo autor. A descrição e o custo acompanham a linha de equipamento nos campos opcionais d e k. Sem automação de consumo. O catálogo e o envio compartilham as mesmas entradas.
+- `src/entrega.js` aceita um item por arquivo ou Bluetooth. O formato item-almas-impuras v1 inclui só tipo e campos permitidos do item. Cópia sem remover da origem e com aceite na ficha atual. No Android, `ItensBluetooth.java`, `MainActivity.java` e manifesto implementam RFCOMM autenticado entre aparelhos pareados, por até 60 segundos. O site e o Windows usam arquivo. Instruções no LEIA-ME, notas e build atualizados.
+- Passaram python3 build.py e os testes de catálogo, escolhas, livro, sincronização, tokens e inventário. `teste/inventario.py` cobre toque, arraste, arquivo e a ponte Bluetooth simulada. Pendente validar a conexão real com dois celulares Android. Reverter o commit recupera o fluxo anterior.
+
 ## 2026-12-17 · Codex · codex/sincronizacao-ca-barras · Ficha 0.10.5 Alpha
 
 - src/conta.js serializa os envios e usa transação do Firestore para repetir a leitura em caso de conflito com o Owlbear. Ignora leituras do cache. A referência de combate ai-sinc:<uid> fica no aparelho, separada por conta, sem mudança de formato dos backups ou do documento remoto.
