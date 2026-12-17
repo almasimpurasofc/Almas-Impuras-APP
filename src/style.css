@@ -974,7 +974,7 @@ details.sp.sis .star{flex:none;min-width:32px;min-height:42px}
 #ls details.sp.sis .star.on{color:var(--ouro2)}
 
 /* Títulos das páginas abertas e bloco de magia do livro. */
-#sp2 .lv-cab h1,#tls .lv-cab h1{
+#sp2 .lv-cab h1,#tls .lv-cab h1,#sp4 .lv-cab h1,#sp5 .lv-cab h1{
   font-size:clamp(19px,5.4vw,29px);line-height:1.16;text-wrap:balance;
 }
 .lv-magia{padding:16px 15px 12px}
@@ -992,3 +992,17 @@ details.sp.sis .star{flex:none;min-width:32px;min-height:42px}
 .lv-magia dl>div+div{margin-top:2px}
 .sp .lv-magia dt,.sp .lv-magia dd{display:inline;margin:0}
 .sp .lv-magia dt{font-weight:700;color:var(--sangue)}
+
+.tabela-eq .livro{padding:10px 6px}
+.tabela-eq .sc{max-height:62vh;isolation:isolate;overscroll-behavior:contain}
+.tabela-eq table.ct{width:100%;min-width:540px;white-space:normal}
+.tabela-eq table.ct thead{position:sticky;top:0;z-index:2}
+.tabela-eq table.ct :is(td,th):first-child:not([colspan]){position:sticky;left:0;text-align:left;min-width:100px;max-width:125px}
+.tabela-eq table.ct tr:nth-child(even) td:first-child{background:#e6d1a9}
+.tabela-eq table.ct tr:nth-child(odd) td:first-child{background:#f7edd5}
+.tabela-eq table.ct th[colspan]{background:#cfaa69;color:var(--sangue2);text-align:left;font-size:13px;text-transform:none}
+.tabela-eq th[colspan] span{display:block;width:min(65vw,480px);position:sticky;left:6px}
+#sp4 .tabela-eq td:nth-child(3){text-align:left;min-width:190px}
+.tabela-eq .dica-eq{font-size:14px;text-align:center}
+@media(min-width:640px){.tabela-eq .dica-eq{display:none}}
+.tabela-eq table.ct thead th{white-space:nowrap;min-width:58px}

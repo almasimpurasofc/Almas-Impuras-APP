@@ -15,6 +15,10 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-17 · Ficha 0.10.3
+
+Sistema → Armas e Armaduras. Títulos menores nos verbetes e tabelas 5–3 e 5–4 recolhíveis com as categorias do livro, busca compartilhada, cabeçalho e nome fixos na rolagem. A tabela usa os mesmos 43 registros de armas e 15 de armaduras e escudos dos cartões. Teste móvel em teste/catalogo.py.
+
 ## 2026-12-17 · Codex · main · 0.10.2 Alpha
 
 - Referência visual do autor, Aprimorar Inteligência. src/app.js, corpoSp usa uma folha própria com título IM Fell English SC, elemento e raridade em itálico, rótulos vermelhos em negrito e valores na mesma linha. Dois filetes dourados separam título, dados e descrição. Campos extras de Explosão Ígnea e descrições próprias preservados.

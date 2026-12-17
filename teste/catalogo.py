@@ -22,8 +22,17 @@ with sync_playwright() as pw:
  clicar('nav [data-t="2"]')
  for i,sel in [(2,'#sp2 .sis[data-q]'),(3,'#tls .sis'),(4,'#sp4 .volume'),(5,'#sp5 .volume'),(1,'#ls .sp')]:
   clicar('nav [data-t="1"]' if i==1 else f'[data-sm="{i}"]')
+  if i in [4,5]:
+   tab=p.locator(f'#sp{i} .tabela-eq')
+   clicar(f'#sp{i} .tabela-eq summary')
+   assert tab.locator('tr[data-q]').count()==p.locator(sel).count()
+   assert tab.locator('thead th').count()==(5 if i==4 else 6)
+   assert tab.locator('.sc').evaluate('x=>x.scrollWidth>x.clientWidth')
+   p.screenshot(path=f'/tmp/tabela{i}.png')
+   clicar(f'#sp{i} .tabela-eq summary')
   if i==4:
    p.fill('#sp4 .sisq','adaga')
+   assert tab.locator('tr[data-q]:not([hidden])').count()==1
    assert p.locator('#sp4 .volume:visible').count()==1
    p.fill('#sp4 .sisq','')
   if i==3: assert p.locator(sel).count()==34

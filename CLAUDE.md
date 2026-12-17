@@ -124,3 +124,4 @@ Antes de mudar algo que já estava definido (visual, comportamento, efeitos), pe
 Em src/app.js, inicialLivro e cabLivro atendem às páginas de consulta. Usar as classes sis, sis-ic e livro para novas entradas. Manter os botões de ação no resumo e o corpo das magias sob demanda. Após python3 build.py, executar python3 teste/catalogo.py.
 
 - 0.10.2 — O Grimório usa corpoSp e .lv-magia para seguir a página de Aprimorar Inteligência enviada pelo autor. Preservar a ordem dos campos e as informações extras s.x.
+Ficha 0.10.3 — tabelas do capítulo 5 em src/app.js, estilos .tabela-eq. Manter o catálogo único e testar com python teste/catalogo.py.

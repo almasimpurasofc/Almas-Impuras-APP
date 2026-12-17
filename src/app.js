@@ -408,9 +408,21 @@ const tbI=(k,L,g)=>L.map(([n,v,req,espaco,extra,preco],j)=>{
     <div class="livro">${cabLivro(grupo[0],n)}${dados.filter(([,v])=>v).map(([l,v])=>`<p><b>${esc(l)}</b> ${esc(v)}</p>`).join('')}
     ${props.length?'<h3>Propriedades</h3>'+props.map(p=>`<p><b>${esc(p)}.</b> ${esc(PROPS[p])}</p>`).join(''):''}</div></details>`;
 }).join('');
-$('#sp4').innerHTML=`<p class="nt c">Toque em ＋ para pôr a arma na ficha atual, com tudo preenchido (dá para editar depois). Críticos: 20 natural, dobro dos dados.</p>`+ARMAS.map(([g,L],gi_)=>`<details class="card grupo-livro"${gi_?'':' open'}><summary><h2>${esc(g)}</h2></summary>${tbI('arm',L,gi_)}</details>`).join('')
+function tabelaEquip(arma){
+  const grupos=arma?ARMAS:ARMADURAS;
+  const cols=arma?['Nome','Dano','Propriedades','Espaços','Custo']:['Nome','Classe de Armadura','Força','Espaço','Penalidade de Armadura','Custo'];
+  const titulo=arma?'Tabela 5–3 · Armas':'Tabela 5–4 · Armaduras';
+  return `<details class="card tabela-eq"><summary><h2>${titulo}</h2></summary>
+    <div class="livro"><p class="dica-eq"><i>Deslize para ver as colunas.</i></p>
+    <div class="sc" tabindex="0" role="region" aria-label="${titulo}"><table class="ct" aria-label="${titulo}">
+    <thead><tr>${cols.map(c=>`<th scope="col">${c}</th>`).join('')}</tr></thead>
+    ${grupos.map(g=>`<tbody><tr><th scope="rowgroup" colspan="${cols.length}"><span>${esc(g[0])}${arma?'':' ('+esc(g[1])+')'}</span></th></tr>
+    ${g.at(-1).map(x=>`<tr data-q="${esc(semAc([g[0],x[0],x[2]].join(' ')))}">${x.map((v,i)=>`<td>${esc(v||'–')}</td>`).join('')}</tr>`).join('')}</tbody>`).join('')}
+    </table></div></div></details>`;
+}
+$('#sp4').innerHTML=tabelaEquip(true)+`<p class="nt c">Toque em ＋ para pôr a arma na ficha atual, com tudo preenchido (dá para editar depois). Críticos: 20 natural, dobro dos dados.</p>`+ARMAS.map(([g,L],gi_)=>`<details class="card grupo-livro"${gi_?'':' open'}><summary><h2>${esc(g)}</h2></summary>${tbI('arm',L,gi_)}</details>`).join('')
   +`<details class="card"><summary><h2>Propriedades das armas</h2></summary><div class="livro">${cabLivro('Armas','Propriedades')}${PRT}<p><b>Arma obra-prima.</b> +1 nas jogadas de ataque, +300 PO.</p></div></details>`;
-$('#sp5').innerHTML=`<p class="nt c">Toque em ＋ para pôr a armadura ou o escudo na ficha atual (dá para editar depois).</p>`+ARMADURAS.map(([g,sub,L],gi_)=>`<details class="card grupo-livro"${gi_?'':' open'}><summary><h2>${esc(g)}</h2></summary><p class="nt">${esc(sub)}</p>${tbI('arv',L,gi_)}</details>`).join('')
+$('#sp5').innerHTML=tabelaEquip(false)+`<p class="nt c">Toque em ＋ para pôr a armadura ou o escudo na ficha atual (dá para editar depois).</p>`+ARMADURAS.map(([g,sub,L],gi_)=>`<details class="card grupo-livro"${gi_?'':' open'}><summary><h2>${esc(g)}</h2></summary><p class="nt">${esc(sub)}</p>${tbI('arv',L,gi_)}</details>`).join('')
   +`<details class="card"><summary><h2>Regras das armaduras</h2></summary><div class="livro">${cabLivro('Armaduras','Regras')}<p><b>Classe de armadura.</b> A armadura muda a CA base; escudos somam. Leves não limitam a Destreza, médias limitam a +2 e pesadas não somam Destreza.</p><p><b>Força.</b> Sem a Força mínima, a armadura ou o escudo não dá os benefícios.</p><p><b>Penalidade.</b> Vale nos testes de Destreza (Furtividade).</p><p><b>Deslocamento.</b> Médias e pesadas reduzem 3 metros; escudos não.</p><p><b>Sem proficiência.</b> −2 em todas as jogadas de ataque e testes de Força e Destreza, e não pode conjurar magias.</p><p><b>Obra-prima.</b> RD 1/Físico (não acumula entre armadura e escudo), +200 PO.</p><p><b>Escudo de Corpo.</b> −2 nas jogadas de ataque; prender ou desprender exige Ação Padrão.</p></div></details>`;
 for(const [id,tipo] of [['sp4','arma'],['sp5','armadura ou escudo']]){
   const box=$('#'+id),q=document.createElement('input');
@@ -418,6 +430,11 @@ for(const [id,tipo] of [['sp4','arma'],['sp5','armadura ou escudo']]){
   const grupos=[...box.querySelectorAll('.grupo-livro')];
   q.oninput=()=>{
     const termo=semAc(q.value.trim());
+    for(const grupo of box.querySelectorAll('.tabela-eq tbody')){
+      const linhas=[...grupo.querySelectorAll('tr[data-q]')];
+      for(const linha of linhas)linha.hidden=!linha.dataset.q.includes(termo);
+      grupo.hidden=linhas.every(l=>l.hidden);
+    }
     for(const g of grupos){
       const itens=[...g.querySelectorAll('.volume')];
       for(const i of itens)i.hidden=!!termo&&!i.dataset.q.includes(termo);
