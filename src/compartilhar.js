@@ -11,6 +11,7 @@ function fecharModal(){const m=$('#modal');if(m){m.remove();return true}return f
 
 /* ---------- notas de atualização (a mais nova primeiro) ---------- */
 const NOTAS=[
+  ['0.9.9',['Token do personagem ganhou as dez molduras de Classes e oito de Paladino · Divindades, incluindo Gaia e o Deus da Luz. Escolha a sua em Normal ou Animado. O selo continua editável.']],
   ['0.9.8',['O aro voltou ao tamanho anterior para dar espaço às animações. Experimente as seis molduras de Arcanas, os reflexos das pedras, as descargas elétricas e as brasas nos chifres.']],
   ['0.9.7',['Tokens do Owlbear com retrato e aro maiores. As molduras ocupam a mesma proporção da casa em PNG, WebM e WebP. Gere o token novamente para usar o novo enquadramento.']],
   ['0.9.6',['O cartão de vida agora se chama "Vida, Mana, Defesa e Outros" e tem Barras e contadores, como na extensão do Owlbear: ＋ Barra (com máximo e cor que você escolhe) e ＋ Contador. Vão para o token quando a ficha está vinculada, com a mesma cor.','Mestre: em "Quem pode ver esta ficha", depois de marcar o mestre de uma mesa (🎲), o jogador pode tocar em "✎ Deixar o mestre mexer nesta ficha". O mestre abre a ficha pela aba Mestre e o que ele muda chega sozinho para o jogador.','App mais leve: trocar de aba e abrir ou fechar as partes da ficha ficou bem mais rápido (as abas já vistas ficam prontas, as magias do Grimório montam o texto só ao abrir, e a abertura e o fechamento animam só o conteúdo).']],

@@ -56,7 +56,7 @@ Atenção: o clique global de `app.js` troca de aba em qualquer botão com `data
 `src/rolagens.js`: totais tocáveis (`.rolavel`), `Dados3D.rolarCom({pool,mod,rotulo,depois})`, arma `[data-ra]`, desfazer (`save()` → `Desfazer.marca()`), assistente de nível (opcional, `#nvbtn`).
 `src/sessao.js`: modo sessão (`#sessao`, dados em `S.ss`), condições do livro p. 71–72.
 
-`src/token.js`: criador de token (Owlbear), molduras por elemento/raça/clássicas/arcanas, selo de classe. PNG com `pHYs` (imagem inteira = 1, 2 ou 3 casas, aro com 79% da largura, espaço externo para os efeitos); animado (0.2.18): `preparaAnim` + `EFX`, WebM VP8 com alfa montado à mão (`webmAlfa`) ou WebP animado. Arquivos salvos por `salvarArquivo` (Documentos/Almas Impuras no app).
+`src/token.js`: criador de token (Owlbear), molduras por elemento/raça/clássicas/arcanas/classe/divindade, selo de classe. PNG com `pHYs` (imagem inteira = 1, 2 ou 3 casas, aro com 79% da largura, espaço externo para os efeitos); animado (0.2.18): `preparaAnim` + `EFX`, WebM VP8 com alfa montado à mão (`webmAlfa`) ou WebP animado. Arquivos salvos por `salvarArquivo` (Documentos/Almas Impuras no app).
 
 ## Mestre, combate, inventário (0.2.19)
 `src/mestre.js`: aba Mestre (nav `data-t=7`, `#tme`), NPCs = fichas `npc:true` (fora de Personagens), cartões rápidos, jogadores = fichas visíveis dos amigos; `Iniciativa` (Mestre em `B.mestre.ini`, sessão em `S.ss.ini`); `Magia.lancar`.

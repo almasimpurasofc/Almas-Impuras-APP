@@ -42,7 +42,6 @@
     'Lâminas espectrais': { m:['#fff2c4','#cc9d58','#375181','#0b152f'], enf:'espadas', luz:'#5aeaff' },
     'Pacto de sangue': { m:['#ffd6d1','#c52a4c','#580527','#1f0510'], enf:'sangue', luz:'#ff4968' }
   };
-  const familias = { el: EL, raca: RACA, cla: CLASSICA, arc: ARCANAS };
   const CLASSES = ['Assassino', 'Berserker', 'Caçador', 'Discípulo de Gaia', 'Elementar', 'Escudeiro', 'Guerreiro', 'Monge', 'Paladino', 'Samurai'];
   /* ícones das classes (caminhos num quadrado 0–24) */
   const ICONE = {
@@ -57,6 +56,167 @@
     Paladino: 'M12 2v20M6 6l12 0M8 2h8v6H8zM9 22h6',
     Samurai: 'M4 20 19 5M17 3l4 4M7 14l3 3M3 21l2-2'
   };
+
+  // Molduras independentes do selo e das regras de classe.
+  const OFICIOS = {
+    Assassino: { ...EL.Trevas, enf:'contas', m:['#d7c6ff','#60428d','#2a1647','#080711'], luz:'#ce87ff' },
+    Berserker: { ...RACA.Orc, m:['#ffd7ad','#b72c19','#622113','#210908'], luz:'#ff612b' },
+    Caçador: { ...RACA.Elfo, enf:'contas', m:['#f7e8a2','#977648','#254c37','#081b16'], luz:'#b7ff82' },
+    'Discípulo de Gaia': { ...RACA.Elfo, m:['#fff6c2','#71b76b','#286556','#10241c'], luz:'#87ffc0' },
+    Elementar: { ...EL.Criação, enf:'contas', luz:'#a4caff' },
+    Escudeiro: { ...CLASSICA.Prata, luz:'#79caff' },
+    Guerreiro: { ...RACA['Anão'], luz:'#ffc477' },
+    Monge: { ...CLASSICA.Ouro, gema:'#44ead9', luz:'#69fff2' },
+    Paladino: { ...RACA.Humano, gema:'#6eaaff', luz:'#fff7bd' },
+    Samurai: { ...CLASSICA.Carmesim, gema:'#fff4f3', luz:'#ff98b2' }
+  };
+  // As seis armas favoritas seguem a seção Divindades Maiores.
+  const DIVINAS = {
+    Aqua: { ...EL['Água'], arma:'M7 22L15 6M15 6C6 6 13 -2 17 3S16 12 12 9M6 19L10 21' },
+    Ignis: { ...EL.Fogo, arma:ICONE.Guerreiro },
+    Tharion: { ...EL.Terra, arma:ICONE.Escudeiro },
+    Thenebris: { ...EL.Trevas, arma:'M12 1L15 5V14H9V5ZM12 4V14M4 12L6 15H18L20 12M12 15V22M9 21H15' },
+    Tonitrus: { ...EL.Eletricidade, arma:'M10 3L15 22M7 21L13 4M11 5Q18 5 19 2Q23 7 19 13Q17 9 11 9Z' },
+    'Tyfã': { ...EL.Ar, arma:ICONE['Caçador'] },
+    Gaia: { ...RACA.Elfo, arma:ICONE['Discípulo de Gaia'], luz:'#94ff83', gema:'#ffdf71' },
+    'Deus da Luz': { ...EL.Luz, arma:'M12 1V6M12 18V23M1 12H6M18 12H23M4 4L8 8M16 16L20 20M4 20L8 16M16 8L20 4M12 6L18 12L12 18L6 12Z' }
+  };
+  const familias = { el: EL, raca: RACA, cla: CLASSICA, arc: ARCANAS, classe: OFICIOS, pal: DIVINAS };
+  const emblemas = new Map(Object.values(DIVINAS).map(d => [d, new Path2D(d.arma)]));
+
+  // Camada externa em 512 unidades. O retrato, a faixa e o selo ficam por cima.
+  function insignias(x,c,k,o,est,t) {
+    if (o.fam !== 'classe' && o.fam !== 'pal') return;
+    x.save(); x.translate(c,c); x.scale(k,k);
+    x.lineJoin='round'; x.lineCap='round';
+    const a=TAU*t, luz=est.luz, ouro='#ffe2a0', claro='#fff9e4';
+    function roda(n,angulo,pintar) {
+      for(let i=0;i<n;i++){
+        x.save(); x.rotate(angulo+TAU*i/n); pintar(i); x.restore();
+      }
+    }
+    function linha(cor,w) { x.strokeStyle=cor; x.lineWidth=w; x.stroke(); }
+    function disco(r,cor) { x.beginPath(); x.arc(0,0,r,0,TAU); x.fillStyle=cor; x.fill(); }
+    function forma(d,cor,borda=claro,w=1.5) {
+      const p=new Path2D(d);
+      x.fillStyle=cor; x.fill(p); x.strokeStyle=borda; x.lineWidth=w; x.stroke(p);
+    }
+    function faisca(r,cor) {
+      const g=x.createRadialGradient(0,0,0,0,0,r);
+      g.addColorStop(0,claro); g.addColorStop(.28,cor); g.addColorStop(1,hex(cor,0)); disco(r,g);
+    }
+    function asas() {
+      for(const lado of [-1,1]){
+        x.save(); x.scale(lado,1); x.rotate(.96+.05*Math.sin(a*2));
+        for(let j=0;j<6;j++){
+          x.save(); x.rotate(j*.13); x.translate(0,-184);
+          x.rotate(-.15+j*.055);
+          x.scale(1,1-j*.085);
+          forma('M-14 4Q-24 -31 36 -60Q21 -20 2 -6Z',j%2?'#fffbe9':'#ffdf91','#aa7027');
+          x.beginPath(); x.moveTo(-10,-5); x.lineTo(26,-49); linha(claro,2); x.restore();
+        }
+        x.restore();
+      }
+    }
+    if(o.fam==='pal'){
+      // Quatro relicários com a arma ou símbolo. Ficam entre os eixos do selo e da faixa.
+      if(o.est==='Deus da Luz') asas();
+      roda(4,Math.PI/4,i=>{
+        x.translate(0,-224-3*Math.sin(a*2+i*Math.PI));
+        x.rotate(-Math.PI/4-i*Math.PI/2);
+        x.shadowColor=luz; x.shadowBlur=9*k;
+        disco(23,est.m[3]); x.shadowBlur=0; linha(ouro,2.5);
+        disco(19,hex(est.m[2],.6)); linha(luz,1.3);
+        x.scale(1.28,1.28); x.translate(-12,-12);
+        x.lineWidth=2.2; x.strokeStyle=claro; x.stroke(emblemas.get(est));
+      });
+    } else switch(o.est){
+      case 'Assassino':
+        roda(6,-a,i=>{
+          x.translate(0,-219-6*Math.sin(2*a+i*Math.PI)); x.rotate(-1.05);
+          forma('M0 -45L8 -5L0 0L-8 -5Z','#8965d9');
+          forma('M0 -45L0 -3L-6 -6Z',claro);
+          x.beginPath();x.moveTo(-12,0);x.lineTo(12,0);x.moveTo(0,0);x.lineTo(0,21);linha(ouro,4);
+          x.translate(0,20);faisca(10,luz);
+        });break;
+      case 'Berserker':
+        roda(5,0,i=>{
+          x.rotate(.04*Math.sin(a*3+i));
+          for(let j=-1;j<=1;j++){
+            x.save();x.rotate(j*.092);x.translate(0,-194);
+            x.scale(1,.72+.25*Math.cos(3*a+i+j*.65));
+            forma('M-7 0Q-9 -39 22 -58L4 -22L12 -24L6 0Z','#b4100d','#ffb04a',2);
+            x.translate(2,-26);faisca(9,luz);x.restore();
+          }
+        });break;
+      case 'Caçador':
+        roda(4,a,i=>{
+          x.beginPath();x.arc(0,0,221,-2.36,-1.58);linha('#8ce56988',4);
+          x.translate(0,-221);x.rotate(.13);
+          x.beginPath();x.moveTo(-50,0);x.lineTo(36,0);linha(ouro,4);
+          forma('M49 0L20 -11L26 0L20 11Z','#95e970');
+          forma('M-25 0L-42 -10H-57L-45 0L-57 10H-42Z','#599d6a');
+          x.translate(42,0);faisca(10,luz);
+        });break;
+      case 'Discípulo de Gaia':
+        roda(9,.07*Math.sin(a),i=>{
+          x.translate(0,-220-6*Math.sin(2*a+i*TAU/9));x.rotate(a*(i%2?1:-1));
+          roda(5,0,()=>forma('M0 0Q-15 -16 0 -22Q15 -16 0 0','#ffa5c4','#fff4b1'));
+          disco(7,ouro);faisca(8,'#ffa939');
+        });break;
+      case 'Elementar':
+        roda(8,a,i=>{
+          const cor=Object.values(EL)[i].luz;
+          x.translate(0,-222-5*Math.cos(2*a+i*TAU/4)); x.rotate(-a*2);
+          faisca(26,cor);forma('M0 -20L14 0L0 20L-14 0Z',cor);
+          forma('M0 -20L0 20L-14 0Z','#14183766',claro,1);
+        });break;
+      case 'Escudeiro':
+        roda(12,.04*Math.cos(a),i=>{
+          x.translate(0,-219-4*Math.sin(2*a+i*TAU/12));
+          forma('M0 -23L21 -16V2Q19 16 0 26Q-19 16 -21 2V-16Z','#233e82',ouro,3);
+          forma('M0 -20L18 -14V2Q16 14 0 22Z','#548fda','#94dfff');
+          x.beginPath();x.moveTo(0,-15);x.lineTo(0,14);x.moveTo(-12,-5);x.lineTo(12,-5);linha(claro,3);
+          faisca(6+5*Math.cos(2*a-i*TAU/12),luz);
+        });break;
+      case 'Guerreiro':
+        roda(6,0,i=>{
+          x.translate(0,-196);
+          for(const s of [-1,1]){
+            x.save();x.rotate(s*(.66+.14*Math.sin(2*a+i)));
+            forma('M0 -62L6 -53V-11H-6V-53Z','#c7e2f9','#724a29',2);
+            x.beginPath();x.moveTo(0,-55);x.lineTo(0,-10);linha(claro,2);
+            x.beginPath();x.moveTo(-13,-10);x.lineTo(13,-10);linha(ouro,5);x.restore();
+          }
+          faisca(12+6*Math.sin(2*a+i),luz);
+        });break;
+      case 'Monge':
+        roda(24,a,i=>{
+          x.translate(0,-221-7*Math.cos(4*a+i*TAU/6));
+          disco(i%6?9:17,i%6?'#683a17':'#116f71');linha(ouro,2);
+          x.translate(-2,-3);faisca(i%6?5:13,i%6?ouro:luz);
+        });break;
+      case 'Paladino':
+        asas();
+        roda(8,0,i=>{
+          x.translate(0,-217-4*Math.cos(2*a+i*Math.PI));
+          forma('M0 -26L5 -6L18 0L5 5L0 25L-5 5L-18 0L-5 -6Z',ouro);
+          faisca(13,'#ffffff');
+        });break;
+      case 'Samurai':
+        roda(3,a,i=>{
+          for(let j=0;j<26;j++){
+            x.beginPath();x.arc(0,0,219+j*.65,j*.056,j*.056+.06);
+            linha(j>20?claro:'#ff688d',1+j*.33);
+          }
+        });
+        roda(21,-a,i=>{
+          x.translate(0,-221-15*Math.sin(a*2+i));x.rotate(a*3+i);
+          forma('M0 10Q-14 -5 -3 -11L0 -8L4 -11Q14 -5 0 10','#ffc8dc','#fff4fb',1);
+        });break;
+    }
+    x.restore();
+  }
 
   /* ---------- desenho (0.2.17: molduras refeitas, em camadas) ----------
      Tudo em coordenadas de 512 px (k = N/512). Ordem: brilho › ornamentos de trás › sombra › retrato › aro (metal escovado com reflexos,
@@ -392,6 +552,7 @@
     const est = (familias[o.fam] || CLASSICA)[o.est] || EL['Sem Mana'];
     pintaPartes(x, N, o, est, 'g');
     if (o.fam === 'arc') arcana(x, N/2, N/512, est, 0);
+    insignias(x,N/2,N/512,o,est,0);
     pintaPartes(x, N, o, est, 'a');
     pintaPartes(x, N, o, est, 'b');
   }
@@ -711,6 +872,7 @@
       if (o.brilho) { const gl = x.createRadialGradient(c, c, R2 * k - 6 * k, c, c, 254 * k), v = .75 + .25 * sinT(t, 1); gl.addColorStop(0, hex(est.luz, .5 * v)); gl.addColorStop(.35, hex(est.luz, .16 * v)); gl.addColorStop(1, hex(est.luz, 0)); x.fillStyle = gl; x.beginPath(); x.arc(c, c, 254 * k, 0, TAU); x.fill(); }
       if (o.fam === 'arc') arcana(x, c, k, est, t);
       else { x.save(); efx(x, c, k, est, t, 'tras'); x.restore(); }
+      insignias(x,c,k,o,est,t);
       x.drawImage(A, 0, 0);
       x.save(); efx(x, c, k, est, t, 'frente'); x.restore();
       x.save(); cintila(x, c, k, t, !!o.selo); x.restore();
@@ -829,7 +991,7 @@
       <div class="tk-prev"><canvas id="tkcv" width="512" height="512" aria-label="Prévia do token"></canvas></div>
       <div class="g g2"><label class="btn arq">Outra imagem<input type="file" id="tkimg" accept="image/*" hidden></label><button class="btn o" id="tkfoto"${S.foto ? '' : ' disabled'}>Foto da ficha</button></div>
       <label>Zoom</label><input type="range" id="tkz" min="100" max="400" value="100">
-      <label>Moldura</label><div class="ch tk-fam">${[['el', 'Elementos'], ['raca', 'Raças'], ['cla', 'Clássicas'], ['arc', 'Arcanas']].map(([k, n]) => `<button data-tkf="${k}" class="${k === 'el' ? 'on' : ''}">${n}</button>`).join('')}</div>
+      <label>Moldura</label><div class="ch tk-fam">${[['el', 'Elementos'], ['raca', 'Raças'], ['cla', 'Clássicas'], ['arc', 'Arcanas'], ['classe', 'Classes'], ['pal', 'Paladino · Divindades']].map(([k, n]) => `<button data-tkf="${k}" class="${k === 'el' ? 'on' : ''}">${n}</button>`).join('')}</div>
       <div class="tk-ests" id="tkests"></div>
       <div class="g g2" style="margin-top:8px"><label class="tk-tg"><input type="checkbox" id="tksel" checked> Selo da classe</label><select id="tkcl">${CLASSES.map(c => `<option${c === st.classe ? ' selected' : ''}>${c}</option>`).join('')}</select></div>
       <div class="g g2"><label class="tk-tg"><input type="checkbox" id="tkbri" checked> Brilho</label><select id="tkfx"><option value="nada">Sem faixa</option><option value="nome">Faixa: nome</option><option value="raca">Faixa: raça</option><option value="livre">Faixa: escrever</option></select></div>
@@ -841,6 +1003,24 @@
         <p class="nt">Animação de 3 s que se repete sem emenda. No Owlbear, o vídeo entra como token animado; se o tamanho não vier certo, ajuste para 1×1 na importação.</p></div>
       <div class="g g2" style="margin-top:10px"><button class="btn o" data-fecha>Fechar</button><button class="btn main" id="tkok">Baixar PNG</button></div>`);
     const m = $('#modal'); m.classList.add('tk-modal');
+    const normal = n => String(n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+    function patrono() {
+      for(const nome of [...(Array.isArray(S.dv?.d) ? S.dv.d : []), S.f.div]){
+        const v=normal(nome);
+        const encontrado=Object.keys(DIVINAS).find(d=>v===normal(d) || v.startsWith(normal(d)+','));
+        if(encontrado) return encontrado;
+        if(v==='luz') return 'Deus da Luz';
+      }
+      return Object.keys(DIVINAS).find(d=>DIVINAS[d].enf===EL[mana].enf) || 'Aqua';
+    }
+    function escolher(estilo) {
+      st.est=estilo;
+      if(st.fam==='pal' || st.fam==='classe'){
+        st.classe=st.fam==='pal' ? 'Paladino' : estilo;
+        $('#tkcl').value=st.classe;
+      }
+      ests(); pinta();
+    }
     const ests = () => { const L = familias[st.fam]; if (!L[st.est]) st.est = Object.keys(L)[0];
       $('#tkests').innerHTML = Object.keys(L).map(n => `<button data-tke="${esc(n)}" class="${n === st.est ? 'on' : ''}"><i style="background:radial-gradient(circle at 35% 30%,${L[n].m[0]},${L[n].m[1]} 45%,${L[n].m[3]})"></i>${esc(n)}</button>`).join(''); };
     const faixaTxt = () => st.faixaTipo === 'nome' ? nomeDe(S) : st.faixaTipo === 'raca' ? (S.f.raca || '') : st.faixaTipo === 'livre' ? $('#tkfxt').value.trim() : '';
@@ -853,8 +1033,17 @@
     const rotulo = () => { $('#tkok').textContent = st.anim ? (st.fmt === 'webm' ? 'Baixar vídeo' : 'Baixar WebP') : 'Baixar PNG'; };
     ests(); pinta();
     m.addEventListener('click', e => {
-      const f = e.target.closest('[data-tkf]'); if (f) { st.fam = f.dataset.tkf; m.querySelectorAll('[data-tkf]').forEach(b => b.classList.toggle('on', b === f)); ests(); pinta(); return; }
-      const t = e.target.closest('[data-tke]'); if (t) { st.est = t.dataset.tke; ests(); pinta(); return; }
+      const f = e.target.closest('[data-tkf]');
+      if (f) {
+        if(st.fam===f.dataset.tkf) return;
+        st.fam=f.dataset.tkf;
+        m.querySelectorAll('[data-tkf]').forEach(b => b.classList.toggle('on', b === f));
+        if(st.fam==='classe') escolher(temClasse());
+        else if(st.fam==='pal') escolher(patrono());
+        else { st.classe=temClasse(); $('#tkcl').value=st.classe; ests(); pinta(); }
+        return;
+      }
+      const t = e.target.closest('[data-tke]'); if (t) { escolher(t.dataset.tke); return; }
       const tp = e.target.closest('[data-tkt]'); if (tp) { st.anim = tp.dataset.tkt === 'a'; m.querySelectorAll('[data-tkt]').forEach(b => b.classList.toggle('on', b === tp)); m.querySelector('.tk-animop').hidden = !st.anim;
         if (st.anim && st.N > 512) { st.N = 512; $('#tkn').value = '512'; } rotulo(); pinta(); return; }
     });

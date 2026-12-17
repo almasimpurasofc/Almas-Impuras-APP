@@ -15,6 +15,12 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-17 · Codex · main · 0.9.9 Alpha
+
+- src/token.js. Classes tem as dez opções de CLS, com insígnias vetoriais animadas e selo sugerido conforme a escolha. Paladino · Divindades tem Aqua, Ignis, Tharion, Thenebris, Tonitrus e Tyfã com as armas favoritas da seção Divindades Maiores. Acrescentados Gaia e Deus da Luz com símbolos artísticos, sem atribuir novas regras ou nome próprio. O PNG usa o instante zero da camada externa. WebM e WebP usam o ciclo de três segundos.
+- Ao abrir a categoria, sugere a primeira classe reconhecida em S.cls ou a primeira divindade reconhecida em S.dv.d, depois S.f.div e mana. É possível escolher outra moldura e editar ou ocultar o selo. Sem escrita na ficha, sem mudança de contrato com Owlbear, sem alteração em tokens exportados.
+- build.py, notas, CLAUDE.md, index.html, sw.js, versao.json. teste/tokens.py cobre 46 estilos em duas resoluções, incluindo os emblemas divinos. Chromium a 360 px, troca das 18 opções por toque, seleção de Samurai e Tyfã, download WebM do Deus da Luz e prévias de 72 quadros. Sem teste em sala real. Reverter o commit para retornar à 0.9.8.
+
 ## 2026-12-17 · Codex · main · 0.9.8 Alpha
 
 - A pedido do dono, src/token.js volta à geometria de 0.9.6 (R1 156, R2 198, selo, ornamentos e efeitos em escala original). Preservados DPI e grade da imagem inteira. A 0.9.7 reduzia o espaço das animações. Sem mudanças em fichas, contas ou imagens já exportadas.
