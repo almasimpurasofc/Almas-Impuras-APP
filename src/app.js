@@ -274,10 +274,16 @@ function avisoAuto(k){const el=$('#au_'+k);if(!el)return;const a=S.f[k+'_auto'],
 
 /* ---------- talentos da ficha: escolhidos do livro (ou em branco), separados por categoria e editáveis ---------- */
 const TCAT=['Geral','Marcial','Conjuração','Classe'];let tlF='';
-function rtal(){const L=S.l.tal||[],cats=[...TCAT,...new Set(L.map(t=>t.c).filter(c=>c&&!TCAT.includes(c)))];
+function rtal(){const L=[...(S.l.tal||[])];
+  for(const nome of window.Usos?.marciais()||[]){
+    const t=SYS.t.e.find(t=>t.n===nome);
+    if(t&&!L.some(x=>x.n===nome))L.push({...t,bonus:true});
+  }
+  const cats=[...TCAT,...new Set(L.map(t=>t.c).filter(c=>c&&!TCAT.includes(c)))];
   $('#tlf').innerHTML=`<button class="${tlF?'':'on'}" data-tlf="">Todos <b>${L.length}</b></button>`+cats.filter(c=>L.some(t=>t.c==c)).map(c=>`<button class="${tlF==c?'on':''}" data-tlf="${esc(c)}">${esc(c)} <b>${L.filter(t=>t.c==c).length}</b></button>`).join('');
   if(tlF&&!L.some(t=>t.c==tlF))tlF='';
-  $('#L_tal').innerHTML=L.map((t,i)=>tlF&&t.c!=tlF?'':`<details class="tal"><summary><span class="nm">${esc(t.n||'Talento sem nome')}<span class="tg">${esc(t.c||'Sem categoria')}${t.pre?' · '+esc(t.pre):''}</span></span></summary>
+  $('#L_tal').innerHTML=L.map((t,i)=>tlF&&t.c!=tlF?'':t.bonus?`<details class="tal"><summary><span class="nm">${esc(t.n)}<span class="tg">Marcial · Guerreiro</span></span></summary>
+    <p class="nt">${esc(blocosTxt(t.b))}</p><p class="nt">Altere esta escolha em Habilidades e recursos.</p></details>`:`<details class="tal"><summary><span class="nm">${esc(t.n||'Talento sem nome')}<span class="tg">${esc(t.c||'Sem categoria')}${t.pre?' · '+esc(t.pre):''}</span></span></summary>
     <div class="it lst"><label class="lf" style="grid-column:span 4"><small>Nome</small><input data-tk="${i}" data-tc="n" value="${esc(t.n)}" ${TX}></label><label class="lf" style="grid-column:span 2"><small>Categoria</small><select data-tk="${i}" data-tc="c">${[...TCAT,'Outros'].map(c=>`<option${(t.c||'Outros')==c?' selected':''}>${c}</option>`).join('')}</select></label>
     <label class="lf" style="grid-column:span 6"><small>Pré-requisito</small><input data-tk="${i}" data-tc="pre" value="${esc(t.pre)}" ${TX}></label>
     <label class="lf" style="grid-column:span 6"><small>Descrição</small><textarea data-tk="${i}" data-tc="d" ${TX}>${esc(t.d)}</textarea></label>

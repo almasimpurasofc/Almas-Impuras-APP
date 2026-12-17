@@ -96,6 +96,7 @@
       ${divisor}
       <h3 class="ss-h">Condições <button class="ss-add" data-ss="addcond">${SVG.mais}<span>Condição</span></button></h3>
       <section class="ss-chips">${conds || '<p class="ss-vazio">Nenhuma condição. Que dure.</p>'}</section>
+      ${(window.Usos?.aprendidas()||[]).map(g=>`<details class="apr"><summary>${esc(g.titulo)} · ${g.ativos.length}/${g.limite}</summary>${g.ativos.map(n=>`<p><b>${esc(n)}</b> · ${esc(g.opcoes.find(o=>o.n===n).d)}</p>`).join('')}</details>`).join('')}
       <h3 class="ss-h">Contadores <button class="ss-add" data-ss="addcont">${SVG.mais}<span>Contador</span></button></h3>
       <section class="ss-conts">${conts || '<p class="ss-vazio">Munição, cargas, usos de habilidade, rodadas… crie um contador.</p>'}</section>
       <h3 class="ss-h">Magias ativas <button class="ss-add" data-ss="addmag">${SVG.mais}<span>Magia</span></button></h3>

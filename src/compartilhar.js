@@ -11,6 +11,7 @@ function fecharModal(){const m=$('#modal');if(m){m.remove();return true}return f
 
 /* ---------- notas de atualização (a mais nova primeiro) ---------- */
 const NOTAS=[
+  ['0.10.4',['Em Habilidades e recursos, escolha os Focos de Caça, Dobras, Segredos da Natureza e talentos marciais do Guerreiro. O nível de cada classe libera novas escolhas.','As opções ativas acompanham a ficha no Owlbear, no modo sessão e no PDF.']],
   ['0.10.3',['Tabelas 5–3 e 5–4 do livro em Armas e Armaduras, com busca e rolagem lateral. Títulos menores nas páginas dos equipamentos.']],
   ['0.10.2',['Títulos menores em Origens, Talentos e Grimório.','Magias com a diagramação do livro, incluindo custo e tempo de conjuração em destaque.']],
   ['0.10.1',['Talentos, Grimório, armas, armaduras e escudos ganharam iniciais e páginas no estilo do livro.','Busque equipamentos pelo nome ou grupo e consulte as propriedades de cada arma.']],

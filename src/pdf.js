@@ -246,6 +246,13 @@
         fo.map(s => { const cd = cdDe(s.c); return [s.n, s.e, s.c, s.p, s.t, cd != null ? cd : '']; }), { neg: [1], dir: [0, 0, 0, 0, 0, 1] });
     }
 
+    for(const grupo of window.Usos?.aprendidas()||[]){
+      secao(grupo.titulo+' · '+grupo.classe);
+      for(const n of new Set(grupo.ativos)){
+        const qt=grupo.ativos.filter(nome=>nome===n).length;
+        paragrafo(n+(qt>1?' ×'+qt:'')+' — '+grupo.opcoes.find(o=>o.n===n).d,8.8);
+      }
+    }
     const tal = L('tal');
     if (tal.length || val('talentos')) {
       secao('Talentos');

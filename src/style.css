@@ -1006,3 +1006,21 @@ details.sp.sis .star{flex:none;min-width:32px;min-height:42px}
 .tabela-eq .dica-eq{font-size:14px;text-align:center}
 @media(min-width:640px){.tabela-eq .dica-eq{display:none}}
 .tabela-eq table.ct thead th{white-space:nowrap;min-width:58px}
+/* Escolhas do capítulo 3 */
+.apr{margin:12px 0 0;padding:10px;border:1px solid var(--tBtnBorda);border-radius:9px;background:#13091336;overflow-wrap:anywhere}
+.apr summary{display:block;cursor:pointer;line-height:1.45}
+.apr summary::before{content:"▸";margin-right:6px;color:var(--ouro2)}
+.apr[open]>summary::before,.apr-item details[open]>summary::before{content:"▾"}
+.apr>summary{font-weight:600;color:var(--ouro2)}
+.apr>summary b{display:inline-block;font-size:.86em;margin-left:5px;border-radius:20px;padding:2px 8px;background:#0004}
+.apr small{display:block;color:var(--txt,#f1e5dc);font-size:12px;font-weight:400;opacity:.85}
+.apr-selecionadas{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+.apr-selecionadas i{border:1px solid var(--tBtnBorda);border-radius:15px;padding:3px 8px;font:500 12px/1.35 Montserrat,sans-serif}
+.apr-item{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:6px;padding:7px 0;border-top:1px solid #ffffff26;font-size:14px}
+.apr-item>div{display:flex;gap:4px}
+.apr-item summary{padding:5px 0}
+.apr-item.tem summary{color:var(--ouro2);font-weight:600}
+.apr-item .btn{min-height:40px;font-size:12px;padding:6px 9px}
+.apr-item .btn:disabled{opacity:.45}
+.apr-item:has(details[open]){display:block}
+.apr p{font-size:13px;line-height:1.5;white-space:pre-line}

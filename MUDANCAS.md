@@ -15,6 +15,13 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-17 · Ficha 0.10.4 — escolhas por nível de classe
+
+- src/usos.js usa o catálogo CLS e SYS.t.e do livro Alta Qualidade. Na ficha, em Habilidades e recursos, cada classe tem lista, descrição, vagas e próximo nível. Campos no próprio personagem, também enviados no JSON, link e sincronização da conta. A ordem de escolha define o que permanece ativo se baixar o nível. As demais escolhas ficam em reserva.
+- focosCaca é separado de foco (magias do Foco Elemental). Caçador recebe 2 escolhas no 1º e +1 no 4º, 7º e 10º. dobras mantém o campo anterior e lê também nomes sem prefixo. Elementar recebe 2 no 4º, +1 no 7º e 10º. Dados crescem no 6º, 8º e 10º. Alterar o total de usos não libera escolhas.
+- segredosGaia contém uma entrada por escolha nos níveis 1, 4, 7 e 10. Só há descrições do Círculo I. Perfumado aceita repetição e dá 2 usos mais 1 por repetição. Espinhoso e Frutífero têm contadores próprios. Sem o campo, fichas antigas preservam as escolhas manuais da extensão. marciais contém os talentos extras de Guerreiro nos mesmos níveis e aparece também no cartão Talentos, sem remover ou alterar talentos comuns. Pré-requisitos conferidos na mesa.
+- src/pdf.js e src/sessao.js exibem as escolhas ativas. Testes móveis em teste/escolhas.py e teste/livro.py, incluindo multiclasse, reserva, persistência e PDF. Extensão compatível 0.11.3.
+
 ## 2026-12-17 · Ficha 0.10.3
 
 Sistema → Armas e Armaduras. Títulos menores nos verbetes e tabelas 5–3 e 5–4 recolhíveis com as categorias do livro, busca compartilhada, cabeçalho e nome fixos na rolagem. A tabela usa os mesmos 43 registros de armas e 15 de armaduras e escudos dos cartões. Teste móvel em teste/catalogo.py.

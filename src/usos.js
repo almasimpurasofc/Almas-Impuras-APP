@@ -20,6 +20,9 @@
     ['flechas-runicas','Flechas','Caçador',3,(nv,md)=>pos(md.sab+Math.floor(nv/2)), 'Flechas Rúnicas: modificador de Sabedoria + metade do nível. Vinculadas à mana primordial durante até 24 horas.'],
     ['dobras','Dobras','Elementar',4,nv=>2+(nv>=6)+(nv>=8)+(nv>=10),'Dobrador de Essência: 1 dado por dobra. Começa em d4 para Comum e sobe um passo por categoria.'],
     ['foco-caca', 'Foco', 'Caçador', 1, nv => [2, 2, 2, 3, 3, 3, 4, 4, 4, 5][Math.min(10, nv) - 1], 'Foco de Caça: 1 ponto por habilidade de foco (Preparo gasta 2).'],
+    ['gaia-espinho','Espinhos','Discípulo de Gaia',1,(nv,m)=>pos(3+m.sab),'Segredo Espinhoso · Chicote de Espinhos sem PM.'],
+    ['gaia-perfume','Perfumado','Discípulo de Gaia',1,()=>1+segredos().filter(n=>n===repetivel).length,'Segredo Perfumado · 2 usos diários e mais 1 por repetição.'],
+    ['gaia-fruto','Frutos','Discípulo de Gaia',1,()=>1,'Segredo Frutífero · uma vez por Descanso.'],
     ['gaia-invoca', 'Invocar', 'Discípulo de Gaia', 1, () => 1, 'Ligação Primordial: Invocar Espírito da Natureza na maior categoria, sem PM.'],
     ['surto', 'Surto', 'Elementar', 1, () => 1, 'Surto Elemental: 3 + mod. de INT rodadas; recupera mod. de INT + metade do nível em PM.'],
     ['resil', 'Resiliência', 'Escudeiro', 1, (nv, md) => pos(5 + nv + md.con), 'Reduz o dano gastando o mesmo tanto; atingido por ataque recupera. O Descanso devolve até a metade.'],
@@ -34,7 +37,7 @@
     ['impulso', 'Impulso', 'Guerreiro', 10, () => 1, 'Impulso Decisivo: uma Ação Padrão a mais (1 por combate).'],
     ['t-foco-exp', 'Foco exp.', 'Talento:Foco Expandido', 1, () => 1, 'Foco Expandido: guarda uma magia no Foco Elemental e solta com Ação Bônus.']
   ];
-  const NOME = { presa:'Presa Jurada', 'flechas-runicas':'Flechas Rúnicas', dobras:'Dados de Dobra', 'foco-caca': 'Foco de Caça', 'gaia-invoca': 'Invocação grátis', surto: 'Surto Elemental', resil: 'Resiliência', mente: 'Mente Paciente', 'pal-divina': 'Habilidade Divina', 'pal-magia': 'Magia Divina',
+  const NOME = { 'gaia-espinho':'Segredo Espinhoso','gaia-perfume':'Segredo Perfumado','gaia-fruto':'Segredo Frutífero', presa:'Presa Jurada', 'flechas-runicas':'Flechas Rúnicas', dobras:'Dados de Dobra', 'foco-caca': 'Foco de Caça', 'gaia-invoca': 'Invocação grátis', surto: 'Surto Elemental', resil: 'Resiliência', mente: 'Mente Paciente', 'pal-divina': 'Habilidade Divina', 'pal-magia': 'Magia Divina',
     kiai: 'KIAI', sento: 'Sentō no Kata', furia: 'Fúria Incontrolável', estrategista: 'Estrategista', grito: 'Grito de Guerra', impulso: 'Impulso Decisivo', 't-foco-exp': 'Foco Expandido' };
   const nvDe = c => c.startsWith('Talento:') ? ((S.l.tal || []).some(t => t && nrm(t.n) === nrm(c.slice(8))) ? 1 : 0)
     : S.cls.reduce((s, k) => s + (k.n === c ? Math.floor(nu(k.l)) || 0 : 0), 0);
@@ -44,11 +47,85 @@
   const dv = () => { const o = S.dv || (S.dv = {}); o.d = o.d || []; o.m = o.m || []; return o; };
   const passo = () => { const n = nvDe('Escudeiro'); return 2 * (1 + (n >= 4) + (n >= 7) + (n >= 10)); };
 
+  // Os níveis abaixo dão escolhas. Pontos e dados são reservas independentes em ss.cont.
+  const grupos = [
+    ['focosCaca','Caçador','Foco de Caça','Habilidades de Foco',[1,1,4,7,10]],
+    ['dobras','Elementar','Dobrador de Essência','Dobras',[4,4,7,10]],
+    ['segredosGaia','Discípulo de Gaia','Segredos da Natureza','Círculo I – Plantae',[1,4,7,10]],
+    ['marciais','Guerreiro','Talentos marciais adicionais','Talento Marcial',[1,4,7,10]]
+  ].map(([id,classe,titulo,sec,niveis])=>{
+    const opcoes = id==='marciais' ? SYS.t.e.filter(t=>t.c==='Marcial').map(t=>({n:t.n,d:blocosTxt(t.b)}))
+      : CLS.find(c=>c.n===classe).s.find(([nome])=>nome===sec)[1].flatMap(b=>{
+          const [nome,...texto]=limpo(b.t||'').split(':');
+          return texto.length?[{n:nome.trim(),d:texto.join(':').trim()}]:[];
+        });
+    return {id,classe,titulo,niveis,opcoes};
+  });
+  const repetivel = 'Segredo Perfumado';
+  function estado(g) {
+    const nv=nvDe(g.classe), limite=g.niveis.filter(l=>nv>=l).length;
+    const todos=[];
+    for(const n of Array.isArray(S[g.id])?S[g.id]:[]){
+      const item=g.opcoes.find(o=>o.n===n || (g.id==='dobras'&&o.n==='Dobra '+n));
+      if(item && (item.n===repetivel || !todos.includes(item.n)) && todos.length<g.niveis.length)todos.push(item.n);
+    }
+    return {...g,nv,limite,todos,ativos:todos.slice(0,limite),proximo:g.niveis[limite]};
+  }
+  const aprendidas = () => grupos.map(estado).filter(g=>g.ativos.length);
+  const segredos = () => estado(grupos.find(g=>g.id==='segredosGaia')).ativos;
+  const marciais = () => estado(grupos.find(g=>g.id==='marciais')).ativos;
+  function escolhas(box,dis){
+    return grupos.map(estado).filter(g=>g.nv).map(g=>{
+      const {id,titulo,classe,nv,ativos,todos,limite,proximo}=g;
+      const vagas=limite-ativos.length;
+      const aberto=box.querySelector('[data-grupo="'+id+'"]')?.open;
+      const dica=!limite?'Primeiras escolhas no '+proximo+'º nível.':
+        (vagas?vagas+(vagas===1?' escolha disponível.':' escolhas disponíveis.'):'Todas as escolhas feitas.')+
+        (proximo?' Próxima no '+proximo+'º nível.':'');
+      const linhas=g.opcoes.map(({n,d},i)=>{
+        const qt=ativos.filter(a=>a===n).length;
+        const ativo=qt>0, podeRepetir=n===repetivel;
+        const custo=id==='focosCaca'?(n==='Preparo'?'2 pontos':'1 ponto'):id==='dobras'?'1 dado':'';
+        const btn=(rem,rot)=>`<button type="button" class="btn${rem?' o':''}" data-uso="${id==='dobras'?'dobra':'escolha'}" data-gr="${id}" data-op="${i}" data-rem="${+rem}" aria-label="${rot} · ${esc(n)}" ${dis||(!rem&&!vagas?'disabled':'')}>${rot}</button>`;
+        return `<div class="apr-item${ativo?' tem':''}"><details><summary>${ativo?'✓ ':''}${esc(n)}${qt>1?' ×'+qt:''}${custo?'<small>'+custo+'</small>':''}</summary><p>${esc(d)}</p></details>
+          <div>${ativo?btn(true,podeRepetir?'− 1':'Remover'):''}${!ativo||podeRepetir?btn(false,ativo?'+ 1':'Escolher'):''}</div></div>`;
+      }).join('');
+      return `<details class="apr" data-grupo="${id}" ${aberto?'open':''}>
+        <summary><span>${esc(titulo)} <b>${ativos.length}/${limite}</b></span><small>${classe} · nível ${nv} · ${dica}</small>
+        ${ativos.length?'<span class="apr-selecionadas">'+ativos.map(n=>'<i>'+esc(n)+'</i>').join('')+'</span>':''}</summary>
+        ${todos.length>limite?'<p class="nt">Em reserva até recuperar o nível, por ordem de escolha · '+esc(todos.slice(limite).join(', '))+'</p>':''}
+        <p class="nt">Toque no nome para ler a descrição. ${id==='segredosGaia'?'O livro detalha apenas o Círculo I. Perfumado pode se repetir.':id==='marciais'?'Confira os pré-requisitos antes de escolher.':'Escolher não gasta usos.'}</p>${linhas}</details>`;
+    }).join('');
+  }
+  function escolhe(t){
+    const grupo=grupos.find(g=>g.id===t.dataset.gr);
+    if(!grupo)return;
+    const {opcoes,limite,ativos,todos,id}=estado(grupo);
+    const n=opcoes[+t.dataset.op]?.n;
+    if(!n||!limite)return;
+    if(t.dataset.rem==='1'){
+      const i=ativos.lastIndexOf(n);
+      if(i<0)return;
+      todos.splice(i,1);
+    }else{
+      if(ativos.length>=limite || (n!==repetivel&&ativos.includes(n)))return;
+      todos.push(n);
+    }
+    const top=t.getBoundingClientRect().top;
+    muda(()=>{ S[id]=todos; sync(); });
+    const novo=document.querySelector('[data-gr="'+id+'"][data-op="'+t.dataset.op+'"]');
+    if(novo) { novo.focus({preventScroll:true}); window.scrollBy(0,novo.getBoundingClientRect().top-top); }
+  }
+
   /* cria/ajusta os contadores das habilidades; devolve se mudou */
   function sync() {
     if (soLe() || !S) return false;
     const l = lista(), m = md(); let mudou = false; const tem = new Set();
+    // Fichas sem escolhas de Gaia podem ter segredos configurados no Owlbear antigo.
+    const gaia=segredos();
+    if(nvDe('Caçador') && !Array.isArray(S.focosCaca)){ S.focosCaca=[];mudou=true; }
     for (const [id, b, c, min, mx] of H) {
+      if(id.startsWith('gaia-')&&id!=='gaia-invoca'&&!gaia.includes(NOME[id]))continue;
       const nv = nvDe(c); if (nv < min) continue;
       tem.add(id); const max = Math.max(0, Math.round(mx(nv, m) || 0));
       let x = l.find(k => k.hab === id) || l.find(k => !k.hab && nrm(k.n) === nrm(b));
@@ -59,7 +136,8 @@
     /* Magia Divina gratuita agora (a da categoria do nível), para a extensão do Owlbear */
     if (S.dv) { const o = dv(), cat = (CAT_MD.find(([n]) => nvPal() >= n) || [, 'Comum'])[1], ms = [...SP, ...B.custom].filter(s => o.m.includes(s.n));
       const g = ((ms.find(s => s.c === cat) || ms[ms.length - 1]) || {}).n || ''; if ((o.g || '') !== g) { o.g = g; mudou = true; } }
-    const fica = l.filter(k => !k.hab || tem.has(k.hab) || k.mf);
+    const fica = l.filter(k => !k.hab || tem.has(k.hab) || (k.hab.startsWith('gaia-')&&k.hab!=='gaia-invoca'
+      ? !Array.isArray(S.segredosGaia)&&nvDe('Discípulo de Gaia')>0 : k.mf));
     if (fica.length !== l.length) { S.ss.cont = fica; mudou = true; }
     return mudou;
   }
@@ -74,19 +152,10 @@
     const hs = l.map((k, i) => k.hab ? linha(k, i) : '').join('');
     let h = hs ? `<div class="uso-l">${hs}</div>${soLe() ? '' : '<button class="btn o" data-uso="descanso" style="width:100%;margin-top:8px">Descanso: recuperar os usos</button>'}<p class="nt">Aparecem sozinhas pela classe e pelo nível. Também no modo sessão e no token do Owlbear (vinculado).</p>`
       : '<p class="nt">Nenhuma habilidade com usos nas suas classes ainda. Barras e contadores seus ficam em "Vida, Mana, Defesa e Outros".</p>';
-    const ca=nvDe('Caçador'), el=nvDe('Elementar');
+    const ca=nvDe('Caçador');
     if(ca) h+='<p class="nt">Presa Jurada · +'+(1+(ca>=3)+(ca>=6)+(ca>=9))+' no ataque e dano contra a presa.</p><button class="btn o" data-uso="soltaPresa" '+dis+'>Retirar marca da mesa</button>';
     if(ca>=2) h+='<p class="nt">Guardião do Refúgio · ignora terreno difícil natural. Bônus pessoal de +'+Math.floor(ca/2)+' nas funções de descanso, exceto Ofício.</p>';
-    if(el>=4){
-      const limite=2+(el>=7)+(el>=10);
-      const dobras=CLS.find(c=>c.n==='Elementar').s.find(s=>s[0]==='Dobras')[1];
-      h+='<h3>Dobras conhecidas · '+(S.dobras||[]).length+' / '+limite+'</h3>';
-      for(const b of dobras){
-        const [nome,...texto]=b.t.replace(/[\u0001-\u0004]/g,'').split(':');
-        const on=(S.dobras||[]).includes(nome);
-        h+='<details><summary>'+esc(nome)+(on?' ✓':'')+'</summary><p>'+esc(texto.join(':'))+'</p><button class="btn o" data-uso="dobra" data-nome="'+esc(nome)+'" '+dis+'>'+(on?'Esquecer':'Aprender')+'</button></details>';
-      }
-    }
+    h+=escolhas(box,dis);
     /* Paladino: deuses e Magia Divina */
     if (nvPal()) {
       const o = dv(), conh = DEUSES.filter(d => o.d.includes(d[0])), outros = o.d.filter(n => !DEUSES.some(d => d[0] === n));
@@ -100,6 +169,8 @@
       }
     }
     box.innerHTML = h;
+    const assinatura=JSON.stringify([S.id,marciais()]);
+    if(desenha.ultimo!==assinatura){ desenha.ultimo=assinatura;rtal(); }
     outros();
   }
 
@@ -127,11 +198,7 @@
     if (t.dataset.udv != null) { const n = t.dataset.udv, o = dv(); o.d = o.d.includes(n) ? o.d.filter(x => x !== n) : [...o.d, n]; save(); desenha(); return; }
     if (t.dataset.umd != null) { const o = dv(); o.m = o.m.filter(x => x !== t.dataset.umd); sync(); save(); desenha(); if (typeof lst === 'function') lst(); return; }
     if(a==='soltaPresa')return muda(()=>{S.ss.fimPresa=Date.now();tt('Remoção da marca registrada na ficha.');});
-    if(a==='dobra'){
-      const n=t.dataset.nome,l=S.dobras||[],nv=nvDe('Elementar');
-      if(!l.includes(n)&&l.length>=2+(nv>=7)+(nv>=10))return tt('Limite de dobras conhecidas atingido.');
-      return muda(()=>{S.dobras=l.includes(n)?l.filter(x=>x!==n):[...l,n];});
-    }
+    if(a==='dobra'||a==='escolha')return escolhe(t);
     if (a === 'deus') { const n = $('#usoD').value.trim().slice(0, 40); if (!n) return tt('Escreva o nome da divindade.'); const o = dv(); if (!o.d.includes(n)) o.d.push(n); save(); desenha(); return; }
     if (a === 'nbarra') return muda(l => l.push({ n: 'Recurso', v: 3, max: 3, cor: CORES[l.length % CORES.length] }));
     if (a === 'ncont') return muda(l => l.push({ n: 'Contador', v: 0, max: 0, cor: CORES[l.length % CORES.length] }));
@@ -157,6 +224,6 @@
     else { const mesma = [...SP, ...B.custom].filter(s => s.c === c && o.m.includes(s.n)).map(s => s.n); o.m = o.m.filter(x => !mesma.includes(x)); o.m.push(n); }
     sync(); save(); desenha(); return i < 0;
   }
-  window.Usos = { r() { if (sync()) { S.atualizado = Date.now(); gravar(); if (window.Conta) Conta.touch(); } desenha(); }, podeMd, marcaMd, temMd: n => !!(S && S.dv && (S.dv.m || []).includes(n)) };
+  window.Usos = { aprendidas, marciais, r() { if (sync()) { S.atualizado = Date.now(); gravar(); if (window.Conta) Conta.touch(); } desenha(); }, podeMd, marcaMd, temMd: n => !!(S && S.dv && (S.dv.m || []).includes(n)) };
   if (S) Usos.r();   // o app.js já desenhou a ficha antes deste arquivo carregar
 })();

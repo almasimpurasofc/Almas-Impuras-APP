@@ -125,3 +125,5 @@ Em src/app.js, inicialLivro e cabLivro atendem às páginas de consulta. Usar as
 
 - 0.10.2 — O Grimório usa corpoSp e .lv-magia para seguir a página de Aprimorar Inteligência enviada pelo autor. Preservar a ordem dos campos e as informações extras s.x.
 Ficha 0.10.3 — tabelas do capítulo 5 em src/app.js, estilos .tabela-eq. Manter o catálogo único e testar com python teste/catalogo.py.
+
+Ficha 0.10.4 — escolhas em src/usos.js por nível de classe. focosCaca, dobras, segredosGaia e marciais devem ser lidos pelo Owlbear na mesma ordem. Não misturar com foco nem com os usos de ss.cont. Ver MUDANCAS.md e teste/escolhas.py.
