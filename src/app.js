@@ -370,6 +370,9 @@ document.addEventListener('focusout',e=>{const t=e.target;if(t.dataset.sg)setTim
 document.addEventListener('pointerdown',e=>{if(e.target.closest('.sug'))e.preventDefault()});
 const tf=new Set;let lt=()=>{};
 const clIco=n=>{const p=window.Token&&Token.ICONE&&Token.ICONE[n];return `<span class="sis-ic">${p?`<svg viewBox="0 0 24 24"><path d="${p}"/></svg>`:esc(n[0])}</span>`};
+// Elementos comuns às páginas do Sistema e do Grimório.
+const inicialLivro=n=>`<span class="sis-ic" aria-hidden="true">${esc(Array.from(String(n||'').trim())[0]||'✦')}</span>`;
+const cabLivro=(tipo,n)=>`<div class="lv-cab"><small>${esc(tipo)}</small><h1>${esc(n)}</h1><i class="lv-fil"></i></div>`;
 function montarSistema(){if(montarSistema.ok)return;montarSistema.ok=1;
 const INT=(b,t)=>b.length?`<details class="card sis"><summary><h2>Introdução</h2></summary><div class="livro"><div class="lv-cab"><small>${t}</small><h1>Introdução</h1><i class="lv-fil"></i></div>${rb(b)}</div></details>`:'';
 
@@ -383,21 +386,48 @@ const resEl=e=>{const P=e.b.filter(b=>b.k=='p').map(b=>b.t),cmp=n=>{const x=P.fi
   const tam=cmp('Tamanho'),des=cmp('Deslocamento'),at=(P.join(' ').match(/Você recebe ([^.]*?) (?:em|no) [A-ZÁ-Ú][^.]*\./)||[''])[0].replace(/^Você recebe /,'').replace(/\.$/,'');
   if(tam||des)return [tam,des&&'desloc. '+des,at].filter(Boolean).join(' · ');
   const t=limpo(P[0]||'').replace(/\s+/g,' ');return t.length>110?t.slice(0,t.lastIndexOf(' ',108))+'…':t};
-const EL=(a,k)=>a.map(e=>`<details class="card sis" data-q="${esc(semAc(e.n))}"><summary><span class="sis-ic">${esc(e.n[0])}</span><span class="nm">${esc(e.n)}<span class="tg">${esc(resEl(e))}</span></span></summary><div class="livro"><div class="lv-cab"><small>${k=='raca'?'Raça':'Origem'}</small><h1>${esc(e.n)}</h1><i class="lv-fil"></i></div>${rb(e.d||[])}${rb(e.b)}</div><button class="btn main" style="margin-top:10px" data-ur="${k},${esc(e.n)}">${k=='raca'?'Definir como raça da ficha atual':'Definir como origem da ficha atual'}</button></details>`).join('');
+const EL=(a,k)=>a.map(e=>`<details class="card sis" data-q="${esc(semAc(e.n))}"><summary>${inicialLivro(e.n)}<span class="nm">${esc(e.n)}<span class="tg">${esc(resEl(e))}</span></span></summary><div class="livro"><div class="lv-cab"><small>${k=='raca'?'Raça':'Origem'}</small><h1>${esc(e.n)}</h1><i class="lv-fil"></i></div>${rb(e.d||[])}${rb(e.b)}</div><button class="btn main" style="margin-top:10px" data-ur="${k},${esc(e.n)}">${k=='raca'?'Definir como raça da ficha atual':'Definir como origem da ficha atual'}</button></details>`).join('');
 $('#sp1').innerHTML=INT(SYS.r.i,'Raças')+`<input id="sq1" class="sisq" type="search" placeholder="Buscar raça…">`+EL(SYS.r.e,'raca');$('#sp2').innerHTML=INT(SYS.o.i,'Origens')+`<input id="sq2" class="sisq" type="search" placeholder="Buscar origem…">`+EL(SYS.o.e,'orig');
 ['sq0','sq1','sq2'].forEach(id=>{const q=$('#'+id);q.addEventListener('input',()=>{const v=semAc(q.value.trim());q.parentNode.querySelectorAll('details.sis[data-q]').forEach(d=>d.hidden=!!v&&!d.dataset.q.includes(v))})});
 SYS.t.e.sort((a,b)=>a.n.localeCompare(b.n,'pt'));
-$('#sp3').innerHTML=INT(SYS.t.i)+`<input id="tq" type="search" placeholder="Buscar talento…"><div class="ch" id="tcs">${['Geral','Marcial','Conjuração','Classe'].map(c=>`<button data-tg="${c}">${c}</button>`).join('')}</div><p id="tcnt" class="nt"></p><div id="tls"></div>`;
+$('#sp3').innerHTML=INT(SYS.t.i,'Talentos')+`<input id="tq" type="search" placeholder="Buscar talento…"><div class="ch" id="tcs">${['Geral','Marcial','Conjuração','Classe'].map(c=>`<button data-tg="${c}">${c}</button>`).join('')}</div><p id="tcnt" class="nt"></p><div id="tls"></div>`;
 lt=function(){const q=$('#tq').value.toLowerCase(),L=SYS.t.e.filter(t=>(!q||(t.n+' '+t.pre+' '+t.b.map(b=>b.t||'').join(' ')).replace(/[\u0001-\u0004]/g,'').toLowerCase().includes(q))&&(!tf.size||tf.has(t.c)));
-  $('#tcnt').textContent=L.length+' talento(s)';$('#tls').innerHTML=L.map(t=>`<details class="card"><summary><span class="nm">${esc(t.n)}<span class="tg">${esc(t.c)}${t.pre?' · '+esc(t.pre):''}</span></span></summary>${rb(t.b)}<button class="btn main" style="margin-top:10px" data-tkp="${esc(t.n)}">Adicionar à ficha atual</button></details>`).join('')||'<p class="nt">Nenhum talento encontrado.</p>'}
+  $('#tcnt').textContent=L.length+' talento(s)';$('#tls').innerHTML=L.map(t=>`<details class="card sis"><summary>${inicialLivro(t.n)}<span class="nm">${esc(t.n)}<span class="tg">${esc(t.c)}${t.pre?' · '+esc(t.pre):''}</span></span></summary><div class="livro">${cabLivro('Talento · '+t.c,t.n)}${rb(t.b)}</div><button class="btn main" style="margin-top:10px" data-tkp="${esc(t.n)}">Adicionar à ficha atual</button></details>`).join('')||'<p class="nt">Nenhum talento encontrado.</p>'}
 lt();
 // armas e armaduras do livro, com botão para pôr na ficha atual
 const PRT=Object.entries(PROPS).map(([n,t])=>`<p><b>${esc(n)}.</b> ${esc(t)}</p>`).join('');
-const tbI=(k,L,g)=>`<div class="itl">${L.map((x,j)=>`<div class="iti"><div><b>${esc(x[0])}</b><small>${esc(k=='arm'?[x[1],x[3]?x[3]+' espaço'+(x[3]=='1'?'':'s'):'',x[4]].filter(v=>v&&v!='–').join(' · '):['CA '+x[1],x[2]?'Força '+x[2]:'',x[3]+' espaço'+(x[3]=='1'?'':'s'),x[4]?'penalidade '+x[4]:'',x[5]].filter(Boolean).join(' · '))}</small>${k=='arm'&&x[2]?`<small class="pp">${esc(x[2])}</small>`:''}</div><button class="mais" data-sa="${k},${g},${j}" aria-label="Adicionar ${esc(x[0])} à ficha">＋</button></div>`).join('')}</div>`;
-$('#sp4').innerHTML=`<p class="nt c">Toque em ＋ para pôr a arma na ficha atual, com tudo preenchido (dá para editar depois). Críticos: 20 natural, dobro dos dados.</p>`+ARMAS.map(([g,L],gi_)=>`<details class="card"${gi_?'':' open'}><summary><h2>${esc(g)}</h2></summary>${tbI('arm',L,gi_)}</details>`).join('')
-  +`<details class="card"><summary><h2>Propriedades das armas</h2></summary><div class="pr">${PRT}</div><p class="nt">Arma obra-prima: +1 nas jogadas de ataque, +300 PO.</p></details>`;
-$('#sp5').innerHTML=`<p class="nt c">Toque em ＋ para pôr a armadura ou o escudo na ficha atual (dá para editar depois).</p>`+ARMADURAS.map(([g,sub,L],gi_)=>`<details class="card"${gi_?'':' open'}><summary><h2>${esc(g)}</h2></summary><p class="nt">${esc(sub)}</p>${tbI('arv',L,gi_)}</details>`).join('')
-  +`<details class="card"><summary><h2>Regras das armaduras</h2></summary><div class="pr"><p><b>Classe de armadura.</b> A armadura muda a CA base; escudos somam. Leves não limitam a Destreza, médias limitam a +2 e pesadas não somam Destreza.</p><p><b>Força.</b> Sem a Força mínima, a armadura ou o escudo não dá os benefícios.</p><p><b>Penalidade.</b> Vale nos testes de Destreza (Furtividade).</p><p><b>Deslocamento.</b> Médias e pesadas reduzem 3 metros; escudos não.</p><p><b>Sem proficiência.</b> −2 em todas as jogadas de ataque e testes de Força e Destreza, e não pode conjurar magias.</p><p><b>Obra-prima.</b> RD 1/Físico (não acumula entre armadura e escudo), +200 PO.</p><p><b>Escudo de Corpo.</b> −2 nas jogadas de ataque; prender ou desprender exige Ação Padrão.</p></div></details>`;}
+const tbI=(k,L,g)=>L.map(([n,v,req,espaco,extra,preco],j)=>{
+  const arma=k==='arm',grupo=(arma?ARMAS:ARMADURAS)[g];
+  const carga=espaco?espaco+' espaço'+(espaco==='1'?'':'s'):'';
+  const resumo=[arma?v:'CA '+v,carga,arma?extra:preco].filter(x=>x&&x!=='–').join(' · ');
+  const dados=arma?[['Dano',v],['Propriedades',req],['Ocupação',carga],['Custo',extra]]:
+    [['Classe de Armadura',v],['Força mínima',req||'Nenhuma'],['Penalidade',extra],['Ocupação',carga],['Custo',preco],['Equipar',grupo[1]]];
+  const props=arma?Object.keys(PROPS).filter(p=>(req||'').split(', ').some(a=>a===p||a.startsWith(p+' '))):[];
+  return `<details class="card sis volume" data-q="${esc(semAc([n,grupo[0],req].join(' ')))}">
+    <summary>${inicialLivro(n)}<span class="nm">${esc(n)}<span class="tg">${esc(resumo)}</span></span><button class="mais" data-sa="${k},${g},${j}" aria-label="Adicionar ${esc(n)} à ficha">＋</button></summary>
+    <div class="livro">${cabLivro(grupo[0],n)}${dados.filter(([,v])=>v).map(([l,v])=>`<p><b>${esc(l)}</b> ${esc(v)}</p>`).join('')}
+    ${props.length?'<h3>Propriedades</h3>'+props.map(p=>`<p><b>${esc(p)}.</b> ${esc(PROPS[p])}</p>`).join(''):''}</div></details>`;
+}).join('');
+$('#sp4').innerHTML=`<p class="nt c">Toque em ＋ para pôr a arma na ficha atual, com tudo preenchido (dá para editar depois). Críticos: 20 natural, dobro dos dados.</p>`+ARMAS.map(([g,L],gi_)=>`<details class="card grupo-livro"${gi_?'':' open'}><summary><h2>${esc(g)}</h2></summary>${tbI('arm',L,gi_)}</details>`).join('')
+  +`<details class="card"><summary><h2>Propriedades das armas</h2></summary><div class="livro">${cabLivro('Armas','Propriedades')}${PRT}<p><b>Arma obra-prima.</b> +1 nas jogadas de ataque, +300 PO.</p></div></details>`;
+$('#sp5').innerHTML=`<p class="nt c">Toque em ＋ para pôr a armadura ou o escudo na ficha atual (dá para editar depois).</p>`+ARMADURAS.map(([g,sub,L],gi_)=>`<details class="card grupo-livro"${gi_?'':' open'}><summary><h2>${esc(g)}</h2></summary><p class="nt">${esc(sub)}</p>${tbI('arv',L,gi_)}</details>`).join('')
+  +`<details class="card"><summary><h2>Regras das armaduras</h2></summary><div class="livro">${cabLivro('Armaduras','Regras')}<p><b>Classe de armadura.</b> A armadura muda a CA base; escudos somam. Leves não limitam a Destreza, médias limitam a +2 e pesadas não somam Destreza.</p><p><b>Força.</b> Sem a Força mínima, a armadura ou o escudo não dá os benefícios.</p><p><b>Penalidade.</b> Vale nos testes de Destreza (Furtividade).</p><p><b>Deslocamento.</b> Médias e pesadas reduzem 3 metros; escudos não.</p><p><b>Sem proficiência.</b> −2 em todas as jogadas de ataque e testes de Força e Destreza, e não pode conjurar magias.</p><p><b>Obra-prima.</b> RD 1/Físico (não acumula entre armadura e escudo), +200 PO.</p><p><b>Escudo de Corpo.</b> −2 nas jogadas de ataque; prender ou desprender exige Ação Padrão.</p></div></details>`;
+for(const [id,tipo] of [['sp4','arma'],['sp5','armadura ou escudo']]){
+  const box=$('#'+id),q=document.createElement('input');
+  q.type='search';q.placeholder='Buscar '+tipo+'…';q.className='sisq';box.prepend(q);
+  const grupos=[...box.querySelectorAll('.grupo-livro')];
+  q.oninput=()=>{
+    const termo=semAc(q.value.trim());
+    for(const g of grupos){
+      const itens=[...g.querySelectorAll('.volume')];
+      for(const i of itens)i.hidden=!!termo&&!i.dataset.q.includes(termo);
+      g.hidden=itens.every(i=>i.hidden);
+      if(termo){if(!g.hasAttribute('data-antes'))g.dataset.antes=+g.open;g.open=!g.hidden}
+      else if(g.hasAttribute('data-antes')){g.open=g.dataset.antes==='1';delete g.dataset.antes}
+    }
+  };
+}
+}
 
 /* ---------- grimório de magias ---------- */
 $('#fc').innerHTML=CATS.map(c=>`<button data-c="${c}">${c}</button>`).join('');$('#fe').innerHTML=ELS.map(c=>`<button data-e="${c}">${gi(c)}${c}</button>`).join('');
@@ -410,7 +440,7 @@ const ECOR={Fogo:'#e0601a','Água':'#4aa0e0',Terra:'#a8823c',Ar:'#7ad0d0',Eletri
 /* refaz a lista sem perder o lugar nem as magias abertas (marcar ★/◈ com um filtro ligado) */
 function lstFica(){const y=scrollY,ab=new Set($$('#ls details.sp[open] .star[data-s]').map(b=>b.dataset.s));lst();$$('#ls details.sp').forEach(d=>{const b=d.querySelector('.star[data-s]');if(b&&ab.has(b.dataset.s)){encheSp(d);d.open=true}});scrollTo(0,y)}
 /* corpo da magia só ao abrir (o Grimório troca de aba sem montar 50+ textos do livro) */
-const corpoSp=s=>`<dl><dt>Tempo</dt><dd>${esc(s.t)}</dd><dt>Alcance</dt><dd>${esc(s.r)}</dd><dt>Componentes</dt><dd>${esc(s.k)}</dd><dt>Duração</dt><dd>${esc(s.u)}</dd>${(s.x||[]).map(([a,v])=>`<dt>${esc(a)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>${s.q?rb(s.d):`<p class="pl">${esc(s.d)}</p>`}${s.own?`<button class="btn o" style="margin-top:8px" data-x="${esc(s.n)}">Excluir</button>`:''}`;
+const corpoSp=s=>`<div class="livro">${cabLivro('Magia · '+s.c,s.n)}<p><b>${esc(s.e)}</b> · ${esc(s.p)}</p><dl><dt>Tempo</dt><dd>${esc(s.t)}</dd><dt>Alcance</dt><dd>${esc(s.r)}</dd><dt>Componentes</dt><dd>${esc(s.k)}</dd><dt>Duração</dt><dd>${esc(s.u)}</dd>${(s.x||[]).map(([a,v])=>`<dt>${esc(a)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>${s.q?rb(s.d):`<p class="pl">${esc(s.d)}</p>`}</div>${s.own?`<button class="btn o" style="margin-top:8px" data-x="${esc(s.n)}">Excluir</button>`:''}`;
 function encheSp(d){const b=d&&d.querySelector(':scope>.spb[data-spn]');if(!b||b.dataset.ok)return;const n=b.dataset.spn,s=[...SP,...B.custom].find(x=>x.n==n);if(!s)return;b.innerHTML=corpoSp(s);b.dataset.ok=1}
 document.addEventListener('click',e=>{const sm=e.target.closest&&e.target.closest('#ls details.sp>summary');if(sm)encheSp(sm.parentElement)},true);
 document.addEventListener('toggle',e=>{if(e.target.matches&&e.target.matches('#ls details.sp')&&e.target.open)encheSp(e.target)},true);
@@ -418,7 +448,7 @@ document.addEventListener('toggle',e=>{if(e.target.matches&&e.target.matches('#l
 function lstSe(){const g=JSON.stringify([S&&S.id,VER?1:0,$('#q').value,[...fc],[...fe],ko,gab,S&&S.known,S&&S.foco,S&&S.dv&&S.dv.m,B.custom.length,nvEl(),S&&S.cls,S&&S.f&&[S.f.conj,S.f.cd_o]]);if(g===lstSe.g&&$('#ls').childElementCount)return;lstSe.g=g;lst()}
 function lst(){const q=$('#q').value.toLowerCase(),all=[...SP,...B.custom].filter(s=>(!q||(s.q||(s.n+' '+s.d)).toLowerCase().includes(q))&&(!fc.size||fc.has(s.c))&&(!fe.size||[...fe].some(x=>s.e.includes(x)))&&(!ko||S.known.includes(s.n))&&(!gab||(S.foco||[]).includes(s.n))).sort((a,b)=>a.n.localeCompare(b.n,'pt'));
   const el=nvEl()>0;$('#cnt').textContent=all.length+' magia(s) · ★ = conhecida por '+nomeDe(S)+(el?' · ◈ = no Foco Elemental':'')+(window.Usos&&Usos.podeMd()?' · ✠ = Magia Divina':'');
-  $('#ls').innerHTML=all.map(s=>{const cd=cdDe(s.c),ec=ELS.find(e=>String(s.e).includes(e));return `<details class="sp"${ec&&ECOR[ec]?` style="--ec:${ECOR[ec]}"`:''}><summary><span class="nm">${esc(s.n)}<span class="tg">${gis(s.e)}${esc(s.e)} · <span class="cat cat-${semAc(s.c||'')}">${esc(s.c)}</span> · ${esc(s.p)}${cd!=null?` · <span class="cdm">CD ${cd}</span>`:''}${s.own?' · própria':''}</span></span><button class="star${S.known.includes(s.n)?' on':''}" data-s="${esc(s.n)}" aria-label="Conhecida">★</button>${el?`<button class="star foco${(S.foco||[]).includes(s.n)?' on':''}${focoPode(s.c)?'':' nao'}" data-fo="${esc(s.n)}" data-foc="${esc(s.c)}" aria-label="Foco Elemental">◈</button>`:''}${window.Usos&&Usos.podeMd()?`<button class="star mdiv${Usos.temMd(s.n)?' on':''}" data-md="${esc(s.n)}" data-mdc="${esc(s.c)}" aria-label="Magia Divina">✠</button>`:''}</summary><div class="spb" data-spn="${esc(s.n)}"></div></details>`}).join('')||'<p class="nt">Nenhuma magia encontrada.</p>'}
+  $('#ls').innerHTML=all.map(s=>{const cd=cdDe(s.c),ec=ELS.find(e=>String(s.e).includes(e));return `<details class="sp sis"${ec&&ECOR[ec]?` style="--ec:${ECOR[ec]}"`:''}><summary>${inicialLivro(s.n)}<span class="nm">${esc(s.n)}<span class="tg">${gis(s.e)}${esc(s.e)} · <span class="cat cat-${semAc(s.c||'')}">${esc(s.c)}</span> · ${esc(s.p)}${cd!=null?` · <span class="cdm">CD ${cd}</span>`:''}${s.own?' · própria':''}</span></span><button class="star${S.known.includes(s.n)?' on':''}" data-s="${esc(s.n)}" aria-label="Conhecida">★</button>${el?`<button class="star foco${(S.foco||[]).includes(s.n)?' on':''}${focoPode(s.c)?'':' nao'}" data-fo="${esc(s.n)}" data-foc="${esc(s.c)}" aria-label="Foco Elemental">◈</button>`:''}${window.Usos&&Usos.podeMd()?`<button class="star mdiv${Usos.temMd(s.n)?' on':''}" data-md="${esc(s.n)}" data-mdc="${esc(s.c)}" aria-label="Magia Divina">✠</button>`:''}</summary><div class="spb" data-spn="${esc(s.n)}"></div></details>`}).join('')||'<p class="nt">Nenhuma magia encontrada.</p>'}
 
 /* ---------- conta ---------- */
 function rconta(){const el=$('#cx'),cb=$('#cbtn');if(!el)return;const K=window.Conta;
@@ -475,7 +505,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(d.lr){const[k,i]=d.lr.split(',');S.l[k].splice(+i,1);save();rl(k);rs()}
   if(d.ls!=null){const[k,i,c]=d.ls.split(',');const r=S.l[k][+i];if(r){r.s=c;save();t.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b==t));rs()}}
   if(d.pk!=null){const[k,g,j]=d.pk.split(',');adicionarItem(k,g==''?null:[+g,+j]);fecharModal();return}
-  if(d.sa!=null){const[k,g,j]=d.sa.split(',');adicionarItem(k,[+g,+j]);return}
+  if(d.sa!=null){e.preventDefault();const[k,g,j]=d.sa.split(',');adicionarItem(k,[+g,+j]);return}
   if(d.c||d.e){const s=d.c?fc:fe,v=d.c||d.e;s.has(v)?s.delete(v):s.add(v);t.classList.toggle('on');lst()}
   if(t.id=='ko'){ko=!ko;t.classList.toggle('on');lst()}
   if(d.gab!=null){gab=+d.gab;abaGrim();return}

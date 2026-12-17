@@ -15,6 +15,12 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-17 · Codex · main · 0.10.1 Alpha
+
+- Pedido nos dois vídeos de celular. Sistema → Talentos, Armas, Armaduras e Grimório usam o mesmo medalhão e o pergaminho das Origens. A introdução de Talentos recebeu o título que faltava.
+- src/app.js centraliza inicialLivro e cabLivro. Cada equipamento abre sua própria página, com explicações de PROPS quando disponíveis. Busca sem acentos preserva os índices originais de cada grupo e restaura os grupos abertos. O botão ＋ continua disponível com o item fechado. O Grimório mantém o carregamento sob demanda e os atalhos de magia conhecida, Foco e Magia Divina.
+- src/style.css restringe o novo estilo às consultas. Nenhuma mudança nos dados, regras ou sincronização. teste/catalogo.py usa Chromium em 320, 360, 390 e 800 px e verifica os resumos, as páginas, a busca, a inclusão de Adaga e a estrela. Para voltar ao visual anterior, reverter o commit e gerar uma nova versão com build.py.
+
 ## 2026-12-17 · Codex · main · 0.10.0 Alpha
 
 - Fonte: Almas Impuras 2e - Alta Qualidade.pdf, 112 páginas, enviado pelo autor. Comparação por colunas com src/dados.js. 54 magias, 34 talentos. Entraram Fissura, Passos Leves e Sede Carmesim. Lâmina de Sangue saiu do grimório oficial. Mantidos registros pessoais e dados históricos. Custos e descrições revistos, incluindo Flecha de Sangue, Flecha Gélida, Chão Escorregadio, Estouro Gélido, Explosão Distorcida. Descanso substitui a terminologia antiga.

@@ -119,3 +119,6 @@ O TCG (`almasimpurasofc/Almas-Impuras-TCG`) tem o seu próprio `MUDANCAS.md`.
 
 ## Regra do dono
 Antes de mudar algo que já estava definido (visual, comportamento, efeitos), pergunte ao dono. Corrigir bug não é tirar coisas do app.
+
+### Catálogo 0.10.1
+Em src/app.js, inicialLivro e cabLivro atendem às páginas de consulta. Usar as classes sis, sis-ic e livro para novas entradas. Manter os botões de ação no resumo e o corpo das magias sob demanda. Após python3 build.py, executar python3 teste/catalogo.py.
