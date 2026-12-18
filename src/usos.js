@@ -134,7 +134,7 @@
       if (!x.mf && x.max !== max) { x.v = Math.min(nu(x.v) + pos(max - nu(x.max)), max); x.max = max; mudou = true; }
     }
     /* Magia Divina gratuita agora (a da categoria do nível), para a extensão do Owlbear */
-    if (S.dv) { const o = dv(), cat = (CAT_MD.find(([n]) => nvPal() >= n) || [, 'Comum'])[1], ms = [...SP, ...B.custom].filter(s => o.m.includes(s.n));
+    if (S.dv) { const o = dv(), cat = (CAT_MD.find(([n]) => nvPal() >= n) || [, 'Comum'])[1], ms = magTodas().filter(s => o.m.includes(s.n));
       const g = ((ms.find(s => s.c === cat) || ms[ms.length - 1]) || {}).n || ''; if ((o.g || '') !== g) { o.g = g; mudou = true; } }
     const fica = l.filter(k => !k.hab || tem.has(k.hab) || (k.hab.startsWith('gaia-')&&k.hab!=='gaia-invoca'
       ? !Array.isArray(S.segredosGaia)&&nvDe('Discípulo de Gaia')>0 : k.mf));
@@ -163,7 +163,7 @@
         ${soLe() ? '' : '<div class="g g2 uso-n"><input id="usoD" placeholder="Outra divindade (escreva o nome)"><button class="btn o" data-uso="deus">+ Divindade</button></div>'}
         <p class="nt">${conh.length ? 'Habilidade divina: ' + conh.map(d => `<b>${esc(d[1])}</b> (${esc(d[0])})`).join(', ') + '.' : 'Escolha a sua divindade (pode ser mais de uma, ou uma que ainda não está no livro).'}</p>`;
       if (nvPal() >= 2) {
-        const cat = (CAT_MD.find(([n]) => nvPal() >= n) || [, 'Comum'])[1], mags = [...SP, ...B.custom].filter(s => o.m.includes(s.n));
+        const cat = (CAT_MD.find(([n]) => nvPal() >= n) || [, 'Comum'])[1], mags = magTodas().filter(s => o.m.includes(s.n));
         h += `<h3>Magia Divina</h3>${mags.length ? `<div class="foco-l">${mags.map(s => `<div class="foco-i"><span>${gis(s.e)}<b>${esc(s.n)}</b><small>${esc(s.e)} · ${esc(s.c)}${s.c === cat ? ' · <b>gratuita agora</b>' : ''}</small></span>${soLe() ? '' : `<button class="btn o" data-umd="${esc(s.n)}">Tirar</button>`}</div>`).join('')}</div>` : ''}
           ${soLe() ? '' : '<button class="btn o" id="usog" style="margin-top:8px">Escolher no Grimório (✠)</button>'}<p class="nt">Uma magia ${cat} do elemento da sua divindade, 1 vez por Descanso sem gastar PM (Incomum no 4º nível, Sagrada no 7º, Lendária no 10º). Marque com ✠ no Grimório.</p>`;
       }
@@ -221,7 +221,7 @@
   function marcaMd(n, c) {
     const o = dv(), i = o.m.indexOf(n);
     if (i >= 0) o.m.splice(i, 1);
-    else { const mesma = [...SP, ...B.custom].filter(s => s.c === c && o.m.includes(s.n)).map(s => s.n); o.m = o.m.filter(x => !mesma.includes(x)); o.m.push(n); }
+    else { const mesma = magTodas().filter(s => s.c === c && o.m.includes(s.n)).map(s => s.n); o.m = o.m.filter(x => !mesma.includes(x)); o.m.push(n); }
     sync(); save(); desenha(); return i < 0;
   }
   window.Usos = { aprendidas, marciais, r() { if (sync()) { S.atualizado = Date.now(); gravar(); if (window.Conta) Conta.touch(); } desenha(); }, podeMd, marcaMd, temMd: n => !!(S && S.dv && (S.dv.m || []).includes(n)) };

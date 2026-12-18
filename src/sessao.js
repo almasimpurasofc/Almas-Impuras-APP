@@ -49,7 +49,7 @@
   let perAberta = false;
   /* magias conhecidas: um toque abre "lançar" (gasta os PM, rola o dano/cura, mostra a CD) */
   function magias() {
-    const kn = [...SP, ...(B.custom || [])].filter(s => (S.known || []).includes(s.n) || (nvEl() && (S.foco || []).includes(s.n))).sort((a, b) => a.n.localeCompare(b.n, 'pt'));
+    const kn = magTodas().filter(s => (S.known || []).includes(s.n) || (nvEl() && (S.foco || []).includes(s.n))).sort((a, b) => a.n.localeCompare(b.n, 'pt'));
     if (!kn.length) return '';
     return `<h3 class="ss-h">Magias <small class="ss-hs">toque para lançar</small></h3><section class="ss-magias">${kn.map(s => `<button class="ss-mg" data-ssm="${esc(s.n)}"><b>${esc(s.n)}</b><small>${esc([s.p, s.c].filter(Boolean).join(' · '))}</small></button>`).join('')}</section>`;
   }
@@ -149,7 +149,7 @@
     $('#ctok').onclick = () => { const n = $('#ctn').value.trim(); if (!n) { tt('Dê um nome ao contador.'); return; } ss().cont.push({ n, v: num($('#ctv').value), max: Math.max(0, num($('#ctm').value)) || 0 }); fecharModal(); grava(); };
   }
   function janelaMag() {
-    const kn = [...SP, ...(B.custom || [])].filter(s => (S.known || []).includes(s.n) || (nvEl() && (S.foco || []).includes(s.n))).sort((a, b) => a.n.localeCompare(b.n, 'pt'));
+    const kn = magTodas().filter(s => (S.known || []).includes(s.n) || (nvEl() && (S.foco || []).includes(s.n))).sort((a, b) => a.n.localeCompare(b.n, 'pt'));
     modal(`<h2 class="titulo">Magia ativa</h2><p class="nt">Das magias conhecidas da ficha ou escreva uma. Rodadas: opcional.</p>
       ${kn.length ? `<div class="ss-opcoes curtas">${kn.map(s => `<button data-mg="${esc(s.n)}"><b>${esc(s.n)}</b><small>${esc([s.e, s.c, s.t].filter(Boolean).join(' · '))}</small></button>`).join('')}</div>` : '<p class="nt">Marque magias com ★ no Grimório para aparecerem aqui.</p>'}
       <div class="g g2" style="margin-top:8px"><input id="mgn" placeholder="Outra magia"><input id="mgr" type="number" inputmode="numeric" min="0" placeholder="Rodadas (opcional)"></div>
@@ -203,7 +203,7 @@
     else if (a === 'cmenos' || a === 'cmais') { const c = o.cont[i]; c.v = c.v + (a === 'cmais' ? 1 : -1); if (c.max) c.v = Math.min(c.max, c.v); c.v = Math.max(0, c.v); grava(); }
     else if (a === 'tiracont') { o.cont.splice(i, 1); grava(); }
     else if (a === 'addmag') janelaMag();
-    else if (a === 'vermag') { const m = o.mag[i], s = [...SP, ...(B.custom || [])].find(x => x.n === m.n); mostra(m.n, s ? [s.e, s.c, s.p, s.t, s.a, s.d].filter(Boolean).join(' · ') : '', m.r); }
+    else if (a === 'vermag') { const m = o.mag[i], s = magTodas().find(x => x.n === m.n); mostra(m.n, s ? [s.e, s.c, s.p, s.t, s.a, s.d].filter(Boolean).join(' · ') : '', m.r); }
     else if (a === 'tiramag') { o.mag.splice(i, 1); grava(); }
     else if (a === 'rodada') passaRodada();
     else if (a === 'descanso') { setF('pv', v('pvm') || v('pv')); setF('pm', v('pmm') || v('pm')); o.cond = o.cond.filter(c => c.n !== 'Morrendo'); grava(); tt('Descansou: PV e PM ao máximo.'); }

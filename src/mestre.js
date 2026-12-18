@@ -219,7 +219,7 @@
     return 0;
   }
   function lancar(nome) {
-    const s = [...SP, ...(B.custom || [])].find(x => x.n === nome); if (!s) return;
+    const s = magTodas().find(x => x.n === nome); if (!s) return;
     const custo = num((String(s.p || '').match(/\d+/) || [0])[0]), cd = cdBase() + (CATB[s.c] || 0), tx = textoMagia(s);
     const dados = [...new Set((tx.match(/\b\d*d\d+(?:\s*[+-]\s*\d+)?/gi) || []).map(z => z.replace(/\s+/g, '')))].slice(0, 4);
     const pm = num(S.f.pm), pmt = num(S.f.pmt), rod = rodadasDe(s.u);

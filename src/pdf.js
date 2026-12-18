@@ -228,7 +228,7 @@
     }
 
     // ---- magias: conjuração, CDs e as conhecidas ----
-    const kn = [...SP, ...(B.custom || [])].filter(s => (S.known || []).includes(s.n)).sort((a, b) => CATS.indexOf(a.c) - CATS.indexOf(b.c) || a.n.localeCompare(b.n, 'pt'));
+    const kn = magTodas().filter(s => (S.known || []).includes(s.n)).sort((a, b) => CATS.indexOf(a.c) - CATS.indexOf(b.c) || a.n.localeCompare(b.n, 'pt'));
     if (kn.length || val('conj') || val('cd_o')) {
       secao('Magias');
       const atConj = (AT.find(([k]) => k === val('conj')) || [, 'Automático'])[1];

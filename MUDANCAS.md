@@ -15,6 +15,22 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-18 · Claude (Opus, sessão claude.ai/code) · main · Ficha 0.13.1 Alpha
+
+- **Pedido do autor:** ao ver a ficha de um amigo, as magias criadas por ele não apareciam no Grimório e o Foco Elemental não as contava. A ficha compartilhada levava só os nomes, e o Grimório procura em `[...SP,...B.custom]`, ou seja, só nas magias criadas por quem está vendo.
+- **`src/app.js`:**
+  - `magCriadasDe(x)` reúne as magias criadas que a ficha usa (conhecidas, `foco`, `dv.m`), tiradas de `B.custom` e do `x.mc` que já veio;
+  - `magTodas()` = livro + `B.custom` + `S.mc` da ficha aberta (marcadas `amigo:1`; no Grimório aparecem como "criada pelo amigo");
+  - todas as listas que mostram ou contam magias passaram a usar `magTodas()`: Grimório, `focoM`, `conheceCat`, contagem de conhecidas, `encheSp`, `sessao.js`, `usos.js` (Magia Divina), `pdf.js` e `Magia.lancar` em `mestre.js`;
+  - as checagens de nome repetido ao criar ou importar continuam só com as minhas.
+- **Envio:** `fichaVer` (`amigos.js`) e `fichaPublica` (`mesa.js`, NPC da mesa) mandam `mc`. Ninguém ganha a magia no próprio Grimório: ela só aparece na ficha do amigo enquanto é vista.
+- **Formato:** campo novo e opcional `mc` só na cópia enviada aos amigos e às mesas. A extensão do Owlbear lê a ficha da própria conta (sem `mc`) e não é afetada.
+- **Testes:** novo `teste/magias_amigo.py`; passaram `python3 build.py` e os sete testes de `teste/`.
+- **Não verificado:** dois aparelhos reais. Quem envia também precisa estar na 0.13.1: fichas que chegaram antes continuam sem as magias até o amigo editar a ficha (o reenvio é automático 8 s depois de cada edição).
+- **Reverter:** `git revert` deste commit e `python3 build.py`.
+
+---
+
 ## 2026-12-18 · Claude (Opus, sessão claude.ai/code) · main · Ficha 0.13.0 Alpha
 
 - **Pedido do autor:** com as páginas novas enviadas por imagem, Palma de Thenebris virou Palma de Thenebris I e Redirecionar Ataque virou Redirecionar Ataque I.

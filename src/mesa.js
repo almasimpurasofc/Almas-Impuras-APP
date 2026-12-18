@@ -47,7 +47,7 @@
     };
   }
   const jogadoresDe = m => Object.entries(m.jog || {}).filter(([, j]) => j.estado === 'jogador').map(([c]) => c);
-  const fichaPublica = x => { const { id, criada, atualizado, vis, visp, vism, npc, ordem, ...r } = x; return r; };
+  const fichaPublica = x => { const { id, criada, atualizado, vis, visp, vism, npc, ordem, mc, ...r } = x, m = magCriadasDe(x); if (m.length) r.mc = m; return r; };
   /* manda o estado (e as fichas dos NPCs que mudaram) para os jogadores, 1,5 s depois da última mudança */
   const esperaDif = {};
   function difunde(mid, extra) {

@@ -31,7 +31,8 @@ window.mesclarSocial=function(a,b){const r={cod:a.cod||b.cod||'',nome:a.nomeAt>=
 /* ---------- envio ---------- */
 function envia(cod,m){const k=K();if(!k||!So().cod)return Promise.reject(new Error('sem conta'));return k.enviar(cod,Object.assign({de:So().cod,nome:meuNome(),id:novoId()},m))}
 // a ficha que os amigos veem: sem identificação do aparelho
-const fichaVer=x=>{const {id,criada,atualizado,vis,visp,vism,...r}=x;return r};
+// leva junto as magias criadas que a ficha usa (conhecidas, Foco e Magia Divina): o amigo vê e o Foco conta (0.13.1)
+const fichaVer=x=>{const {id,criada,atualizado,vis,visp,vism,mc,...r}=x,m=magCriadasDe(x);if(m.length)r.mc=m;return r};
 /* quem vê a ficha: x.vis liga; x.visp = 'todos' (ou ausente, como antes da 0.6) ou a lista de códigos escolhidos;
    x.vism = mesas (em que eu jogo) cujo mestre também vê. Só amigos recebem. */
 const mestreDe=mid=>{const j=(B.mesasJ||{})[mid];return j&&j.estado=='jogador'?j.mestre:''};

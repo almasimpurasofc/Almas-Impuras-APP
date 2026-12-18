@@ -42,6 +42,11 @@ S=B.fichas[B.atual];
 const gravar=()=>{try{localStorage.setItem(CHAVE,JSON.stringify(B))}catch(e){tt('Não consegui salvar no aparelho (sem espaço?).')}};
 /* VER.ed: o mestre mexendo na ficha de um jogador que deixou (S.vme): cada mudança volta para o jogador (editaMestre) */
 const save=()=>{if(VER){if(VER.ed)editaMestre();return}if(window.Desfazer)Desfazer.marca();S.atualizado=Math.max(Date.now(),(Number(S.atualizado)||0)+1);gravar();if(window.Conta)Conta.touch();if(S.vis&&window.Amigos)Amigos.mudou(S)};
+/* todas as magias que valem para a ficha aberta: livro, as minhas criadas e, na ficha de um amigo, as criadas por ele (S.mc) */
+const magTodas=()=>{const l=[...SP,...B.custom];if(S&&Array.isArray(S.mc))S.mc.forEach(s=>{if(s&&s.n&&!l.some(z=>z.n==s.n))l.push({...s,amigo:1})});return l};
+/* magias criadas que a ficha x usa (conhecidas, Foco, Magia Divina), para ir junto quando ela é compartilhada */
+const magCriadasDe=x=>{const usa=new Set([...(x.known||[]),...(x.foco||[]),...((x.dv&&x.dv.m)||[])]),m=new Map();
+  [...(B.custom||[]),...(Array.isArray(x.mc)?x.mc:[])].forEach(s=>{if(s&&usa.has(s.n)&&!m.has(s.n)){const {own,amigo,...r}=s;m.set(s.n,r)}});return [...m.values()]};
 const salvarMagias=()=>{B.customAt=Date.now();gravar();if(window.Conta)Conta.touch()};
 const lista=()=>Object.values(B.fichas).sort((a,b)=>a.criada-b.criada);
 const nomeDe=x=>(x.f.nome||'').trim()||'Personagem sem nome';
@@ -232,8 +237,8 @@ const cdBase=()=>10+em(conjA())+nu(S.f.cd_o);
    ao menos uma magia dessa categoria (focoPode); FOCN = nível de Elementar em que as Magias Adicionais dão a 1ª magia da categoria (só no aviso).
    Profana nunca vai para o foco. Sem Elementar a opção não existe. */
 const nvEl=()=>S.cls.reduce((s,c)=>s+(c.n=='Elementar'?Math.floor(nu(c.l))||0:0),0);
-const catPeso=c=>CATB[c]||0,FOCN={'Comum':1,'Incomum':3,'Sagrada':5,'Lendária':7,'Divina':9},conheceCat=c=>[...SP,...B.custom].some(s=>s.c==c&&S.known.includes(s.n)),focoPode=c=>FOCN[c]!=null&&nvEl()>0&&conheceCat(c),focoMsg=c=>FOCN[c]==null?`Magia ${c} não pode ir para o Foco Elemental.`:`Para guardar uma magia ${c} no Foco Elemental, conheça antes ao menos uma magia ${c} (Magias Adicionais: ${FOCN[c]}º nível de Elementar).`;
-const focoM=()=>{const f=S.foco||[];return [...SP,...B.custom].filter(s=>f.includes(s.n)).sort((a,b)=>CATS.indexOf(a.c)-CATS.indexOf(b.c)||a.n.localeCompare(b.n,'pt'))};
+const catPeso=c=>CATB[c]||0,FOCN={'Comum':1,'Incomum':3,'Sagrada':5,'Lendária':7,'Divina':9},conheceCat=c=>magTodas().some(s=>s.c==c&&S.known.includes(s.n)),focoPode=c=>FOCN[c]!=null&&nvEl()>0&&conheceCat(c),focoMsg=c=>FOCN[c]==null?`Magia ${c} não pode ir para o Foco Elemental.`:`Para guardar uma magia ${c} no Foco Elemental, conheça antes ao menos uma magia ${c} (Magias Adicionais: ${FOCN[c]}º nível de Elementar).`;
+const focoM=()=>{const f=S.foco||[];return magTodas().filter(s=>f.includes(s.n)).sort((a,b)=>CATS.indexOf(a.c)-CATS.indexOf(b.c)||a.n.localeCompare(b.n,'pt'))};
 const focoUso=()=>focoM().reduce((a,s)=>a+catPeso(s.c),0);
 const focoCap=()=>`<div class="foco-cap${focoUso()>nvEl()?' neg':''}"><span>Categorias usadas</span><b>${focoUso()} / ${nvEl()}</b></div>`;
 function rfoco(){const card=$('#fococ'),n=nvEl();if(!card)return;card.hidden=!n;const g=$('#gab');if(g){g.hidden=!n;if(!n&&gab){gab=0;abaGrim()}}
@@ -262,7 +267,7 @@ function upd(){gdSync();CSV=csum();
   $('#cjn').textContent=cj?`Conjuração por ${AN[cj]}${S.f.conj?' (escolhido)':' (automático pela classe de nível mais alto)'}.`:'Escolha uma classe ou um atributo de conjuração.';
   $('#ntl').textContent=nivelDe(S);
   $('#csm').textContent=CSV?`Automático: BBA ${fm(CSV[0])}${CSV[0]>=5?' (ataques '+ataques(CSV[0])+')':''} · Fort ${fm(CSV[1])} · Ref ${fm(CSV[2])} · Von ${fm(CSV[3])} · ${gc} graduações. Multiclasse: as frações do BBA e das salvaguardas se somam (no BBA, Boa 1, Média 0,75 e Baixa 0,5 por nível) e o bônus inicial das salvaguardas conta uma vez (o maior).`:'';
-  const kn=[...SP,...B.custom].filter(s=>S.known.includes(s.n));$('#kc').innerHTML=CATS.map((c,i)=>`<span style="margin-right:12px;white-space:nowrap">${PL[i]}: <b>${kn.filter(s=>s.c==c).length}</b></span>`).join('')+magPode();
+  const kn=magTodas().filter(s=>S.known.includes(s.n));$('#kc').innerHTML=CATS.map((c,i)=>`<span style="margin-right:12px;white-space:nowrap">${PL[i]}: <b>${kn.filter(s=>s.c==c).length}</b></span>`).join('')+magPode();
   rfoco();if(window.Usos)Usos.r();rs();$('#hnome').textContent=nomeDe(S);totSync()}
 /* totais calculados guardados na ficha (S.tot), para a extensão do Owlbear rolar sem refazer as contas:
    salvaguardas, iniciativa, modificadores, armas (ataque e dano) e o bônus de concentração (Estabilidade Arcana do Elementar) */
@@ -517,14 +522,14 @@ const corpoSp=s=>{
     ${s.q?rb(s.d):`<p class="pl">${esc(s.d)}</p>`}
   </div>${s.own?`<button class="btn o" style="margin-top:8px" data-x="${esc(s.n)}">Excluir</button>`:''}`;
 };
-function encheSp(d){const b=d&&d.querySelector(':scope>.spb[data-spn]');if(!b||b.dataset.ok)return;const n=b.dataset.spn,s=[...SP,...B.custom].find(x=>x.n==n);if(!s)return;b.innerHTML=corpoSp(s);b.dataset.ok=1}
+function encheSp(d){const b=d&&d.querySelector(':scope>.spb[data-spn]');if(!b||b.dataset.ok)return;const n=b.dataset.spn,s=magTodas().find(x=>x.n==n);if(!s)return;b.innerHTML=corpoSp(s);b.dataset.ok=1}
 document.addEventListener('click',e=>{const sm=e.target.closest&&e.target.closest('#ls details.sp>summary');if(sm)encheSp(sm.parentElement)},true);
 document.addEventListener('toggle',e=>{if(e.target.matches&&e.target.matches('#ls details.sp')&&e.target.open)encheSp(e.target)},true);
 /* ao voltar ao Grimório, só refaz a lista se algo mudou (personagem, conhecidas, foco, Magia Divina, filtros, magias criadas, cor) */
-function lstSe(){const g=JSON.stringify([S&&S.id,VER?1:0,$('#q').value,[...fc],[...fe],ko,gab,S&&S.known,S&&S.foco,S&&S.dv&&S.dv.m,B.custom.length,nvEl(),S&&S.cls,S&&S.f&&[S.f.conj,S.f.cd_o]]);if(g===lstSe.g&&$('#ls').childElementCount)return;lstSe.g=g;lst()}
-function lst(){const q=$('#q').value.toLowerCase(),all=[...SP,...B.custom].filter(s=>(!q||(s.q||(s.n+' '+s.d)).toLowerCase().includes(q))&&(!fc.size||fc.has(s.c))&&(!fe.size||[...fe].some(x=>s.e.includes(x)))&&(!ko||S.known.includes(s.n))&&(!gab||(S.foco||[]).includes(s.n))).sort((a,b)=>a.n.localeCompare(b.n,'pt'));
+function lstSe(){const g=JSON.stringify([S&&S.id,VER?1:0,$('#q').value,[...fc],[...fe],ko,gab,S&&S.known,S&&S.foco,S&&S.dv&&S.dv.m,B.custom.length,S&&S.mc&&S.mc.length,nvEl(),S&&S.cls,S&&S.f&&[S.f.conj,S.f.cd_o]]);if(g===lstSe.g&&$('#ls').childElementCount)return;lstSe.g=g;lst()}
+function lst(){const q=$('#q').value.toLowerCase(),all=magTodas().filter(s=>(!q||(s.q||(s.n+' '+s.d)).toLowerCase().includes(q))&&(!fc.size||fc.has(s.c))&&(!fe.size||[...fe].some(x=>s.e.includes(x)))&&(!ko||S.known.includes(s.n))&&(!gab||(S.foco||[]).includes(s.n))).sort((a,b)=>a.n.localeCompare(b.n,'pt'));
   const el=nvEl()>0;$('#cnt').textContent=all.length+' magia(s) · ★ = conhecida por '+nomeDe(S)+(el?' · ◈ = no Foco Elemental':'')+(window.Usos&&Usos.podeMd()?' · ✠ = Magia Divina':'');
-  $('#ls').innerHTML=all.map(s=>{const cd=cdDe(s.c),ec=ELS.find(e=>String(s.e).includes(e));return `<details class="sp sis"${ec&&ECOR[ec]?` style="--ec:${ECOR[ec]}"`:''}><summary>${inicialLivro(s.n)}<span class="nm">${esc(s.n)}<span class="tg">${gis(s.e)}${esc(s.e)} · <span class="cat cat-${semAc(s.c||'')}">${esc(s.c)}</span> · ${esc(s.p)}${cd!=null?` · <span class="cdm">CD ${cd}</span>`:''}${s.own?' · própria':''}</span></span><button class="star${S.known.includes(s.n)?' on':''}" data-s="${esc(s.n)}" aria-label="Conhecida">★</button>${el?`<button class="star foco${(S.foco||[]).includes(s.n)?' on':''}${focoPode(s.c)?'':' nao'}" data-fo="${esc(s.n)}" data-foc="${esc(s.c)}" aria-label="Foco Elemental">◈</button>`:''}${window.Usos&&Usos.podeMd()?`<button class="star mdiv${Usos.temMd(s.n)?' on':''}" data-md="${esc(s.n)}" data-mdc="${esc(s.c)}" aria-label="Magia Divina">✠</button>`:''}</summary><div class="spb" data-spn="${esc(s.n)}"></div></details>`}).join('')||'<p class="nt">Nenhuma magia encontrada.</p>'}
+  $('#ls').innerHTML=all.map(s=>{const cd=cdDe(s.c),ec=ELS.find(e=>String(s.e).includes(e));return `<details class="sp sis"${ec&&ECOR[ec]?` style="--ec:${ECOR[ec]}"`:''}><summary>${inicialLivro(s.n)}<span class="nm">${esc(s.n)}<span class="tg">${gis(s.e)}${esc(s.e)} · <span class="cat cat-${semAc(s.c||'')}">${esc(s.c)}</span> · ${esc(s.p)}${cd!=null?` · <span class="cdm">CD ${cd}</span>`:''}${s.own?' · própria':''}${s.amigo?' · criada pelo amigo':''}</span></span><button class="star${S.known.includes(s.n)?' on':''}" data-s="${esc(s.n)}" aria-label="Conhecida">★</button>${el?`<button class="star foco${(S.foco||[]).includes(s.n)?' on':''}${focoPode(s.c)?'':' nao'}" data-fo="${esc(s.n)}" data-foc="${esc(s.c)}" aria-label="Foco Elemental">◈</button>`:''}${window.Usos&&Usos.podeMd()?`<button class="star mdiv${Usos.temMd(s.n)?' on':''}" data-md="${esc(s.n)}" data-mdc="${esc(s.c)}" aria-label="Magia Divina">✠</button>`:''}</summary><div class="spb" data-spn="${esc(s.n)}"></div></details>`}).join('')||'<p class="nt">Nenhuma magia encontrada.</p>'}
 
 /* ---------- conta ---------- */
 function rconta(){const el=$('#cx'),cb=$('#cbtn');if(!el)return;const K=window.Conta;
