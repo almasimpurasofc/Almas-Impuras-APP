@@ -38,6 +38,7 @@ with sync_playwright() as pw:
  // Vários Elementos em todos os filtros; Fissura antiga vira Fissura I
  if(!variosEl(SP.find(s=>s.n==='Envolver Elemento I'))||variosEl(SP.find(s=>s.n==='Equinócio')))throw Error('vários');
  if(arruma({known:['Fissura']}).known[0]!=='Fissura I')throw Error('fissura');
+ if(arruma({known:['Passo Nebuloso Básico']}).known[0]!=='Passo Nebuloso'||!SP.some(s=>s.n==='Passo Nebuloso'))throw Error('passo');
  if(!CSK['Discípulo de Gaia'].includes(ix('Fluxo Elemental')))throw Error('gaia');
  return 'OK · bônus de perícia, terrenos, contadores novos, Vários Elementos';
  }"""))

@@ -15,6 +15,19 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-18 · Claude (Opus, sessão claude.ai/code) · main · Ficha 0.14.2 Alpha
+
+- **Pedido do autor (PDF corrigido):** Passo Nebuloso Básico passa a se chamar **Passo Nebuloso** (`SP`). `MAGANT` troca o nome antigo em `known`, `foco` e `dv.m`.
+- **Livro conferido:** os cabeçalhos de Fissura II, Palma de Thenebris II e Redirecionar Ataque II já dizem Incomum.
+- **Pendências no livro:**
+  - o verbete de Passo Nebuloso diz "Trevas, Incomum", mas a Tabela 7–1 diz Comum, 5 PM; no app ficou Comum, aguardando o autor;
+  - a tabela ainda tem uma linha só de Redirecionar Ataque;
+  - Fissura I está com "comum" minúsculo.
+- **Testes:** passaram `python3 build.py`, `teste/livro.py`, `teste/livro_1812.py` e `teste/catalogo.py`.
+- **Reverter:** `git revert` deste commit.
+
+---
+
 ## 2026-12-18 · Claude (Opus, sessão claude.ai/code) · main · Ficha 0.14.1 Alpha
 
 - **Pedido do autor:** novo PDF "Alta Qualidade" com os custos que estavam em dúvida.

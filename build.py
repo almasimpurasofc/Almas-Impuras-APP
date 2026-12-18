@@ -3,7 +3,7 @@
 import hashlib, json, os, re, shutil
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
-VERSAO = '0.14.1'
+VERSAO = '0.14.2'
 REVISAO = 0        # correção publicada sem mudar o número (volta a 0 quando VERSAO sobe); vira 0.2.5.1 para o app avisar
 FASE = 'Alpha'
 NUMERO = VERSAO + (f'.{REVISAO}' if REVISAO else '')
