@@ -46,7 +46,7 @@ with sync_playwright() as pw:
  S.f.raciais='';S.f.raciais_auto='';S.f.raca='Elfo';autoTexto('raciais');
  if(!/\*\*[^*]+\*\*/.test(S.f.raciais))throw Error('marcas '+S.f.raciais.slice(0,80));
  const ta=document.querySelector('#fh textarea[data-f=raciais]');ta.value=S.f.raciais;window.atualizarTextos();
- if(!ta.nextElementSibling?.classList.contains('textoFormatado')||!ta.nextElementSibling.querySelector('strong'))throw Error('prévia');
+ if(!ta.nextElementSibling?.classList.contains('textoFormatado')||!ta.nextElementSibling.querySelector('b')||!ta.nextElementSibling.classList.contains('livro'))throw Error('prévia');
  return 'OK · bônus de perícia, terrenos, contadores novos, Vários Elementos, magias novas e textos formatados';
  }"""))
  b.close()

@@ -1049,3 +1049,9 @@ details.sp.sis .star{flex:none;min-width:32px;min-height:42px}
 .inv-item[aria-pressed]::after{content:"";position:absolute;right:9px;width:18px;height:18px;border:1px solid var(--ouro);border-radius:5px;text-align:center}
 .inv-item[aria-pressed=true]{border-color:var(--ouro2);background:var(--tC)}
 .inv-item[aria-pressed=true]::after{content:"✓";color:var(--tA);background:var(--ouro2)}
+
+/* prévia formatada como a página do livro do Sistema (0.15.0) */
+.textoFormatado.livro{white-space:normal;border-left:0;margin:8px 0 4px;padding:18px 16px 12px;line-height:1.42;font-size:16px}
+.textoFormatado.livro h3:first-child{margin-top:0}
+.textoFormatado.livro table.ct{margin:4px 0 12px}
+.textoFormatado.livro strong,.textoFormatado.livro b{color:var(--sangue2)}

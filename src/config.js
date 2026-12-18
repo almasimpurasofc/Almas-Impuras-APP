@@ -145,26 +145,47 @@
   }, { capture: true, passive: true });
 
   // Texto puro na ficha. Só as marcas reconhecidas viram elementos no DOM.
+  // A prévia usa a página de livro do Sistema (.livro): linha toda em **negrito** vira título, linhas com " | " viram tabela.
+  const MARCAS=/\*\*([^*]+)\*\*|\*([^*]+)\*/g;
+  function inline(alvo,texto){
+    let fim=0;MARCAS.lastIndex=0;
+    for(const g of texto.matchAll(MARCAS)){
+      alvo.append(texto.slice(fim,g.index));
+      const parte=document.createElement(g[1]?'b':'i');parte.textContent=g[1]||g[2];alvo.append(parte);
+      fim=g.index+g[0].length;
+    }
+    alvo.append(texto.slice(fim));
+  }
   function formatar(campo) {
     if(!campo.matches('textarea[data-f],textarea[data-tk],#fh textarea'))return;
     let painel=campo.nextElementSibling;
     if(!painel?.classList.contains('textoFormatado'))painel=null;
     const texto=campo.value;
-    const marcas=/\*\*([^*]+)\*\*|\*([^*]+)\*/g;
-    if(cfg.formatar===false || !marcas.test(texto)){ painel?.remove(); return; }
+    MARCAS.lastIndex=0;
+    if(cfg.formatar===false || !MARCAS.test(texto)){ painel?.remove(); return; }
     if(!painel){
-      painel=document.createElement('div');painel.className='textoFormatado';
+      painel=document.createElement('div');painel.className='textoFormatado livro';
       campo.after(painel);
     }
     painel.replaceChildren();
-    let fim=0;marcas.lastIndex=0;
-    for(const grupo of texto.matchAll(marcas)){
-      painel.append(texto.slice(fim,grupo.index));
-      const parte=document.createElement(grupo[1]?'strong':'em');
-      parte.textContent=grupo[1]||grupo[2];painel.append(parte);
-      fim=grupo.index+grupo[0].length;
+    const linhas=texto.split('\n');
+    for(let k=0;k<linhas.length;k++){
+      const l=linhas[k].trim();
+      if(!l)continue;
+      const tit=l.match(/^\*\*([^*]+)\*\*$/)||l.match(/^#+\s*(.+)$/);
+      if(tit){const h=document.createElement('h3');h.textContent=tit[1];painel.append(h);continue;}
+      if(l.includes(' | ')){
+        const tab=document.createElement('table');tab.className='ct';
+        let primeira=true;
+        while(k<linhas.length&&linhas[k].includes(' | ')){
+          const tr=document.createElement('tr');
+          for(const c of linhas[k].split(' | ')){const td=document.createElement(primeira?'th':'td');inline(td,c.trim());tr.append(td);}
+          tab.append(tr);primeira=false;k++;
+        }
+        k--;painel.append(tab);continue;
+      }
+      const par=document.createElement('p');inline(par,l);painel.append(par);
     }
-    painel.append(texto.slice(fim));
   }
   window.atualizarTextos=()=>document.querySelectorAll('#fh textarea').forEach(formatar);
   document.addEventListener('input',e=>{if(e.target instanceof HTMLTextAreaElement)formatar(e.target);});

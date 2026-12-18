@@ -30,7 +30,7 @@ with sync_playwright() as pw:
  campo.value='**forte** *ênfase* <img src=x>';
  campo.dispatchEvent(new Event('input',{bubbles:true}));
  const fmt=campo.nextElementSibling;
- if(fmt.querySelector('strong')?.textContent!=='forte'||fmt.querySelector('em')?.textContent!=='ênfase'||fmt.querySelector('img'))throw Error('formatação');
+ if(fmt.querySelector('b')?.textContent!=='forte'||fmt.querySelector('i')?.textContent!=='ênfase'||!fmt.classList.contains('livro')||fmt.querySelector('img'))throw Error('formatação');
  document.querySelector('[data-uso=soltaPresa]').click();
  if(!S.ss.fimPresa)throw Error('marca');
  return c;

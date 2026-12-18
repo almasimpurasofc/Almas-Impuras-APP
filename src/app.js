@@ -320,7 +320,7 @@ const limpo=t=>String(t||'').replace(/[\u0001-\u0004]/g,'');
 /* texto do livro com as marcas da ficha: negrito vira **…**, itálico vira *…* (a prévia formatada mostra igual ao livro) */
 const marcado=t=>String(t||'').replace(/\u0001\u0003([^\u0002]*?)\u0002\u0004/g,'**$1**').replace(/\u0003\u0001([^\u0004]*?)\u0004\u0002/g,'**$1**')
   .replace(/\u0001([^\u0002]*?)\u0002/g,'**$1**').replace(/\u0003([^\u0004]*?)\u0004/g,'*$1*').replace(/[\u0001-\u0004]/g,'').replace(/\*\*\s*\*\*/g,'');
-const blocosMd=bs=>(bs||[]).map(b=>b.k=='h'?'\n**'+limpo(b.t).toUpperCase()+'**':b.k=='t'?[b.h.join(' | '),...b.r.map(r=>r.join(' | '))].join('\n'):b.k=='a'?b.h.map((h,i)=>h+': '+(b.v[i]??'')).join(' · '):marcado(b.t)).join('\n').replace(/\n{3,}/g,'\n\n').trim();
+const blocosMd=bs=>(bs||[]).map(b=>b.k=='h'?'\n**'+limpo(b.t)+'**':b.k=='t'?[b.h.join(' | '),...b.r.map(r=>r.join(' | '))].join('\n'):b.k=='a'?b.h.map((h,i)=>h+': '+(b.v[i]??'')).join(' · '):marcado(b.t)).join('\n').replace(/\n{3,}/g,'\n\n').trim();
 const blocosTxt=bs=>(bs||[]).map(b=>b.k=='h'?'\n'+limpo(b.t).toUpperCase():b.k=='t'?[b.h.join(' | '),...b.r.map(r=>r.join(' | '))].join('\n'):b.k=='a'?b.h.map((h,i)=>h+': '+(b.v[i]??'')).join(' · '):limpo(b.t)).join('\n').replace(/\n{3,}/g,'\n\n').trim();
 const achaNome=(L,n)=>{const q=semAc(String(n||'').trim());return q?L.find(e=>semAc(e.n)==q):null};
 const AUTO={
