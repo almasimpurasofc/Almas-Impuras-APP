@@ -40,6 +40,13 @@ with sync_playwright() as pw:
  if(arruma({known:['Fissura']}).known[0]!=='Fissura I')throw Error('fissura');
  if(arruma({known:['Passo Nebuloso Básico']}).known[0]!=='Passo Nebuloso'||!SP.some(s=>s.n==='Passo Nebuloso'))throw Error('passo');
  if(!CSK['Discípulo de Gaia'].includes(ix('Fluxo Elemental')))throw Error('gaia');
- return 'OK · bônus de perícia, terrenos, contadores novos, Vários Elementos';
+ const env=SP.find(s=>s.n==='Envolver Elemento I'),pr=SP.find(s=>s.n==='Prancha Telúrica');
+ if(env.u!=='1 hora'||env.r!=='Toque'||!/dobro da categoria/.test(JSON.stringify(env.d))||pr?.c!=='Incomum'||pr?.p!=='12 PM')throw Error('magias novas');
+ // texto do livro com negrito e itálico vira **…** e *…*, e a prévia formatada aparece sozinha
+ S.f.raciais='';S.f.raciais_auto='';S.f.raca='Elfo';autoTexto('raciais');
+ if(!/\*\*[^*]+\*\*/.test(S.f.raciais))throw Error('marcas '+S.f.raciais.slice(0,80));
+ const ta=document.querySelector('#fh textarea[data-f=raciais]');ta.value=S.f.raciais;window.atualizarTextos();
+ if(!ta.nextElementSibling?.classList.contains('textoFormatado')||!ta.nextElementSibling.querySelector('strong'))throw Error('prévia');
+ return 'OK · bônus de perícia, terrenos, contadores novos, Vários Elementos, magias novas e textos formatados';
  }"""))
  b.close()

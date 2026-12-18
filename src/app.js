@@ -317,16 +317,21 @@ function trocaClasse(antes){
 
 /* ---------- textos do livro em texto simples (raça, origem, classe, talento) ---------- */
 const limpo=t=>String(t||'').replace(/[\u0001-\u0004]/g,'');
+/* texto do livro com as marcas da ficha: negrito vira **…**, itálico vira *…* (a prévia formatada mostra igual ao livro) */
+const marcado=t=>String(t||'').replace(/\u0001\u0003([^\u0002]*?)\u0002\u0004/g,'**$1**').replace(/\u0003\u0001([^\u0004]*?)\u0004\u0002/g,'**$1**')
+  .replace(/\u0001([^\u0002]*?)\u0002/g,'**$1**').replace(/\u0003([^\u0004]*?)\u0004/g,'*$1*').replace(/[\u0001-\u0004]/g,'').replace(/\*\*\s*\*\*/g,'');
+const blocosMd=bs=>(bs||[]).map(b=>b.k=='h'?'\n**'+limpo(b.t).toUpperCase()+'**':b.k=='t'?[b.h.join(' | '),...b.r.map(r=>r.join(' | '))].join('\n'):b.k=='a'?b.h.map((h,i)=>h+': '+(b.v[i]??'')).join(' · '):marcado(b.t)).join('\n').replace(/\n{3,}/g,'\n\n').trim();
 const blocosTxt=bs=>(bs||[]).map(b=>b.k=='h'?'\n'+limpo(b.t).toUpperCase():b.k=='t'?[b.h.join(' | '),...b.r.map(r=>r.join(' | '))].join('\n'):b.k=='a'?b.h.map((h,i)=>h+': '+(b.v[i]??'')).join(' · '):limpo(b.t)).join('\n').replace(/\n{3,}/g,'\n\n').trim();
 const achaNome=(L,n)=>{const q=semAc(String(n||'').trim());return q?L.find(e=>semAc(e.n)==q):null};
 const AUTO={
-  raciais:()=>{const r=achaNome(SYS.r.e,S.f.raca);return r?blocosTxt(r.b):''},
-  origem:()=>{const o=achaNome(SYS.o.e,S.f.orig);return o?blocosTxt(o.b):''},
-  classeinfo:()=>S.cls.filter(c=>CT[c.n]).map(c=>{const d=CLS.find(x=>x.n==c.n);return c.n.toUpperCase()+' (nível '+(Math.floor(nu(c.l))||1)+')\n'+d.s.map(([h,bs])=>h+'\n'+blocosTxt(bs)).join('\n\n')}).join('\n\n\n')};
+  raciais:()=>{const r=achaNome(SYS.r.e,S.f.raca);return r?blocosMd(r.b):''},
+  origem:()=>{const o=achaNome(SYS.o.e,S.f.orig);return o?blocosMd(o.b):''},
+  classeinfo:()=>S.cls.filter(c=>CT[c.n]).map(c=>{const d=CLS.find(x=>x.n==c.n);return '**'+c.n.toUpperCase()+' (nível '+(Math.floor(nu(c.l))||1)+')**\n'+d.s.map(([h,bs])=>'**'+h+'**\n'+blocosMd(bs)).join('\n\n')}).join('\n\n\n')};
 const AUTON={raciais:'raça',origem:'origem',classeinfo:'classe'};
 // preenche se o campo está vazio ou ainda é o texto automático anterior; texto editado pelo jogador não é trocado sem pedir
 const autoDepois=k=>{clearTimeout(autoDepois[k]);autoDepois[k]=setTimeout(()=>autoTexto(k),900)};
-function autoTexto(k,forcar){const novo=AUTO[k](),atual=S.f[k]||'',ant=S.f[k+'_auto'];
+function autoTexto(k,forcar){try{return autoTexto0(k,forcar)}finally{setTimeout(()=>window.atualizarTextos?.(),0)}}
+function autoTexto0(k,forcar){const novo=AUTO[k](),atual=S.f[k]||'',ant=S.f[k+'_auto'];
   if(!novo&&!forcar)return;
   if(forcar||!atual.trim()||atual==ant){S.f[k]=novo;S.f[k+'_auto']=novo;const el=$('[data-f='+k+']');if(el)el.value=novo;save()}
   else if(novo!=ant)tt('Você editou as informações de '+AUTON[k]+': o texto foi mantido. Toque em "Usar o texto do livro" para trocar.');
@@ -336,7 +341,8 @@ function avisoAuto(k){const el=$('#au_'+k);if(!el)return;const a=S.f[k+'_auto'],
 
 /* ---------- talentos da ficha: escolhidos do livro (ou em branco), separados por categoria e editáveis ---------- */
 const TCAT=['Geral','Marcial','Conjuração','Classe'];let tlF='';
-function rtal(){const L=[...(S.l.tal||[])];
+function rtal(){rtal0();setTimeout(()=>window.atualizarTextos?.(),0)}
+function rtal0(){const L=[...(S.l.tal||[])];
   for(const nome of window.Usos?.marciais()||[]){
     const t=SYS.t.e.find(t=>t.n===nome);
     if(t&&!L.some(x=>x.n===nome))L.push({...t,bonus:true});
@@ -351,7 +357,7 @@ function rtal(){const L=[...(S.l.tal||[])];
     <label class="lf" style="grid-column:span 6"><small>Descrição</small><textarea data-tk="${i}" data-tc="d" ${TX}>${esc(t.d)}</textarea></label>
     <button class="btn o rm" style="grid-column:span 6" data-tlr="${i}">Remover talento</button></div></details>`).join('')||'<p class="nt">Nenhum talento ainda. Toque em “Adicionar talento” para escolher do livro.</p>'}
 function adicionarTalento(nome){const t=nome==null?null:SYS.t.e.find(x=>x.n==nome);
-  const r=t?{n:t.n,c:t.c,pre:limpo(t.pre||'').replace(/\.$/,''),d:blocosTxt(t.b.filter(b=>!/^\u0001Pré-requisito/.test(b.t||'')))}:{n:'',c:tlF||'Geral',pre:'',d:''};
+  const r=t?{n:t.n,c:t.c,pre:limpo(t.pre||'').replace(/\.$/,''),d:blocosMd(t.b.filter(b=>!/^\u0001Pré-requisito/.test(b.t||'')))}:{n:'',c:tlF||'Geral',pre:'',d:''};
   (S.l.tal=S.l.tal||[]).push(r);save();tlF='';rtal();const el=$('#L_tal').lastElementChild;if(el){el.open=true;el.closest('.card').open=true;setTimeout(()=>el.scrollIntoView({block:'center',behavior:'smooth'}),60)}
   tt(t?'Talento adicionado: '+t.n+'. Pode editar.':'Talento em branco adicionado.')}
 function escolherTalento(){let cat='';const tem=new Set((S.l.tal||[]).map(t=>t.n));

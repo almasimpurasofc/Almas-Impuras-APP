@@ -15,7 +15,7 @@ with sync_playwright() as pw:
  p.wait_for_timeout(6500)
  print(p.evaluate("""()=>{
  const {S,SP,CLS,SYS}=Token.teste();
- if(SP.length!==60||SP.some(x=>x.n==='Lâmina de Sangue')||/descanso longo/i.test(JSON.stringify([SP,CLS,SYS])))throw Error('Catálogo');
+ if(SP.length!==61||SP.some(x=>x.n==='Lâmina de Sangue')||/descanso longo/i.test(JSON.stringify([SP,CLS,SYS])))throw Error('Catálogo');
  for(const [nome,pm] of [['Fissura I',6],['Fissura II',9],['Lufada de Vento',8],['Passos Leves',5],['Sede Carmesim',5],['Explosão Distorcida',6],['Flecha de Sangue',6]]){
    if(SP.find(s=>s.n===nome)?.p!==pm+' PM')throw Error(nome);
  }

@@ -15,6 +15,23 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-18 · Claude (Opus, sessão claude.ai/code) · main · Ficha 0.15.0 Alpha
+
+- **Pedido do autor (páginas por imagem):**
+  - **Envolver Elemento I e II** completos em `SP`: Vários Elementos, 1 Ação Padrão, Toque, V e S, 1 hora; bônus de dano = dobro da categoria, no elemento da Mana Primordial. Corrigido "á distância" → "à distância".
+  - Nova **Prancha Telúrica** (Terra, Incomum, 12 PM, Pessoal e linha de 6 m, 1 hora).
+- **Decisão:** a imagem do Envolver Elemento II mostra "Custo 5 PM", mas a Tabela 7–1 do livro diz Incomum, 8 PM. Mantive **8 PM** e anotei a dúvida.
+- **Textos formatados (pedido do autor):**
+  - **causa:** os textos do livro em Origem, Informações raciais, Informações da classe e na descrição dos Talentos perdiam o negrito e o itálico (`blocosTxt` tira as marcas);
+  - **correção:** `marcado`/`blocosMd` (`app.js`) convertem as marcas em `**…**` e `*…*`, as mesmas que o jogador digita, e os títulos das seções da classe vão em negrito;
+  - `autoTexto` e `rtal` chamam `atualizarTextos` depois de preencher, então a prévia formatada (`.textoFormatado`, `config.js`) aparece sozinha;
+  - o negrito da prévia usa a cor de destaque do tema;
+  - textos automáticos antigos (iguais ao último automático) são trocados pelo novo formatado; texto editado pelo jogador não é trocado.
+- **Testes:** passaram `python3 build.py` e os oito testes de `teste/`. `livro_1812.py` confere as magias novas, as marcas e a prévia.
+- **Reverter:** `git revert` deste commit e `python3 build.py`.
+
+---
+
 ## 2026-12-18 · Claude (Opus, sessão claude.ai/code) · main · Ficha 0.14.2 Alpha
 
 - **Pedido do autor (PDF corrigido):** Passo Nebuloso Básico passa a se chamar **Passo Nebuloso** (`SP`). `MAGANT` troca o nome antigo em `known`, `foco` e `dv.m`.
