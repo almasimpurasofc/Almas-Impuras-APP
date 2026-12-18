@@ -15,6 +15,28 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-18 · Claude (Opus, sessão claude.ai/code) · main · Ficha 0.13.0 Alpha
+
+- **Pedido do autor:** com as páginas novas enviadas por imagem, Palma de Thenebris virou Palma de Thenebris I e Redirecionar Ataque virou Redirecionar Ataque I.
+  - Em `src/dados.js`, a área da Palma I mudou de cubo de 3 m para círculo de 1,5 m de raio. O texto de Redirecionar Ataque I ganhou o parêntese que faltava em "(o que for menor)".
+  - Entraram Palma de Thenebris II e Redirecionar Ataque II, com o texto das imagens: "funciona como … I, exceto que…".
+- **Decisão:** as imagens das versões II mostravam "Comum" (a Palma II também com 8 PM), mas o pedido escrito dizia Incomum e 12 PM para as duas. Usei o pedido escrito, que segue o padrão de Taqat Thenebris II e Transmutação Bestial II. Se o livro final disser outra coisa, basta trocar `c`/`p` nas duas entradas de `SP` e no `efeitos.js` da extensão.
+- **Compatibilidade:** em `src/app.js`, `MAGANT`/`magNova`/`magNomes` antes de `arruma`. Fichas salvas, recebidas de amigos ou mesas, importadas e da nuvem trocam o nome antigo pelo novo em:
+  - `known`;
+  - `foco`;
+  - `dv.m`;
+  - `ss.mag[].n`.
+
+  O `atualizado` não muda, então a ficha só é regravada na próxima edição. A extensão do Owlbear 0.19.0 aceita os dois nomes.
+- `teste/livro.py` e `teste/catalogo.py` agora contam 56 magias e conferem os nomes, a área, o custo das versões II e a troca dos nomes antigos. Notas 0.13.0 em `src/compartilhar.js`.
+- **Testes:** passaram `python3 build.py` e os seis testes de `teste/`. Para rodar aqui foi preciso `pip install playwright` e o link `/usr/bin/chromium` → `/opt/pw-browsers/chromium`.
+- **Como testar no celular:** Grimório → buscar "Palma" e "Redirecionar" (quatro magias). Uma ficha que conhecia a Palma antiga continua com a estrela marcada na Palma I.
+- **Não verificado:** aparelho físico e mesclagem com um aparelho ainda na 0.12.0. Esse aparelho grava o nome antigo e a troca acontece de novo ao chegar.
+- **Reverter:** `git revert` deste commit e `python3 build.py`. As fichas já gravadas com o nome novo continuam legíveis, mas a magia não aparece marcada até o nome voltar.
+- **Pendência:** a etapa de interface pedida é só na extensão do Owlbear (o autor pediu para não mexer no APP).
+
+---
+
 ## 2026-12-17 · Codex · main · Ficha 0.12.0 Alpha
 
 - Poções menores de Vida e Mana ocupam 0,5 espaço. O título expandido compartilha a regra de talentos. Em src/equip.js, app.js e entrega.js, corrigirPocao reconhece o valor anterior apenas com nome, descrição e custo originais ao carregar ou receber itens.

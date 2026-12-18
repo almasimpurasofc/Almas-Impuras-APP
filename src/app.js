@@ -23,7 +23,9 @@ const ataques=b=>{const r=[b];for(let x=b-4;b>=5&&x>=1;x-=4)r.push(x);return r.m
 /* ---------- banco de fichas ---------- */
 const CHAVE='ai-fichas',uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const novaFicha=nome=>({id:uid(),criada:Date.now(),atualizado:Date.now(),f:{nome:nome||''},pr:{},known:[],l:{},cls:[],sp:{}});
-const arruma=x=>{x.f=x.f||{};x.pr=x.pr||{};x.known=x.known||[];x.l=x.l||{};if(Array.isArray(x.l.eq))x.l.eq.forEach(corrigirPocao);x.cls=x.cls||[];x.sp=x.sp||{};if(!Array.isArray(x.foco))x.foco=[];x.criada=x.criada||Date.now();x.atualizado=x.atualizado||Date.now();return x};
+/* Nomes antigos de magias (renomeadas no livro): fichas salvas, de amigos, mesas e importadas passam ao nome novo. */
+const MAGANT={'Palma de Thenebris':'Palma de Thenebris I','Redirecionar Ataque':'Redirecionar Ataque I'},magNova=n=>MAGANT[n]||n,magNomes=a=>Array.isArray(a)?[...new Set(a.map(magNova))]:a;
+const arruma=x=>{x.known=magNomes(x.known);if(Array.isArray(x.foco))x.foco=magNomes(x.foco);if(x.dv&&Array.isArray(x.dv.m))x.dv.m=magNomes(x.dv.m);if(x.ss&&Array.isArray(x.ss.mag))x.ss.mag.forEach(m=>{if(m&&m.n)m.n=magNova(m.n)});x.f=x.f||{};x.pr=x.pr||{};x.known=x.known||[];x.l=x.l||{};if(Array.isArray(x.l.eq))x.l.eq.forEach(corrigirPocao);x.cls=x.cls||[];x.sp=x.sp||{};if(!Array.isArray(x.foco))x.foco=[];x.criada=x.criada||Date.now();x.atualizado=x.atualizado||Date.now();return x};
 let B=null,S=null,VER=null; // VER: vendo a ficha de um amigo (só leitura)
 try{B=JSON.parse(localStorage.getItem(CHAVE))}catch(e){B=null}
 if(!B||!B.fichas){

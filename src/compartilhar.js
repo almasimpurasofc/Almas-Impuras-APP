@@ -11,6 +11,7 @@ function fecharModal(){const m=$('#modal');if(m){m.remove();return true}return f
 
 /* ---------- notas de atualização (a mais nova primeiro) ---------- */
 const NOTAS=[
+  ['0.13.0',['Palma de Thenebris agora se chama Palma de Thenebris I e atinge um círculo de 1,5 m de raio no lugar do cubo de 3 m.','Nova magia Palma de Thenebris II (Trevas, Incomum): círculo de 3 m de raio e 3d6 de dano.','Redirecionar Ataque agora se chama Redirecionar Ataque I. Nova magia Redirecionar Ataque II (Trevas, Incomum): +1 no ataque mágico e dano igual ao do ataque ou 8, o que for menor.','Fichas que já conheciam as magias com o nome antigo passam sozinhas para o nome novo.']],
   ['0.12.0',['As poções menores de Vida e Mana ocupam 0,5 espaço cada.','Em Equipamentos, Armas e Armaduras, toque em Selecionar, marque os itens e arraste pela alça ou toque em Adicionar. Um toque continua adicionando um item fora desse modo.']],
   ['0.11.0',['Em Equipamentos, busque no catálogo e toque ou arraste para adicionar. As duas poções menores estão em Sistema › Poções.','Em Equipamentos › Enviar ou receber, compartilhe um item por arquivo ou entre dois Androids pareados com o aplicativo. O jogador escolhe se aceita na ficha atual.']],
   ['0.10.5',['CA, vida e mana atualizam também com o modo sessão aberto. Ajustes no Owlbear e na Ficha em campos diferentes são combinados ao sincronizar.']],
