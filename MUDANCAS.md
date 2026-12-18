@@ -15,6 +15,18 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-18 · Claude (Opus, sessão claude.ai/code) · main · Ficha 0.14.1 Alpha
+
+- **Pedido do autor:** novo PDF "Alta Qualidade" com os custos que estavam em dúvida.
+  - Tabela 7–1 e verbete: **Fissura II Incomum, 9 PM** (`SP` em `src/dados.js`).
+  - Palma de Thenebris II continua Incomum, 12 PM (a tabela agora confirma).
+  - Redirecionar Ataque II não está na tabela; o verbete diz 12 PM, e fica Incomum, 12 PM, como pedido antes.
+  - Envolver Elemento continua só na tabela, sem verbete.
+- **Testes:** passaram `python3 build.py`, `teste/livro.py`, `teste/livro_1812.py` e `teste/catalogo.py`.
+- **Reverter:** `git revert` deste commit.
+
+---
+
 ## 2026-12-18 · Claude (Opus, sessão claude.ai/code) · main · Ficha 0.14.0 Alpha
 
 - **Fonte:** o autor enviou o "Almas Impuras 2e - Alta Qualidade.pdf" de 18/12 (112 p.). Comparei cada texto de `src/dados.js` com o PDF anterior (17/12) e com o novo, para achar só o que mudou. Os textos foram tirados do PDF. Ainda não existe Word novo no repositório do livro: quando a entrega `.docx` for atualizada, os dados podem ser regerados por ela.
