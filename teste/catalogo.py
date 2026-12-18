@@ -37,7 +37,7 @@ with sync_playwright() as pw:
    p.fill('#sp4 .sisq','')
   if i==3: assert p.locator(sel).count()==34
   if i==1:
-   assert p.locator(sel).count()==56
+   assert p.locator(sel).count()==60
    p.fill('#q','Aprimorar Inteligência')
   assert p.locator(sel+' > summary .sis-ic').count()==p.locator(sel).count()>0
   clicar(sel+' > summary .nm')

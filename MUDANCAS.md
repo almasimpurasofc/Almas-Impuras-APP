@@ -15,6 +15,51 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-18 · Claude (Opus, sessão claude.ai/code) · main · Ficha 0.14.0 Alpha
+
+- **Fonte:** o autor enviou o "Almas Impuras 2e - Alta Qualidade.pdf" de 18/12 (112 p.). Comparei cada texto de `src/dados.js` com o PDF anterior (17/12) e com o novo, para achar só o que mudou. Os textos foram tirados do PDF. Ainda não existe Word novo no repositório do livro: quando a entrega `.docx` for atualizada, os dados podem ser regerados por ela.
+- **Magias (`SP`, 60):**
+  - Fissura → **Fissura I** ("na área durante a conjuração"); a troca automática do nome antigo é `MAGANT` em `app.js`;
+  - **Fissura II**: Terra, Comum, 6 PM, linha de 9 m ou cone de 4,5 m, como o livro diz;
+  - **Lufada de Vento**: Ar, Comum, 8 PM;
+  - **Envolver Elemento I e II**: Vários Elementos, Comum 5 PM e Incomum 8 PM. Estão só na Tabela de magias do livro, sem verbete, então entraram com o texto "verbete ainda não está no livro". Pendente com o autor.
+- **Grimório:** `variosEl()` (`app.js`) faz magias de Vários Elementos ou Variável (Envolver Elemento, Invocar Espírito da Natureza I) aparecerem em todos os filtros de elemento.
+- **Caçador (`CLS`):**
+  - Foco de Caça: CD com o nível inteiro;
+  - Armadilheiro reescrito (quatro armadilhas, Dado de Armadilha);
+  - Guardião do Refúgio sem terreno difícil;
+  - Flechas Rúnicas → **Munições Rúnicas** (mana de um aliado);
+  - **Exímio Explorador** novo (4º nível, tabela de terrenos);
+  - a linha da tabela do nível 1–3 ficou como no livro.
+- **Caçador (`usos.js`):**
+  - contador `armadilhas` (2, +1 no 4º, 7º e 10º);
+  - `flechas-runicas` com o nome curto "Munições" (renomeia os contadores antigos pelo id);
+  - linhas com CD/Dado de Armadilha e Guardião novo;
+  - **seleção dos terrenos** do Exímio Explorador em `S.terrenos`: quantidade = mod. de SAB, mínimo 1, como o Foco (pedido do autor).
+- **Paladino:**
+  - Tharion: Perícias (+1 em Avaliação de rochas e minerais e em Conhecimento (natureza); +1 no 4º, 7º e 10º) e **Casco Inabalável** (3º);
+  - seção **Indulgência e Julgamento** (4º);
+  - contador `julgamento` (1 por descanso);
+  - aviso do Casco e do bônus em `usos.js`.
+- **Discípulo de Gaia:** Fluxo Elemental no texto e em `CSK`.
+- **Bônus de perícia automáticos (`app.js`: `BONUS_PER`, `bonusPer`, `skAutoSync` no `upd`):**
+  - raça, origem e Tharion somam em Outros (`so<i>`);
+  - `S.skAuto` guarda o que foi somado, então trocar de escolha tira o antigo e o que foi escrito à mão fica;
+  - Profissão (soldado) usa a vaga de Profissão e escreve "soldado";
+  - fichas existentes só ganham a base (nada muda até trocarem raça, origem ou nível);
+  - bônus condicionais (Anão em Avaliação de metais, Elfo em Conhecimento arcano de itens) ficaram só no texto.
+- **Formato:** campos novos opcionais `S.skAuto` e `S.terrenos`. Contadores novos em `ss.cont` (`armadilhas`, `julgamento`). A extensão do Owlbear 0.23.0 lê os nomes novos.
+- **Testes:** novo `teste/livro_1812.py`; `livro.py` e `catalogo.py` com 60 magias. Passaram `python3 build.py` e os oito testes.
+- **Decisões e dúvidas:**
+  - o livro novo põe Palma de Thenebris II como "Comum 8 PM" e Redirecionar Ataque II como "Comum 12 PM", diferente do pedido de antes (Incomum, 12 PM), que mantive;
+  - Fissura II no livro também é "Comum 6 PM";
+  - o livro chama de "Exímio **Explorador**" (o pedido dizia Exímio Caçador);
+  - Envolver Elemento sem verbete.
+- **Não verificado:** aparelho real.
+- **Reverter:** `git revert` deste commit e `python3 build.py`.
+
+---
+
 ## 2026-12-18 · Claude (Opus, sessão claude.ai/code) · main · Ficha 0.13.1 Alpha
 
 - **Pedido do autor:** ao ver a ficha de um amigo, as magias criadas por ele não apareciam no Grimório e o Foco Elemental não as contava. A ficha compartilhada levava só os nomes, e o Grimório procura em `[...SP,...B.custom]`, ou seja, só nas magias criadas por quem está vendo.

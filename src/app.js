@@ -12,7 +12,7 @@ const GD={'Assassino':3,'Berserker':2,'Caçador':3,'Discípulo de Gaia':3,'Eleme
 // atributo de conjuração de cada classe
 const CA={'Assassino':'int','Berserker':'int','Caçador':'int','Discípulo de Gaia':'sab','Elementar':'int','Escudeiro':'int','Guerreiro':'int','Monge':'int','Paladino':'car','Samurai':'int'};
 // perícias de classe (índices de SK)
-const CSK={"Assassino":[0,2,5,12,13,17,19,21,22,23,24,27,28,29,30,31,32,33,26],"Berserker":[0,1,6,14,19,22,27,28,29,30,34],"Caçador":[1,6,10,13,14,19,20,21,22,25,27,28,29,30,31,32,34],"Discípulo de Gaia":[1,3,6,10,14,19,25,27,28,29,30,31,32,34,35],"Elementar":[3,4,7,11,20,24,26,28,29,35],"Escudeiro":[1,2,6,8,17,19,22,27,28,29,31,32,33,34],"Guerreiro":[1,6,8,13,19,22,27,28,29,31,32,34],"Monge":[0,2,6,11,16,19,20,28,29,30,31,32,33],"Paladino":[1,3,6,15,16,17,20,25,28,29,31,32,33],"Samurai":[0,1,2,5,6,17,19,22,27,28,29,31,32,33]};
+const CSK={"Assassino":[0,2,5,12,13,17,19,21,22,23,24,27,28,29,30,31,32,33,26],"Berserker":[0,1,6,14,19,22,27,28,29,30,34],"Caçador":[1,6,10,13,14,19,20,21,22,25,27,28,29,30,31,32,34],"Discípulo de Gaia":[1,3,6,10,14,19,20,25,27,28,29,30,31,32,34,35],"Elementar":[3,4,7,11,20,24,26,28,29,35],"Escudeiro":[1,2,6,8,17,19,22,27,28,29,31,32,33,34],"Guerreiro":[1,6,8,13,19,22,27,28,29,31,32,34],"Monge":[0,2,6,11,16,19,20,28,29,30,31,32,33],"Paladino":[1,3,6,15,16,17,20,25,28,29,31,32,33],"Samurai":[0,1,2,5,6,17,19,22,27,28,29,31,32,33]};
 const CATB={'Comum':1,'Incomum':2,'Sagrada':3,'Lendária':4,'Divina':5,'Profana':6}; // CD = base + categoria
 const CT={},CP={},PR={A:[12,48],M:[9,24],R:[8,0]},PN={A:'Alta',M:'Média',R:'Ruim'},PF=(x,L)=>Math.floor((PR[x][1]+PR[x][0]*L)/24);CLS.forEach(c=>{CT[c.n]=c.b;CP[c.n]=c.p});
 /* BBA por classe (tabela do livro): Boa = nível × 1, Média = nível × 0,75, Baixa = nível × 0,5. Multiclasse: somam-se as frações e arredonda-se no fim
@@ -24,7 +24,7 @@ const ataques=b=>{const r=[b];for(let x=b-4;b>=5&&x>=1;x-=4)r.push(x);return r.m
 const CHAVE='ai-fichas',uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const novaFicha=nome=>({id:uid(),criada:Date.now(),atualizado:Date.now(),f:{nome:nome||''},pr:{},known:[],l:{},cls:[],sp:{}});
 /* Nomes antigos de magias (renomeadas no livro): fichas salvas, de amigos, mesas e importadas passam ao nome novo. */
-const MAGANT={'Palma de Thenebris':'Palma de Thenebris I','Redirecionar Ataque':'Redirecionar Ataque I'},magNova=n=>MAGANT[n]||n,magNomes=a=>Array.isArray(a)?[...new Set(a.map(magNova))]:a;
+const MAGANT={'Palma de Thenebris':'Palma de Thenebris I','Redirecionar Ataque':'Redirecionar Ataque I','Fissura':'Fissura I'},magNova=n=>MAGANT[n]||n,magNomes=a=>Array.isArray(a)?[...new Set(a.map(magNova))]:a;
 const arruma=x=>{x.known=magNomes(x.known);if(Array.isArray(x.foco))x.foco=magNomes(x.foco);if(x.dv&&Array.isArray(x.dv.m))x.dv.m=magNomes(x.dv.m);if(x.ss&&Array.isArray(x.ss.mag))x.ss.mag.forEach(m=>{if(m&&m.n)m.n=magNova(m.n)});x.f=x.f||{};x.pr=x.pr||{};x.known=x.known||[];x.l=x.l||{};if(Array.isArray(x.l.eq))x.l.eq.forEach(corrigirPocao);x.cls=x.cls||[];x.sp=x.sp||{};if(!Array.isArray(x.foco))x.foco=[];x.criada=x.criada||Date.now();x.atualizado=x.atualizado||Date.now();return x};
 let B=null,S=null,VER=null; // VER: vendo a ficha de um amigo (só leitura)
 try{B=JSON.parse(localStorage.getItem(CHAVE))}catch(e){B=null}
@@ -43,6 +43,8 @@ const gravar=()=>{try{localStorage.setItem(CHAVE,JSON.stringify(B))}catch(e){tt(
 /* VER.ed: o mestre mexendo na ficha de um jogador que deixou (S.vme): cada mudança volta para o jogador (editaMestre) */
 const save=()=>{if(VER){if(VER.ed)editaMestre();return}if(window.Desfazer)Desfazer.marca();S.atualizado=Math.max(Date.now(),(Number(S.atualizado)||0)+1);gravar();if(window.Conta)Conta.touch();if(S.vis&&window.Amigos)Amigos.mudou(S)};
 /* todas as magias que valem para a ficha aberta: livro, as minhas criadas e, na ficha de um amigo, as criadas por ele (S.mc) */
+/* magia de Vários Elementos (ou de elemento variável) aparece em todos os filtros de elemento */
+const variosEl=s=>/Vári|Variáv/i.test(s.e||'')||(typeof ELS!=='undefined'&&ELS.filter(e=>String(s.e).includes(e)).length>2);
 const magTodas=()=>{const l=[...SP,...B.custom];if(S&&Array.isArray(S.mc))S.mc.forEach(s=>{if(s&&s.n&&!l.some(z=>z.n==s.n))l.push({...s,amigo:1})});return l};
 /* magias criadas que a ficha x usa (conhecidas, Foco, Magia Divina), para ir junto quando ela é compartilhada */
 const magCriadasDe=x=>{const usa=new Set([...(x.known||[]),...(x.foco||[]),...((x.dv&&x.dv.m)||[])]),m=new Map();
@@ -250,7 +252,28 @@ const AN=Object.fromEntries(AT);
 // total de um bônus de ataque (bc corpo a corpo, bd distância, bg mágico)
 const bbT=p=>{const a=(BB.find(x=>x[2]==p)||[])[1];return bs(p,0)+(a?em(a):ok(S.f[p+'_a'])?+S.f[p+'_a']:em(conjA()))+nu(S.f[p+'_m'])+nu(S.f[p+'_o'])};
 
-function upd(){gdSync();CSV=csum();
+/* Bônus fixos em perícias pela raça, origem e divindade (livro de 18/12/2026). Somados em Outros (so<i>) quando a escolha muda;
+   S.skAuto guarda o que já foi somado, então trocar de raça tira o bônus antigo e mexer à mão em Outros não se perde.
+   Bônus com condição (Anão: Avaliação de metais; Elfo: Conhecimento arcano de itens mágicos) ficam só no texto. */
+const BONUS_PER={r:{'Demônio':{'Voo':2},'Elfo':{'Percepção':2},'Halfling':{'Acrobacia':2,'Escalar':2},'Meio-Demônio':{'Furtividade':2},'Meio-Elfo':{'Percepção':2},'Meio-Orc':{'Intimidação':2},'Orc':{'Intimidação':2}},
+  o:{'Assassino de Aluguel':{'Blefar':1,'Furtividade':1},'Campeão':{'Intimidação':1,'Sentir Motivação':1},'Campista':{'Conhecimento (natureza)':1,'Sobrevivência':1},'Cavaleiro':{'Adestrar Animais':1,'Cavalgar':1},
+   'Colosso':{'Escalar':1,'Intimidação':1},'Curandeiro':{'Medicina':1},'Escravo':{'Conhecimento (geografia)':1},'Estudante Elemental':{'Artes Mágicas':1,'Conhecimento (arcano)':1},'Ferreiro':{'Avaliação':1},
+   'Filho do Templo':{'Conhecimento (nobreza)':1,'Sentir Motivação':1},'Líder Nato':{'Diplomacia':1,'Sentir Motivação':1},'Mercenário':{'Conhecimento (local)':1,'Diplomacia':1},'Nobre':{'Conhecimento (nobreza)':1,'Diplomacia':1},
+   'Prodígio Arcano':{'Conhecimento (arcano)':1,'Fluxo Elemental':1},'Soldado':{'Profissão (soldado)':1}}};
+const profSlot=nome=>{const l=SK.map((s,i)=>s[0]=='Profissão|'?i:-1).filter(i=>i>=0);return l.find(i=>String(S.f['sn'+i]||'').toLowerCase().includes(nome))??l.find(i=>!String(S.f['sn'+i]||'').trim())??l[0]};
+function bonusPer(){const m={},add=(n,v)=>{const pr=n.match(/^Profissão \((.+)\)$/),i=pr?profSlot(pr[1]):ix(n);if(i==null||i<0)return;m[i]=(m[i]||0)+v};
+  const r=S.f.raca&&achaNome(SYS.r.e,S.f.raca),o=S.f.orig&&achaNome(SYS.o.e,S.f.orig);
+  Object.entries((r&&BONUS_PER.r[r.n])||{}).forEach(([k,v])=>add(k,v));Object.entries((o&&BONUS_PER.o[o.n])||{}).forEach(([k,v])=>add(k,v));
+  const pal=(S.cls||[]).reduce((t,c)=>t+(c.n=='Paladino'?Math.floor(nu(c.l))||0:0),0);
+  if(pal&&S.dv&&(S.dv.d||[]).includes('Tharion')){const k=1+(pal>=4)+(pal>=7)+(pal>=10);add('Avaliação',k);add('Conhecimento (natureza)',k)}
+  return m}
+function skAutoSync(){if(!S||VER&&!VER.ed)return false;const n=bonusPer();
+  if(!S.skAuto){S.skAuto=n;return false}   // ficha de antes: o que já estava escrito em Outros fica como base
+  const o=S.skAuto;let mud=false;new Set([...Object.keys(o),...Object.keys(n)]).forEach(i=>{const d=(n[i]||0)-(o[i]||0);if(!d)return;
+    const v=nu(S.f['so'+i])+d;S.f['so'+i]=v?String(v):'';const el=$('[data-f=so'+i+']');if(el)el.value=S.f['so'+i];
+    if(d>0&&SK[i][0]=='Profissão|'&&!String(S.f['sn'+i]||'').trim()){S.f['sn'+i]='soldado';const e2=$('[data-f=sn'+i+']');if(e2)e2.value='soldado'}mud=true});
+  if(mud)S.skAuto=n;else if(JSON.stringify(o)!==JSON.stringify(n))S.skAuto=n;return mud}
+function upd(){gdSync();if(skAutoSync())setTimeout(save,0);CSV=csum();
   AT.forEach(([k])=>{$('#m_'+k).textContent=fm(em(k));$('#t_'+k).textContent=bm(k+'_t')});
   SV.forEach(([n,a,p],i)=>{$('#'+p+'_a').textContent=fm(em(a));$('[data-f='+p+'_b]').placeholder=CSV?fm(CSV[i+1]):'';$('#'+p+'_t').textContent=fm(bs(p,i+1)+em(a)+nu(S.f[p+'_m'])+nu(S.f[p+'_o']))});
   const cj=conjA();
@@ -527,7 +550,7 @@ document.addEventListener('click',e=>{const sm=e.target.closest&&e.target.closes
 document.addEventListener('toggle',e=>{if(e.target.matches&&e.target.matches('#ls details.sp')&&e.target.open)encheSp(e.target)},true);
 /* ao voltar ao Grimório, só refaz a lista se algo mudou (personagem, conhecidas, foco, Magia Divina, filtros, magias criadas, cor) */
 function lstSe(){const g=JSON.stringify([S&&S.id,VER?1:0,$('#q').value,[...fc],[...fe],ko,gab,S&&S.known,S&&S.foco,S&&S.dv&&S.dv.m,B.custom.length,S&&S.mc&&S.mc.length,nvEl(),S&&S.cls,S&&S.f&&[S.f.conj,S.f.cd_o]]);if(g===lstSe.g&&$('#ls').childElementCount)return;lstSe.g=g;lst()}
-function lst(){const q=$('#q').value.toLowerCase(),all=magTodas().filter(s=>(!q||(s.q||(s.n+' '+s.d)).toLowerCase().includes(q))&&(!fc.size||fc.has(s.c))&&(!fe.size||[...fe].some(x=>s.e.includes(x)))&&(!ko||S.known.includes(s.n))&&(!gab||(S.foco||[]).includes(s.n))).sort((a,b)=>a.n.localeCompare(b.n,'pt'));
+function lst(){const q=$('#q').value.toLowerCase(),all=magTodas().filter(s=>(!q||(s.q||(s.n+' '+s.d)).toLowerCase().includes(q))&&(!fc.size||fc.has(s.c))&&(!fe.size||variosEl(s)||[...fe].some(x=>s.e.includes(x)))&&(!ko||S.known.includes(s.n))&&(!gab||(S.foco||[]).includes(s.n))).sort((a,b)=>a.n.localeCompare(b.n,'pt'));
   const el=nvEl()>0;$('#cnt').textContent=all.length+' magia(s) · ★ = conhecida por '+nomeDe(S)+(el?' · ◈ = no Foco Elemental':'')+(window.Usos&&Usos.podeMd()?' · ✠ = Magia Divina':'');
   $('#ls').innerHTML=all.map(s=>{const cd=cdDe(s.c),ec=ELS.find(e=>String(s.e).includes(e));return `<details class="sp sis"${ec&&ECOR[ec]?` style="--ec:${ECOR[ec]}"`:''}><summary>${inicialLivro(s.n)}<span class="nm">${esc(s.n)}<span class="tg">${gis(s.e)}${esc(s.e)} · <span class="cat cat-${semAc(s.c||'')}">${esc(s.c)}</span> · ${esc(s.p)}${cd!=null?` · <span class="cdm">CD ${cd}</span>`:''}${s.own?' · própria':''}${s.amigo?' · criada pelo amigo':''}</span></span><button class="star${S.known.includes(s.n)?' on':''}" data-s="${esc(s.n)}" aria-label="Conhecida">★</button>${el?`<button class="star foco${(S.foco||[]).includes(s.n)?' on':''}${focoPode(s.c)?'':' nao'}" data-fo="${esc(s.n)}" data-foc="${esc(s.c)}" aria-label="Foco Elemental">◈</button>`:''}${window.Usos&&Usos.podeMd()?`<button class="star mdiv${Usos.temMd(s.n)?' on':''}" data-md="${esc(s.n)}" data-mdc="${esc(s.c)}" aria-label="Magia Divina">✠</button>`:''}</summary><div class="spb" data-spn="${esc(s.n)}"></div></details>`}).join('')||'<p class="nt">Nenhuma magia encontrada.</p>'}
 

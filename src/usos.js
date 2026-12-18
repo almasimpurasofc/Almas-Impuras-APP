@@ -13,11 +13,13 @@
   const pos = x => Math.max(0, x);
   const DEUSES = [['Aqua', 'Cura Acelerada', 'Água'], ['Ignis', 'Arma Flamejante', 'Fogo'], ['Tharion', 'Escudo Rochoso', 'Terra'],
     ['Thenebris', 'Inferioridade', 'Trevas'], ['Tonitrus', 'Precisão Elétrica', 'Eletricidade'], ['Tyfã', 'Passos do Vento', 'Ar']];
+  const TERRENOS = ['Aquático','Deserto','Floresta','Frio','Montanha','Pântano','Planície','Selva','Subterrâneo','Urbano'];
   const CAT_MD = [[10, 'Lendária'], [7, 'Sagrada'], [4, 'Incomum'], [2, 'Comum']];
   /* [id, nome no contador, classe, nível mínimo, máximo(nv, md), descrição] (o mesmo da extensão) */
   const H = [
     ['presa', 'Presa', 'Caçador', 1, nv => 1 + (nv>=4) + (nv>=7) + (nv>=10), 'Presa Jurada: marque uma criatura na mesa. +1 no ataque e dano, mais 1 no 3º, 6º e 9º nível.'],
-    ['flechas-runicas','Flechas','Caçador',3,(nv,md)=>pos(md.sab+Math.floor(nv/2)), 'Flechas Rúnicas: modificador de Sabedoria + metade do nível. Vinculadas à mana primordial durante até 24 horas.'],
+    ['flechas-runicas','Munições','Caçador',3,(nv,md)=>pos(md.sab+Math.floor(nv/2)), 'Munições Rúnicas: modificador de Sabedoria + metade do nível. Vinculadas à sua mana primordial ou à de um aliado que toque a munição, até o próximo descanso ou 24 horas.'],
+    ['armadilhas','Armadilhas','Caçador',1,nv=>2+(nv>=4)+(nv>=7)+(nv>=10),'Armadilheiro: armadilhas fabricadas por dia (1 hora cada). Perdem a capacidade no próximo descanso ou após 24 horas.'],
     ['dobras','Dobras','Elementar',4,nv=>2+(nv>=6)+(nv>=8)+(nv>=10),'Dobrador de Essência: 1 dado por dobra. Começa em d4 para Comum e sobe um passo por categoria.'],
     ['foco-caca', 'Foco', 'Caçador', 1, nv => [2, 2, 2, 3, 3, 3, 4, 4, 4, 5][Math.min(10, nv) - 1], 'Foco de Caça: 1 ponto por habilidade de foco (Preparo gasta 2).'],
     ['gaia-espinho','Espinhos','Discípulo de Gaia',1,(nv,m)=>pos(3+m.sab),'Segredo Espinhoso · Chicote de Espinhos sem PM.'],
@@ -29,6 +31,7 @@
     ['mente', 'Mente', 'Monge', 2, nv => 2 + (nv >= 4) + (nv >= 7) + (nv >= 10), 'Mente Paciente: +1d4 (1d6 no 5º nível) numa salvaguarda.'],
     ['pal-divina', 'Divina', 'Paladino', 1, () => 1, 'Habilidade Divina da sua divindade, 3 + mod. de CAR rodadas.'],
     ['pal-magia', 'Magia div.', 'Paladino', 2, () => 1, 'Magia Divina sem PM.'],
+    ['julgamento', 'Julgamento', 'Paladino', 4, () => 1, 'Indulgência e Julgamento: Ação Padrão, criatura a até 1,5 m com metade ou menos dos PV. Vontade CD 10 + mod. de CAR + metade do nível; falha: 1d6 por nível de paladino do elemento da divindade.'],
     ['kiai', 'KIAI', 'Samurai', 1, (nv, md) => pos(md.sab), 'KIAI: errou o ataque, Ação Bônus, +1d4 na jogada.'],
     ['sento', 'Kata', 'Samurai', 2, () => 2, 'Sentō no Kata: Tartaruga (+1 CA), Falcão (+1 ataque) ou Tigre (+2 dano), 3 + mod. de SAB rodadas.'],
     ['furia', 'Fúria', 'Berserker', 1, () => 2, 'Fúria Incontrolável: 3 + mod. de CON rodadas.'],
@@ -37,7 +40,7 @@
     ['impulso', 'Impulso', 'Guerreiro', 10, () => 1, 'Impulso Decisivo: uma Ação Padrão a mais (1 por combate).'],
     ['t-foco-exp', 'Foco exp.', 'Talento:Foco Expandido', 1, () => 1, 'Foco Expandido: guarda uma magia no Foco Elemental e solta com Ação Bônus.']
   ];
-  const NOME = { 'gaia-espinho':'Segredo Espinhoso','gaia-perfume':'Segredo Perfumado','gaia-fruto':'Segredo Frutífero', presa:'Presa Jurada', 'flechas-runicas':'Flechas Rúnicas', dobras:'Dados de Dobra', 'foco-caca': 'Foco de Caça', 'gaia-invoca': 'Invocação grátis', surto: 'Surto Elemental', resil: 'Resiliência', mente: 'Mente Paciente', 'pal-divina': 'Habilidade Divina', 'pal-magia': 'Magia Divina',
+  const NOME = { 'gaia-espinho':'Segredo Espinhoso','gaia-perfume':'Segredo Perfumado','gaia-fruto':'Segredo Frutífero', presa:'Presa Jurada', 'flechas-runicas':'Munições Rúnicas', armadilhas:'Armadilheiro', julgamento:'Indulgência e Julgamento', dobras:'Dados de Dobra', 'foco-caca': 'Foco de Caça', 'gaia-invoca': 'Invocação grátis', surto: 'Surto Elemental', resil: 'Resiliência', mente: 'Mente Paciente', 'pal-divina': 'Habilidade Divina', 'pal-magia': 'Magia Divina',
     kiai: 'KIAI', sento: 'Sentō no Kata', furia: 'Fúria Incontrolável', estrategista: 'Estrategista', grito: 'Grito de Guerra', impulso: 'Impulso Decisivo', 't-foco-exp': 'Foco Expandido' };
   const nvDe = c => c.startsWith('Talento:') ? ((S.l.tal || []).some(t => t && nrm(t.n) === nrm(c.slice(8))) ? 1 : 0)
     : S.cls.reduce((s, k) => s + (k.n === c ? Math.floor(nu(k.l)) || 0 : 0), 0);
@@ -131,6 +134,7 @@
       let x = l.find(k => k.hab === id) || l.find(k => !k.hab && nrm(k.n) === nrm(b));
       if (!x) { l.push({ n: b, v: max, max, hab: id }); mudou = true; continue; }
       if (x.hab !== id) { x.hab = id; mudou = true; }
+      if (x.n !== b && x.hab === id && (x.n === 'Flechas')) { x.n = b; mudou = true; }   // Flechas Rúnicas virou Munições Rúnicas (livro de 18/12)
       if (!x.mf && x.max !== max) { x.v = Math.min(nu(x.v) + pos(max - nu(x.max)), max); x.max = max; mudou = true; }
     }
     /* Magia Divina gratuita agora (a da categoria do nível), para a extensão do Owlbear */
@@ -154,14 +158,21 @@
       : '<p class="nt">Nenhuma habilidade com usos nas suas classes ainda. Barras e contadores seus ficam em "Vida, Mana, Defesa e Outros".</p>';
     const ca=nvDe('Caçador');
     if(ca) h+='<p class="nt">Presa Jurada · +'+(1+(ca>=3)+(ca>=6)+(ca>=9))+' no ataque e dano contra a presa.</p><button class="btn o" data-uso="soltaPresa" '+dis+'>Retirar marca da mesa</button>';
-    if(ca>=2) h+='<p class="nt">Guardião do Refúgio · ignora terreno difícil natural. Bônus pessoal de +'+Math.floor(ca/2)+' nas funções de descanso, exceto Ofício.</p>';
+    if(ca){ const sab=em('sab'),cd=10+sab+ca,dado=ca>=10?'2d8':ca>=7?'2d6':ca>=4?'1d10':'1d8';
+      h+='<p class="nt">Armadilheiro · CD '+cd+' (10 + SAB + nível) · Dado de Armadilha '+dado+' · Caça, Isca Elemental, Graxa Alquímica e Explosão de Vento.</p>'; }
+    if(ca>=2) h+='<p class="nt">Guardião do Refúgio · até '+Math.max(0,em('sab'))+' criatura(s) recebem +'+Math.max(1,Math.floor(em('sab')/2))+' nas funções de acampamento ou refúgio; você recebe +'+Math.floor(ca/2)+' (exceto Ofício). Não ignora mais terreno difícil.</p>';
+    if(ca>=4){ const t=Array.isArray(S.terrenos)?S.terrenos:[],q=Math.max(1,em('sab'));
+      h+='<h3>Exímio Explorador</h3><p class="nt">Escolha '+q+' terreno(s) predileto(s) (mod. de SAB, mínimo 1). Neles: ignora terreno difícil natural e +2 em iniciativa, Furtividade, Percepção e Sobrevivência para você e os aliados que veem e ouvem você.</p><div class="ch uso-dv">'
+        +TERRENOS.map(n=>'<button class="'+(t.includes(n)?'on':'')+'" data-uso="terreno" data-tn="'+esc(n)+'" '+dis+'>'+esc(n)+'</button>').join('')+'</div><p class="nt">'+t.length+' de '+q+' escolhido(s).</p>'; }
     h+=escolhas(box,dis);
     /* Paladino: deuses e Magia Divina */
     if (nvPal()) {
       const o = dv(), conh = DEUSES.filter(d => o.d.includes(d[0])), outros = o.d.filter(n => !DEUSES.some(d => d[0] === n));
       h += `<h3>Divindade</h3><div class="ch uso-dv">${DEUSES.map(([n]) => `<button class="${o.d.includes(n) ? 'on' : ''}" data-udv="${esc(n)}" ${dis}>${esc(n)}</button>`).join('')}${outros.map(n => `<button class="on" data-udv="${esc(n)}" ${dis}>${esc(n)} ✕</button>`).join('')}</div>
         ${soLe() ? '' : '<div class="g g2 uso-n"><input id="usoD" placeholder="Outra divindade (escreva o nome)"><button class="btn o" data-uso="deus">+ Divindade</button></div>'}
-        <p class="nt">${conh.length ? 'Habilidade divina: ' + conh.map(d => `<b>${esc(d[1])}</b> (${esc(d[0])})`).join(', ') + '.' : 'Escolha a sua divindade (pode ser mais de uma, ou uma que ainda não está no livro).'}</p>`;
+        <p class="nt">${conh.length ? 'Habilidade divina: ' + conh.map(d => `<b>${esc(d[1])}</b> (${esc(d[0])})`).join(', ') + '.' : 'Escolha a sua divindade (pode ser mais de uma, ou uma que ainda não está no livro).'}</p>
+        ${o.d.includes('Tharion') ? `<p class="nt">Tharion · +${1 + (nvPal() >= 4) + (nvPal() >= 7) + (nvPal() >= 10)} em Avaliação (rochas e minerais) e em Conhecimento (natureza), já somado em Outros das perícias.${nvPal() >= 3 ? ' <b>Casco Inabalável</b>: empunhando o escudo abençoado, + metade do bônus de CA dele nas salvaguardas; aprimorar custa metade.' : ''}</p>` : ''}
+        ${nvPal() >= 4 ? '<p class="nt"><b>Indulgência e Julgamento</b> · magias de dano podem causar dano não letal; Julgamento 1 vez por descanso (no contador acima).</p>' : ''}`;
       if (nvPal() >= 2) {
         const cat = (CAT_MD.find(([n]) => nvPal() >= n) || [, 'Comum'])[1], mags = magTodas().filter(s => o.m.includes(s.n));
         h += `<h3>Magia Divina</h3>${mags.length ? `<div class="foco-l">${mags.map(s => `<div class="foco-i"><span>${gis(s.e)}<b>${esc(s.n)}</b><small>${esc(s.e)} · ${esc(s.c)}${s.c === cat ? ' · <b>gratuita agora</b>' : ''}</small></span>${soLe() ? '' : `<button class="btn o" data-umd="${esc(s.n)}">Tirar</button>`}</div>`).join('')}</div>` : ''}
@@ -197,6 +208,9 @@
     if (t.id === 'usog') { aba(1); return; }
     if (t.dataset.udv != null) { const n = t.dataset.udv, o = dv(); o.d = o.d.includes(n) ? o.d.filter(x => x !== n) : [...o.d, n]; save(); desenha(); return; }
     if (t.dataset.umd != null) { const o = dv(); o.m = o.m.filter(x => x !== t.dataset.umd); sync(); save(); desenha(); if (typeof lst === 'function') lst(); return; }
+    if(a==='terreno'){ const n=t.dataset.tn,q=Math.max(1,em('sab'));S.terrenos=Array.isArray(S.terrenos)?S.terrenos:[];
+      if(S.terrenos.includes(n))S.terrenos=S.terrenos.filter(x=>x!==n);else if(S.terrenos.length>=q)return tt('Exímio Explorador: até '+q+' terreno(s) pelo mod. de Sabedoria.');else S.terrenos.push(n);
+      save();desenha();return; }
     if(a==='soltaPresa')return muda(()=>{S.ss.fimPresa=Date.now();tt('Remoção da marca registrada na ficha.');});
     if(a==='dobra'||a==='escolha')return escolhe(t);
     if (a === 'deus') { const n = $('#usoD').value.trim().slice(0, 40); if (!n) return tt('Escreva o nome da divindade.'); const o = dv(); if (!o.d.includes(n)) o.d.push(n); save(); desenha(); return; }
