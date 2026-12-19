@@ -41,7 +41,7 @@ with sync_playwright() as pw:
  if(arruma({known:['Passo Nebuloso Básico']}).known[0]!=='Passo Nebuloso'||!SP.some(s=>s.n==='Passo Nebuloso'))throw Error('passo');
  if(!CSK['Discípulo de Gaia'].includes(ix('Fluxo Elemental')))throw Error('gaia');
  const env=SP.find(s=>s.n==='Envolver Elemento I'),pr=SP.find(s=>s.n==='Prancha Telúrica');
- if(env.u!=='1 hora'||env.r!=='Toque'||!/dobro da categoria/.test(JSON.stringify(env.d))||pr?.c!=='Incomum'||pr?.p!=='12 PM')throw Error('magias novas');
+ if(env.u!=='1 hora'||env.r!=='Toque'||!/dobro da categoria/.test(JSON.stringify(env.d))||pr?.c!=='Incomum'||pr?.p!=='12 PM'||pr.d.length!==5||!/a partir de sua posição/.test(JSON.stringify(pr.d))||!/deslocamento flutuante de 12 m/.test(JSON.stringify(pr.d)))throw Error('magias novas');
  // texto do livro com negrito e itálico vira **…** e *…*, e a prévia formatada aparece sozinha
  S.f.raciais='';S.f.raciais_auto='';S.f.raca='Elfo';autoTexto('raciais');
  if(!/\*\*[^*]+\*\*/.test(S.f.raciais))throw Error('marcas '+S.f.raciais.slice(0,80));

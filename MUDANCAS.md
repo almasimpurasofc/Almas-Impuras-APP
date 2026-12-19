@@ -15,6 +15,25 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-19 · Claude (Opus, sessão claude.ai/code) · main · Ficha 0.15.1 Alpha
+
+- **Pedido do autor:** a descrição da **Prancha Telúrica** mudou no PDF "Almas Impuras 2e - Alta Qualidade" (p. 97).
+  - O texto novo foi copiado inteiro para `SP` em `src/dados.js`, agora com 5 parágrafos.
+  - **O que mudou na regra:**
+    - o arremesso sai da posição do conjurador;
+    - em cima da prancha, o conjurador ganha deslocamento flutuante de 12 m;
+    - quem está sobre ela desce quando ela se estilhaça;
+    - o empurrão é na direção do arremesso, e não há empurrão no sucesso.
+  - O cabeçalho não mudou: Terra, Incomum, 12 PM, 1 Ação Padrão, Pessoal e linha de 6 metros, V e S, 1 hora.
+- **Notas:** a entrada 0.15.1 foi acrescentada em `NOTAS` (`compartilhar.js`). `VERSAO` subiu para 0.15.1 e `REVISAO` voltou a 0.
+- **Testes:**
+  - `teste/livro_1812.py` agora confere os 5 parágrafos, "a partir de sua posição" e o deslocamento flutuante;
+  - `catalogo.py`, `livro.py`, `escolhas.py` e `sincronizacao.py` passaram.
+- **Extensão do Owlbear 0.24.4:** o arremesso agora sai do conjurador.
+- **Pendente com o autor:** o texto novo não diz mais que a prancha volta se não atingir ninguém. A extensão manteve a volta no próximo turno.
+
+---
+
 ## 2026-12-18 · Claude (Opus, sessão claude.ai/code) · main · Ficha 0.15.0 Alpha
 
 - **Revisão 0.15.0.1:** a prévia virou página de livro, igual à aba Sistema (pedido do autor depois da publicação da 0.15.0).

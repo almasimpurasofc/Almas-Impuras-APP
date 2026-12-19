@@ -11,6 +11,7 @@ function fecharModal(){const m=$('#modal');if(m){m.remove();return true}return f
 
 /* ---------- notas de atualização (a mais nova primeiro) ---------- */
 const NOTAS=[
+  ['0.15.1',['Prancha Telúrica com o texto novo do livro: o arremesso sai da sua posição, quem está sobre a prancha desce quando ela se estilhaça e, em cima dela, você ganha deslocamento flutuante de 12 m.']],
   ['0.15.0',['Envolver Elemento I e II completos: 1 Ação Padrão, Toque, 1 hora; a arma ganha bônus de dano igual ao dobro da categoria da magia, no elemento da sua Mana Primordial.','Nova magia de Terra: Prancha Telúrica (Incomum, 12 PM, 1 hora).','Origem, Informações raciais, Informações da classe, Talentos e os outros campos de texto agora aparecem como as páginas do Sistema: pergaminho, títulos em vermelho, negrito e itálico do livro e tabelas. Nos seus textos, use **negrito**, *itálico*, uma linha toda em **negrito** para título e colunas separadas por | para tabela.']],
   ['0.14.2',['Passo Nebuloso Básico agora se chama Passo Nebuloso. Fichas que já conheciam a magia passam sozinhas para o nome novo.']],
   ['0.14.1',['Fissura II agora é Incomum e custa 9 PM, como no livro atualizado.']],
