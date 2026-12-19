@@ -31,6 +31,12 @@ with sync_playwright() as pw:
  g='posturasSamurai'
  classe(0,'Samurai')
  nv(0,3)
+ assert saldo('kiai')['n']=='Kiai'
+ assert 'Kiai'.upper() not in Path('index.html').read_text()
+ p.evaluate("Token.teste().S.ss.cont.find(c=>c.hab==='kiai').n='Kiai'.toUpperCase()")
+ nv(0,2)
+ assert saldo('kiai')['n']=='Kiai'
+ nv(0,3)
  assert saldo('ketto')['v']==1 and "0/0" in grupo(g).inner_text()
  nv(0,4)
  abre(g)

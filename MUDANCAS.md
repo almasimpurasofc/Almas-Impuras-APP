@@ -15,6 +15,11 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-19 · Codex · main · Ficha 0.17.0 Alpha · revisão 2
+
+- Corrigida a grafia de Kiai na tabela, no texto do Samurai, índice de páginas, ajuda e usos. O identificador kiai continua igual. O contador antigo em maiúsculas é corrigido ao recalcular sem alterar saldo ou máximo. Conferir com teste/samurai.py.
+- VFX das habilidades e auras ficam no Owlbear 0.31.0. A atualização da Ficha não exige refazer o vínculo.
+
 ## 2026-12-19 · Codex · main · Ficha 0.17.0 Alpha · revisão 1
 
 - Na exportação da ficha de Samurai, o subconjunto da Montserrat de texto não continha ō. Em fontes/pdf/montserrat.ttf, o glifo U+014D combina o e mácron da própria fonte. Preserva Kettō e Sentō no Kata no PDF, inclusive ao copiar o texto.

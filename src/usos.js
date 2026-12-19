@@ -32,7 +32,7 @@
     ['pal-divina', 'Divina', 'Paladino', 1, () => 1, 'Habilidade Divina da sua divindade, 3 + mod. de CAR rodadas.'],
     ['pal-magia', 'Magia div.', 'Paladino', 2, () => 1, 'Magia Divina sem PM.'],
     ['julgamento', 'Julgamento', 'Paladino', 4, () => 1, 'Indulgência e Julgamento: Ação Padrão, criatura a até 1,5 m com metade ou menos dos PV. Vontade CD 10 + mod. de CAR + metade do nível; falha: 1d6 por nível de paladino do elemento da divindade.'],
-    ['kiai', 'KIAI', 'Samurai', 1, (nv, md) => pos(md.sab), 'KIAI: errou o ataque, Ação Bônus, +1d4 na jogada.'],
+    ['kiai', 'Kiai', 'Samurai', 1, (nv, md) => pos(md.sab), 'Kiai: errou o ataque, Ação Bônus, +1d4 na jogada.'],
     ['ketto', 'Kettō', 'Samurai', 3, () => 1, 'Kettō · Ação Livre. Desafie uma criatura que possa ver ou ouvir. O duelo termina se um aliado seu ferir o alvo, se um duelista cair inconsciente ou morrer, ou se acabar o combate.'],
     ['kamae', 'Kamae', 'Samurai', 4, (nv, md) => Math.max(1,md.sab), 'Kamae no Waza · Ação Bônus, 1 minuto. Trocar de postura mantém o tempo e não gasta outro uso. Termina ao cair, ficar incapacitado ou contido.'],
     ['sento', 'Kata', 'Samurai', 2, () => 2, 'Sentō no Kata: Tartaruga (+1 CA), Falcão (+1 ataque) ou Tigre (+2 dano), 3 + mod. de SAB rodadas.'],
@@ -43,7 +43,7 @@
     ['t-foco-exp', 'Foco exp.', 'Talento:Foco Expandido', 1, () => 1, 'Foco Expandido: guarda uma magia no Foco Elemental e solta com Ação Bônus.']
   ];
   const NOME = { 'gaia-espinho':'Segredo Espinhoso','gaia-perfume':'Segredo Perfumado','gaia-fruto':'Segredo Frutífero', presa:'Presa Jurada', 'flechas-runicas':'Munições Rúnicas', armadilhas:'Armadilheiro', julgamento:'Indulgência e Julgamento', dobras:'Dados de Dobra', 'foco-caca': 'Foco de Caça', 'gaia-invoca': 'Invocação grátis', surto: 'Surto Elemental', resil: 'Resiliência', mente: 'Mente Paciente', 'pal-divina': 'Habilidade Divina', 'pal-magia': 'Magia Divina',
-    ketto:'Kettō', kamae:'Kamae no Waza', kiai: 'KIAI', sento: 'Sentō no Kata', furia: 'Fúria Incontrolável', estrategista: 'Estrategista', grito: 'Grito de Guerra', impulso: 'Impulso Decisivo', 't-foco-exp': 'Foco Expandido' };
+    ketto:'Kettō', kamae:'Kamae no Waza', kiai: 'Kiai', sento: 'Sentō no Kata', furia: 'Fúria Incontrolável', estrategista: 'Estrategista', grito: 'Grito de Guerra', impulso: 'Impulso Decisivo', 't-foco-exp': 'Foco Expandido' };
   const nvDe = c => c.startsWith('Talento:') ? ((S.l.tal || []).some(t => t && nrm(t.n) === nrm(c.slice(8))) ? 1 : 0)
     : S.cls.reduce((s, k) => s + (k.n === c ? Math.floor(nu(k.l)) || 0 : 0), 0);
   const md = () => Object.fromEntries(AT.map(([k]) => [k, em(k)]));
@@ -137,7 +137,8 @@
       let x = l.find(k => k.hab === id) || l.find(k => !k.hab && nrm(k.n) === nrm(b));
       if (!x) { l.push({ n: b, v: max, max, hab: id }); mudou = true; continue; }
       if (x.hab !== id) { x.hab = id; mudou = true; }
-      if (x.n !== b && x.hab === id && (x.n === 'Flechas')) { x.n = b; mudou = true; }   // Flechas Rúnicas virou Munições Rúnicas (livro de 18/12)
+      if (x.n !== b && ((id === 'flechas-runicas' && x.n === 'Flechas') ||
+          (id === 'kiai' && x.n === b.toUpperCase()))) { x.n = b; mudou = true; }
       if (!x.mf && x.max !== max) { x.v = Math.min(nu(x.v) + pos(max - nu(x.max)), max); x.max = max; mudou = true; }
     }
     /* Magia Divina gratuita agora (a da categoria do nível), para a extensão do Owlbear */
