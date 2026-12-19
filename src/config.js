@@ -153,8 +153,10 @@
      Em linha: **negrito**, *itálico*, __sublinhado__, ~~riscado~~ e runas [fogo] [água] [terra] [ar] [eletricidade] [luz] [trevas] [criação].
      Por linha: # Título, ## Subtítulo, linha toda em **negrito** (título), @Habilidade: texto, > caixa de destaque, - lista, 1. lista numerada,
      --- divisor e tabela com " | " (a primeira linha é o cabeçalho). A prévia é uma página de livro (.livro), como a aba Sistema. */
-  const RUNA={fogo:'Fogo',agua:'Água','água':'Água',terra:'Terra',ar:'Ar',eletricidade:'Eletricidade',raio:'Eletricidade',luz:'Luz',trevas:'Trevas','criação':'Criação',criacao:'Criação'};
-  const MARCAS=/\[(fogo|água|agua|terra|ar|eletricidade|raio|luz|trevas|criação|criacao)\]|\*\*([^*]+)\*\*|__([^_]+)__|~~([^~]+)~~|\*([^*\s][^*]*)\*/gi;
+  const RUNA={fogo:'Fogo',agua:'Água','água':'Água',terra:'Terra',ar:'Ar',eletricidade:'Eletricidade',raio:'Eletricidade',luz:'Luz',trevas:'Trevas','criação':'Criação',criacao:'Criação',mana:'Mana'};
+  /* runas na fonte oficial do livro "Almas Impuras Simbolos" (M A R C E F L T S) */
+  const LETRA={Fogo:'F','Água':'A',Terra:'T',Ar:'R',Eletricidade:'E',Luz:'L',Trevas:'S','Criação':'C',Mana:'M'};
+  const MARCAS=/\[(fogo|água|agua|terra|ar|eletricidade|raio|luz|trevas|criação|criacao|mana)\]|\*\*([^*]+)\*\*|__([^_]+)__|~~([^~]+)~~|\*([^*\s][^*]*)\*/gi;
   const LINHAS=/^\s*(#{1,3}\s|@[^:]{1,60}:|>|[-•]\s|\d+[.)]\s|---+\s*$)|\s\|\s/m;
   const temFormato=t=>{MARCAS.lastIndex=0;return MARCAS.test(t)||LINHAS.test(t)};
   function inline(alvo,texto){
@@ -162,10 +164,8 @@
     for(const g of texto.matchAll(new RegExp(MARCAS.source,'gi'))){
       alvo.append(texto.slice(fim,g.index));
       if(g[1]){
-        const nome=RUNA[g[1].toLowerCase()],t=document.createElement('template');
-        t.innerHTML=(typeof gi==='function'?gi(nome):'')||'';
-        const ic=t.content.firstElementChild;
-        if(ic){ic.classList.add('runa-tx');ic.setAttribute('role','img');ic.setAttribute('aria-label','Runa de '+nome);ic.title=nome;alvo.append(ic);}else alvo.append(g[0]);
+        const nome=RUNA[g[1].toLowerCase()],ic=document.createElement('span');
+        ic.className='runa-tx';ic.textContent=LETRA[nome];ic.setAttribute('role','img');ic.setAttribute('aria-label','Runa de '+nome);ic.title=nome;alvo.append(ic);
       }else{
         const tag=g[2]?'b':g[3]?'u':g[4]?'s':'i',parte=document.createElement(tag);
         inline(parte,g[2]||g[3]||g[4]||g[5]);alvo.append(parte);
@@ -234,7 +234,7 @@
   document.addEventListener('input',e=>{if(e.target instanceof HTMLTextAreaElement)formatar(e.target);});
   document.addEventListener('focusin',e=>{if(e.target instanceof HTMLTextAreaElement)formatar(e.target);});
   const FMT_GUIA = [['Negrito', 'O golpe causa **dano extra**.'], ['Itálico', '*nome em latim*'], ['Sublinhado', '__importante__'], ['Riscado', '~~item vendido~~'],
-    ['Runas de mana', 'Custa 5 PM de [fogo] ou [água]; também [terra] [ar] [eletricidade] [luz] [trevas] [criação]'],
+    ['Runas de mana (fonte do livro)', '[mana] 5 PM de [fogo] ou [água]; também [terra] [ar] [eletricidade] [luz] [trevas] [criação]'],
     ['Título', '# Habilidades de Classe'], ['Subtítulo', '## Nível 3'], ['Habilidade (como no livro)', '@Fúria: uma vez por descanso, +2 de dano corpo a corpo.'],
     ['Caixa de destaque', '> **Exemplo de jogo**\n> O Mestre descreve a cripta…'], ['Lista', '- Corda (15 m)\n- Tocha'], ['Lista numerada', '1. Entrar na taverna\n2. Falar com o dono'],
     ['Divisor', '---'], ['Tabela', 'Nível | Bônus\n1º | +2\n2º | +3']];

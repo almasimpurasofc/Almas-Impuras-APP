@@ -15,6 +15,31 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-19 · Claude (Opus, sessão claude.ai/code) · main · Ficha 0.16.1 Alpha
+
+- **Pedido do autor:** capitulares e números de página, sobretudo no Sistema, para o jogador saber onde está cada coisa no livro; e as fontes do livro, que estão no repositório almas-impuras-livro (branch `claude/upbeat-sagan-3n26cz`, `diagramacao/assets/fontes_ttf`).
+- **Fontes oficiais:**
+  - As fontes embutidas no PDF "Alta Qualidade" foram conferidas pelo nome interno: Crimson Pro (corpo), IM FELL English SC (seções e cabeçalho), Cinzel Bold (rótulos e número de página) e Cinzel Decorative Bold (títulos de capítulo e capitulares).
+  - As TTF do repositório foram convertidas para WOFF2 com acentos estendidos (por exemplo o "ū" de Shūkaku) em `fontes/livro/`, com as licenças OFL em `fontes/livro/licencas/`.
+  - As woff2 antigas (só latin) saíram. `fontes.css` e o `sw.js` foram atualizados.
+  - **Runas:** `AlmasImpuras-Simbolos` (a oficial; M A R C E F L T S). A formatação `[fogo]`… usa essa fonte, e entrou `[mana]`.
+- **Páginas:**
+  - O novo `ferramentas/paginas_livro.py` lê o PDF e gera `src/paginas.js` (`PAG`). A página impressa é a página do PDF − 2, conferida no número em Cinzel Bold 11 pt.
+  - Ele cobre 8 capítulos, 9 raças, 16 origens, 10 classes, 114 seções de classe, 34 talentos, as 61 magias, perícias, condições e as tabelas de equipamento.
+  - **Como acha cada nome:**
+    - primeiro o título exato da página (Meio-Orc 17, Orc 18);
+    - depois títulos quebrados em até 3 pedaços (Passo + Nebuloso);
+    - por último a linha sozinha no `pdftotext`, porque o pypdf não lê algumas, como "Prancha Telúrica".
+  - As magias começam depois da Tabela 7–1, e "Retorno" no livro é "Quando Retorno".
+  - **Na tela:** "p. N" no resumo do Sistema e do Grimório (`pgChip`), um brasão vinho com "pág. N" no cabeçalho do verbete (`pgBrasao`, em `cabLivro` e `corpoSp`) e a página ao lado de cada seção das classes.
+- **Capitulares:** `.livro.lv-capit` (classes, raças, origens e introduções), em Cinzel Decorative vermelha com 3 linhas. Nos textos da ficha, um `# Título` seguido de parágrafo também ganha capitular.
+- **Testes:**
+  - `teste/livro_tema.py` agora confere o índice (Orc 18, Paladino 53, Prancha 97, Passo Nebuloso 96, Retorno 98, Magias 86), o "p. N", o brasão, as seções, a magia, as capitulares e as runas na fonte oficial;
+  - a bateria antiga passou.
+- **Pendente:** quando sair um PDF novo do livro, rodar de novo `python3 ferramentas/paginas_livro.py "<PDF>"` e depois o `build.py`.
+
+---
+
 ## 2026-12-19 · Claude (Opus, sessão claude.ai/code) · main · Ficha 0.16.0 Alpha
 
 - **Pedido do autor (4 partes):**

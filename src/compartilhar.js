@@ -11,6 +11,9 @@ function fecharModal(){const m=$('#modal');if(m){m.remove();return true}return f
 
 /* ---------- notas de atualização (a mais nova primeiro) ---------- */
 const NOTAS=[
+  ['0.16.1',['Agora você sabe onde está cada coisa no livro: no Sistema e no Grimório, cada classe, raça, origem, talento, magia e tabela mostra a página (p. 27 no resumo e um brasão com o número no topo), e cada habilidade de classe mostra a sua página ao lado do título.',
+    'Capitulares como no livro: a primeira letra do texto de abertura das classes, raças, origens e introduções aparece grande, em vermelho. Nos seus textos, um "# Título" seguido de parágrafo também ganha capitular.',
+    'As fontes do app agora são as oficiais do livro (Crimson Pro, IM FELL English SC, Cinzel e Cinzel Decorative), com todos os acentos. As runas da formatação usam a fonte de símbolos do livro, e há a runa [mana].']],
   ['0.16.0',['Novo tema Livro Oficial, agora o padrão: o app fica como as páginas do livro, com pergaminho, a faixa vinho com festonado dourado, títulos em vermelho e o corpo do texto na letra do livro. Quem usava outra mana continua nela, e dá para trocar em Configurações › Tema.',
     'Pastas e campanhas: no menu ⋯ de cada personagem (e no botão ▣ dos NPCs do Mestre), toque em Organizar e escolha a campanha e a pasta. As listas ganham um filtro por campanha e as pastas abrem e fecham. O mestre também pode pôr as fichas dos jogadores numa campanha.',
     'Formatação de texto ampliada: runas [fogo] [água] [terra] [ar] [eletricidade] [luz] [trevas] [criação], # Título, ## Subtítulo, __sublinhado__, ~~riscado~~, @Habilidade: texto (como no livro), > caixa de destaque, listas com - ou 1. e --- para um divisor. Há um tutorial com exemplos em Configurações › Formatação de texto.',

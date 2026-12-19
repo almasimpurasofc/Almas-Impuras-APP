@@ -58,6 +58,17 @@ with sync_playwright() as pw:
                 seguro:(()=>{ta.value='<img src=x onerror=alert(1)> **ok**';ta.dispatchEvent(new Event('input',{bubbles:true}));return !ta.nextElementSibling.querySelector('img')&&ta.nextElementSibling.textContent.includes('<img')})()}}""")
             confere('formatação: títulos, habilidade com runa, caixa, listas, divisor, sublinhado, riscado, tabela', f['h3'] and f['h4'] and f['hab'] == 'Fúria' and f['runa'] and f['caixa'] == 'Caixa' and f['ul'] == 2 and f['ol'] == 1 and f['div'] and f['u'] == 'sub' and f['s'] == 'ris' and f['b'] and f['i'] and f['th'] == 2, f)
             confere('formatação não injeta HTML', f['seguro'])
+            pg = p.evaluate("""()=>{aba(2);montarSistema();const ok=(g,n,v)=>PAG[g][n]===v;
+              const anao=[...document.querySelectorAll('#sp1 details.sis')].find(x=>/Anão/.test(x.textContent));
+              const pal=[...document.querySelectorAll('#sp0 details.sis')].find(x=>/Paladino/.test(x.querySelector('summary').textContent));
+              aba(1);lst();const pr=[...document.querySelectorAll('#ls details.sp')].find(x=>/Prancha/.test(x.textContent));encheSp(pr);
+              const fonte=document.fonts?[...document.fonts].map(f=>f.family.replace(/["']/g,'')):[];
+              return {dados:ok('r','Orc',18)&&ok('r','Meio-Orc',17)&&ok('c','Paladino',53)&&ok('m','Prancha Telúrica',97)&&ok('m','Passo Nebuloso',96)&&ok('m','Retorno',98)&&ok('cap','Magias',86),
+                chip:anao.querySelector('summary .pg').textContent,brasao:anao.querySelector('.lv-pag b').textContent,capit:!!anao.querySelector('.livro.lv-capit'),
+                secao:pal.querySelector('h3 .pg-h')?.textContent,magia:pr.querySelector('.lv-pag b')?.textContent,simb:fonte.includes('Almas Impuras Simbolos')}}""")
+            confere('páginas do livro: índice, "p. N" no resumo, brasão, seções das classes e magias; capitulares', pg['dados'] and pg['chip']=='p. 10' and pg['brasao']=='10' and pg['capit'] and pg['secao'] and pg['magia']=='97' and pg['simb'], pg)
+            r2 = p.evaluate("()=>{const ta=document.querySelector('#fh textarea');ta.value='[mana] [fogo]';ta.dispatchEvent(new Event('input',{bubbles:true}));const r=[...ta.nextElementSibling.querySelectorAll('.runa-tx')];return r.map(x=>x.textContent).join('')+'|'+getComputedStyle(r[0]).fontFamily}")
+            confere('runas na fonte oficial (M, F)', r2.startswith('MF|') and 'Almas Impuras Simbolos' in r2, r2)
             g = p.evaluate("()=>{aba(6);return {ex:document.querySelectorAll('#cfgx .fmt-l').length,prev:!!document.querySelector('#fmtTeste+.textoFormatado h3'),livro:!!document.querySelector('#cfgx [data-tema=Livro].on')}}")
             confere('Configurações: tutorial com exemplos e prévia; Livro marcado', g['ex'] >= 12 and g['prev'] and g['livro'], g)
         p.close()
