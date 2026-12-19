@@ -1,0 +1,66 @@
+"""0.16.0: tema Livro Oficial (padrão e migração única), pastas e campanhas, formatação de texto e abertura com a ficha."""
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+import json
+falhas = []
+def confere(nome, ok, extra=''):
+    print(('✓ ' if ok else '✗ ') + nome + (' — ' + str(extra) if extra and not ok else ''))
+    if not ok: falhas.append(nome)
+with sync_playwright() as pw:
+    b = pw.chromium.launch(executable_path='/usr/bin/chromium')
+    def pagina(cfg):
+        p = b.new_page(viewport={'width': 390, 'height': 844}, has_touch=True, service_workers='block')
+        def serve(r):
+            f = Path(r.request.url.split('?')[0].removeprefix('https://teste.local/') or 'index.html')
+            if r.request.url.startswith('https://teste.local/') and f.is_file(): r.fulfill(path=f)
+            else: r.abort()
+        p.route('**/*', serve)
+        p.on('pageerror', lambda e: falhas.append('erro: ' + str(e)[:200]))
+        js = "localStorage.setItem('ficha:convidado','1');localStorage.setItem('ficha:notas','x');"
+        if cfg is not None: js += "if(!sessionStorage.getItem('ok')){localStorage.setItem('ficha:cfg',%s);sessionStorage.setItem('ok','1')}" % json.dumps(json.dumps(cfg))
+        p.add_init_script(js)
+        p.goto('https://teste.local/')
+        return p
+    # tema: sem configuração → Livro; Carmesim antigo → Livro uma vez; outra mana fica; Carmesim escolhido depois fica
+    casos = [(None, 'Livro'), ({'tema': 'Padrão'}, 'Livro'), ({'tema': 'Fogo'}, 'Fogo'), ({'tema': 'Padrão', 'livro1': True}, 'Padrão')]
+    for cfg, quer in casos:
+        p = pagina(cfg); p.wait_for_timeout(800)
+        cedo = p.evaluate("document.documentElement.dataset.tema")
+        p.wait_for_timeout(5800)
+        t = p.evaluate("document.documentElement.dataset.tema")
+        confere(f'tema com {cfg} → {quer} (já na abertura)', t == quer and cedo == quer, [cedo, t])
+        if cfg is None:
+            st = p.evaluate("""()=>{const s=getComputedStyle(document.body),h=getComputedStyle(document.querySelector('header'));
+              return {fonte:s.fontFamily,cor:s.color,faixa:h.backgroundImage.includes('faixa.webp'),fundo:getComputedStyle(document.body,'::before').backgroundImage.includes('pagina.webp')}}""")
+            confere('Livro: fonte do corpo, tinta escura, faixa e página do livro', 'Crimson Pro' in st['fonte'] and st['cor'] == 'rgb(42, 29, 20)' and st['faixa'] and st['fundo'], st)
+            ab = p.evaluate("()=>!!document.querySelector('#abertura .ab-ficha .af-pena') && document.querySelectorAll('#abertura .af-esc').length===3 && document.querySelectorAll('#abertura .af-atv').length===6")
+            confere('abertura: ficha com pena, 3 linhas escritas e 6 atributos', ab)
+            # pastas e campanhas
+            r = p.evaluate("""()=>{const mk=(n,npc,c,pa)=>{const x=novaFicha();x.f.nome=n;if(npc)x.npc=true;if(c)x.camp=c;if(pa)x.pasta=pa;B.fichas[x.id]=x;return x};
+              mk('Arin',0,'Gaia','Grupo');mk('Bea',0,'Norte');mk('Goblin',1,'Gaia','Vilões');mk('Lobo',1,'Norte');gravar();aba(3);rp();
+              const nomes=s=>[...document.querySelectorAll(s)].map(b=>b.textContent);
+              document.querySelector('[data-campf="Gaia"][data-campe=pc]').click();const pc=nomes('#lp .pers .pinfo>b');
+              const pasta=nomes('#lp details.pasta>summary b');
+              document.querySelector('[data-campf=""][data-campe=pc]').click();
+              aba(7);Mestre.render();document.querySelector('[data-campf="Norte"][data-campe=npc]').click();const npc=nomes('#me .me-card .me-nome>b');
+              const lobo=Object.values(B.fichas).find(x=>x.f.nome==='Lobo');Pastas.organizar(lobo.id);
+              document.querySelector('#orgC').value='Gaia';document.querySelector('#orgP').value='Feras';const at=lobo.atualizado;document.querySelector('#orgOk').click();
+              document.querySelector('[data-campf=""][data-campe=npc]').click();
+              return {pc,pasta,npc,lobo:[lobo.camp,lobo.pasta,lobo.atualizado>=at],camps:Pastas.campanhas()}}""")
+            confere('campanha filtra personagens e NPCs; pastas agrupam', r['pc'] == ['Arin'] and r['pasta'] == ['Grupo'] and r['npc'] == ['Lobo'], r)
+            confere('Organizar muda campanha e pasta (e marca a ficha para a nuvem)', r['lobo'] == ['Gaia', 'Feras', True] and r['camps'] == ['Gaia', 'Norte'], r)
+            # formatação
+            f = p.evaluate("""()=>{const ta=document.querySelector('#fh textarea');ta.value='# Título\\n## Sub\\n@Fúria: +2 de dano [fogo]\\n> **Caixa**\\n> texto\\n- a\\n- b\\n1. um\\n---\\n__sub__ ~~ris~~ **neg** *it*\\nA | B\\n1 | 2';
+              ta.dispatchEvent(new Event('input',{bubbles:true}));const v=ta.nextElementSibling;
+              return {h3:!!v.querySelector('h3'),h4:!!v.querySelector('h4'),hab:v.querySelector('.lv-hab>b')?.textContent,runa:!!v.querySelector('.lv-hab .runa-tx'),caixa:v.querySelector('.lv-caixa-t')?.textContent,
+                ul:v.querySelectorAll('ul.lv-lista li').length,ol:v.querySelectorAll('ol.lv-lista li').length,div:!!v.querySelector('.lv-div'),
+                u:v.querySelector('u')?.textContent,s:v.querySelector('s')?.textContent,b:!!v.querySelector('p b'),i:!!v.querySelector('p i'),th:v.querySelectorAll('table th').length,
+                seguro:(()=>{ta.value='<img src=x onerror=alert(1)> **ok**';ta.dispatchEvent(new Event('input',{bubbles:true}));return !ta.nextElementSibling.querySelector('img')&&ta.nextElementSibling.textContent.includes('<img')})()}}""")
+            confere('formatação: títulos, habilidade com runa, caixa, listas, divisor, sublinhado, riscado, tabela', f['h3'] and f['h4'] and f['hab'] == 'Fúria' and f['runa'] and f['caixa'] == 'Caixa' and f['ul'] == 2 and f['ol'] == 1 and f['div'] and f['u'] == 'sub' and f['s'] == 'ris' and f['b'] and f['i'] and f['th'] == 2, f)
+            confere('formatação não injeta HTML', f['seguro'])
+            g = p.evaluate("()=>{aba(6);return {ex:document.querySelectorAll('#cfgx .fmt-l').length,prev:!!document.querySelector('#fmtTeste+.textoFormatado h3'),livro:!!document.querySelector('#cfgx [data-tema=Livro].on')}}")
+            confere('Configurações: tutorial com exemplos e prévia; Livro marcado', g['ex'] >= 12 and g['prev'] and g['livro'], g)
+        p.close()
+    b.close()
+print('OK · tema Livro, pastas e campanhas, formatação e abertura' if not falhas else f'{len(falhas)} falha(s)')
+if falhas: raise SystemExit(1)

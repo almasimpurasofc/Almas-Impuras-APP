@@ -15,6 +15,34 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-19 · Claude (Opus, sessão claude.ai/code) · main · Ficha 0.16.0 Alpha
+
+- **Pedido do autor (4 partes):**
+  - **Tema "Livro Oficial", agora o padrão** (o autor autorizou):
+    - Bloco novo no fim do `style.css`, usando só variáveis e cores; a estrutura dos cartões e das abas não mudou.
+    - Imagens tiradas do PDF "Alta Qualidade", em `livro/`: o fundo de página, a faixa vinho com festonado e a capa de couro. Elas entram no `WEB` do build e no cache do `sw.js`.
+    - Fontes: Cinzel nos títulos de capítulo, IM Fell English SC nas seções e Crimson Pro no corpo. O PDF usa fontes embutidas sem nome; estas são as mais próximas e já estavam no app.
+    - `--tC`/`--tD` viraram pergaminho no tema, e só os botões `.btn` são vinho, para todos os componentes escuros ficarem legíveis sem regra por regra. Campos automáticos, medalhões de atributo, categorias do Grimório e quadros de tema foram ajustados.
+    - **Migração única** (`migraLivro`, `cfg.livro1`): quem estava em Padrão (Carmesim) ou sem tema passa ao Livro e vê um aviso. Quem usava outra mana continua nela, e quem voltar ao Carmesim não é trocado de novo. O mesmo vale para as preferências que chegam da conta.
+    - Um script no `<head>` aplica o tema antes da abertura, para não piscar o tema escuro.
+  - **Pastas e campanhas** (`src/pastas.js`):
+    - `x.pasta` e `x.camp` ficam na ficha e viajam na mesclagem por personagem, com `atualizado` marcado.
+    - O mestre pode pôr fichas de jogadores numa campanha (`B.campJog`, mesclada por `mesclarCampJog`).
+    - Personagens e Mestre ganharam um filtro por campanha (lembrado no aparelho) e grupos por pasta que abrem e fecham.
+    - A janela "Organizar" fica no menu ⋯ e no botão ▣ do cartão de NPC; ela também cria campanha e pasta novas.
+  - **Formatação de texto** (`blocos`/`inline` em `config.js`; texto puro, nunca HTML do usuário):
+    - runas `[fogo]` (com o ícone de mana `gi`), `#`/`##`, `__sublinhado__`, `~~riscado~~`;
+    - `@Habilidade: texto`, caixa com `>` (título em `**…**`), listas `-`/`1.`, divisor `---`, e continuam o negrito, o itálico e as tabelas;
+    - tutorial em Configurações › Formatação de texto, com a tabela "escreva → aparece assim" e o campo "Experimente".
+  - **Abertura:** uma ficha em SVG (`.ab-ficha`) é preenchida por uma pena (nome, raça, classe e atributos) e recomeça, durante "Verificando atualizações" e "Fazendo login". Só traço, opacidade e transform; parada em `prefers-reduced-motion`. No tema Livro, sobre a capa de couro.
+- **Testes:**
+  - novo `teste/livro_tema.py` (tema padrão e os 3 casos de migração, já na abertura; fontes e imagens; pastas e campanhas; Organizar; toda a formatação; nada de HTML injetado; tutorial);
+  - `catalogo`, `livro`, `livro_1812`, `escolhas`, `sincronizacao`, `tokens`, `inventario` e `magias_amigo` passaram;
+  - capturas de tela conferidas: Ficha, Personagens, Grimório, Sistema, Amigos, Mestre, Configurações, modo sessão, dados, janelas e abertura.
+- **Pendente:** o autor avaliar o tema no celular. Se quiser o Livro ainda mais fiel, dá para adicionar capitulares e números de página.
+
+---
+
 ## 2026-12-19 · Claude (Opus, sessão claude.ai/code) · main · Ficha 0.15.1 Alpha
 
 - **Pedido do autor:** a descrição da **Prancha Telúrica** mudou no PDF "Almas Impuras 2e - Alta Qualidade" (p. 97).

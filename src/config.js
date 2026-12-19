@@ -4,11 +4,16 @@
    Animações: só transform/opacity, em camadas fixas e isoladas (#fxt com contain:strict), para o navegador não redesenhar a página. */
 (function () {
   'use strict';
-  const TEMAS = [['Padrão', 'Carmesim do grimório'], ['Fogo', 'Brasas e calor'], ['Água', 'Bolhas e ondas de luz'], ['Terra', 'Poeira e pedras flutuando'], ['Ar', 'Correntes de vento'],
+  const TEMAS = [['Livro', 'Páginas do livro oficial'], ['Padrão', 'Carmesim do grimório'], ['Fogo', 'Brasas e calor'], ['Água', 'Bolhas e ondas de luz'], ['Terra', 'Poeira e pedras flutuando'], ['Ar', 'Correntes de vento'],
     ['Eletricidade', 'Faíscas e relâmpagos'], ['Luz', 'Raios e partículas de luz'], ['Trevas', 'Névoa escura e orbes'], ['Criação', 'Estrelas e nebulosa']];
-  const COR_BARRA = { Padrão: '#2a0810', Fogo: '#331006', Água: '#072433', Terra: '#2a1f0e', Ar: '#16292c', Eletricidade: '#18163e', Luz: '#352a12', Trevas: '#1a0e2a', Criação: '#241d32' };
-  let cfg = { tema: 'Padrão', escurece: 0.55, desempenho: 'auto', wx: 50, wy: 50, wz: 1 };
+  const COR_BARRA = { Livro: '#5a1414', Padrão: '#2a0810', Fogo: '#331006', Água: '#072433', Terra: '#2a1f0e', Ar: '#16292c', Eletricidade: '#18163e', Luz: '#352a12', Trevas: '#1a0e2a', Criação: '#241d32' };
+  let cfg = { tema: 'Livro', escurece: 0.55, desempenho: 'auto', wx: 50, wy: 50, wz: 1 };
   try { Object.assign(cfg, JSON.parse(localStorage.getItem('ficha:cfg') || '{}')); } catch (e) { /* padrão */ }
+  /* 0.16.0: o Livro Oficial é o tema padrão. Uma vez só: quem estava no padrão antigo (Carmesim) passa ao Livro;
+     quem escolheu outra mana continua nela; quem voltar ao Carmesim depois não é trocado de novo (cfg.livro1). */
+  function migraLivro() { if (cfg.livro1) return false; cfg.livro1 = true; if (!cfg.tema || cfg.tema === 'Padrão') { cfg.tema = 'Livro'; return true; } return false; }
+  const novoLivro = migraLivro();
+  if (!TEMAS.some(t => t[0] === cfg.tema)) cfg.tema = 'Livro';
   const guarda = () => { try { localStorage.setItem('ficha:cfg', JSON.stringify(cfg)); } catch (e) { /* sem espaço */ } sobe(); };
   /* preferências na conta: vão dentro do banco das fichas (B.prefs, o mais novo vence); a imagem do papel de parede vai à parte */
   function sobe() {
@@ -144,36 +149,61 @@
     if (!rafR) rafR = requestAnimationFrame(desenhaFio);
   }, { capture: true, passive: true });
 
-  // Texto puro na ficha. Só as marcas reconhecidas viram elementos no DOM.
-  // A prévia usa a página de livro do Sistema (.livro): linha toda em **negrito** vira título, linhas com " | " viram tabela.
-  const MARCAS=/\*\*([^*]+)\*\*|\*([^*]+)\*/g;
+  /* Formatação de texto (0.16.0): texto puro na ficha; só as marcas reconhecidas viram elementos no DOM (nada de HTML do usuário).
+     Em linha: **negrito**, *itálico*, __sublinhado__, ~~riscado~~ e runas [fogo] [água] [terra] [ar] [eletricidade] [luz] [trevas] [criação].
+     Por linha: # Título, ## Subtítulo, linha toda em **negrito** (título), @Habilidade: texto, > caixa de destaque, - lista, 1. lista numerada,
+     --- divisor e tabela com " | " (a primeira linha é o cabeçalho). A prévia é uma página de livro (.livro), como a aba Sistema. */
+  const RUNA={fogo:'Fogo',agua:'Água','água':'Água',terra:'Terra',ar:'Ar',eletricidade:'Eletricidade',raio:'Eletricidade',luz:'Luz',trevas:'Trevas','criação':'Criação',criacao:'Criação'};
+  const MARCAS=/\[(fogo|água|agua|terra|ar|eletricidade|raio|luz|trevas|criação|criacao)\]|\*\*([^*]+)\*\*|__([^_]+)__|~~([^~]+)~~|\*([^*\s][^*]*)\*/gi;
+  const LINHAS=/^\s*(#{1,3}\s|@[^:]{1,60}:|>|[-•]\s|\d+[.)]\s|---+\s*$)|\s\|\s/m;
+  const temFormato=t=>{MARCAS.lastIndex=0;return MARCAS.test(t)||LINHAS.test(t)};
   function inline(alvo,texto){
-    let fim=0;MARCAS.lastIndex=0;
-    for(const g of texto.matchAll(MARCAS)){
+    let fim=0;
+    for(const g of texto.matchAll(new RegExp(MARCAS.source,'gi'))){
       alvo.append(texto.slice(fim,g.index));
-      const parte=document.createElement(g[1]?'b':'i');parte.textContent=g[1]||g[2];alvo.append(parte);
+      if(g[1]){
+        const nome=RUNA[g[1].toLowerCase()],t=document.createElement('template');
+        t.innerHTML=(typeof gi==='function'?gi(nome):'')||'';
+        const ic=t.content.firstElementChild;
+        if(ic){ic.classList.add('runa-tx');ic.setAttribute('role','img');ic.setAttribute('aria-label','Runa de '+nome);ic.title=nome;alvo.append(ic);}else alvo.append(g[0]);
+      }else{
+        const tag=g[2]?'b':g[3]?'u':g[4]?'s':'i',parte=document.createElement(tag);
+        inline(parte,g[2]||g[3]||g[4]||g[5]);alvo.append(parte);
+      }
       fim=g.index+g[0].length;
     }
     alvo.append(texto.slice(fim));
   }
-  function formatar(campo) {
-    if(!campo.matches('textarea[data-f],textarea[data-tk],#fh textarea'))return;
-    let painel=campo.nextElementSibling;
-    if(!painel?.classList.contains('textoFormatado'))painel=null;
-    const texto=campo.value;
-    MARCAS.lastIndex=0;
-    if(cfg.formatar===false || !MARCAS.test(texto)){ painel?.remove(); return; }
-    if(!painel){
-      painel=document.createElement('div');painel.className='textoFormatado livro';
-      campo.after(painel);
-    }
-    painel.replaceChildren();
-    const linhas=texto.split('\n');
+  /* monta a página: devolve um fragmento com os blocos */
+  function blocos(texto){
+    const frag=document.createDocumentFragment(),linhas=String(texto).split('\n');
+    let lista=null,caixa=null;
+    const fechaLista=()=>{lista=null},fechaCaixa=()=>{caixa=null};
     for(let k=0;k<linhas.length;k++){
-      const l=linhas[k].trim();
-      if(!l)continue;
-      const tit=l.match(/^\*\*([^*]+)\*\*$/)||l.match(/^#+\s*(.+)$/);
-      if(tit){const h=document.createElement('h3');h.textContent=tit[1];painel.append(h);continue;}
+      const bruta=linhas[k],l=bruta.trim();
+      if(!l){fechaLista();fechaCaixa();continue;}
+      let m;
+      if(/^>/.test(l)){                                          // caixa de destaque (como "Exemplo de Jogo" no livro)
+        fechaLista();
+        const t=l.replace(/^>\s?/,'');
+        if(!caixa){caixa=document.createElement('div');caixa.className='lv-caixa';frag.append(caixa);
+          const tt0=t.match(/^\*\*([^*]+)\*\*$/);if(tt0){const h=document.createElement('div');h.className='lv-caixa-t';inline(h,tt0[1]);caixa.append(h);continue;}}
+        const p=document.createElement('p');inline(p,t);caixa.append(p);continue;
+      }
+      fechaCaixa();
+      if(/^---+$/.test(l)){fechaLista();const d=document.createElement('div');d.className='lv-div';d.setAttribute('role','separator');frag.append(d);continue;}
+      if((m=l.match(/^(#{1,3})\s+(.+)$/))||(m=l.match(/^()\*\*([^*]+)\*\*$/))){
+        fechaLista();const h=document.createElement(m[1].length>=2?'h4':'h3');inline(h,m[2]);frag.append(h);continue;
+      }
+      if((m=l.match(/^@([^:]{1,60}):\s*(.*)$/))){                // habilidade: nome em versalete vermelho, texto ao lado
+        fechaLista();const p=document.createElement('p');p.className='lv-hab';const b=document.createElement('b');inline(b,m[1].trim());p.append(b,' ');inline(p,m[2]);frag.append(p);continue;
+      }
+      if((m=l.match(/^([-•]|\d+[.)])\s+(.+)$/))){
+        const num=/\d/.test(m[1]);
+        if(!lista||lista.tagName!==(num?'OL':'UL')){lista=document.createElement(num?'ol':'ul');lista.className='lv-lista';frag.append(lista);}
+        const li=document.createElement('li');inline(li,m[2]);lista.append(li);continue;
+      }
+      fechaLista();
       if(l.includes(' | ')){
         const tab=document.createElement('table');tab.className='ct';
         let primeira=true;
@@ -182,31 +212,56 @@
           for(const c of linhas[k].split(' | ')){const td=document.createElement(primeira?'th':'td');inline(td,c.trim());tr.append(td);}
           tab.append(tr);primeira=false;k++;
         }
-        k--;painel.append(tab);continue;
+        k--;frag.append(tab);continue;
       }
-      const par=document.createElement('p');inline(par,l);painel.append(par);
+      const par=document.createElement('p');inline(par,l);frag.append(par);
     }
+    return frag;
+  }
+  function formatar(campo) {
+    if(!campo.matches('textarea[data-f],textarea[data-tk],#fh textarea,#fmtTeste'))return;
+    let painel=campo.nextElementSibling;
+    if(!painel?.classList.contains('textoFormatado'))painel=null;
+    const texto=campo.value;
+    if((cfg.formatar===false&&campo.id!=='fmtTeste') || !temFormato(texto)){ painel?.remove(); return; }
+    if(!painel){
+      painel=document.createElement('div');painel.className='textoFormatado livro';
+      campo.after(painel);
+    }
+    painel.replaceChildren(blocos(texto));
   }
   window.atualizarTextos=()=>document.querySelectorAll('#fh textarea').forEach(formatar);
   document.addEventListener('input',e=>{if(e.target instanceof HTMLTextAreaElement)formatar(e.target);});
   document.addEventListener('focusin',e=>{if(e.target instanceof HTMLTextAreaElement)formatar(e.target);});
+  const FMT_GUIA = [['Negrito', 'O golpe causa **dano extra**.'], ['Itálico', '*nome em latim*'], ['Sublinhado', '__importante__'], ['Riscado', '~~item vendido~~'],
+    ['Runas de mana', 'Custa 5 PM de [fogo] ou [água]; também [terra] [ar] [eletricidade] [luz] [trevas] [criação]'],
+    ['Título', '# Habilidades de Classe'], ['Subtítulo', '## Nível 3'], ['Habilidade (como no livro)', '@Fúria: uma vez por descanso, +2 de dano corpo a corpo.'],
+    ['Caixa de destaque', '> **Exemplo de jogo**\n> O Mestre descreve a cripta…'], ['Lista', '- Corda (15 m)\n- Tocha'], ['Lista numerada', '1. Entrar na taverna\n2. Falar com o dono'],
+    ['Divisor', '---'], ['Tabela', 'Nível | Bônus\n1º | +2\n2º | +3']];
+  const FMT_EXEMPLO = '# Ficha de Kael\n## Habilidades\n@Sopro de Fogo: 2d6 de dano [fogo] em cone de 4,5 m (Salvaguarda de *Reflexo*).\n@Pele de Brasa: __resistência__ a fogo.\n> **Lembrete**\n> Recarrega no descanso.\n- Espada longa\n- ~~Poção de cura~~ usada\n---\nNível | PV\n1º | 12';
   /* ---------- tela de configurações ---------- */
   function render() {
     const el = document.getElementById('cfgx'); if (!el) return;
     el.innerHTML = `<details class="card" open data-sem-anim="1"><summary><h2>Tema</h2></summary><p class="nt">Cada mana muda as cores de todo o aplicativo e traz a sua animação ao fundo.</p>
-      <div class="temas">${TEMAS.map(([t, d]) => `<button class="tema t-${t}${cfg.tema === t ? ' on' : ''}" data-tema="${t}" aria-pressed="${cfg.tema === t}"><span class="tm-ico">${t === 'Padrão' ? '<i class="tm-pad"></i>' : gi(t)}</span><b>${t}</b><small>${d}</small></button>`).join('')}</div></details>
+      <div class="temas">${TEMAS.map(([t, d]) => `<button class="tema t-${t}${cfg.tema === t ? ' on' : ''}" data-tema="${t}" aria-pressed="${cfg.tema === t}"><span class="tm-ico">${t === 'Padrão' ? '<i class="tm-pad"></i>' : t === 'Livro' ? '' : gi(t)}</span><b>${t}</b><small>${d}</small></button>`).join('')}</div></details>
     <details class="card" open data-sem-anim="1"><summary><h2>Papel de parede</h2></summary><p class="nt">Uma imagem sua ao fundo de todas as telas. Fica só neste aparelho.</p>
       <div class="wprev${wall.hidden ? ' vazio' : ''}" style="${wall.hidden ? '' : `height:${Math.round(Math.min(300, 300 * innerHeight / innerWidth))}px;width:${Math.round(Math.min(300, 300 * innerHeight / innerWidth) * innerWidth / innerHeight)}px;`}--wimg:${wall.hidden ? 'none' : `url(${urlWall})`}">${wall.hidden ? 'Sem papel de parede' : '<i class="wimg"></i><span class="wdica">Arraste para mover · pinça ou roda para o zoom</span>'}</div>
       ${wall.hidden ? '' : `<label style="margin-top:10px" for="cfgzoom">Zoom: <b id="cfgzoomv">${Math.round(cfg.wz * 100)}%</b></label><div class="wzrow"><input type="range" id="cfgzoom" min="100" max="400" step="5" value="${Math.round(cfg.wz * 100)}"><button class="btn o" id="cfgcentro">Centralizar</button></div>`}
       <div class="g g2" style="margin-top:8px"><label class="btn arq">Escolher imagem<input type="file" id="cfgimg" accept="image/*" hidden></label><button class="btn o" id="cfgsem"${wall.hidden ? ' disabled' : ''}>Remover</button></div>
       <label style="margin-top:12px" for="cfgesc">Escurecer a imagem: <b id="cfgescv">${Math.round(cfg.escurece * 100)}%</b></label><input type="range" id="cfgesc" min="0" max="90" step="5" value="${Math.round(cfg.escurece * 100)}"></details>
-    <details class="card" open data-sem-anim="1"><summary><h2>Formatação de texto</h2></summary>
-    <label><input type="checkbox" id="cfgFormato" ${cfg.formatar!==false?'checked':''}> Mostrar prévia nas anotações</label>
-    <p class="nt">Digite **negrito** para <strong>negrito</strong> e *itálico* para <em>itálico</em>. A prévia aparece logo abaixo do campo. Os asteriscos continuam editáveis.</p></details>
+    <details class="card" data-sem-anim="1"><summary><h2>Formatação de texto · tutorial</h2></summary>
+    <label class="fmt-liga"><input type="checkbox" id="cfgFormato" ${cfg.formatar!==false?'checked':''}> Mostrar a página formatada abaixo dos campos de texto</label>
+    <p class="nt">Nos campos de texto da ficha (Anotações, História, Informações raciais, Origem, Talentos…) você escreve o texto normal e algumas marcas simples.
+      Logo abaixo do campo aparece a página formatada, como no livro. As marcas continuam no texto e você edita quando quiser.</p>
+    <div class="fmt-guia">${FMT_GUIA.map(([o, ex]) => `<div class="fmt-l"><div class="fmt-o"><b>${o}</b><code>${esc(ex)}</code></div><div class="fmt-r livro" data-fmtex="${esc(ex)}"></div></div>`).join('')}</div>
+    <h3 class="org-h">Experimente</h3>
+    <textarea id="fmtTeste" rows="8" spellcheck="false">${esc(FMT_EXEMPLO)}</textarea></details>
     <details class="card" open data-sem-anim="1"><summary><h2>Desempenho</h2></summary><p class="nt">Para celulares mais fracos: tira as animações do tema e as transições. ${cfg.desempenho === 'auto' ? (fraco() ? 'Neste aparelho, o automático está ligado.' : 'Neste aparelho, o automático está desligado.') : ''}</p>
       <div class="ch">${[['auto', 'Automático'], ['on', 'Ligado'], ['off', 'Desligado']].map(([v, l]) => `<button data-desemp="${v}" class="${cfg.desempenho === v ? 'on' : ''}">${l}</button>`).join('')}</div></details>
     <details class="card" open data-sem-anim="1"><summary><h2>Ajudas da ficha</h2></summary><p class="nt">Desligue o que não quiser usar. Fica só neste aparelho (e na sua conta).</p>
       <div class="aj-ops">${AJ.map(([k, n, d]) => `<label class="aj-op"><input type="checkbox" data-aj="${k}"${aj(k) ? ' checked' : ''}><span><b>${n}</b><small>${d}</small></span></label>`).join('')}</div></details>`;
+    el.querySelectorAll('[data-fmtex]').forEach(d => d.replaceChildren(blocos(d.dataset.fmtex.replace(/\\n/g, '\n'))));
+    const ft = el.querySelector('#fmtTeste'); if (ft) { ft.value = ft.value.replace(/\\n/g, '\n'); formatar(ft); }
     posWall();
   }
   // arrastar na prévia move a imagem; pinça (dois dedos) e roda do mouse mudam o zoom. Só transform no fundo: não redesenha a página.
@@ -257,12 +312,13 @@
   });
 
   aplicar(); atualizarTextos();
+  if (novoLivro) { try { localStorage.setItem('ficha:cfg', JSON.stringify(cfg)); } catch (e) { } setTimeout(() => { try { tt('Novo tema: Livro Oficial. Dá para trocar em Configurações.'); } catch (e) { } }, 9000); }
   /* preferências que vieram da conta (outro aparelho mexeu depois) */
   async function aplicaPrefs(p) {
     if (!p) return;
     sobe.aplicando = true;
     const wallAntes = cfg.wallAt || 0;
-    Object.assign(cfg, p.cfg || {}); try { localStorage.setItem('ficha:cfg', JSON.stringify(cfg)); if (p.dado) localStorage.setItem('ficha:dado', p.dado); } catch (e) { /* sem espaço */ }
+    Object.assign(cfg, p.cfg || {}); migraLivro(); try { localStorage.setItem('ficha:cfg', JSON.stringify(cfg)); if (p.dado) localStorage.setItem('ficha:dado', p.dado); } catch (e) { /* sem espaço */ }
     aplicar(); atualizarTextos(); render(); document.dispatchEvent(new CustomEvent('ficha:aj'));
     sobe.aplicando = false;
     if ((cfg.wallAt || 0) > wallAntes && window.Conta && Conta.wall) {

@@ -1055,3 +1055,155 @@ details.sp.sis .star{flex:none;min-width:32px;min-height:42px}
 .textoFormatado.livro h3:first-child{margin-top:0}
 .textoFormatado.livro table.ct{margin:4px 0 12px}
 .textoFormatado.livro strong,.textoFormatado.livro b{color:var(--sangue2)}
+
+/* ================= tema Livro Oficial (0.16.0, pedido do autor): o app como as páginas do livro =================
+   Fundo de pergaminho e faixa vinho com festonado dourado tirados do PDF do livro (livro/pagina.webp, livro/faixa.webp);
+   títulos em Cinzel/IM Fell vermelhos, corpo em Crimson Pro, tinta marrom. Só variáveis e cores: a estrutura é a mesma dos outros temas. */
+html[data-tema=Livro]{color-scheme:light;
+  --ink:#2a1d14;--mut:#6b5440;--red:#a3161a;--ln:#b89a6a;--in:#fbf6e8;
+  --ouro:#8a5a1a;--ouro2:#7a1a1a;--carmim:#7a1a1a;--carmim2:#5a1010;--couro:#f1e7cf;--couro2:#e4d6b6;--ferro:#8a6a3a;
+  --sangue:#7a1a1a;--sangue2:#5a1010;--tinta:#2a1d14;
+  --tA:#e9dfc6;--tB:#f3ead4;--tB2:#e5d8b9;--tC:#f8f1df;--tD:#e8dabb;--tF:#efe5cc;--tG:122,26,26;
+  --tCard1:#fbf6e8d9;--tCard2:#efe4c8d9;--tBorda:#b08850;--tBtnBorda:#4f1310;--tO:#fbf6e8;--tO2:#ece0c2;
+  --display:'Cinzel','Marcellus',Georgia,serif;--body:'Crimson Pro',Georgia,serif}
+html[data-tema=Livro],html[data-tema=Livro] body{background:#e9dfc6}
+html[data-tema=Livro] body{font-size:16.5px;line-height:1.4}
+html[data-tema=Livro] body::before{background:url(livro/pagina.webp) center top/cover,#e9dfc6}
+/* cabeçalho e barra de baixo: a faixa do livro */
+html[data-tema=Livro] header{background:url(livro/faixa.webp) left bottom/auto 100% repeat-x,#5a1414;border-bottom:0;box-shadow:0 6px 10px -6px #3a0a0a66;padding-bottom:14px}
+html[data-tema=Livro] header .troca{background:linear-gradient(180deg,#8a1c1c,#5a1010);border-color:#d4a85c;color:#f7e9c8;font-family:'Cinzel',serif;font-weight:600;font-size:13px}
+html[data-tema=Livro] .hinfo small{color:#e8c98a;font-family:'Cinzel',serif}
+html[data-tema=Livro] .cbtn{background:radial-gradient(circle at 50% 35%,#9a2424,#5a1010);border-color:#d4a85c;color:#f7e9c8}
+html[data-tema=Livro] nav{background:linear-gradient(180deg,#6e1818,#4a0e0e);border-top:2px solid #c9964a;box-shadow:0 -1px 0 #f0d08a88,0 -6px 14px #3a0a0a44}
+html[data-tema=Livro] nav button{color:#f3e2bd;font-family:'Crimson Pro',serif;font-size:12.5px}
+html[data-tema=Livro] nav button.on{color:#ffe7a8;background:radial-gradient(80% 90% at 50% 100%,#c9964a66,transparent 75%)}
+/* títulos: capítulo (Cinzel vermelho) e seções (IM Fell em versalete com filete, como no livro) */
+html[data-tema=Livro] h1,html[data-tema=Livro] main>section>h2,html[data-tema=Livro] .tt{font-family:'Cinzel',serif;color:#7a1a1a;letter-spacing:.04em;text-shadow:none}
+html[data-tema=Livro] h2,html[data-tema=Livro] h3,html[data-tema=Livro] summary h2,html[data-tema=Livro] summary h3{font-family:'IM Fell English SC',Georgia,serif;color:#7a1a1a;letter-spacing:.02em;text-transform:none;text-shadow:none}
+html[data-tema=Livro] h4{font-family:'Crimson Pro',serif;font-weight:700;font-variant:small-caps;color:#7a1a1a}
+/* cartões: blocos de página com o filete vermelho do livro sob o título */
+html[data-tema=Livro] .card,html[data-tema=Livro] details.sp,html[data-tema=Livro] .pers,html[data-tema=Livro] .caixa{background-color:#f6efdc;
+  background-image:var(--o-tl),var(--o-tr),var(--o-bl),var(--o-br),linear-gradient(180deg,#fbf6e8e6,#efe4c8e6);border-color:#c4a46c;box-shadow:0 1px 0 #fff8,0 3px 10px #5a3a1a26}
+html[data-tema=Livro] details.card>summary h2{background:none;border-bottom:2px solid #7a1a1a;padding-bottom:4px;margin-bottom:2px}
+html[data-tema=Livro] details.card>summary::after{border-color:#7a1a1a}
+html[data-tema=Livro] .card summary h2{font-size:22px}
+/* campos */
+html[data-tema=Livro] label,html[data-tema=Livro] .lb{color:#7a1a1a;font-family:'Crimson Pro',serif;font-weight:700;font-variant:small-caps;letter-spacing:.06em}
+html[data-tema=Livro] input:not([type=checkbox]):not([type=radio]):not([type=range]),html[data-tema=Livro] select,html[data-tema=Livro] textarea{background:#fbf6e8;color:#2a1d14;border-color:#b89a6a;box-shadow:inset 0 1px 2px #5a3a1a22}
+html[data-tema=Livro] input::placeholder,html[data-tema=Livro] textarea::placeholder{color:#9a8268}
+html[data-tema=Livro] input:focus,html[data-tema=Livro] select:focus,html[data-tema=Livro] textarea:focus{outline:2px solid #a3161a66;border-color:#7a1a1a}
+html[data-tema=Livro] select option{background:#fbf6e8;color:#2a1d14}
+/* botões: couro vinho com letras creme; secundário em pergaminho com borda vinho; principal em ouro */
+html[data-tema=Livro] .troca,html[data-tema=Livro] .btn,html[data-tema=Livro] .ch button,html[data-tema=Livro] .mg button,html[data-tema=Livro] .st button,html[data-tema=Livro] .star,html[data-tema=Livro] .acoes button{background:linear-gradient(180deg,#8a1c1c,#5a1010);border-color:#4f1310;color:#f7e9c8}
+html[data-tema=Livro] .btn.o,html[data-tema=Livro] .ch button,html[data-tema=Livro] .mg button{background:linear-gradient(180deg,#fbf6e8,#ece0c2);border-color:#8a5a34;color:#5a1010;box-shadow:none}
+html[data-tema=Livro] .ch button.on,html[data-tema=Livro] .mg button.on{background:linear-gradient(180deg,#8a1c1c,#5a1010);color:#f7e9c8;border-color:#4f1310}
+html[data-tema=Livro] .btn.main{background:linear-gradient(180deg,#f6dc95,#d0a04c 48%,#9c6a28);color:#3a0a0a;border-color:#7a4a18}
+html[data-tema=Livro] .btn:disabled{opacity:.5}
+html[data-tema=Livro] #toast{background:linear-gradient(180deg,#8a1c1c,#5a1010);color:#f7e9c8;border-color:#d4a85c}
+html[data-tema=Livro] .selo{background:radial-gradient(circle,#9a2424,#5a1010);color:#f7e9c8}
+/* textos auxiliares */
+html[data-tema=Livro] .nt,html[data-tema=Livro] small,html[data-tema=Livro] .mut{color:#6b5440}
+html[data-tema=Livro] b,html[data-tema=Livro] strong{color:#5a1010}
+/* o fundo das partes que já são "página de livro" fica igual (sem borda dupla) */
+html[data-tema=Livro] .livro{box-shadow:inset 0 0 0 1px #8b5a2b44,0 2px 8px #5a3a1a26}
+/* sem partículas de mana: o livro é calmo */
+html[data-tema=Livro] #fxt,html[data-tema=Livro] #fxb{display:none}
+/* rolagem e janelas */
+html[data-tema=Livro] #rolagem{background:#7a1a1a}
+html[data-tema=Livro] .tema b,html[data-tema=Livro] .tema small{color:inherit}
+html[data-tema=Livro] .tema.t-Livro{background:url(livro/capa.webp) center 40%/cover;color:#f7e9c8;text-shadow:0 1px 3px #000}
+html:not(.sem-cores)[data-tema=Livro] .cat-comum{color:#6b5440}html:not(.sem-cores)[data-tema=Livro] .cat-incomum{color:#2e7d32}html:not(.sem-cores)[data-tema=Livro] .cat-sagrada{color:#1f5fa8}
+html:not(.sem-cores)[data-tema=Livro] .cat-lendaria{color:#7b3fb0}html:not(.sem-cores)[data-tema=Livro] .cat-divina{color:#9a6a00}html:not(.sem-cores)[data-tema=Livro] .cat-profana{color:#b3261e}
+html[data-tema=Livro] .aj-ch button{color:#5a1010;border-color:#b08850}
+html[data-tema=Livro] .tema:not(.t-Livro){color:#f3e4cc}
+/* campos automáticos e medalhões de atributo em pergaminho */
+html[data-tema=Livro] .auto{background:#ead9b4aa;border-color:#a8804a;color:#7a1a1a}
+html[data-tema=Livro] .at{background:radial-gradient(90% 60% at 50% 0%,#c99a5a44,transparent),#f6eedb;border-color:#a8804a;box-shadow:inset 0 0 0 2px #fff8,inset 0 0 0 3px #b0885033,0 2px 6px #5a3a1a22}
+html[data-tema=Livro] .at .md{color:#3a0a0a}
+html[data-tema=Livro] input[type=checkbox]{border-color:#7a1a1a;background:#fbf6e8}
+html[data-tema=Livro] input[type=checkbox]:checked{background:radial-gradient(circle,#b3261e 0 35%,#7a1a1a 36% 55%,transparent 56%),#fbf6e8;box-shadow:none}
+/* ---- pastas e campanhas (0.16.0) ---- */
+.camp-barra{display:flex;align-items:center;gap:6px;margin:2px 0 10px}
+.camp-barra .ch{flex:1;display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;flex-wrap:nowrap}
+.camp-barra .ch button{flex:none;white-space:nowrap}
+.camp-ic{flex:none;color:var(--ouro);font-size:18px}
+details.pasta{margin:0 0 10px;border:1px solid var(--tBorda);border-radius:8px;background:color-mix(in srgb,var(--tB) 60%,transparent)}
+details.pasta>summary{display:flex;align-items:center;gap:8px;padding:9px 12px;cursor:pointer;list-style:none;font:400 16px var(--display);color:var(--ouro2)}
+details.pasta>summary::-webkit-details-marker{display:none}
+details.pasta>summary small{margin-left:auto;font:600 12px var(--body);color:var(--mut)}
+.pasta-ic{width:20px;height:16px;flex:none;border:2px solid currentColor;border-radius:2px 4px 3px 3px;position:relative}
+.pasta-ic::before{content:"";position:absolute;left:-2px;top:-6px;width:9px;height:5px;border:2px solid currentColor;border-bottom:0;border-radius:3px 3px 0 0}
+details.pasta[open]>summary .pasta-ic{border-top-color:transparent}
+.pasta-in{padding:0 8px 8px;display:grid;gap:10px}
+.me-grade>details.pasta{grid-column:1/-1}
+.me-grade .pasta-in{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
+.camp-tag{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+.camp-tag i{font:600 11px var(--body);font-style:normal;padding:1px 7px;border-radius:99px;border:1px solid var(--tBorda);color:var(--ouro2);background:color-mix(in srgb,var(--tB) 70%,transparent)}
+.me-cab{position:relative}
+.me-org{position:absolute;right:0;top:0;width:32px;height:32px;border-radius:6px;border:1px solid var(--tBtnBorda);background:linear-gradient(180deg,var(--tC),var(--tD));color:var(--ouro2);font-size:15px}
+.org-h{margin:12px 0 6px;font:400 15px var(--display);color:var(--ouro2)}
+.org-ch{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+/* ---- formatação de texto (0.16.0): runas, sublinhado, habilidade, caixa, listas, divisor ---- */
+.livro u{text-decoration-color:#7a1a1a;text-decoration-thickness:1.5px;text-underline-offset:2px}
+.livro s{opacity:.7}
+.livro .runa-tx{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.15em;margin:0 .08em;background:#7a1a1a;-webkit-mask:var(--g) center/contain no-repeat;mask:var(--g) center/contain no-repeat}
+.livro h4{margin:12px 0 4px}
+.livro p.lv-hab{margin:0 0 8px;padding-left:10px;border-left:3px solid #7a1a1a55;text-align:left}
+.livro p.lv-hab>b:first-child{font-variant:small-caps;letter-spacing:.03em;color:#7a1a1a}
+.livro p.lv-hab>b:first-child::after{content:"."}
+.livro .lv-caixa{margin:10px 0 12px;padding:8px 12px 4px;border:1px solid #7a1a1a;background:#e8d6b0aa;box-shadow:inset 0 0 0 3px #f6efdc}
+.livro .lv-caixa-t{margin:-8px -12px 8px;padding:4px 12px;background:#7a1a1a;color:#f7e9c8;font:600 14px 'Cinzel',serif;letter-spacing:.04em}
+.livro .lv-caixa p{text-align:left}
+.livro .lv-lista{margin:0 0 8px;padding-left:22px}
+.livro ul.lv-lista{list-style:none;padding-left:16px}
+.livro ul.lv-lista li{position:relative}
+.livro ul.lv-lista li::before{content:"";position:absolute;left:-13px;top:.55em;width:6px;height:6px;background:#7a1a1a;transform:rotate(45deg)}
+.livro ol.lv-lista li::marker{color:#7a1a1a;font-weight:700}
+.livro .lv-div{height:14px;margin:10px auto;max-width:240px;background:var(--divisor) center/100% 14px no-repeat;filter:sepia(1) hue-rotate(-30deg) saturate(3) brightness(.55)}
+/* tutorial da formatação (Configurações) */
+.fmt-liga{display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:13px}
+.fmt-liga input{margin:0}
+.fmt-guia{display:grid;gap:8px;margin:10px 0}
+.fmt-l{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px;align-items:stretch}
+.fmt-o{display:flex;flex-direction:column;gap:4px}
+.fmt-o b{font:400 14px var(--display);color:var(--ouro2)}
+.fmt-o code{display:block;white-space:pre-wrap;font:12px/1.35 ui-monospace,monospace;padding:6px 7px;border-radius:5px;background:color-mix(in srgb,var(--tA) 70%,#000);border:1px solid var(--tBorda);color:var(--ink)}
+.fmt-r.livro{margin:0;padding:8px 10px 2px;font-size:15px}
+.fmt-r.livro h3{margin-top:0;font-size:18px}
+@media(max-width:420px){.fmt-l{grid-template-columns:1fr}}
+html[data-tema=Livro] .fmt-o code{background:#fbf6e8;color:#2a1d14;border-color:#c4a46c}
+/* ---- abertura (0.16.0): a ficha sendo preenchida enquanto verifica e entra na conta ---- */
+.ab-ficha{display:block;width:min(260px,82%);margin:18px auto 4px;overflow:visible;filter:drop-shadow(0 4px 8px #0008)}
+.af-papel{fill:#f1e7cf;stroke:#b08850;stroke-width:1}
+.af-faixa{fill:#7a1a1a}
+.af-tit{fill:#f3dc9a;font:600 7.5px 'Cinzel',serif;letter-spacing:.12em;text-anchor:middle}
+.af-lb{fill:#7a1a1a;font:700 8px 'Crimson Pro',serif;font-variant:small-caps;letter-spacing:.04em}
+.af-linha{stroke:#b89a6a;stroke-width:.8}
+.af-esc{fill:none;stroke:#2a1d14;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:240;stroke-dashoffset:240;animation:afEscreve 7s ease-in-out infinite;animation-delay:calc(var(--i) * .1s)}
+.af-esc[style*="--i:1"]{animation-name:afEscreve1}.af-esc[style*="--i:2"]{animation-name:afEscreve2}
+.af-foto{fill:#e6d7b5;stroke:#b08850}.af-foto-p{fill:none;stroke:#8a6a4a;stroke-width:1.4;opacity:.7}
+.af-at{fill:#f8f1df;stroke:#a8804a}
+.af-atn{fill:#7a1a1a;font:700 6.5px 'Crimson Pro',serif;text-anchor:middle;letter-spacing:.06em}
+.af-atv{fill:#2a1d14;font:600 13px 'Crimson Pro',serif;text-anchor:middle;opacity:0;animation:afNum 7s ease-out infinite;animation-delay:calc(var(--i) * .22s)}
+.af-pena{fill:#f6eedb;stroke:#5a1010;stroke-width:1;animation:afPena 7s ease-in-out infinite}
+.af-pena-l{stroke:#5a1010;fill:none}
+@keyframes afEscreve{0%,4%{stroke-dashoffset:240}20%{stroke-dashoffset:0}88%{stroke-dashoffset:0;opacity:1}96%,100%{stroke-dashoffset:0;opacity:0}}
+@keyframes afEscreve1{0%,21%{stroke-dashoffset:240}34%{stroke-dashoffset:0}88%{stroke-dashoffset:0;opacity:1}96%,100%{stroke-dashoffset:0;opacity:0}}
+@keyframes afEscreve2{0%,35%{stroke-dashoffset:240}50%{stroke-dashoffset:0}88%{stroke-dashoffset:0;opacity:1}96%,100%{stroke-dashoffset:0;opacity:0}}
+@keyframes afNum{0%,52%{opacity:0;transform:translateY(4px)}58%{opacity:1;transform:none}88%{opacity:1}96%,100%{opacity:0}}
+/* a pena acompanha a escrita: três linhas e depois os atributos */
+@keyframes afPena{0%{transform:translate(60px,42px)}4%{transform:translate(62px,41px)}20%{transform:translate(152px,40px)}21%{transform:translate(62px,61px)}34%{transform:translate(126px,60px)}35%{transform:translate(62px,81px)}50%{transform:translate(140px,80px)}
+  54%{transform:translate(34px,126px)}60%{transform:translate(104px,126px)}66%{transform:translate(196px,126px)}80%{transform:translate(206px,96px)}100%{transform:translate(60px,42px)}}
+#abertura.pronta .af-esc{animation:none;stroke-dashoffset:0}#abertura.pronta .af-atv{animation:none;opacity:1}#abertura.pronta .af-pena{animation:none;transform:translate(206px,96px)}
+@media (prefers-reduced-motion:reduce){.af-esc{animation:none;stroke-dashoffset:0}.af-atv{animation:none;opacity:1}.af-pena{animation:none;transform:translate(206px,96px)}}
+html.leve .af-pena{animation-duration:7s}
+/* abertura no tema Livro: a capa de couro do livro ao fundo e a página de pergaminho */
+html[data-tema=Livro] #abertura{background:#3a0a0a url(livro/capa.webp) center/cover}
+html[data-tema=Livro] #abertura::before{content:"";position:absolute;inset:0;background:radial-gradient(70% 55% at 50% 45%,transparent,#1a0404aa)}
+html[data-tema=Livro] .ab-in{position:relative;background-color:#f1e7cf;background-image:var(--o-tl),var(--o-tr),var(--o-bl),var(--o-br),url(livro/pagina.webp);background-size:34px 34px,34px 34px,34px 34px,34px 34px,cover;border-color:#c9964a;box-shadow:inset 0 0 0 3px #fff6,0 10px 40px #000c}
+html[data-tema=Livro] .ab-in img{filter:drop-shadow(0 2px 4px #0006)}
+html[data-tema=Livro] .ab-sub{color:#7a1a1a;font-family:'Cinzel',serif}
+html[data-tema=Livro] .ab-status{color:#2a1d14;font:600 16px 'Crimson Pro',serif}
+html[data-tema=Livro] .ab-ver{color:#8a5a1a}
+html[data-tema=Livro] .ab-runas span{color:#7a1a1a}
+html[data-tema=Livro] .ab-ficha{filter:drop-shadow(0 2px 5px #5a3a1a55)}

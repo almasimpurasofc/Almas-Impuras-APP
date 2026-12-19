@@ -127,3 +127,9 @@ Em src/app.js, inicialLivro e cabLivro atendem às páginas de consulta. Usar as
 Ficha 0.10.3 — tabelas do capítulo 5 em src/app.js, estilos .tabela-eq. Manter o catálogo único e testar com python teste/catalogo.py.
 
 Ficha 0.10.4 — escolhas em src/usos.js por nível de classe. focosCaca, dobras, segredosGaia e marciais devem ser lidos pelo Owlbear na mesma ordem. Não misturar com foco nem com os usos de ss.cont. Ver MUDANCAS.md e teste/escolhas.py.
+
+## Livro Oficial, pastas e formatação (0.16.0)
+Tema `Livro` (padrão; `TEMAS` em `config.js`): bloco "tema Livro Oficial" no fim do `style.css`; `--tC/--tD` viram pergaminho (botões vinho só em `.btn`), fontes Cinzel/IM Fell English SC/Crimson Pro (`fontes/livro`), imagens do PDF em `livro/` (`pagina.webp`, `faixa.webp`, `capa.webp`; no `WEB` do build e no `sw.js`). Migração única `migraLivro` (`cfg.livro1`): só quem estava em Padrão (Carmesim) ou sem tema vai ao Livro; script no `<head>` aplica o tema antes da abertura.
+Pastas e campanhas: `src/pastas.js` (`window.Pastas`): `x.pasta`/`x.camp` na ficha, `B.campJog` para fichas de jogadores no Mestre (`mesclarCampJog`); filtro por campanha (`ficha:camp:pc|npc`), grupos `details.pasta`, janela Organizar.
+Formatação: `blocos`/`inline` em `config.js` (runas `[fogo]`, `#`/`##`, `__u__`, `~~s~~`, `@Nome: texto`, `>` caixa, listas, `---`, tabela `|`); nunca HTML do usuário. Tutorial em Configurações (`FMT_GUIA`, `#fmtTeste`). Abertura: `.ab-ficha` (SVG da ficha preenchida, `abertura.js`). Teste `teste/livro_tema.py`.
+

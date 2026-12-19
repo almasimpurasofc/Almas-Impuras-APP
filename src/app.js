@@ -91,7 +91,8 @@ function mesclarPersonagem(a,b,base) {
 }
 function mesclar(R,base={}){
   if(!R||!R.fichas)return false;
-  const antes=JSON.stringify([B.fichas,B.apagadas,B.custom,B.social,B.prefsAt,B.diario,B.mesas,B.mesasJ]);
+  const antes=JSON.stringify([B.fichas,B.apagadas,B.custom,B.social,B.prefsAt,B.diario,B.mesas,B.mesasJ,B.campJog]);
+  if(window.mesclarCampJog)mesclarCampJog(R);
   if(R.diario)B.diario=mesclarDiario(B.diario,R.diario);
   if(window.mesclarMesas)mesclarMesas(R);
   if(R.social)B.social=mesclarSocial(B.social||{},R.social);
@@ -103,7 +104,7 @@ function mesclar(R,base={}){
   if(R.prefs&&(R.prefsAt||0)>(B.prefsAt||0)){B.prefs=R.prefs;B.prefsAt=R.prefsAt;setTimeout(()=>window.Prefs&&Prefs.aplica(B.prefs),0)}
   if(!Object.keys(B.fichas).length){const x=novaFicha();B.fichas[x.id]=x}
   if(!B.fichas[B.atual])B.atual=lista()[0].id;
-  S=B.fichas[B.atual];if(JSON.stringify([B.fichas,B.apagadas,B.custom,B.social,B.prefsAt,B.diario,B.mesas,B.mesasJ])==antes)return false;gravar();return true;
+  S=B.fichas[B.atual];if(JSON.stringify([B.fichas,B.apagadas,B.custom,B.social,B.prefsAt,B.diario,B.mesas,B.mesasJ,B.campJog])==antes)return false;gravar();return true;
 }
 
 /* ---------- montagem da ficha ---------- */
@@ -436,10 +437,12 @@ function abrir(id){sairVer(1);B.atual=id;S=B.fichas[id];gravar();preencher();if(
 let confirma=null;
 let pmenu=null;
 function rp(){const nn=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)?n:null},br=(a,m,c)=>m?`<i class="pb ${c}"><i style="width:${Math.max(0,Math.min(100,(a||0)/m*100))}%"></i></i>`:'';
-  $('#lp').innerHTML=lista().filter(x=>!x.npc).map(x=>{const m=x.foto?`<img src="${x.foto}" alt="">`:x.f.mana&&x.f.mana!='Sem Mana'?gi(x.f.mana):esc(nomeDe(x)[0]);const det=[classesDe(x),x.f.raca,nivelDe(x)?'nível '+nivelDe(x):''].filter(Boolean).join(' · ')||'Ficha em branco';
+  const PS=window.Pastas,cartaoP=x=>{const m=x.foto?`<img src="${x.foto}" alt="">`:x.f.mana&&x.f.mana!='Sem Mana'?gi(x.f.mana):esc(nomeDe(x)[0]);const det=[classesDe(x),x.f.raca,nivelDe(x)?'nível '+nivelDe(x):''].filter(Boolean).join(' · ')||'Ficha em branco';
   const f=x.f,pv=nn(f.pv),pvm=nn(f.pvm),pm=nn(f.pm),pmm=nn(f.pmm),st=[pvm!=null?`<span class="ps"><small>PV</small><b>${pv??'–'}/${pvm}</b>${br(pv,pvm,'pv')}</span>`:'',pmm!=null?`<span class="ps"><small>PM</small><b>${pm??'–'}/${pmm}</b>${br(pm,pmm,'pm')}</span>`:'',ok(f.ca)?`<span class="ps"><small>CA</small><b>${esc(f.ca)}</b></span>`:''].join(''),ab=pmenu==x.id||confirma==x.id;
-  return `<div class="pers${x.id==B.atual?' atual':''}${ab?' menu':''}"><span class="selo">${m}</span><div class="pinfo"><b>${esc(nomeDe(x))}</b><span>${esc(det)}</span>${st?`<div class="pst">${st}</div>`:''}<div class="acoes">${x.id==B.atual?'<button class="on" data-t="0">Aberto · ver ficha</button>':`<button class="on" data-ab="${x.id}">Abrir</button>`}<button class="pmb" data-pm="${x.id}" aria-label="Mais opções" aria-expanded="${ab}">⋯</button></div>
-  <div class="acoes pmenu"><button data-sh="${x.id}">Compartilhar</button><button data-pdf="${x.id}">PDF</button><button data-du="${x.id}">Duplicar</button><button data-hist="${x.id}">Versões</button><button data-ap="${x.id}" class="${confirma==x.id?'cf':''}">${confirma==x.id?'Toque de novo para excluir':'Excluir'}</button></div></div></div>`}).join('')}
+  return `<div class="pers${x.id==B.atual?' atual':''}${ab?' menu':''}"><span class="selo">${m}</span><div class="pinfo"><b>${esc(nomeDe(x))}</b><span>${esc(det)}</span>${window.Pastas?Pastas.etiqueta(x):''}${st?`<div class="pst">${st}</div>`:''}<div class="acoes">${x.id==B.atual?'<button class="on" data-t="0">Aberto · ver ficha</button>':`<button class="on" data-ab="${x.id}">Abrir</button>`}<button class="pmb" data-pm="${x.id}" aria-label="Mais opções" aria-expanded="${ab}">⋯</button></div>
+  <div class="acoes pmenu"><button data-sh="${x.id}">Compartilhar</button><button data-pdf="${x.id}">PDF</button><button data-du="${x.id}">Duplicar</button><button data-hist="${x.id}">Versões</button><button data-org="${x.id}">Organizar</button><button data-ap="${x.id}" class="${confirma==x.id?'cf':''}">${confirma==x.id?'Toque de novo para excluir':'Excluir'}</button></div></div></div>`};
+  const L=lista().filter(x=>!x.npc&&(!PS||PS.passa(x,'pc')));
+  $('#lp').innerHTML=PS?PS.barra('pc')+(PS.agrupa(L,cartaoP,'pc')||'<p class="nt">Nenhum personagem nesta campanha.</p>'):L.map(cartaoP).join('')}
 
 /* ---------- sistema (classes, raças, origens, talentos) ---------- */
 const fx=s=>esc(s).replace(/\u0001/g,'<b>').replace(/\u0002/g,'</b>').replace(/\u0003/g,'<i>').replace(/\u0004/g,'</i>');
@@ -658,6 +661,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(t.id=='nova'){const x=novaFicha();B.fichas[x.id]=x;abrir(x.id);aba(0);$('[data-f=nome]').focus();tt('Novo personagem criado. Comece pelo nome.');if(window.Atrib&&(!window.Config||Config.aj('atrib')))setTimeout(()=>Atrib.abrir(true),350)}
   if(d.ab){abrir(d.ab);aba(0);tt('Ficha de '+nomeDe(S)+' aberta.')}
   if(d.du){const o=B.fichas[d.du],x={...JSON.parse(JSON.stringify(o)),id:uid(),criada:Date.now(),atualizado:Date.now()};x.f.nome=nomeDe(o)+' (cópia)';delete x.vis;B.fichas[x.id]=x;gravar();if(window.Conta)Conta.touch();rp();tt('Ficha duplicada.')}
+  if(d.org){if(window.Pastas)Pastas.organizar(d.org,rp);return}
   if(d.pm){pmenu=pmenu==d.pm?null:d.pm;if(confirma&&confirma!=pmenu)confirma=null;rp();return}
   if(d.ap){if(confirma!=d.ap){confirma=d.ap;rp();return}
     confirma=null;if(B.fichas[d.ap].vis&&window.Amigos)Amigos.visMudou({id:d.ap,vis:false});delete B.fichas[d.ap];B.apagadas[d.ap]=Date.now();

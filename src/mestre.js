@@ -41,7 +41,7 @@
     const vital = (k, nome) => `<div class="me-vital me-${k}"><div class="me-vt"><span>${nome}</span><b>${esc(f[k] || '0')}<small>/${esc(f[k + 'm'] || '—')}</small></b>${num(f[k + 't']) ? `<em>+${num(f[k + 't'])}</em>` : ''}
         ${jog ? '' : `<button data-me="${k}-" aria-label="${nome} menos 1">−</button><button data-me="${k}+" aria-label="${nome} mais 1">+</button>`}</div>${barra(f[k], f[k + 'm'], f[k + 't'], k)}</div>`;
     return `<article class="me-card${jog ? ' jog' : ''}${S === x ? ' aberta' : ''}" data-id="${esc(x.id)}">
-      <div class="me-cab"><div class="me-foto">${foto}</div><div class="me-nome"><b>${esc(nomeDe(x))}</b><small>${esc(jog ? 'Jogador: ' + jog : (det || 'NPC'))}</small></div></div>
+      <div class="me-cab"><div class="me-foto">${foto}</div><div class="me-nome"><b>${esc(nomeDe(x))}</b><small>${esc(jog ? 'Jogador: ' + jog : (det || 'NPC'))}</small>${window.Pastas ? Pastas.etiqueta(x) : ''}</div><button class="me-org" data-me="org" aria-label="Organizar: campanha e pasta" title="Campanha e pasta">▣</button></div>
       ${vital('pv', 'PV')}${vital('pm', 'PM')}
       <div class="me-num"><div><span>CA</span><b>${esc(f.ca || '—')}</b></div><button data-me="ini"><span>Inic.</span><b>${esc(c.ini || '+0')}</b></button><div><span>Desl.</span><b>${esc(f.desl || '—')}</b></div><div><span>Perc.</span><b>${esc(String(c.pp || '—'))}</b></div></div>
       <div class="me-atr">${c.mods.map(([k, n, m, v]) => `<div><span>${n.slice(0, 3)}</span><b>${fm(m)}</b><small>${esc(v)}</small></div>`).join('')}</div>
@@ -90,13 +90,15 @@
     const box = document.getElementById('me'); if (!box) return;
     if (window.Mesa && Mesa.aberta()) { Mesa.render(); return; }
     const q = semAc(busca.trim()), passa = x => !q || semAc(nomeDe(x) + ' ' + (x.f.raca || '') + ' ' + classesDe(x)).includes(q);
-    const N = npcs().filter(passa), J = jogadores().filter(o => passa(o.f));
+    const PS = window.Pastas, camp = x => !PS || PS.passa(x, 'npc');
+    const N = npcs().filter(x => passa(x) && camp(x)), J = jogadores().filter(o => passa(o.f) && camp(o.f));
     box.innerHTML = `<div class="me-topo"><button class="btn main" id="meNovo">＋ Novo NPC</button><button class="btn o" id="meAle">🎲 NPC aleatório</button><button class="btn o" id="meCopia">Copiar um personagem</button></div>
       <div class="me-filtro"><input type="search" id="meq" placeholder="Buscar NPC ou jogador…" value="${esc(busca)}"><div class="ch">${[['', 'Todos'], ['n', 'NPCs'], ['j', 'Jogadores']].map(([k, n]) => `<button data-mf="${k}" class="${filtro === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>
       <details class="card me-mesas" open><summary><h2>Mesas</h2></summary><div id="meMesa">${window.Mesa ? Mesa.lista() : ''}</div></details>
       <details class="card me-comb" ${M().ini.lista.length ? 'open' : ''}><summary><h2>Combate</h2></summary><div id="meIni"></div></details>
       <details class="card me-dia" ${diarioAberto ? 'open' : ''}><summary><h2>Diário da campanha</h2></summary><div id="meDia">${diario()}</div></details>
-      ${filtro !== 'j' ? `<h3 class="me-h">NPCs <small>${N.length}</small></h3><div class="me-grade">${N.map(x => cartao(x)).join('') || '<p class="nt">Nenhum NPC ainda. Crie um com "＋ Novo NPC": só o essencial (PV, PM, CA, atributos), e abra a ficha completa quando precisar.</p>'}</div>` : ''}
+      ${PS ? PS.barra('npc') : ''}
+      ${filtro !== 'j' ? `<h3 class="me-h">NPCs <small>${N.length}</small></h3><div class="me-grade">${(PS ? PS.agrupa(N, x => cartao(x), 'npc') : N.map(x => cartao(x)).join('')) || (PS && npcs().length ? '<p class="nt">Nenhum NPC nesta campanha.</p>' : '') || '<p class="nt">Nenhum NPC ainda. Crie um com "＋ Novo NPC": só o essencial (PV, PM, CA, atributos), e abra a ficha completa quando precisar.</p>'}</div>` : ''}
       ${filtro !== 'n' ? `<h3 class="me-h">Jogadores <small>${J.length}</small></h3><div class="me-grade">${J.map(o => cartao(o.f, o.de)).join('') || '<p class="nt">As fichas que seus amigos marcarem como visíveis aparecem aqui, atualizadas enquanto eles jogam.</p>'}</div>` : ''}`;
     Iniciativa.render(document.getElementById('meIni'), M().ini, { grava: () => gravar(), mestre: true });
     const qi = document.getElementById('meq'); qi.oninput = () => { busca = qi.value; const p = qi.selectionStart; render(); const n = document.getElementById('meq'); n.focus(); n.setSelectionRange(p, p); };
@@ -161,6 +163,7 @@
     const b = e.target.closest('[data-me]'); if (!b) return;
     const card = b.closest('.me-card'), id = card && card.dataset.id, a = b.dataset.me, x = B.fichas[id], jog = !x && jogadores().find(o => o.f.id === id);
     if (/^(pv|pm)[+-]$/.test(a) && x) { muda(x, a.slice(0, 2), a[2] === '+' ? 1 : -1); render(); return; }
+    if (a === 'org' && (x || jog) && window.Pastas) { Pastas.organizar(id, render); return; }
     if (a === 'abrir' && x) { abrir(x.id); aba(0); return; }
     if (a === 'ver' && jog) { verFicha(jog.f, jog.de, jog.f.vme && jog.mesas.length ? { cod: jog.cod, fid: jog.fid, mid: jog.mesas[0] } : null); return; }
     if (a === 'dup' && x) { const c = JSON.parse(JSON.stringify(x)); c.id = uid(); c.criada = c.atualizado = Date.now(); const m = nomeDe(x).match(/^(.*?)(\s+(\d+))?$/); c.f.nome = m[1] + ' ' + ((+m[3] || 1) + 1); c.ordem = (x.ordem ?? x.criada) + .5; delete c.ss; B.fichas[c.id] = c; gravar(); if (window.Conta) Conta.touch(); render(); return; }

@@ -18,6 +18,24 @@
   const bloqueia = e => { if (ativa() && !(e.target.closest && (e.target.closest('.ab-botoes') || (tela.classList.contains('login') && e.type !== 'keydown' && tela.contains(e.target))))) { e.preventDefault(); e.stopPropagation(); } };
   ['touchmove', 'wheel', 'keydown'].forEach(t => window.addEventListener(t, bloqueia, { passive: false, capture: true }));
   trava();
+  /* 0.16.0: uma ficha sendo preenchida enquanto verifica e faz login (SVG; só traço, opacidade e transform) */
+  (function fichaAnimada() {
+    const lugar = q('.ab-runas'); if (!lugar) return;
+    // "letra à mão": curvas que sobem e descem ao longo da linha (cada palavra é um traço)
+    const escrita = (x0, y, larg, sem) => { let d = `M${x0} ${y}`, x = x0, k = 0; while (x < x0 + larg) { const w = 5 + ((sem * 7 + k * 13) % 5), h = 3 + ((sem + k * 3) % 4); d += ` q${(w / 2).toFixed(1)} ${-h} ${w} 0`; if ((k + sem) % 5 === 4) d += ` m4 0`; x += w + ((k + sem) % 5 === 4 ? 4 : 0); k++; } return d; };
+    const linhas = [['Nome', 92, 0], ['Raça', 62, 1], ['Classe', 76, 2]];
+    const ats = [['FOR', '15'], ['DES', '14'], ['CON', '13'], ['INT', '12'], ['SAB', '10'], ['CAR', '8']];
+    const svg = `<svg class="ab-ficha" viewBox="0 0 240 150" aria-hidden="true">
+      <path class="af-papel" d="M8 6h224l-2 5 2 6-1 120 2 6-2 5H8l2-6-2-5V18l1-6z"/>
+      <rect class="af-faixa" x="8" y="6" width="224" height="16"/><text class="af-tit" x="120" y="17.5">FICHA DE PERSONAGEM</text>
+      ${linhas.map(([n, larg, i]) => `<text class="af-lb" x="18" y="${42 + i * 20}">${n}</text><path class="af-linha" d="M58 ${44 + i * 20}h108"/>
+        <path class="af-esc" style="--i:${i}" d="${escrita(62, 41 + i * 20, larg, i)}"/>`).join('')}
+      <circle class="af-foto" cx="200" cy="58" r="20"/><path class="af-foto-p" d="M188 74c2-9 22-9 24 0M200 52m-6 0a6 6 0 1 0 12 0a6 6 0 1 0-12 0"/>
+      ${ats.map(([n, v], i) => `<g transform="translate(${18 + i * 35} 102)"><rect class="af-at" width="30" height="34" rx="6"/><text class="af-atn" x="15" y="10">${n}</text><text class="af-atv" style="--i:${i}" x="15" y="27">${v}</text></g>`).join('')}
+      <g class="af-pena"><path d="M0 0l-3 -10c4-14 18-26 30-30c-6 10-14 24-24 36z" /><path class="af-pena-l" d="M0 0l20-30"/></g>
+    </svg>`;
+    lugar.insertAdjacentHTML('beforebegin', svg);
+  })();
   q('.ab-runas').innerHTML = ['Fogo', 'Água', 'Terra', 'Ar', 'Eletricidade', 'Luz', 'Trevas', 'Criação'].map((e, i) => `<span style="--i:${i}">${gi(e)}</span>`).join('');
   const status = (t, pontos) => { q('.ab-status').innerHTML = esc(t) + (pontos ? '<i>.</i><i>.</i><i>.</i>' : ''); };
   // "0.2.10" > "0.2.9"

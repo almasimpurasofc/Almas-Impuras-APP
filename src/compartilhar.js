@@ -11,6 +11,10 @@ function fecharModal(){const m=$('#modal');if(m){m.remove();return true}return f
 
 /* ---------- notas de atualização (a mais nova primeiro) ---------- */
 const NOTAS=[
+  ['0.16.0',['Novo tema Livro Oficial, agora o padrão: o app fica como as páginas do livro, com pergaminho, a faixa vinho com festonado dourado, títulos em vermelho e o corpo do texto na letra do livro. Quem usava outra mana continua nela, e dá para trocar em Configurações › Tema.',
+    'Pastas e campanhas: no menu ⋯ de cada personagem (e no botão ▣ dos NPCs do Mestre), toque em Organizar e escolha a campanha e a pasta. As listas ganham um filtro por campanha e as pastas abrem e fecham. O mestre também pode pôr as fichas dos jogadores numa campanha.',
+    'Formatação de texto ampliada: runas [fogo] [água] [terra] [ar] [eletricidade] [luz] [trevas] [criação], # Título, ## Subtítulo, __sublinhado__, ~~riscado~~, @Habilidade: texto (como no livro), > caixa de destaque, listas com - ou 1. e --- para um divisor. Há um tutorial com exemplos em Configurações › Formatação de texto.',
+    'A abertura mostra uma ficha sendo preenchida por uma pena enquanto verifica as atualizações e faz o login; no tema Livro, sobre a capa de couro do livro.']],
   ['0.15.1',['Prancha Telúrica com o texto novo do livro: o arremesso sai da sua posição, quem está sobre a prancha desce quando ela se estilhaça e, em cima dela, você ganha deslocamento flutuante de 12 m.']],
   ['0.15.0',['Envolver Elemento I e II completos: 1 Ação Padrão, Toque, 1 hora; a arma ganha bônus de dano igual ao dobro da categoria da magia, no elemento da sua Mana Primordial.','Nova magia de Terra: Prancha Telúrica (Incomum, 12 PM, 1 hora).','Origem, Informações raciais, Informações da classe, Talentos e os outros campos de texto agora aparecem como as páginas do Sistema: pergaminho, títulos em vermelho, negrito e itálico do livro e tabelas. Nos seus textos, use **negrito**, *itálico*, uma linha toda em **negrito** para título e colunas separadas por | para tabela.']],
   ['0.14.2',['Passo Nebuloso Básico agora se chama Passo Nebuloso. Fichas que já conheciam a magia passam sozinhas para o nome novo.']],
