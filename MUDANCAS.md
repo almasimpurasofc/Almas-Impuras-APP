@@ -15,6 +15,11 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-19 · Codex · main · Ficha 0.17.0 Alpha · revisão 1
+
+- Na exportação da ficha de Samurai, o subconjunto da Montserrat de texto não continha ō. Em fontes/pdf/montserrat.ttf, o glifo U+014D combina o e mácron da própria fonte. Preserva Kettō e Sentō no Kata no PDF, inclusive ao copiar o texto.
+- teste/samurai.py confere a exportação quando pdftotext está instalado.
+
 ## 2026-12-19 · Codex · main · Ficha 0.17.0 Alpha
 
 - Samurai, página 61 do PDF enviado pelo autor. O texto dá Kettō no 3º e Kamae no Waza no 4º. A tabela do app segue o texto.

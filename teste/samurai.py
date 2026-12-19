@@ -52,6 +52,11 @@ with sync_playwright() as pw:
  p.reload()
  p.wait_for_timeout(5000)
  assert ficha()[g]==['Postura da Pedra','Postura do Fogo','Postura do Vento','Postura do Relâmpago']
+ import base64, shutil, subprocess
+ if shutil.which('pdftotext'):
+  dados=p.evaluate("async()=> (await FichaPDF.gerar()).output('datauristring').split(',')[1]")
+  texto=subprocess.check_output(['pdftotext','-','-'],input=base64.b64decode(dados)).decode()
+  assert 'Kettō' in texto and 'Postura da Pedra' in texto and 'Postura do Fogo' in texto
  assert not erros,erros
  print('OK · Kettō, Kamae, limites, multiclasse e persistência')
  b.close()
