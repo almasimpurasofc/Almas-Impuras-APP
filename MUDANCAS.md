@@ -15,6 +15,13 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-19 · Codex · main · Ficha 0.17.0 Alpha
+
+- Samurai, página 61 do PDF enviado pelo autor. O texto dá Kettō no 3º e Kamae no Waza no 4º. A tabela do app segue o texto.
+- Em Habilidades e recursos, escolha duas posturas no 4º, mais uma no 7º e outra no 10º. O nível de Samurai limita as escolhas ativas. A ficha preserva as demais em reserva.
+- Usos por Descanso, escolhas e referência no Sistema em src/usos.js, src/dados.js e src/paginas.js. A extensão 0.30.0 usa os mesmos identificadores.
+- Testes em Chromium com teste/samurai.py, escolhas.py, livro_tema.py e sincronizacao.py. Falta conferir em celular físico e mesa conectada.
+
 ## 2026-12-19 · Claude (Opus, sessão claude.ai/code) · main · Ficha 0.16.1 Alpha
 
 - **Pedido do autor:** capitulares e números de página, sobretudo no Sistema, para o jogador saber onde está cada coisa no livro; e as fontes do livro, que estão no repositório almas-impuras-livro (branch `claude/upbeat-sagan-3n26cz`, `diagramacao/assets/fontes_ttf`).

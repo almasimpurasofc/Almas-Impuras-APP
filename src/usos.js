@@ -33,6 +33,8 @@
     ['pal-magia', 'Magia div.', 'Paladino', 2, () => 1, 'Magia Divina sem PM.'],
     ['julgamento', 'Julgamento', 'Paladino', 4, () => 1, 'Indulgência e Julgamento: Ação Padrão, criatura a até 1,5 m com metade ou menos dos PV. Vontade CD 10 + mod. de CAR + metade do nível; falha: 1d6 por nível de paladino do elemento da divindade.'],
     ['kiai', 'KIAI', 'Samurai', 1, (nv, md) => pos(md.sab), 'KIAI: errou o ataque, Ação Bônus, +1d4 na jogada.'],
+    ['ketto', 'Kettō', 'Samurai', 3, () => 1, 'Kettō · Ação Livre. Desafie uma criatura que possa ver ou ouvir. O duelo termina se um aliado seu ferir o alvo, se um duelista cair inconsciente ou morrer, ou se acabar o combate.'],
+    ['kamae', 'Kamae', 'Samurai', 4, (nv, md) => Math.max(1,md.sab), 'Kamae no Waza · Ação Bônus, 1 minuto. Trocar de postura mantém o tempo e não gasta outro uso. Termina ao cair, ficar incapacitado ou contido.'],
     ['sento', 'Kata', 'Samurai', 2, () => 2, 'Sentō no Kata: Tartaruga (+1 CA), Falcão (+1 ataque) ou Tigre (+2 dano), 3 + mod. de SAB rodadas.'],
     ['furia', 'Fúria', 'Berserker', 1, () => 2, 'Fúria Incontrolável: 3 + mod. de CON rodadas.'],
     ['estrategista', 'Estrategista', 'Guerreiro', 2, () => 1, 'Estrategista: ao rolar iniciativa, você e aliados a 9 m movem até 3 m.'],
@@ -41,7 +43,7 @@
     ['t-foco-exp', 'Foco exp.', 'Talento:Foco Expandido', 1, () => 1, 'Foco Expandido: guarda uma magia no Foco Elemental e solta com Ação Bônus.']
   ];
   const NOME = { 'gaia-espinho':'Segredo Espinhoso','gaia-perfume':'Segredo Perfumado','gaia-fruto':'Segredo Frutífero', presa:'Presa Jurada', 'flechas-runicas':'Munições Rúnicas', armadilhas:'Armadilheiro', julgamento:'Indulgência e Julgamento', dobras:'Dados de Dobra', 'foco-caca': 'Foco de Caça', 'gaia-invoca': 'Invocação grátis', surto: 'Surto Elemental', resil: 'Resiliência', mente: 'Mente Paciente', 'pal-divina': 'Habilidade Divina', 'pal-magia': 'Magia Divina',
-    kiai: 'KIAI', sento: 'Sentō no Kata', furia: 'Fúria Incontrolável', estrategista: 'Estrategista', grito: 'Grito de Guerra', impulso: 'Impulso Decisivo', 't-foco-exp': 'Foco Expandido' };
+    ketto:'Kettō', kamae:'Kamae no Waza', kiai: 'KIAI', sento: 'Sentō no Kata', furia: 'Fúria Incontrolável', estrategista: 'Estrategista', grito: 'Grito de Guerra', impulso: 'Impulso Decisivo', 't-foco-exp': 'Foco Expandido' };
   const nvDe = c => c.startsWith('Talento:') ? ((S.l.tal || []).some(t => t && nrm(t.n) === nrm(c.slice(8))) ? 1 : 0)
     : S.cls.reduce((s, k) => s + (k.n === c ? Math.floor(nu(k.l)) || 0 : 0), 0);
   const md = () => Object.fromEntries(AT.map(([k]) => [k, em(k)]));
@@ -55,6 +57,7 @@
     ['focosCaca','Caçador','Foco de Caça','Habilidades de Foco',[1,1,4,7,10]],
     ['dobras','Elementar','Dobrador de Essência','Dobras',[4,4,7,10]],
     ['segredosGaia','Discípulo de Gaia','Segredos da Natureza','Círculo I – Plantae',[1,4,7,10]],
+    ['posturasSamurai','Samurai','Kamae no Waza · Posturas','Posturas',[4,4,7,10]],
     ['marciais','Guerreiro','Talentos marciais adicionais','Talento Marcial',[1,4,7,10]]
   ].map(([id,classe,titulo,sec,niveis])=>{
     const opcoes = id==='marciais' ? SYS.t.e.filter(t=>t.c==='Marcial').map(t=>({n:t.n,d:blocosTxt(t.b)}))
@@ -156,6 +159,11 @@
     const hs = l.map((k, i) => k.hab ? linha(k, i) : '').join('');
     let h = hs ? `<div class="uso-l">${hs}</div>${soLe() ? '' : '<button class="btn o" data-uso="descanso" style="width:100%;margin-top:8px">Descanso: recuperar os usos</button>'}<p class="nt">Aparecem sozinhas pela classe e pelo nível. Também no modo sessão e no token do Owlbear (vinculado).</p>`
       : '<p class="nt">Nenhuma habilidade com usos nas suas classes ainda. Barras e contadores seus ficam em "Vida, Mana, Defesa e Outros".</p>';
+    const sam=nvDe('Samurai');
+    if(sam>=3){
+      const bonus=2+(sam>=6)+(sam>=9);
+      h+='<p class="nt">Kettō · Para os dois duelistas, +'+bonus+' em ataque e dano entre si e −'+bonus+' contra outras criaturas.</p>';
+    }
     const ca=nvDe('Caçador');
     if(ca) h+='<p class="nt">Presa Jurada · +'+(1+(ca>=3)+(ca>=6)+(ca>=9))+' no ataque e dano contra a presa.</p><button class="btn o" data-uso="soltaPresa" '+dis+'>Retirar marca da mesa</button>';
     if(ca){ const sab=em('sab'),cd=10+sab+ca,dado=ca>=10?'2d8':ca>=7?'2d6':ca>=4?'1d10':'1d8';

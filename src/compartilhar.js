@@ -11,6 +11,7 @@ function fecharModal(){const m=$('#modal');if(m){m.remove();return true}return f
 
 /* ---------- notas de atualização (a mais nova primeiro) ---------- */
 const NOTAS=[
+  ['0.17.0',['O Samurai recebe Kettō no 3º nível e Kamae no Waza no 4º. Escolha duas posturas no 4º nível, mais uma no 7º e outra no 10º em Habilidades e recursos. As escolhas e os usos acompanham a ficha vinculada no Owlbear.']],
   ['0.16.1',['Agora você sabe onde está cada coisa no livro: no Sistema e no Grimório, cada classe, raça, origem, talento, magia e tabela mostra a página (p. 27 no resumo e um brasão com o número no topo), e cada habilidade de classe mostra a sua página ao lado do título.',
     'Capitulares como no livro: a primeira letra do texto de abertura das classes, raças, origens e introduções aparece grande, em vermelho. Nos seus textos, um "# Título" seguido de parágrafo também ganha capitular.',
     'As fontes do app agora são as oficiais do livro (Crimson Pro, IM FELL English SC, Cinzel e Cinzel Decorative), com todos os acentos. As runas da formatação usam a fonte de símbolos do livro, e há a runa [mana].']],
