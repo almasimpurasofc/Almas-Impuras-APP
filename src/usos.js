@@ -170,6 +170,7 @@
     if(ca){ const sab=em('sab'),cd=10+sab+ca,dado=ca>=10?'2d8':ca>=7?'2d6':ca>=4?'1d10':'1d8';
       h+='<p class="nt">Armadilheiro · CD '+cd+' (10 + SAB + nível) · Dado de Armadilha '+dado+' · Caça, Isca Elemental, Graxa Alquímica e Explosão de Vento.</p>'; }
     if(ca>=2) h+='<p class="nt">Guardião do Refúgio · até '+Math.max(0,em('sab'))+' criatura(s) recebem +'+Math.max(1,Math.floor(em('sab')/2))+' nas funções de acampamento ou refúgio; você recebe +'+Math.floor(ca/2)+' (exceto Ofício). Não ignora mais terreno difícil.</p>';
+    if(ca>=3)h+='<button class="btn main" data-uso="flechas" '+dis+'>Produzir flechas rúnicas</button>';
     if(ca>=4){ const t=Array.isArray(S.terrenos)?S.terrenos:[],q=Math.max(1,em('sab'));
       h+='<h3>Exímio Explorador</h3><p class="nt">Escolha '+q+' terreno(s) predileto(s) (mod. de SAB, mínimo 1). Neles: ignora terreno difícil natural e +2 em iniciativa, Furtividade, Percepção e Sobrevivência para você e os aliados que veem e ouvem você.</p><div class="ch uso-dv">'
         +TERRENOS.map(n=>'<button class="'+(t.includes(n)?'on':'')+'" data-uso="terreno" data-tn="'+esc(n)+'" '+dis+'>'+esc(n)+'</button>').join('')+'</div><p class="nt">'+t.length+' de '+q+' escolhido(s).</p>'; }
@@ -214,6 +215,7 @@
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-uso],[data-udv],[data-umd],#usog'); if (!t || !t.closest('#usox,#outx') || soLe()) return;
     const i = +t.dataset.ui, a = t.dataset.uso;
+    if (a==='flechas')return Flechas.abrir(true);
     if (t.id === 'usog') { aba(1); return; }
     if (t.dataset.udv != null) { const n = t.dataset.udv, o = dv(); o.d = o.d.includes(n) ? o.d.filter(x => x !== n) : [...o.d, n]; save(); desenha(); return; }
     if (t.dataset.umd != null) { const o = dv(); o.m = o.m.filter(x => x !== t.dataset.umd); sync(); save(); desenha(); if (typeof lst === 'function') lst(); return; }
@@ -225,7 +227,10 @@
     if (a === 'deus') { const n = $('#usoD').value.trim().slice(0, 40); if (!n) return tt('Escreva o nome da divindade.'); const o = dv(); if (!o.d.includes(n)) o.d.push(n); save(); desenha(); return; }
     if (a === 'nbarra') return muda(l => l.push({ n: 'Recurso', v: 3, max: 3, cor: CORES[l.length % CORES.length] }));
     if (a === 'ncont') return muda(l => l.push({ n: 'Contador', v: 0, max: 0, cor: CORES[l.length % CORES.length] }));
-    if (a === 'descanso') return muda(l => l.forEach(k => { if (!k.hab) return; k.v = k.hab === 'resil' ? Math.max(nu(k.v), Math.floor(nu(k.max) / 2)) : nu(k.max); }));
+    if (a === 'descanso') return muda(l=>{
+      Flechas.descansar();
+      for(const k of l)if(k.hab)k.v=k.hab==='resil'?Math.max(nu(k.v),Math.floor(nu(k.max)/2)):nu(k.max);
+    });
     if (a === 'menos' || a === 'mais') return muda(l => { const k = l[i]; k.v = Math.max(0, nu(k.v) + (a === 'mais' ? 1 : -1)); if (k.max) k.v = Math.min(k.max, k.v); });
     if (a === 'atingido') return muda(l => { const k = l[i]; k.v = Math.min(nu(k.max), nu(k.v) + passo()); });
     if (a === 'tira') return muda(l => l.splice(i, 1));
@@ -247,6 +252,6 @@
     else { const mesma = magTodas().filter(s => s.c === c && o.m.includes(s.n)).map(s => s.n); o.m = o.m.filter(x => !mesma.includes(x)); o.m.push(n); }
     sync(); save(); desenha(); return i < 0;
   }
-  window.Usos = { aprendidas, marciais, r() { if (sync()) { S.atualizado = Date.now(); gravar(); if (window.Conta) Conta.touch(); } desenha(); }, podeMd, marcaMd, temMd: n => !!(S && S.dv && (S.dv.m || []).includes(n)) };
+  window.Usos = { nivelCacador:()=>nvDe('Caçador'), aprendidas, marciais, r() { if (sync()) { S.atualizado = Date.now(); gravar(); if (window.Conta) Conta.touch(); } desenha(); }, podeMd, marcaMd, temMd: n => !!(S && S.dv && (S.dv.m || []).includes(n)) };
   if (S) Usos.r();   // o app.js já desenhou a ficha antes deste arquivo carregar
 })();

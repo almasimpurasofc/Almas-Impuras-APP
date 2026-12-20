@@ -171,13 +171,14 @@ const dec=v=>{const x=parseFloat(String(v??'').replace(',','.'));return isFinite
 const nfm=x=>String(Math.round(x*100)/100).replace('.',',');
 // local de uma linha (a versão antiga dos equipamentos guardava o local escrito à mão em "l")
 const locDe=(k,r)=>{if(r.s!=null)return r.s;if(k=='eq'&&r.l){const t=semAc(r.l);for(const[c]of SPC)if(t.includes(c))return c}return ''};
-const espDe=(k,r)=>dec(r.e)*(k=='eq'?(ok(r.q)?Math.max(0,+r.q):1):1);
+const espDe=(k,r)=>(k==='eq'?Flechas.carga(r):null)??dec(r.e)*(k=='eq'?(ok(r.q)?Math.max(0,+r.q):1):1);
 // ataque automático da arma: distância usa o total de distância; Acuidade usa o maior entre corpo a corpo e distância
 function ataqueAuto(r){const p=semAc((r.p||'')+' '+(r.a||'')),cc=bbT('bc'),di=bbT('bd');
   if(/alcance \d|municao/.test(p))return di;if(/acuidade/.test(p))return Math.max(cc,di);return cc}
 function rl(k){const L=S.l[k]||[];
-  $('#L_'+k).innerHTML=L.map((r,i)=>{const lc=locDe(k,r);
-    return `<div class="it lst">${LS[k].map(([c,p,s,t])=>`<label class="lf" style="grid-column:span ${s}"><small>${p}</small><input data-lk="${k}" data-li="${i}" data-lc="${c}" value="${esc(r[c])}"${t=='dec'?' inputmode="decimal" placeholder="0"':t=='num'?' '+NM+' placeholder="1"':t=='auto'?` placeholder="${fm(ataqueAuto(r))}" data-auto="1"`:` ${TX}`}></label>`).join('')}
+  $('#L_'+k).innerHTML=L.map((r,i)=>{const lc=locDe(k,r),alj=k==='eq'&&Flechas.aljava(r),fl=k==='eq'&&Flechas.tipo(r);
+    return `<div class="it lst">${LS[k].filter(([c])=>!(fl&&c==='e'||alj&&c==='q')).map(([c,p,s,t])=>`<label class="lf" style="grid-column:span ${s}"><small>${p}</small><input ${r.runa||c==='n'&&r.flechas?'readonly':''} data-lk="${k}" data-li="${i}" data-lc="${c}" value="${esc(r[c])}"${t=='dec'?' inputmode="decimal" placeholder="0"':t=='num'?' '+NM+' placeholder="1"':t=='auto'?` placeholder="${fm(ataqueAuto(r))}" data-auto="1"`:` ${TX}`}></label>`).join('')}
+    ${k==='eq'?Flechas.detalhes(r,i):''}
     ${k==='eq'&&(r.d||r.k)?`<div class="nt" style="grid-column:1/-1">${esc([r.k,r.d].filter(Boolean).join(' · '))}</div>`:''}
     <div class="loc" style="grid-column:span 6"><small>Local</small>${SPC.map(([c,n])=>`<button class="${lc==c?'on':''}" data-ls="${k},${i},${c}">${esc(n)}</button>`).join('')}<button class="${lc?'':'on'}" data-ls="${k},${i},">Nenhum</button></div>
     ${!VER&&!S.npc?`<button class="btn o" style="grid-column:span 6" data-transferir="${k},${i}">Enviar para jogador</button>`:''}
@@ -195,7 +196,7 @@ $('#fh').innerHTML=C('Personagem',FOTO+G(F('nome','Nome')+SG('raca','Raça','r')
 +C('Bônus base de ataque',TB('1.3fr 1fr .8fr 1fr 1fr .9fr',['','BBA','Atrib.','Mágico','Outros','Total'],BB.map(([n,a,p])=>`${NB(n)}<input data-f="${p}_b" ${NM}>${a?`<b id="${p}_a"></b>`:`<input data-f="${p}_a" ${NM}>`}<input data-f="${p}_m" ${NM}><input data-f="${p}_o" ${NM}><b id="${p}_t"></b>`).join(''))+'<p class="nt">Corpo a corpo usa FOR e distância DES. No ataque mágico, o atributo em branco usa o de conjuração.</p>',1)
 +C('Salvaguardas',TB('1.3fr 1fr .8fr 1fr 1fr .9fr',['','Base','Atrib.','Mágico','Outros','Total'],SV.map(([n,a,p])=>`${NB(n)}<input data-f="${p}_b" ${NM}><b id="${p}_a"></b><input data-f="${p}_m" ${NM}><input data-f="${p}_o" ${NM}><b id="${p}_t"></b>`).join(''))+'<p class="nt">Base automática pelas classes (deixe em branco); digite para substituir. Fortitude usa CON, Reflexo DES e Vontade SAB.</p>',1)
 +C('Armas',LB('arm'),0)+C('Armaduras e itens de proteção',LB('arv'),0)
-+C('Equipamentos',G(N('mo_pp','Platina (pp)')+N('mo_po','Ouro (po)')+N('mo_pa','Prata (pa)')+N('mo_pc','Cobre (pc)'),4)+'<h3>Espaços</h3><div id="spc"></div>'+LB('eq')+'<button class="btn o" data-entrega>Enviar ou receber na mesa</button>',0)
++C('Equipamentos',G(N('mo_pp','Platina (pp)')+N('mo_po','Ouro (po)')+N('mo_pa','Prata (pa)')+N('mo_pc','Cobre (pc)'),4)+'<h3>Espaços</h3><div id="spc"></div>'+LB('eq')+'<button class="btn o" data-aljava="">Organizar flechas</button><button class="btn o" data-entrega>Enviar ou receber na mesa</button>',0)
 +C('Magias',G(`<div><label>Atributo de conjuração</label><select data-f="conj"><option value="">Automático</option>${AT.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select></div>${AU('cj_m','Mod.')}${N('cd_o','Outros')}${AU('cd','CD base')}`)
   +`<div class="g g3" style="margin-top:10px">${Object.keys(CATB).map(c=>AU('cd_'+CATB[c],c)).join('')}</div>`
   +'<p class="nt" id="cjn"></p><p class="nt">CD base = 10 + mod. de conjuração + outros. Cada categoria soma: Comum +1, Incomum +2, Sagrada +3, Lendária +4, Divina +5, Profana +6.</p><h3>Magias conhecidas</h3><div id="kc" class="nt"></div><p class="nt">Marque as magias com ★ no Grimório.</p>',1)
@@ -471,8 +472,14 @@ function adicionarLote(linhas,branco=false){
 const smax=k=>Math.max(0,Math.floor(k=='corpo'?(ok(S.f.e_corpo)?+S.f.e_corpo:3+em('for')):nu(S.f['e_'+k])));
 // cores das partes de cada item nas bolinhas
 const SPCOR=['#c8323f','#d3a85c','#8e3fb5','#3f8fb5','#4caf6a','#d9773a'];
-function rs(){SPC.forEach(([k])=>{const m=smax(k),its=[];
-    ['arm','arv','eq'].forEach(t=>(S.l[t]||[]).forEach(r=>{const v=espDe(t,r);if(v>0&&locDe(t,r)==k)its.push({n:(r.n||'').trim()||'Sem nome',v,q:t=='eq'&&ok(r.q)&&+r.q>1?+r.q:0})}));
+function rs(){SPC.forEach(([k])=>{const m=smax(k),its=[];let flechas=0;
+    ['arm','arv','eq'].forEach(t=>(S.l[t]||[]).forEach(r=>{
+      if(locDe(t,r)!==k)return;
+      if(t==='eq'&&Flechas.tipo(r)){flechas+=Flechas.quantidade(r);return}
+      const v=espDe(t,r);
+      if(v>0)its.push({n:(r.n||'').trim()||'Sem nome',v,q:t=='eq'&&ok(r.q)&&+r.q>1?+r.q:0});
+    }));
+    if(flechas)its.push({n:'Flechas',v:Flechas.espacos(flechas),q:flechas});
     its.forEach((x,i)=>x.c=SPCOR[i%SPCOR.length]);
     const u=its.reduce((s,x)=>s+x.v,0),tot=Math.max(m,Math.ceil(u-1e-9));let h='',pos=0,j=0;
     // cada bolinha = 1 espaço; as partes dos itens entram em sequência (meio espaço = meia bolinha)
@@ -710,6 +717,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(d.ca){S.cls.push({n:'',l:'1'});save();rc();upd()}
   if(d.cr!=null){const antes=S.cls[+d.cr].n;S.cls.splice(+d.cr,1);trocaClasse(antes);save();rc();upd()}
   if(d.ac!=null){S.cls.push({n:CLS[+d.ac].n,l:'1'});trocaClasse('');save();rc();upd();tt(CLS[+d.ac].n+' adicionado à ficha de '+nomeDe(S)+'.')}
+  if(d.aljava!=null)return Flechas.abrir(false,S.l.eq?.[d.aljava]);
   if(d.transferir){const [k,i]=d.transferir.split(',');return Entrega.enviar(k,+i);}
   if(d.entrega!=null)return Entrega.abrir(d.entrega);
   if(d.la){Inventario.abrir(d.la);return}
@@ -720,7 +728,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(d.tlr!=null){S.l.tal.splice(+d.tlr,1);save();rtal();return}
   if(d.tlf!=null){tlF=d.tlf;rtal();return}
   if(d.aut){if(!AUTO[d.aut]()){tt('Escolha a '+AUTON[d.aut]+' primeiro.');return}autoTexto(d.aut,true);tt('Texto do livro colocado em '+({raciais:'Informações raciais',origem:'Origem',classeinfo:'Informações da classe'})[d.aut]+'.');return}
-  if(d.lr){const[k,i]=d.lr.split(',');S.l[k].splice(+i,1);save();rl(k);rs()}
+  if(d.lr){const[k,i]=d.lr.split(',');if(k==='eq'&&S.l[k][i].flechas)Flechas.esvaziar(S.l[k][i]);S.l[k].splice(+i,1);save();rl(k);rs()}
   if(d.ls!=null){const[k,i,c]=d.ls.split(',');const r=S.l[k][+i];if(r){r.s=c;save();t.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b==t));rs()}}
   if(d.pk!=null){const[k,g,j]=d.pk.split(',');adicionarItem(k,g==''?null:[+g,+j]);fecharModal();return}
   if(d.sa!=null&&t.closest('.volume')){e.preventDefault();const[k,g,j]=d.sa.split(',');adicionarItem(k,[+g,+j]);return}

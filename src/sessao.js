@@ -206,7 +206,7 @@
     else if (a === 'vermag') { const m = o.mag[i], s = magTodas().find(x => x.n === m.n); mostra(m.n, s ? [s.e, s.c, s.p, s.t, s.a, s.d].filter(Boolean).join(' · ') : '', m.r); }
     else if (a === 'tiramag') { o.mag.splice(i, 1); grava(); }
     else if (a === 'rodada') passaRodada();
-    else if (a === 'descanso') { setF('pv', v('pvm') || v('pv')); setF('pm', v('pmm') || v('pm')); o.cond = o.cond.filter(c => c.n !== 'Morrendo'); grava(); tt('Descansou: PV e PM ao máximo.'); }
+    else if (a === 'descanso') { Flechas.descansar(); setF('pv', v('pvm') || v('pv')); setF('pm', v('pmm') || v('pm')); o.cond = o.cond.filter(c => c.n !== 'Morrendo'); grava(); tt('Descansou: PV e PM ao máximo.'); }
     else if (a === 'limpa') { o.cond = []; o.mag = []; grava(); tt('Condições e magias ativas encerradas.'); }
     else if (a === 'limpalog') { o.log = []; grava(); }
   });

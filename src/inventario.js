@@ -25,11 +25,13 @@ const Inventario=(()=>{
     for(const k of ['arm','arv'])GRP(k).forEach(([nome,,linhas],g)=>{
       linhas.forEach((_,i)=>incluir(k==='arm'?0:nome==='Escudos'?1:2,k,linhaDoLivro(k,g,i)));
     });
+    incluir(3,'eq',{n:'Aljava',s:'corpo',d:'Capacidade de 20 flechas.'});
+    incluir(3,'eq',{n:'Flecha comum',d:'0,5 espaço por grupo de até 10 flechas.'});
     POCOES.forEach(r=>incluir(4,'eq',r));
     for(const m of [...Object.values(B.mesas||{}),...Object.values(B.mesasJ||{}).map(j=>j.e)])
       for(const r of m?.itens||[])incluir(5,'eq',{n:r.n,e:r.e,k:r.k,d:r.d});
     for(const r of S.l.eq||[]){
-      if(itens.some(x=>x.r.n===r.n))continue;
+      if(r.runa||itens.some(x=>x.r.n===r.n))continue;
       incluir(3,'eq',{n:r.n,e:r.e,k:r.k,d:r.d});
     }
     return {grupos,itens};
@@ -89,7 +91,7 @@ const Inventario=(()=>{
       fecharModal();
       adicionarLote(ids.map(id=>{
         const {k,r}=itens[id];
-        return {k,r:k==='eq'?{...r,q:'1',s:'bolsa'}:{...r}};
+        return {k,r:k==='eq'?{...r,q:'1',s:r.s||'bolsa'}:{...r}};
       }));
     }
     const escolher=b=>{

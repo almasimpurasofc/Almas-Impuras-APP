@@ -11,6 +11,7 @@ function fecharModal(){const m=$('#modal');if(m){m.remove();return true}return f
 
 /* ---------- notas de atualização (a mais nova primeiro) ---------- */
 const NOTAS=[
+  ['0.19.0',['Caçador · Escolha as flechas rúnicas que produziu a partir do 3º nível.','Equipamentos · Guarde até 20 flechas em cada aljava. As demais ficam na bolsa.']],
   ['0.18.0',['Em Equipamentos, envie itens pela internet a outros jogadores da mesa. A quantidade sai da sua ficha quando o envio é confirmado. Quem recebe escolhe onde guardar. Atualizem os dois aplicativos antes de usar.',
     'Crie espaços como Carroça, com nome e capacidade próprios. Escolha onde guardar cada item.',
     'Edite campanhas e pastas. Em Adicionar Personagem/NPC, selecione ou arraste várias fichas e confirme. Excluir a pasta ou a campanha preserva as fichas.']],

@@ -15,6 +15,13 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-20 · Codex · codex/aljava-cacador · Ficha 0.19.0 Alpha
+
+- Caçador a partir do 3º nível. Em Munições Rúnicas, escolher quantidades de cada elemento da mana do Caçador ou de um aliado. A produção transforma flechas comuns conforme o livro e usa o limite do contador existente. O disparo é separado da produção. Ver src/flechas.js e src/usos.js.
+- Em Equipamentos, o catálogo oferece Aljava e Flecha comum. Cada aljava guarda até 20 flechas. Sem aljava ou sem espaço, as unidades restantes vão para a bolsa. Considerado 0,5 espaço por grupo iniciado de até dez em cada recipiente, somando tipos. Nenhum preço ou peso da aljava vazia foi presumido. Ver src/app.js, src/inventario.js e src/pdf.js.
+- Descanso na ficha ou sessão transforma as rúnicas restantes em comuns. Encerramento manual após 24 horas de jogo. Remoção e transferência da aljava preservam as flechas na bolsa da origem. Transferência de flecha para outro jogador envia munição comum. Ver src/sessao.js e src/entrega.js.
+- Testes locais com toque em 360 px, persistência, limite por nível, estoque, uso, duração, excesso, remoção e transferência simulada. Passaram teste/flechas.py, mesa_itens.py, inventario.py, sincronizacao.py, escolhas.py, livro_1812.py e catalogo.py. Ainda sem teste em telefone físico ou contas reais. Confirmar a interpretação dos grupos incompletos e a conversão de munição comum. Sem mudanças na extensão do Owlbear.
+
 ## 2026-12-20 · Codex · main · Ficha 0.18.0 Alpha · revisão 1
 
 - A revisão visual da tela de 360 px mostrou que o quadro de arraste tinha uma lista própria de três locais. `src/ferramentas.js` agora lê SPC tanto nesse quadro quanto em Onde guardar. Corrigidos contraste de espaços e quebra de nomes no tema claro.

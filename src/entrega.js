@@ -86,9 +86,12 @@ const Entrega=(()=>{
     const r=S.l[tipo]?.[i], fid=S.id;
     let linha;
     try{linha=item(tipo,r);}catch(e){return tt(e.message);}
+    // As runas só funcionam para o Caçador que as gravou.
+    if(tipo==='eq'&&r.runa)linha.n=Flechas.nome('Comum');
     const total=qtd(tipo,r),original=JSON.stringify(r),rev=S.invRev?.[tipo]||0;
     if(!inteiro(total))return tt('Confira a quantidade disponível.');
     const m=tela('Enviar para jogador',`<b>${esc(linha.n)}</b><small>${esc(Inventario.resumo(tipo,linha))}</small>
+      ${tipo==='eq'&&r.flechas?'<p class="nt">As flechas ficarão na sua bolsa.</p>':''}
       <label>Mesa<select id="envMesa">${opcoes(possiveis,j=>j.id,j=>j.nome)}</select></label>
       <label>Jogador<select id="envPara"></select></label>
       <label>Quantidade · ${total} disponível(is)<input type="number" id="envQtd" inputmode="numeric" min="1" max="${total}" step="1" value="1"></label>
@@ -109,6 +112,7 @@ const Entrega=(()=>{
         participante(b,mid,destino);
         const linhas=x.l[tipo];
         exigir((x.invRev?.[tipo]||0)===rev&&JSON.stringify(linhas[i])===original,'Inventário alterado. Abra o item novamente.');
+        if(tipo==='eq'&&linhas[i].flechas)Flechas.esvaziar(linhas[i],linhas);
         if(q===total)linhas.splice(i,1);else linhas[i].q=String(total-q);
         return {t:'mesa',op:'transferir',mid,tipo,q,item:linha};
       }},'Enviado · '+q+' × '+linha.n);

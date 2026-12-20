@@ -222,7 +222,7 @@
     if (L('eq').length || moedas.some(([, k]) => val(k))) {
       secao('Equipamentos');
       campos(moedas.map(([r, k]) => [r, val(k)]), 4);
-      if (L('eq').length) tabela(['Item', 'Qtd.', 'Espaços (cada)', 'Local'], [5, 1, 1.4, 1.3], L('eq').map(r => [r.n, txt(r.q) || '1', r.e, local('eq', r)]), { dir: [0, 1, 1, 0] });
+      if (L('eq').length) tabela(['Item', 'Qtd.', 'Espaços (cada)', 'Local'], [5, 1, 1.4, 1.3], L('eq').map(r => [Flechas.total(r)?r.n+' · '+Flechas.resumo(r):r.n, txt(r.q) || '1', Flechas.tipo(r)?'0,5 / 10':Flechas.aljava(r)?nfm(espDe('eq',r)):r.e, local('eq', r)]), { dir: [0, 1, 1, 0] });
       const esp = SPC.map(([k, n]) => tela('u_' + k) ? n + ': ' + tela('u_' + k) : '').filter(Boolean).join('   ·   ');
       if (esp) paragrafo('Espaços usados  —  ' + esp, 8.3);
     }

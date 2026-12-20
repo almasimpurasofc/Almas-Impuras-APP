@@ -24,6 +24,7 @@ with sync_playwright() as pw:
       const f=(id,nome)=>({id,criada:1,atualizado:1,f:{nome},l:{eq:[]}});
       const a={...f('a','Ana'),camp:'Vale',pasta:'Norte'};
       if(de==='FAAAAAA')a.l.eq.push({n:'Pérola',q:'5',e:'1',s:'corpo'});
+      if(location.hash==='#aljava')a.l.eq=[{n:'Aljava',s:'corpo',q:'1',flechas:{Comum:12,Fogo:3}}];
       const bank={v:3,atual:'a',fichas:{a,b:f('b','Bruno'),c:{...f('c','Capitã'),npc:true}},
         social:{cod:de,nome:de},apagadas:{},custom:[],mesasJ:{m:{id:'m',nome:'Mesa 1',estado:'jogador',e:{jog},at:1}}};
       localStorage.setItem('ai-fichas',JSON.stringify(bank));
@@ -164,4 +165,24 @@ with sync_playwright() as pw:
         if vez:assert 'já foi recebido' in p.locator('.inv-envio').inner_text()
     assert not erros,erros
     print('OK · destinatário, escolha de ficha e proteção contra recebimento duplicado')
+    p.goto('https://teste.local/#aljava')
+    p.reload()
+    iniciar()
+    p.evaluate("docs['donos/IFBBBBBB']={app:'ficha-itens',uid:'FBBBBBB'}")
+    tap('[data-transferir="eq,0"]')
+    p.select_option('#envPara','FBBBBBB')
+    tap('#envOk')
+    p.wait_for_selector('#envOk',state='detached')
+    eq=dados()['a']['l']['eq']
+    assert eq==p.evaluate("persistido().a.l.eq")
+    assert [(r['q'],r.get('runa'),r['s']) for r in eq]==[('12',None,'bolsa'),('3','Fogo','bolsa')],eq
+    assert p.evaluate("Object.entries(docs).find(([k])=>k.startsWith('caixas/'))[1].item")=={'n':'Aljava'}
+    tap('[data-transferir="eq,1"]')
+    p.select_option('#envPara','FBBBBBB')
+    tap('#envOk')
+    p.wait_for_selector('#envOk',state='detached')
+    assert dados()['a']['l']['eq'][1]['q']=='2'
+    assert p.evaluate("Object.entries(docs).some(([k,v])=>k.startsWith('caixas/')&&v.item.n==='Flecha comum'&&!v.item.runa)")
+    assert not erros,erros
+    print('OK · transferência da aljava e de flecha sem vínculo mágico')
     b.close()
