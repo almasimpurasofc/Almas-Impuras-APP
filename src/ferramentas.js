@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   /* ---------- inventário visual ---------- */
-  const ZONAS = [['corpo', 'Corpo'], ['cinto', 'Cinto'], ['bolsa', 'Bolsa'], ['', 'Sem lugar']];
+  const zonas = () => [...SPC, ['', 'Sem lugar']];
   const TIPO = { arm: 'Arma', arv: 'Proteção', eq: 'Item' };
   function itens() {
     const out = [];
@@ -15,10 +15,10 @@
     let el = document.getElementById('inv');
     if (!el) { el = document.createElement('div'); el.id = 'inv'; el.className = 'inv'; spc.after(el); }
     const L = itens(), over = [];
-    el.innerHTML = `<p class="nt inv-dica">Arraste os itens para guardar no corpo, no cinto ou na bolsa.</p><div class="inv-zonas">${ZONAS.map(([k, n]) => {
+    el.innerHTML = `<p class="nt inv-dica">Arraste um item para outro espaço ou toque nele para escolher onde guardar.</p><div class="inv-zonas">${zonas().map(([k, n]) => {
       const its = L.filter(x => x.z === k), u = its.reduce((s, x) => s + x.v, 0), m = k ? smax(k) : 0, cheio = k && u > m;
       if (cheio) over.push(`${n} ${nfm(u)}/${m}`);
-      return `<div class="inv-z${cheio ? ' cheio' : ''}${k ? '' : ' solto'}" data-iz="${k}"><div class="inv-zt"><b>${n}</b>${k ? `<span>${nfm(u)} / ${m}</span>` : ''}</div>
+      return `<div class="inv-z${cheio ? ' cheio' : ''}${k ? '' : ' solto'}" data-iz="${k}"><div class="inv-zt"><b>${esc(n)}</b>${k ? `<span>${nfm(u)} / ${m}</span>` : ''}</div>
         ${k ? `<div class="inv-cap"><i style="width:${m ? Math.min(100, u / m * 100) : (u ? 100 : 0)}%"></i></div>` : ''}
         <div class="inv-pecas">${its.map(x => `<button type="button" class="inv-p t-${x.t}" data-ip="${x.t},${x.i}" title="${esc(TIPO[x.t])}"><b>${esc(x.n)}${x.q ? ' ×' + x.q : ''}</b><small>${x.v ? nfm(x.v) + ' esp.' : '—'}</small></button>`).join('') || '<i class="inv-vazio">vazio</i>'}</div></div>`;
     }).join('')}</div>${over.length ? `<p class="inv-alerta">Sobrecarga: ${esc(over.join(' · '))}. Tire algo ou aumente o máximo.</p>` : ''}`;
@@ -54,7 +54,7 @@
   document.addEventListener('click', e => {
     const p = e.target.closest('#inv .inv-p'); if (!p || p.disabled) return;
     const [t, i] = p.dataset.ip.split(','), r = (S.l[t] || [])[+i]; if (!r) return;
-    modal(`<h2 class="titulo">${esc((r.n || '').trim())}</h2><p class="nt">Onde guardar?</p><div class="inv-esc">${ZONAS.map(([k, n]) => `<button class="btn${(locDe(t, r) || '') === k ? ' main' : ' o'}" data-iesc="${k}">${n}</button>`).join('')}</div><button class="btn o" data-fecha style="width:100%;margin-top:8px">Cancelar</button>`);
+    modal(`<h2 class="titulo">${esc((r.n || '').trim())}</h2><p class="nt">Onde guardar?</p><div class="inv-esc">${zonas().map(([k, n]) => `<button class="btn${(locDe(t, r) || '') === k ? ' main' : ' o'}" data-iesc="${k}">${esc(n)}</button>`).join('')}</div><button class="btn o" data-fecha style="width:100%;margin-top:8px">Cancelar</button>`);
     document.getElementById('modal').addEventListener('click', ev => { const b = ev.target.closest('[data-iesc]'); if (!b) return; r.s = b.dataset.iesc; save(); fecharModal(); rl(t); rs(); });
   });
   const rs0 = rs; rs = function () { rs0.apply(this, arguments); try { inv(); } catch (e) { console.error(e); } };
@@ -77,14 +77,24 @@
   function janela(id) {
     const x = B.fichas[id]; if (!x) return;
     const L = le(id).slice().reverse();
-    modal(`<h2 class="titulo">Versões de ${esc(nomeDe(x))}</h2><p class="nt">Guardadas sozinhas enquanto você edita (uma a cada 3 minutos, as 12 mais recentes, só neste aparelho). Voltar guarda a atual antes.</p>
+    modal(`<h2 class="titulo">Versões de ${esc(nomeDe(x))}</h2><p class="nt">Guardadas sozinhas enquanto você edita (uma a cada 3 minutos, as 12 mais recentes, só neste aparelho). Voltar guarda a atual antes. Inventários com transferências posteriores mantêm os itens atuais.</p>
       <div class="hv-lista">${L.map((v, i) => `<div class="hv"><div><b>${new Date(v.t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</b><small>${esc(resumo(v.j))}</small></div><button class="btn o" data-hvv="${L.length - 1 - i}">Voltar para esta</button></div>`).join('') || '<p class="nt">Ainda não há versões guardadas. Elas aparecem conforme você edita a ficha.</p>'}</div>
       <button class="btn o" data-fecha style="width:100%;margin-top:8px">Fechar</button>`);
     document.getElementById('modal').addEventListener('click', e => {
       const b = e.target.closest('[data-hvv]'); if (!b) return;
       const v = le(id)[+b.dataset.hvv]; if (!v) return;
+      if(B.fichas[id]!==x)return janela(id);
       guarda(x, true);
       const nova = JSON.parse(v.j); nova.id = id; nova.foto = x.foto; nova.ss = x.ss; nova.npc = x.npc; nova.atualizado = Date.now();
+      // Rever a ficha não devolve um item enviado nem desfaz um recebimento.
+      for(const tipo of ['eq','arm','arv']){
+        if((nova.invRev?.[tipo]||0)===(x.invRev?.[tipo]||0))continue;
+        nova.l={...nova.l,[tipo]:x.l?.[tipo]||[]};
+        nova.espacos=x.espacos;
+        for(const local of x.espacos||[])nova.f['e_'+local.id]=x.f['e_'+local.id];
+      }
+      nova.invRev=x.invRev;
+      nova.camp=x.camp; nova.pasta=x.pasta;
       B.fichas[id] = arruma(nova); if (B.atual === id) S = B.fichas[id];
       gravar(); if (window.Conta) Conta.touch(); fecharModal(); if (B.atual === id) preencher(); if (aba.n === 3) rp(); tt('Ficha voltou para a versão de ' + new Date(v.t).toLocaleString('pt-BR', { hour: '2-digit', minute: '2-digit' }) + '.');
     });

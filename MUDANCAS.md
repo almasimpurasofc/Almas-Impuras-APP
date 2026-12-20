@@ -15,6 +15,11 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-20 · Codex · main · Ficha 0.18.0 Alpha · revisão 1
+
+- A revisão visual da tela de 360 px mostrou que o quadro de arraste tinha uma lista própria de três locais. `src/ferramentas.js` agora lê SPC tanto nesse quadro quanto em Onde guardar. Corrigidos contraste de espaços e quebra de nomes no tema claro.
+- Ao restaurar uma versão anterior da ficha, preservar organização e inventários com transações posteriores. Teste ampliado em `teste/mesa_itens.py` com mudança do item entre Carroça e Corpo e restauração após enviar todas as unidades.
+
 ## 2026-12-20 · Codex · main · Ficha 0.18.0 Alpha
 
 - Campanhas e pastas em `src/pastas.js`. Editar permite renomear ou excluir o agrupamento e mantém as fichas. Adicionar Personagem/NPC usa a seleção e o arraste de `src/inventario.js` com confirmação, inclusive entre filtros. Campanhas atribuídas pelo mestre a amigos também entram na sincronização.

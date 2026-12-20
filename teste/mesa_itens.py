@@ -70,6 +70,13 @@ with sync_playwright() as pw:
     tap('[data-ls="eq,0,'+local+'"]')
     assert dados()['a']['l']['eq'][0]['s']==local
     assert '5/10' in p.locator('#u_'+local).inner_text().replace(' ','')
+    zona='[data-iz="'+local+'"]'
+    assert 'Pérola' in p.locator(zona).inner_text()
+    tap(zona+' [data-ip]')
+    tap('[data-iesc="corpo"]')
+    tap('[data-iz="corpo"] [data-ip]')
+    tap('[data-iesc="'+local+'"]')
+    assert 'Pérola' in p.locator(zona).inner_text()
     tap('[data-transferir="eq,0"]')
     assert p.locator('#envPara option').count()==2
     p.select_option('#envPara','FBBBBBB')
@@ -106,6 +113,9 @@ with sync_playwright() as pw:
     assert p.evaluate("Object.keys(docs).filter(k=>k.startsWith('caixas/')).length")==2
     print('OK · espaço, quantidade, falha, reexecução, débito parcial e total')
     tap('nav [data-t="3"]')
+    p.locator('[data-hist="a"]').first.evaluate('b=>b.click()')
+    tap('[data-hvv="0"]')
+    assert not dados()['a']['l']['eq']
     tap('[data-gerir="pc"]')
     tap('[data-edc="Vale"]')
     p.fill('#orgNome','Porto')

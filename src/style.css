@@ -1244,6 +1244,12 @@ html[data-tema=Livro] .livro .lv-cab>small{color:#7a1a1a}
 #spc .sph b,details.pasta>summary b{overflow-wrap:anywhere;min-width:0}
 #spc .sph b{min-width:78px}
 .inv-item.org-movido small{color:var(--ouro2)}
-.inv-item.org-movido small:after{content:" · Na pasta"}
+.inv-item.org-movido small:after{content:" · Selecionado"}
 .inv-alvo{overflow-wrap:anywhere}
 .camp-barra .ch{min-width:0}
+
+#spc .spb,.loc button:not(.on){background:linear-gradient(180deg,var(--tC),var(--tD));border-color:var(--tBorda)}
+.loc button,.inv-esc button,.inv-zt b{overflow-wrap:anywhere}
+.inv-zt{gap:5px;flex-wrap:wrap}
+.inv-z,.inv-zt b,.inv-esc button,.inv-envio>*{min-width:0}
+.inv-envio select{max-width:100%}
