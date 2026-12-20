@@ -1,4 +1,4 @@
-"""Catálogo e entregas no site montado, sem acesso à rede. O rádio é simulado."""
+"""Catálogo no site montado sem acesso à rede."""
 import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -51,42 +51,9 @@ with sync_playwright() as pw:
     assert linhas('eq')[-1]['k']=='50 PO' and linhas('eq')[-1]['e']=='0,5'
     tap('nav [data-t="0"]')
     tap('[data-entrega]')
-    tap('#envItem')
-    p.fill('.inv-caixa input','de mana')
-    tap('.inv-item')
-    with p.expect_download() as d:tap('#porArquivo')
-    item=d.value.path().read_bytes()
-    assert set(json.loads(item))=={'t','v','tipo','item'}
+    assert 'Entre na conta' in p.locator('.inv-envio').inner_text()
+    assert not p.locator('#porBt,#porArquivo,#arquivoItem').count()
     tap('[data-fecha]')
-    tap('[data-entrega]')
-    def importar(buf):
-        p.set_input_files('#arquivoItem',{'name':'item.json','mimeType':'application/json','buffer':buf})
-        p.wait_for_timeout(150)
-    importar(b'{"t":"ficha-almas-impuras"}')
-    assert not p.locator('#aceitarItem').count()
-    importar(item)
-    tap('[data-fecha]')
-    assert len(linhas('eq'))==4
-    tap('[data-entrega]')
-    importar(item)
-    tap('#aceitarItem')
-    assert len(linhas('eq'))==5 and linhas('eq')[-1]==linhas('eq')[-2]
-    p.evaluate("""()=>window.Capacitor={getPlatform:()=>'android',Plugins:{ItensBluetooth:{
-      preparar:async()=>({aparelhos:[{id:'AA:BB',nome:'Teste'}]}),
-      transferir:async d=>{if(d.destino)window.copia=d.texto;return {texto:window.copia,nome:'Teste'};},
-      cancelar:async()=>{}
-    }}}""")
-    tap('[data-entrega]')
-    tap('#envItem')
-    p.select_option('.inv-caixa select',label='Itens da mesa')
-    tap('.inv-item')
-    tap('#porBt')
-    tap('#aparelhos button')
-    tap('[data-entrega]')
-    tap('#recBt')
-    assert len(linhas('eq'))==5
-    tap('#aceitarItem')
-    assert linhas('eq')[-1]['d']=='Teste do mestre' and len(linhas('eq'))==6
     dev=p.context.new_cdp_session(p)
     def drag(sucesso,lote=False):
         a=p.locator('.inv-alca').first.bounding_box()
@@ -105,9 +72,9 @@ with sync_playwright() as pw:
     tap(add)
     p.fill('.inv-caixa input','pocao de vida')
     drag(False)
-    assert len(linhas('eq'))==6
+    assert len(linhas('eq'))==4
     drag(True)
-    assert len(linhas('eq'))==7 and linhas('eq')[-1]['n']=='Poção de Vida Menor'
+    assert len(linhas('eq'))==5 and linhas('eq')[-1]['n']=='Poção de Vida Menor'
     # O próximo toque também usa a mesma sessão e o mesmo dispositivo simulado.
     p.locator(add).scroll_into_view_if_needed()
     xy=p.locator(add).bounding_box()
@@ -150,5 +117,5 @@ with sync_playwright() as pw:
     assert estilo('#sp6')==padrao
     assert p.evaluate('''()=>{const eq=POCOES.map(p=>({...p,e:'2',q:'2'}));eq.push({...eq[0],k:'25 PO'});arruma({l:{eq}});return eq.map(r=>espDe('eq',r))}''')==[1,1,4]
     assert not erros,erros
-    print('OK · toque, arraste, poções, item avulso, arquivo e Bluetooth simulado')
+    print('OK · toque, arraste, poções, item avulso, envio exige conta')
     b.close()

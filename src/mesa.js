@@ -97,6 +97,11 @@
       const x = (B.fichas || {})[String(d.fid || '')]; if (!x || !x.vme || !(x.vism || []).includes(mid) || typeof d.f !== 'string' || d.f.length > 400000) return;
       let nf; try { nf = JSON.parse(d.f); } catch (e) { return; } if (!nf || typeof nf !== 'object' || !nf.f) return;
       const FICA = ['id', 'criada', 'atualizado', 'vis', 'visp', 'vism', 'vme', 'foto', 'npc', 'ordem'];
+      // Uma edição enviada antes da entrega não restaura o inventário antigo.
+      for(const k of ['arm','arv','eq'])if((x.invRev?.[k]||0)!==(nf.invRev?.[k]||0)){
+        nf.l={...nf.l,[k]:x.l?.[k]||[]};
+      }
+      FICA.push('invRev');
       Object.keys(nf).forEach(k => { if (!FICA.includes(k)) x[k] = nf[k]; }); x.atualizado = Date.now();
       gravar(); if (window.Conta) Conta.touch();
       if (S === x && !VER) preencher();
@@ -289,7 +294,7 @@
     if (sub === 'grupo') h += `<div class="card mz-sec"><h3>Mestre</h3><div class="amg"><span class="av">${esc((J.mnome || '?')[0].toUpperCase())}</span><div class="ami"><b>${esc(J.mnome)}</b><small>mestre</small></div></div>
         <h3>Jogadores</h3>${(e.jog || []).map(j => `<div class="amg"><span class="av">${esc((j.nome || '?')[0].toUpperCase())}</span><div class="ami"><b>${esc(j.nome)}${j.cod === eu() ? ' (você)' : ''}</b></div></div>`).join('') || '<p class="nt">Só você por enquanto.</p>'}
         <p class="nt">Para o mestre ver a sua ficha: na ficha, em “Quem pode ver esta ficha”, toque em “🎲 Mestre · ${esc(J.nome)}”.</p></div>`;
-    if (sub === 'coisas') h += `<div class="card mz-sec"><h3>NPCs</h3>${nps.map(([k, v]) => `<div class="mz-coisa"><div><b>${esc(nomeDe(v.f))}</b><small>${esc([v.f.f.raca, classesDe(v.f)].filter(Boolean).join(' · ') || 'NPC')}</small></div><div class="mz-bts"><button class="btn o" data-mz="vernpc" data-id="${esc(k)}">Ver ficha</button></div></div>`).join('') || '<p class="nt">Nenhum NPC compartilhado.</p>'}</div>
+    if (sub === 'coisas') h += `<div class="card mz-sec"><h3>Itens dos jogadores</h3><button class="btn" data-entrega="${esc(J.id)}">Enviar ou receber na mesa</button></div><div class="card mz-sec"><h3>NPCs</h3>${nps.map(([k, v]) => `<div class="mz-coisa"><div><b>${esc(nomeDe(v.f))}</b><small>${esc([v.f.f.raca, classesDe(v.f)].filter(Boolean).join(' · ') || 'NPC')}</small></div><div class="mz-bts"><button class="btn o" data-mz="vernpc" data-id="${esc(k)}">Ver ficha</button></div></div>`).join('') || '<p class="nt">Nenhum NPC compartilhado.</p>'}</div>
       <div class="card mz-sec"><h3>Itens</h3>${(e.itens || []).map(x => itemHtml(x, `<button class="btn o" data-mz="pegaitem" data-id="${esc(x.id)}">Guardar na ficha</button>`)).join('') || '<p class="nt">Nenhum item.</p>'}</div>
       <div class="card mz-sec"><h3>Magias</h3>${(e.magias || []).map(s => magiaHtml(s, `<button class="btn o" data-mz="pegamag" data-id="${esc(s.n)}">${(B.custom || []).some(z => z.n === s.n) ? 'No grimório ✓' : 'Ao grimório'}</button>`)).join('') || '<p class="nt">Nenhuma magia.</p>'}</div>
       <div class="card mz-sec"><h3>Habilidades</h3>${(e.hab || []).map(x => itemHtml(x, `<button class="btn o" data-mz="pegahab" data-id="${esc(x.id)}">Adicionar à ficha</button>`)).join('') || '<p class="nt">Nenhuma habilidade.</p>'}</div>

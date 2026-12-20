@@ -1,111 +1,154 @@
-/* Um arquivo de item contém apenas os campos da linha, nunca a ficha ou a conta. */
+/* Itens entre jogadores. A caixa pertence ao destinatário. O documento só
+   sai da caixa junto com a inclusão na ficha escolhida, em conta.js. */
 const Entrega=(()=>{
-  const bt=()=>window.Capacitor?.getPlatform?.()==='android' && window.Capacitor.Plugins?.ItensBluetooth;
-  const formato='item-almas-impuras';
-  const limite=32768;
-  function pacote(tipo,r){
-    if(!Object.hasOwn(Inventario.tipos,tipo)||!r||typeof r.n!=='string'||!r.n.trim())throw Error();
-    const campos=tipo==='eq'?['n','e','k','d']:LS[tipo].map(([k])=>k);
-    const item={};
-    for(const k of campos){
+  const recebidos=new Map();
+  let ocupado=false,erroCaixa=false;
+  const exigir=(ok,msg)=>{if(!ok)throw Error(msg);};
+  const codigo=c=>typeof c==='string'&&/^[A-Z0-9]{1,12}$/.test(c);
+  function item(tipo,r){
+    exigir(Object.hasOwn(Inventario.tipos,tipo)&&typeof r?.n==='string'&&r.n.trim(),'Dê um nome ao item antes de enviar.');
+    const limpo={};
+    for(const k of tipo==='eq'?['n','e','k','d']:LS[tipo].map(([k])=>k)){
       if(r[k]==null)continue;
-      if(!['string','number'].includes(typeof r[k]))throw Error();
-      item[k]=String(r[k]);
+      exigir(['string','number'].includes(typeof r[k]),'Item inválido.');
+      limpo[k]=String(r[k]);
     }
-    if(tipo==='eq')corrigirPocao(item);
-    const texto=JSON.stringify({t:formato,v:1,tipo,item});
-    if(new Blob([texto]).size>limite)throw Error();
-    return texto;
+    exigir(new Blob([JSON.stringify(limpo)]).size<=32768,'A descrição do item é muito grande.');
+    return limpo;
   }
+  const qtd=(k,r)=>k==='eq'&&String(r.q??'').trim()!==''?Number(r.q):1;
+  const inteiro=n=>Number.isSafeInteger(n)&&n>0;
+  const mesas=b=>Object.values(b.mesasJ||{}).filter(j=>j.estado==='jogador'&&Array.isArray(j.e?.jog));
+  const pares=(b,j)=>j.e.jog.filter(o=>codigo(o.cod)&&o.cod!==b.social?.cod);
+  function participante(b,mid,cod){
+    const j=mesas(b).find(j=>j.id===mid);
+    const outro=j&&pares(b,j).find(o=>o.cod===cod);
+    exigir(outro,'O jogador precisa participar da mesma mesa.');
+    return {j,outro};
+  }
+  function validar(d,b){
+    exigir(d?.t==='mesa'&&d.op==='transferir'&&inteiro(d.q)&&(d.tipo==='eq'||d.q===1),'Entrega inválida.');
+    const {j,outro}=participante(b,d.mid,d.de);
+    return {item:item(d.tipo,d.item),j,outro};
+  }
+  function caixa(mid){
+    const l=[];
+    for(const [id,{cod,d}] of recebidos){
+      if(cod!==B.social?.cod||mid&&mid!==d.mid)continue;
+      try{l.push({id,d,...validar(d,B)});}catch{}
+    }
+    return l;
+  }
+  function atualizar(){
+    for(const btn of document.querySelectorAll('[data-entrega]')){
+      const n=caixa(btn.dataset.entrega).length;
+      btn.textContent=n?'Receber itens ('+n+') · Enviar':'Enviar ou receber na mesa';
+    }
+  }
+  function observar(cod,id,d){
+    if(!d)recebidos.delete(id);
+    else{
+      recebidos.set(id,{cod,d});
+      try{
+        const v=validar(d,B);
+        window.Amigos?.avisa('Entrega de '+v.outro.nome+' · '+d.q+' × '+v.item.n+' em Equipamentos.','','pres');
+      }catch{}
+    }
+    atualizar();
+  }
+  const limpar=()=>{erroCaixa=false;recebidos.clear();atualizar();};
+  const indisponivel=()=>{limpar();erroCaixa=true;};
   function tela(titulo,html){
     return modal(`<div class="inv-envio"><h2 class="titulo">${titulo}</h2>${html}
-      <button class="btn o" data-fecha>Cancelar</button></div>`);
+      <p role="status" hidden></p><button class="btn o" data-fecha>Cancelar</button></div>`);
   }
-  function previa(texto,nome=''){
+  async function realizar(m,op,ok){
+    if(ocupado||!m.isConnected)return;
+    ocupado=true;
+    const estado=m.querySelector('[role=status]');
+    estado.hidden=false;estado.textContent='Confirmando na mesa…';
+    const btns=m.querySelectorAll('button,select,input');
+    btns.forEach(b=>b.disabled=true);
     try{
-      const x=JSON.parse(texto);
-      if(x.t!==formato||x.v!==1)throw Error();
-      const {tipo,item}=JSON.parse(pacote(x.tipo,x.item));
-      const destino=S.id;
-      const m=tela('Receber item',`<p class="nt">${esc(nome||'Arquivo')} · ${Inventario.tipos[tipo]}</p>
-        <b>${esc(item.n)}</b><p>${esc(Inventario.resumo(tipo,item))}</p>
-        ${item.p?`<p class="nt">${esc(item.p)}</p>`:''}
-        <button class="btn main" id="aceitarItem">Adicionar a ${esc(nomeDe(S))}</button>`);
-      m.querySelector('#aceitarItem').onclick=()=>{
-        fecharModal();
-        if(VER||!S||S.id!==destino)return tt('A ficha mudou. Abra o item novamente.');
-        item.s=tipo==='eq'?'bolsa':'corpo';
-        Inventario.inserir(tipo,item);
-      };
-    }catch{tt('Item inválido. Escolha um arquivo de item da Ficha.');}
+      await Conta.social.movimentar(op);
+      if(m.isConnected)fecharModal();
+      tt(ok);
+    }catch(e){
+      const msg=e.code?'Não foi possível confirmar. Confira a conexão e sincronize a conta.':e.message;
+      if(m.isConnected){estado.textContent=msg;btns.forEach(b=>b.disabled=false);}else tt(msg);
+    }finally{ocupado=false;}
   }
-  async function bluetooth(texto){
-    const plugin=bt();if(!plugin)return;
-    const m=tela(texto?'Enviar por Bluetooth':'Receber por Bluetooth',`<p class="nt">Pareie os dois celulares nos ajustes do Android. Mantenha os aplicativos abertos.</p>
-      <div id="aparelhos"></div><p role="status">Verificando o Bluetooth…</p>`);
-    const status=m.querySelector('[role=status]'),lista=m.querySelector('#aparelhos');
-    async function iniciar(destino){
-      lista.replaceChildren();
-      status.textContent=texto?'Enviando…':'Aguardando um item por até 60 segundos…';
-      const obs=new MutationObserver(()=>{if(!m.isConnected){obs.disconnect();plugin.cancelar().catch(()=>{});}});
-      obs.observe(document.body,{childList:true});
-      try{
-        const r=await plugin.transferir(texto?{texto,destino}:{});
-        if(!m.isConnected)return;
-        obs.disconnect();
-        fecharModal();
-        if(texto)tt('Item enviado. O jogador ainda precisa aceitar.');
-        else previa(r.texto,r.nome);
-      }catch(e){if(m.isConnected)status.textContent=e.message;}
-      finally{obs.disconnect();}
+  const opcoes=(l,valor,nome)=>l.map(x=>`<option value="${esc(valor(x))}">${esc(nome(x))}</option>`).join('');
+  function enviar(tipo,i,mid){
+    if(VER||!S||S.npc)return tt('Abra o seu personagem para enviar.');
+    const possiveis=mesas(B).filter(j=>(!mid||j.id===mid)&&pares(B,j).length);
+    if(!Conta.social.pronto()||!possiveis.length)return abrir(mid);
+    const r=S.l[tipo]?.[i], fid=S.id;
+    let linha;
+    try{linha=item(tipo,r);}catch(e){return tt(e.message);}
+    const total=qtd(tipo,r),original=JSON.stringify(r),rev=S.invRev?.[tipo]||0;
+    if(!inteiro(total))return tt('Confira a quantidade disponível.');
+    const m=tela('Enviar para jogador',`<b>${esc(linha.n)}</b><small>${esc(Inventario.resumo(tipo,linha))}</small>
+      <label>Mesa<select id="envMesa">${opcoes(possiveis,j=>j.id,j=>j.nome)}</select></label>
+      <label>Jogador<select id="envPara"></select></label>
+      <label>Quantidade · ${total} disponível(is)<input type="number" id="envQtd" inputmode="numeric" min="1" max="${total}" step="1" value="1"></label>
+      <p class="nt">Ao confirmar, o item sai de ${esc(nomeDe(S))} e vai para a caixa do jogador. Os dois precisam da versão 0.18.0 ou mais recente.</p>
+      <button class="btn main" id="envOk">Confirmar envio</button>`);
+    const mesa=m.querySelector('#envMesa'),para=m.querySelector('#envPara');
+    mesa.onchange=()=>{
+      const j=possiveis.find(x=>x.id===mesa.value);
+      para.innerHTML='<option value="">Escolha o jogador</option>'+opcoes(pares(B,j),x=>x.cod,x=>x.nome+' · '+x.cod);
+    };
+    mesa.onchange();
+    m.querySelector('#envOk').onclick=()=>{
+      const destino=para.value,mid=mesa.value,q=Number(m.querySelector('#envQtd').value);
+      if(!destino)return tt('Escolha quem recebe.');
+      if(!inteiro(q)||q>total)return tt('Confira a quantidade.');
+      if(VER||S.id!==fid)return tt('A ficha mudou. Abra o item novamente.');
+      realizar(m,{fid,tipo,destino,alterar(x,b){
+        participante(b,mid,destino);
+        const linhas=x.l[tipo];
+        exigir((x.invRev?.[tipo]||0)===rev&&JSON.stringify(linhas[i])===original,'Inventário alterado. Abra o item novamente.');
+        if(q===total)linhas.splice(i,1);else linhas[i].q=String(total-q);
+        return {t:'mesa',op:'transferir',mid,tipo,q,item:linha};
+      }},'Enviado · '+q+' × '+linha.n);
+    };
+  }
+  function receber(id){
+    const o=caixa().find(x=>x.id===id);
+    if(!o)return tt('Entrega indisponível. Atualize a lista.');
+    const {item:r,d,outro,j}=o,tipo=d.tipo;
+    const fichas=lista().filter(x=>!x.npc).sort((a,b)=>Number(b.id===S.id)-Number(a.id===S.id));
+    if(!fichas.length)return tt('Crie um personagem antes de guardar o item.');
+    const m=tela('Receber item',`<small>${esc(j.nome)} · ${esc(outro.nome)}</small><b>${d.q} × ${esc(r.n)}</b>
+      <p>${esc(Inventario.resumo(tipo,r))}</p>
+      <label>Guardar em<select id="recebeFicha">${opcoes(fichas,x=>x.id,nomeDe)}</select></label>
+      <button class="btn main" id="aceitarItem">Guardar na ficha</button>`);
+    m.querySelector('#aceitarItem').onclick=()=>{
+      const fid=m.querySelector('#recebeFicha').value;
+      realizar(m,{fid,tipo,id,alterar(x,b,msg){
+        const v=validar(msg,b);
+        exigir(msg.id===id&&msg.tipo===tipo&&msg.de===d.de&&msg.mid===d.mid&&msg.q===d.q&&JSON.stringify(v.item)===JSON.stringify(r),'A entrega mudou. Confira novamente.');
+        x.l[tipo].push(tipo==='eq'?{...v.item,q:String(msg.q),s:'bolsa'}:{...v.item,s:'corpo'});
+      }},'Item recebido em '+nomeDe(B.fichas[fid])+'.');
+    };
+  }
+  function abrir(mid=''){
+    if(VER)return;
+    if(!Conta.social.pronto())return tela('Itens da mesa','<p>Entre na conta da Ficha e participe de uma mesa para trocar itens pela internet.</p>');
+    if(erroCaixa)return tela('Itens da mesa','<p>Não foi possível abrir a caixa de itens. Confira a conexão e entre novamente.</p>');
+    const l=caixa(mid), pode=mesas(B).some(j=>(!mid||j.id===mid)&&pares(B,j).length);
+    const linhas=[];
+    if(!S.npc&&pode)for(const k of Object.keys(Inventario.tipos))for(const [i,r] of (S.l[k]||[]).entries()){
+      if(r.n?.trim()&&inteiro(qtd(k,r)))linhas.push(`<button class="pki inv-item" data-saida="${k},${i}"><span><b>${esc(r.n)}</b><small>${Inventario.tipos[k]} · ${qtd(k,r)} disponível(is)</small></span></button>`);
     }
-    try{
-      const {aparelhos}=await plugin.preparar();
-      if(!m.isConnected)return;
-      if(!texto)return iniciar();
-      status.textContent=aparelhos.length?'Peça ao jogador para abrir Receber por Bluetooth e escolha o celular dele.':'Nenhum celular pareado. Faça o pareamento e abra novamente.';
-      for(const d of aparelhos){
-        const b=document.createElement('button');
-        b.className='btn lg';b.textContent=(d.nome||'Dispositivo')+' · '+d.id.slice(-5);
-        b.onclick=()=>iniciar(d.id);lista.append(b);
-      }
-    }catch(e){if(m.isConnected)status.textContent=e.message;}
-  }
-  function enviar(k,r){
-    let texto;
-    try{texto=pacote(k,r);}catch{return tt('Confira os dados do item. O limite é 32 KB.');}
-    const m=tela('Enviar item',`<b>${esc(r.n)}</b><p class="nt">${esc(Inventario.resumo(k,r))}</p>
-      ${bt()?'<button class="btn main" id="porBt">Enviar por Bluetooth</button>':''}
-      <button class="btn" id="porArquivo">Compartilhar arquivo</button>`);
-    if(bt())m.querySelector('#porBt').onclick=()=>bluetooth(texto);
-    m.querySelector('#porArquivo').onclick=async()=>{
-      const nome='Item-'+r.n.replace(/[^\p{L}\d -]/gu,'').slice(0,60)+'.json';
-      const arquivo=new File([texto],nome,{type:'application/json'});
-      if(!bt()&&navigator.canShare?.({files:[arquivo]})){
-        try{await navigator.share({files:[arquivo]});return;}
-        catch(e){if(e.name==='AbortError')return;}
-      }
-      await salvarArquivo(arquivo,nome);
+    const m=tela('Itens da mesa',`<h3>Recebidos</h3>${l.map(({id,d,item:r,outro,j})=>`<button class="btn" data-entrada="${esc(id)}">${d.q} × ${esc(r.n)} · ${esc(outro.nome)} · ${esc(j.nome)}</button>`).join('')||'<p class="nt">Nenhuma entrega pendente.</p>'}
+      <h3>Enviar de ${esc(nomeDe(S))}</h3>${linhas.join('')||`<p class="nt">${!pode?'Participe de uma mesa com outro jogador.':S.npc?'Abra um personagem seu para enviar.':'Sem itens disponíveis.'}</p>`}`);
+    m.onclick=e=>{
+      const b=e.target.closest('[data-entrada],[data-saida]');if(!b)return;
+      if(b.dataset.entrada)return receber(b.dataset.entrada);
+      const [k,i]=b.dataset.saida.split(',');enviar(k,+i,mid);
     };
   }
-  function abrir(){
-    if(!S||VER)return;
-    const m=tela('Itens sem internet',`<button class="btn main" id="envItem">Enviar um item</button>
-      ${bt()?'<button class="btn" id="recBt">Receber por Bluetooth</button>':''}
-      <input type="file" id="arquivoItem" hidden>
-      <button class="btn" id="recItem">Receber por arquivo</button>
-      <p class="nt">Você poderá conferir o item antes de guardá-lo em ${esc(nomeDe(S))}.</p>`);
-    m.querySelector('#envItem').onclick=()=>Inventario.abrir(true);
-    if(bt())m.querySelector('#recBt').onclick=()=>bluetooth();
-    const input=m.querySelector('#arquivoItem');
-    m.querySelector('#recItem').onclick=()=>input.click();
-    input.onchange=async()=>{
-      const f=input.files[0];input.value='';
-      if(!f)return;
-      if(f.size>limite)return tt('O arquivo de item deve ter até 32 KB.');
-      try{const texto=await f.text();if(m.isConnected)previa(texto);}
-      catch{tt('Não foi possível abrir o arquivo de item.');}
-    };
-  }
-  return {abrir,enviar};
+  return {abrir,enviar,observar,limpar,indisponivel,atualizar};
 })();

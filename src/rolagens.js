@@ -59,6 +59,8 @@
     const p = pilhas[S.id]; if (!p || !p.length) return;
     clearTimeout(grupo); grupo = 0;
     const antes = JSON.parse(p.pop()), id = S.id;
+    if (JSON.stringify(antes.invRev)!==JSON.stringify(S.invRev)) return limpar(id);
+    antes.pasta=S.pasta; antes.camp=S.camp;
     Object.keys(S).forEach(k => delete S[k]); Object.assign(S, antes, { id, atualizado: Date.now() });
     gravar(); if (window.Conta) Conta.touch(); preencher(); base = foto(); botao();
     tt('Alteração desfeita.');
@@ -68,7 +70,12 @@
   bt.addEventListener('click', desfazer);
   function botao() { bt.hidden = !(S && pilhas[S.id] && pilhas[S.id].length) || document.body.dataset.aba !== '0'; }
   document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !e.target.closest('input,textarea,select')) { e.preventDefault(); desfazer(); } });
-  window.Desfazer = { marca: marcaDesfazer, desfazer };
+  function limpar(id){
+    delete pilhas[id];
+    if(id===baseId){clearTimeout(grupo);grupo=0;base=S?.id===id?foto():null;}
+    botao();
+  }
+  window.Desfazer = { marca: marcaDesfazer, desfazer, limpar };
 
   /* ---------- assistente de subida de nível (opcional) ---------- */
   const CL = Object.fromEntries(CLS.map(c => [c.n, c]));

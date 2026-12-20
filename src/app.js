@@ -66,9 +66,17 @@ function resumoSinc(x) {
 }
 function mesclarPersonagem(a,b,base) {
   if(!a || !b) return a || b;
-  const x=(b.atualizado||0)>(a.atualizado||0)?b:a;
-  if(!base || a.atualizado===base.at || b.atualizado<=base.at) return x;
+  let x=(b.atualizado||0)>(a.atualizado||0)?b:a;
   const outro = x===a ? b : a;
+  // Um ajuste de PV feito em outro aparelho não pode desfazer uma transferência.
+  for(const k of ['arm','arv','eq']){
+    const ra=a.invRev?.[k]||0,rb=b.invRev?.[k]||0;
+    if(ra===rb)continue;
+    const origem=ra>rb?a:b;
+    x={...x,l:{...x.l,[k]:origem.l?.[k]||[]},invRev:{...x.invRev,[k]:Math.max(ra,rb)}};
+  }
+  if(!base || a.atualizado===base.at || b.atualizado<=base.at) return x;
+
   const igual = (u,v)=>JSON.stringify(u)===JSON.stringify(v);
   // Em conflito no mesmo campo, prevalece a edição mais recente.
   const unir = (u,v,antes)=>igual(u,antes)?v:u;
@@ -99,12 +107,14 @@ function mesclar(R,base={}){
   const ap={...B.apagadas};Object.entries(R.apagadas||{}).forEach(([k,v])=>{ap[k]=Math.max(ap[k]||0,v)});
   const ids=new Set([...Object.keys(B.fichas),...Object.keys(R.fichas)]),F={};
   ids.forEach(id=>{const a=B.fichas[id],b=R.fichas[id],x=mesclarPersonagem(a,b,base[id]);if(x&&!(ap[id]>=(x.atualizado||0)))F[id]=arruma(x)});
-  B.fichas=F;B.apagadas=ap;
+  const anteriores=B.fichas;B.fichas=F;B.apagadas=ap;
   if((R.customAt||0)>(B.customAt||0)){B.custom=R.custom||[];B.customAt=R.customAt}
   if(R.prefs&&(R.prefsAt||0)>(B.prefsAt||0)){B.prefs=R.prefs;B.prefsAt=R.prefsAt;setTimeout(()=>window.Prefs&&Prefs.aplica(B.prefs),0)}
   if(!Object.keys(B.fichas).length){const x=novaFicha();B.fichas[x.id]=x}
   if(!B.fichas[B.atual])B.atual=lista()[0].id;
-  S=B.fichas[B.atual];if(JSON.stringify([B.fichas,B.apagadas,B.custom,B.social,B.prefsAt,B.diario,B.mesas,B.mesasJ,B.campJog])==antes)return false;gravar();return true;
+  S=B.fichas[B.atual];
+  for(const [id,x] of Object.entries(anteriores))if(JSON.stringify(x.invRev)!==JSON.stringify(F[id]?.invRev))window.Desfazer?.limpar(id);
+  if(JSON.stringify([B.fichas,B.apagadas,B.custom,B.social,B.prefsAt,B.diario,B.mesas,B.mesasJ,B.campJog])==antes)return false;gravar();return true;
 }
 
 /* ---------- montagem da ficha ---------- */
@@ -155,7 +165,7 @@ const LS={arm:[['n','Arma',4],['k','Custo',2],['b','Ataque',2,'auto'],['d','Dano
   arv:[['n','Armadura / item de proteção',4],['k','Custo',2],['c','CA',2],['m','Des. máx.',2],['f','Força mín.',2],['x','Penalidade',2],['l','Deslocamento',2],['e','Espaços',2,'dec'],['p','Propriedades',6]],
   eq:[['n','Item',6],['q','Quantidade',3,'num'],['e','Espaços (cada)',3,'dec']]};
 const LN={arm:'arma',arv:'armadura ou escudo',eq:'item'};
-const SPC=[['corpo','Corpo'],['cinto','Cinto'],['bolsa','Bolsa']],SPN=Object.fromEntries(SPC);
+const SPC=[['corpo','Corpo'],['cinto','Cinto'],['bolsa','Bolsa']];let SPN=Object.fromEntries(SPC);
 const LB=k=>`<div id="L_${k}"></div><button class="btn o" data-la="${k}">+ Adicionar ${LN[k]}</button>`;
 const dec=v=>{const x=parseFloat(String(v??'').replace(',','.'));return isFinite(x)&&x>0?x:0};
 const nfm=x=>String(Math.round(x*100)/100).replace('.',',');
@@ -169,7 +179,8 @@ function rl(k){const L=S.l[k]||[];
   $('#L_'+k).innerHTML=L.map((r,i)=>{const lc=locDe(k,r);
     return `<div class="it lst">${LS[k].map(([c,p,s,t])=>`<label class="lf" style="grid-column:span ${s}"><small>${p}</small><input data-lk="${k}" data-li="${i}" data-lc="${c}" value="${esc(r[c])}"${t=='dec'?' inputmode="decimal" placeholder="0"':t=='num'?' '+NM+' placeholder="1"':t=='auto'?` placeholder="${fm(ataqueAuto(r))}" data-auto="1"`:` ${TX}`}></label>`).join('')}
     ${k==='eq'&&(r.d||r.k)?`<div class="nt" style="grid-column:1/-1">${esc([r.k,r.d].filter(Boolean).join(' · '))}</div>`:''}
-    <div class="loc" style="grid-column:span 6"><small>Local</small>${SPC.map(([c,n])=>`<button class="${lc==c?'on':''}" data-ls="${k},${i},${c}">${n}</button>`).join('')}<button class="${lc?'':'on'}" data-ls="${k},${i},">Nenhum</button></div>
+    <div class="loc" style="grid-column:span 6"><small>Local</small>${SPC.map(([c,n])=>`<button class="${lc==c?'on':''}" data-ls="${k},${i},${c}">${esc(n)}</button>`).join('')}<button class="${lc?'':'on'}" data-ls="${k},${i},">Nenhum</button></div>
+    ${!VER&&!S.npc?`<button class="btn o" style="grid-column:span 6" data-transferir="${k},${i}">Enviar para jogador</button>`:''}
     ${k=='arm'?`<button class="btn rola-arma" style="grid-column:span 6" data-ra="${i}">Rolar ataque</button>`:''}<button class="btn o rm" style="grid-column:span 6" data-lr="${k},${i}">Remover</button></div>`}).join('')||`<p class="nt">Nenhum${k=='eq'?' item':k=='arm'?'a arma':'a armadura'} ainda.</p>`}
 $('#fh').innerHTML=C('Personagem',FOTO+G(F('nome','Nome')+SG('raca','Raça','r')+SG('orig','Origem','o')+F('alin','Alinhamento')+F('div','Divindade')+F('tam','Tamanho')+F('idi','Idiomas')+AU('ntl','Nível total'))
   +'<label style="margin-top:12px">Mana primordial</label><div class="mg" id="mg"></div>'
@@ -184,7 +195,7 @@ $('#fh').innerHTML=C('Personagem',FOTO+G(F('nome','Nome')+SG('raca','Raça','r')
 +C('Bônus base de ataque',TB('1.3fr 1fr .8fr 1fr 1fr .9fr',['','BBA','Atrib.','Mágico','Outros','Total'],BB.map(([n,a,p])=>`${NB(n)}<input data-f="${p}_b" ${NM}>${a?`<b id="${p}_a"></b>`:`<input data-f="${p}_a" ${NM}>`}<input data-f="${p}_m" ${NM}><input data-f="${p}_o" ${NM}><b id="${p}_t"></b>`).join(''))+'<p class="nt">Corpo a corpo usa FOR e distância DES. No ataque mágico, o atributo em branco usa o de conjuração.</p>',1)
 +C('Salvaguardas',TB('1.3fr 1fr .8fr 1fr 1fr .9fr',['','Base','Atrib.','Mágico','Outros','Total'],SV.map(([n,a,p])=>`${NB(n)}<input data-f="${p}_b" ${NM}><b id="${p}_a"></b><input data-f="${p}_m" ${NM}><input data-f="${p}_o" ${NM}><b id="${p}_t"></b>`).join(''))+'<p class="nt">Base automática pelas classes (deixe em branco); digite para substituir. Fortitude usa CON, Reflexo DES e Vontade SAB.</p>',1)
 +C('Armas',LB('arm'),0)+C('Armaduras e itens de proteção',LB('arv'),0)
-+C('Equipamentos',G(N('mo_pp','Platina (pp)')+N('mo_po','Ouro (po)')+N('mo_pa','Prata (pa)')+N('mo_pc','Cobre (pc)'),4)+'<h3>Espaços</h3><div id="spc"></div>'+LB('eq')+'<button class="btn o" data-entrega>Enviar ou receber</button>',0)
++C('Equipamentos',G(N('mo_pp','Platina (pp)')+N('mo_po','Ouro (po)')+N('mo_pa','Prata (pa)')+N('mo_pc','Cobre (pc)'),4)+'<h3>Espaços</h3><div id="spc"></div>'+LB('eq')+'<button class="btn o" data-entrega>Enviar ou receber na mesa</button>',0)
 +C('Magias',G(`<div><label>Atributo de conjuração</label><select data-f="conj"><option value="">Automático</option>${AT.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select></div>${AU('cj_m','Mod.')}${N('cd_o','Outros')}${AU('cd','CD base')}`)
   +`<div class="g g3" style="margin-top:10px">${Object.keys(CATB).map(c=>AU('cd_'+CATB[c],c)).join('')}</div>`
   +'<p class="nt" id="cjn"></p><p class="nt">CD base = 10 + mod. de conjuração + outros. Cada categoria soma: Comum +1, Incomum +2, Sagrada +3, Lendária +4, Divina +5, Profana +6.</p><h3>Magias conhecidas</h3><div id="kc" class="nt"></div><p class="nt">Marque as magias com ★ no Grimório.</p>',1)
@@ -192,9 +203,67 @@ $('#fh').innerHTML=C('Personagem',FOTO+G(F('nome','Nome')+SG('raca','Raça','r')
 +C('Talentos','<div class="ch" id="tlf"></div><div id="L_tal"></div><button class="btn o" data-tla="1">+ Adicionar talento</button><h3>Anotações</h3><textarea data-f="talentos" '+TX+' placeholder="Outras anotações sobre talentos"></textarea>',0)+TA('excl','Habilidades especiais')+TAA('raciais','Informações raciais','raca')+TAA('origem','Origem','orig')+TAA('classeinfo','Informações da classe','cls')+TA('adic','Informações adicionais')
 +TA('magicos','Itens mágicos')+TA('hist','História do personagem')+TA('regras','Regras importantes')+TA('nt','Notas');
 
-$('#spc').innerHTML=SPC.map(([k,n])=>`<div class="spb" id="sb_${k}"><div class="sph"><b>${n}</b><small id="u_${k}"></small><label class="spm"><small>máx.</small><input data-f="e_${k}" ${NM} placeholder="${k=='corpo'?'':'0'}"></label></div><div class="dots" id="d_${k}"></div><div class="spl" id="l_${k}"></div></div>`).join('')
-  +'<p class="nt">Escolha o local de cada arma, armadura ou item: os espaços dele enchem as bolinhas (0,5 = meia bolinha, 1 = bolinha inteira). Corpo = 3 + mod. de Força (ou o máximo que você digitar). Cinto de Equipamentos e Bolsa Pequena dão 2 espaços cada.</p>';
-
+function locaisExtras(){
+  const ids=new Set();
+  return (Array.isArray(S.espacos)?S.espacos:[]).filter(x=>{
+    if(!x||!/^loc[a-z0-9]{1,40}$/.test(x.id)||typeof x.n!=='string'||ids.has(x.id))return false;
+    ids.add(x.id);return true;
+  });
+}
+function montarEspacos(){
+  SPC.splice(3,Infinity,...locaisExtras().map(x=>[x.id,x.n]));
+  SPN=Object.fromEntries(SPC);
+  $('#spc').innerHTML=SPC.map(([k,n],i)=>`<div class="spb" id="sb_${k}">
+    <div class="sph"><b>${esc(n)}</b><small id="u_${k}"></small>
+      <label class="spm"><small>máx.</small><input data-f="e_${k}" ${NM} min="0" placeholder="${k==='corpo'?'':'0'}" aria-label="Capacidade de ${esc(n)}"></label>
+    </div><div class="dots" id="d_${k}"></div><div class="spl" id="l_${k}"></div>
+    ${i>=3?`<button class="org-ed" data-local="${k}">Editar espaço</button>`:''}</div>`).join('')+
+    '<button class="btn o" data-local="">＋ Adicionar espaço</button>'+
+    '<p class="nt">Escolha o local de cada item. Meio espaço preenche meia bolinha. Corpo usa 3 + mod. de Força ou o máximo informado. Cinto de Equipamentos e Bolsa Pequena dão 2 espaços cada.</p>';
+}
+$('#spc').addEventListener('click',e=>{
+  const b=e.target.closest('[data-local]');
+  if(!b||VER&&!VER.ed)return;
+  const id=b.dataset.local,fid=S.id;
+  const m=modal(`<div class="org-form"><h2 class="titulo">${id?'Editar':'Adicionar'} espaço</h2>
+    <label>Nome<input id="espNome" maxlength="40" placeholder="Carroça" value="${esc(SPN[id]||'')}"></label>
+    <label>Capacidade<input id="espMax" type="number" min="0" step="1" inputmode="numeric" value="${id?smax(id):10}"></label>
+    <p role="alert" hidden></p>
+    <div class="g g2"><button class="btn o" data-fecha>Cancelar</button><button class="btn main" id="espOk">Salvar</button></div>
+    ${id?'<button class="btn o rm" id="espExcluir">Excluir espaço</button>':''}</div>`);
+  const erro=m.querySelector('[role=alert]');
+  function salvar(excluir){
+    if(fid!==S.id||VER&&!VER.ed)return fecharModal();
+    const n=m.querySelector('#espNome').value.trim().replace(/\s+/g,' '),v=m.querySelector('#espMax').value;
+    if(!excluir){
+      if(!n||SPC.some(([k,nome])=>k!==id&&semAc(nome)===semAc(n))){
+        erro.textContent='Informe um nome diferente para este espaço.';erro.hidden=false;return;
+      }
+      if(!v||!Number.isSafeInteger(+v)||+v<0){
+        erro.textContent='Informe uma capacidade inteira a partir de zero.';erro.hidden=false;return;
+      }
+    }
+    S.espacos=locaisExtras();
+    if(excluir){
+      S.espacos=S.espacos.filter(x=>x.id!==id);
+      delete S.f['e_'+id];
+      for(const k of ['arm','arv','eq'])for(const r of S.l[k]||[])if(r.s===id)r.s='';
+    }else{
+      const k=id||'loc'+uid();
+      if(id){const x=S.espacos.find(a=>a.id===id);if(!x)return fecharModal();x.n=n;}
+      else S.espacos.push({id:k,n});
+      S.f['e_'+k]=String(+v);
+    }
+    save();fecharModal();preencher();
+  }
+  m.querySelector('#espOk').onclick=()=>salvar(false);
+  if(id)m.querySelector('#espExcluir').onclick=ev=>{
+    erro.hidden=false;erro.textContent='Os itens vão continuar na ficha, sem local definido.';
+    ev.currentTarget.textContent='Confirmar exclusão';
+    ev.currentTarget.onclick=()=>salvar(true);
+  };
+});
+montarEspacos();
 function rm(){$('#mg').innerHTML=Object.keys(MI).map(m=>`<button data-mp="${m}" class="${S.f.mana==m?'on':''}">${m=='Sem Mana'?NOM:gi(m)}<span>${m}</span></button>`).join('')}
 
 /* ---------- cálculos ---------- */
@@ -407,17 +476,20 @@ function rs(){SPC.forEach(([k])=>{const m=smax(k),its=[];
     its.forEach((x,i)=>x.c=SPCOR[i%SPCOR.length]);
     const u=its.reduce((s,x)=>s+x.v,0),tot=Math.max(m,Math.ceil(u-1e-9));let h='',pos=0,j=0;
     // cada bolinha = 1 espaço; as partes dos itens entram em sequência (meio espaço = meia bolinha)
-    for(let i=0;i<tot;i++){const st=[];let x=i;
+    for(let i=0;i<Math.min(tot,200);i++){const st=[];let x=i;
       while(j<its.length&&x<i+1-1e-9){const fim=Math.min(i+1,pos+its[j].v),a=(x-i)*100,b=(fim-i)*100;st.push(`${its[j].c} ${a}% ${b}%`);x=fim;if(fim>=pos+its[j].v-1e-9){pos+=its[j].v;j++}else break}
       if(x<i+1)st.push(`transparent ${(x-i)*100}% 100%`);
       h+=`<span class="dot${i>=m?' ex':''}${x>i?' on':''}" style="--f:linear-gradient(90deg,${st.join(',')})"></span>`}
+    if(tot>200)h+='<small>+'+nfm(tot-200)+' espaços</small>';
     $('#d_'+k).innerHTML=h||'<i class="nt">Defina o máximo de espaços.</i>';
-    $('#u_'+k).textContent=nfm(u)+' / '+m+' usados';$('#sb_'+k).classList.toggle('cheio',u>m);
+    $('#u_'+k).textContent=nfm(u)+' / '+m+' espaços';$('#sb_'+k).classList.toggle('cheio',u>m);
     $('#l_'+k).innerHTML=its.map(x=>`<span><i style="background:${x.c}"></i>${esc(x.n)}${x.q?' ×'+x.q:''} · ${nfm(x.v)}</span>`).join('')});
   $('[data-f=e_corpo]').placeholder=String(3+em('for'))}
 
 /* carrega o personagem atual em todos os campos */
 function preencher(){
+  montarEspacos();
+  Entrega.atualizar();
   $$('#fh [data-f]').forEach(e=>e.value=S.f[e.dataset.f]??'');$$('[data-p]').forEach(e=>e.checked=!!S.pr[e.dataset.p]);
   rc();['arm','arv','eq'].forEach(rl);rm();upd();if(window.Amigos)Amigos.visUI(S);rtal();window.atualizarTextos?.();['raciais','origem','classeinfo'].forEach(avisoAuto);rfoto();
 }
@@ -581,7 +653,7 @@ function rconta(){const el=$('#cx'),cb=$('#cbtn');if(!el)return;const K=window.C
   <button class="linkbtn" id="cesq">Esqueci a senha</button><p class="msg${/Enviei/.test(err)?' ok':''}">${w?'Aguarde…':esc(err)}</p><p class="nt">Já tem conta no Almas Impuras TCG? Use o mesmo e-mail e senha.</p></div>`}
 if(window.Conta){
   Conta.subscribe(()=>{const f=document.activeElement;if(!(f&&/^c(mail|senha)$/.test(f.id)))rconta();else{const m=$('#cx .msg');if(m)m.textContent=Conta.working()?'Aguarde…':Conta.error()}rp()});
-  Conta.bind({get:()=>({v:3,fichas:B.fichas,apagadas:B.apagadas,custom:B.custom,customAt:B.customAt||0,social:B.social,diario:B.diario,prefs:B.prefs,prefsAt:B.prefsAt||0,mesas:B.mesas,mesasJ:B.mesasJ,mesasX:B.mesasX}),resumo:resumoSinc,
+  Conta.bind({get:()=>({v:3,fichas:B.fichas,apagadas:B.apagadas,custom:B.custom,customAt:B.customAt||0,social:B.social,diario:B.diario,prefs:B.prefs,prefsAt:B.prefsAt||0,mesas:B.mesas,mesasJ:B.mesasJ,mesasX:B.mesasX,campJog:B.campJog}),resumo:resumoSinc,
     merge:(R,base)=>{
       const anterior=S, catalogo=B.custom;
       if(!mesclar(R,base))return;
@@ -638,8 +710,9 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(d.ca){S.cls.push({n:'',l:'1'});save();rc();upd()}
   if(d.cr!=null){const antes=S.cls[+d.cr].n;S.cls.splice(+d.cr,1);trocaClasse(antes);save();rc();upd()}
   if(d.ac!=null){S.cls.push({n:CLS[+d.ac].n,l:'1'});trocaClasse('');save();rc();upd();tt(CLS[+d.ac].n+' adicionado à ficha de '+nomeDe(S)+'.')}
-  if(d.entrega!=null)return Entrega.abrir();
-  if(d.la){Inventario.abrir(false,d.la);return}
+  if(d.transferir){const [k,i]=d.transferir.split(',');return Entrega.enviar(k,+i);}
+  if(d.entrega!=null)return Entrega.abrir(d.entrega);
+  if(d.la){Inventario.abrir(d.la);return}
   if(t.id=='fotob'){if(!VER)$('#fotof').click();return}
   if(t.id=='fotox'){delete S.foto;save();rfoto();tt('Foto removida.');return}
   if(d.tla){escolherTalento();return}

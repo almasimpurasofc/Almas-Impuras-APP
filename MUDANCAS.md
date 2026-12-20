@@ -15,6 +15,14 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-20 · Codex · main · Ficha 0.18.0 Alpha
+
+- Campanhas e pastas em `src/pastas.js`. Editar permite renomear ou excluir o agrupamento e mantém as fichas. Adicionar Personagem/NPC usa a seleção e o arraste de `src/inventario.js` com confirmação, inclusive entre filtros. Campanhas atribuídas pelo mestre a amigos também entram na sincronização.
+- Em `src/app.js`, Equipamentos aceita locais extras por ficha, nome, capacidade e ocupação fracionada. Editar ou remover preserva os itens. A lista de locais também alimenta o PDF e a conferência de espaços.
+- Entrega pela internet em `src/entrega.js` e `src/conta.js`. A pessoa escolhe mesa, jogador e quantidade existente na própria ficha. Débito e depósito formam uma transação. A pessoa que recebe escolhe uma ficha, o crédito e a retirada da caixa formam outra transação. Removidos arquivo de entrega, plugin e permissões Bluetooth. Mantido o compartilhamento das fichas.
+- `src/rolagens.js`, `src/app.js` e `src/mesa.js` protegem inventários contra desfazer e edições anteriores à entrega. A caixa nova é separada para clientes antigos não apagarem pendências.
+- Chromium local com toque e contas simuladas. Passaram mesa_itens.py, inventario.py, sincronizacao.py, catalogo.py, magias_amigo.py, escolhas.py e samurai.py. Pendente testar com dois aparelhos em redes diferentes e as regras reais do Firebase. Ver instruções no CLAUDE.md.
+
 ## 2026-12-19 · Codex · main · Ficha 0.17.0 Alpha · revisão 2
 
 - Corrigida a grafia de Kiai na tabela, no texto do Samurai, índice de páginas, ajuda e usos. O identificador kiai continua igual. O contador antigo em maiúsculas é corrigido ao recalcular sem alterar saldo ou máximo. Conferir com teste/samurai.py.

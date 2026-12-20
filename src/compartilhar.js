@@ -11,6 +11,9 @@ function fecharModal(){const m=$('#modal');if(m){m.remove();return true}return f
 
 /* ---------- notas de atualização (a mais nova primeiro) ---------- */
 const NOTAS=[
+  ['0.18.0',['Em Equipamentos, envie itens pela internet a outros jogadores da mesa. A quantidade sai da sua ficha quando o envio é confirmado. Quem recebe escolhe onde guardar. Atualizem os dois aplicativos antes de usar.',
+    'Crie espaços como Carroça, com nome e capacidade próprios. Escolha onde guardar cada item.',
+    'Edite campanhas e pastas. Em Adicionar Personagem/NPC, selecione ou arraste várias fichas e confirme. Excluir a pasta ou a campanha preserva as fichas.']],
   ['0.17.0.1',['O PDF da ficha agora conserva o ō nos nomes Kettō e Sentō no Kata.']],
   ['0.17.0',['O Samurai recebe Kettō no 3º nível e Kamae no Waza no 4º. Escolha duas posturas no 4º nível, mais uma no 7º e outra no 10º em Habilidades e recursos. As escolhas e os usos acompanham a ficha vinculada no Owlbear.']],
   ['0.16.1',['Agora você sabe onde está cada coisa no livro: no Sistema e no Grimório, cada classe, raça, origem, talento, magia e tabela mostra a página (p. 27 no resumo e um brasão com o número no topo), e cada habilidade de classe mostra a sua página ao lado do título.',

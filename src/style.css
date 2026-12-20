@@ -1230,3 +1230,20 @@ html[data-tema=Livro] .pg{color:#7a1a1a;border-color:#b08850;background:#fbf6e8}
 .livro .lv-pag small,html[data-tema=Livro] .livro .lv-pag small{color:#f3dc9a}
 html[data-tema=Livro] .livro .lv-cab>small{color:#7a1a1a}
 .lv-pag{margin-top:0}
+
+/* Campanhas, pastas e inventário */
+.org-ed{border:1px solid var(--tBorda);color:var(--ouro2);background:var(--tO);border-radius:8px;padding:7px 11px;font-size:12px;min-height:36px;flex:none}
+.org-form{display:grid;gap:12px;overflow-wrap:anywhere}
+.org-form h2,.org-form p{margin:0}
+.org-form [role=alert]{color:var(--ouro2);font-size:14px}
+.org-form label{display:grid;gap:5px;min-width:0}
+.org-form button{white-space:normal;overflow-wrap:anywhere;min-height:44px}
+.org-form .rm{color:#ffa89b}
+#spc .org-ed{display:block;margin:8px 0 0 auto}
+#spc .sph{flex-wrap:wrap}
+#spc .sph b,details.pasta>summary b{overflow-wrap:anywhere;min-width:0}
+#spc .sph b{min-width:78px}
+.inv-item.org-movido small{color:var(--ouro2)}
+.inv-item.org-movido small:after{content:" · Na pasta"}
+.inv-alvo{overflow-wrap:anywhere}
+.camp-barra .ch{min-width:0}

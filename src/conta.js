@@ -100,13 +100,80 @@
     fila = envio.catch(() => {});
     return envio;
   }
+  // Usar a mesma fila da sincronização. Só publicar a alteração local depois
+  // do commit. O Firestore pode executar a função interna mais de uma vez.
+  function movimentar({fid,tipo,destino,id,alterar}){
+    const atual=user;
+    if(!atual||!db||!bridge||!navigator.onLine)throw Error('Conecte sua conta à internet para transferir.');
+    const dono=ref(),cod=bridge.get().social?.cod;
+    if(!cod||!['arm','arv','eq'].includes(tipo))throw Error('Entre na aba Amigos para ativar sua conta.');
+    const caixa=caixaItens(destino||cod);
+    const carta=destino?caixa.doc():caixa.doc(id);
+    const envio=fila.then(async()=>{
+      const resultado=await db.runTransaction(async tx=>{
+        const conta=await tx.get(dono);
+        const outro=await tx.get(destino?db.collection('donos').doc(destino):carta);
+        if(atual!==user)throw Error('A conta mudou.');
+        if(!outro.exists)throw Error(destino?'Jogador indisponível.':'Esse item já foi recebido.');
+        if(destino&&(outro.data().app!=='ficha'||outro.data().uid===atual.uid))throw Error('Destino inválido.');
+        if(destino){
+          const canal=await tx.get(donoItens(destino));
+          if(!canal.exists||canal.data().uid!==outro.data().uid||canal.data().app!=='ficha-itens')
+            throw Error('Peça ao jogador para atualizar a Ficha e entrar na conta antes de receber.');
+        }
+        const d=conta.exists&&conta.data().ficha;
+        if(d&&d!==ultimoEnvio)receber(d);
+        const banco=JSON.parse(JSON.stringify(bridge.get()));
+        const x=banco.fichas[fid];
+        if(cod!==banco.social?.cod||!x||x.npc)throw Error('Escolha uma ficha de personagem da sua conta.');
+        x.l||={};x.l[tipo]||=[];
+        const mensagem=alterar(x,banco,destino?null:outro.data());
+        x.invRev={...x.invRev,[tipo]:(Number(x.invRev?.[tipo])||0)+1};
+        x.atualizado=Math.max(Date.now(),(+x.atualizado||0)+1);
+        const ficha=JSON.stringify(banco);
+        tx.set(dono,{ficha,fichaAtualizada:Date.now()},{merge:true});
+        if(destino)tx.set(carta,{...mensagem,de:cod,id:carta.id,quando:Date.now()});
+        else tx.delete(carta);
+        return ficha;
+      });
+      if(atual===user){
+        receber(resultado);
+        window.Desfazer?.limpar(fid);
+        const x=bridge.get().fichas[fid];
+        if(x?.vis)window.Amigos?.mudou(x);
+      }
+    });
+    fila=envio.catch(()=>{});
+    return envio;
+  }
   const pull = push;
   const run = async f => { working = true; error = ''; emit(); await init(); if (!auth) { working = false; emit(); return; } try { await f(); working = false; emit(); } catch (e) { fail(e); } };
 
   /* amigos (aba Amigos): o código de amigo fica em donos/{código} (com app:'ficha', para não confundir com os códigos do TCG);
      caixas/{código}/itens: qualquer conta deposita, só o dono lê e apaga. São as mesmas regras do Firestore que o TCG usa. */
-  let caixaOff = null;
+  // Clientes antigos apagam qualquer mensagem após ler a caixa social.
+  // Reservar uma caixa separada com o mesmo dono protege entregas pendentes.
+  const donoItens=cod=>db.collection('donos').doc('I'+cod);
+  const caixaItens=cod=>db.collection('caixas').doc('I'+cod).collection('itens');
+  let caixaOff=null,itensOff=null,geracao=0;
+  async function ouvirItens(cod,g){
+    const atual=user,ref=donoItens(cod);
+    await db.runTransaction(async tx=>{
+      const doc=await tx.get(ref);
+      if(!doc.exists)tx.set(ref,{uid:atual.uid,criado:Date.now(),app:'ficha-itens'});
+      else if(doc.data().uid!==atual.uid||doc.data().app!=='ficha-itens')throw Error('Caixa indisponível');
+    });
+    if(user!==atual||geracao!==g)return;
+    itensOff=caixaItens(cod).onSnapshot(snap=>{
+      if(user!==atual||geracao!==g)return;
+      for(const ch of snap.docChanges()){
+        const d=ch.doc.data();
+        if(d?.id===ch.doc.id)Entrega.observar(cod,ch.doc.id,ch.type==='removed'?null:d);
+      }
+    },()=>Entrega.indisponivel());
+  }
   const social = {
+    movimentar,
     pronto: () => !!(user && db),
     async registrar(cod) {
       const d = db.collection('donos').doc(cod), s0 = await d.get();
@@ -117,11 +184,15 @@
     enviar: (cod, item) => db.collection('caixas').doc(cod).collection('itens').add(Object.assign({}, item, { quando: Date.now() })),
     ouvir(cod, fn, erro) {
       social.parar();
+      const g=geracao;
+      ouvirItens(cod,g).catch(()=>{if(g===geracao)Entrega.indisponivel();});
       caixaOff = db.collection('caixas').doc(cod).collection('itens').onSnapshot(snap => {
-        snap.docChanges().forEach(ch => { if (ch.type !== 'added') return; try { fn(ch.doc.data()); } catch (e) { /* item ruim */ } ch.doc.ref.delete().catch(() => {}); });
+        snap.docChanges().forEach(ch => {
+          const msg=ch.doc.data();
+          if (ch.type !== 'added') return; try { fn(ch.doc.data()); } catch (e) { /* item ruim */ } ch.doc.ref.delete().catch(() => {}); });
       }, e => { if (erro) erro(e); });
     },
-    parar() { if (caixaOff) { caixaOff(); caixaOff = null; } }
+    parar() { geracao++; if(itensOff){itensOff();itensOff=null;} Entrega.limpar(); if (caixaOff) { caixaOff(); caixaOff = null; } }
   };
 
   /* papel de parede: num documento à parte (users/{uid}/fichaWall/img), para não pesar o documento principal */
