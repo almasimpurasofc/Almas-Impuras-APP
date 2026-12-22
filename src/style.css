@@ -1309,3 +1309,24 @@ html[data-tema=Livro] .livro .lv-cab>small{color:#7a1a1a}
 @keyframes efcUso{0%{transform:scale(.3) rotate(0);opacity:1}55%{opacity:.9}70%,100%{transform:scale(1.5) rotate(90deg);opacity:0}}
 @keyframes efcPulso{0%,100%{opacity:.65}50%{opacity:1}}
 html.leve .efc-prev *{animation:none!important}
+/* palco da prévia com o token animado do personagem (0.20.1) */
+.efc-palco{--c:#d8b25a;--a:transparent;--ad:0px;position:relative;height:290px;margin:0 0 4px;border-radius:10px;overflow:hidden;display:grid;place-items:center;cursor:pointer;
+  background:repeating-linear-gradient(0deg,transparent 0 89px,#ffffff14 89px 90px),repeating-linear-gradient(90deg,transparent 0 89px,#ffffff14 89px 90px),radial-gradient(circle at 50% 50%,#3d2c25 0,#1b1210 75%);background-position:center}
+.efc-palco>*{grid-area:1/1;pointer-events:none}
+.efc-palco .tkc{width:114px;height:114px;position:relative;z-index:2}
+.efc-palco .au{width:var(--ad);height:var(--ad);border-radius:50%;border:2px solid var(--a);background:radial-gradient(circle,color-mix(in srgb,var(--a) 12%,transparent) 40%,color-mix(in srgb,var(--a) 32%,transparent));box-shadow:0 0 12px var(--a),inset 0 0 14px color-mix(in srgb,var(--a) 50%,transparent);opacity:0;transition:width .3s,height .3s,opacity .3s}
+.efc-palco[data-au] .au{opacity:1;animation:efcPulso 2.4s ease-in-out infinite}
+.efc-palco[data-au=quadrado] .au{border-radius:6px}
+.efc-palco .dura{width:100px;height:100px;border-radius:50%;opacity:0;z-index:3;border:3px dashed var(--c);box-shadow:0 0 16px 4px color-mix(in srgb,var(--c) 65%,transparent)}
+.efc-palco[data-an="1"] .dura{opacity:.85;animation:efcGira 4s linear infinite}
+.efc-palco .fx{width:124px;height:124px;border-radius:50%;opacity:0;z-index:4}
+.efc-palco .fx.toca{animation:efcUso 1.1s ease-out 1}
+.efc-palco[data-k=impacto] .fx{background:radial-gradient(circle,#fff 0 8%,var(--c) 16%,transparent 62%)}
+.efc-palco:is([data-k=cura],[data-k=forca]) .fx{background:radial-gradient(circle,transparent 40%,var(--c) 52%,transparent 64%)}
+.efc-palco:is([data-k=escudo],[data-k=arma]) .fx{border:4px dashed var(--c)}
+.efc-palco[data-k=fraco] .fx{background:radial-gradient(circle,color-mix(in srgb,var(--c) 70%,#000) 0 30%,transparent 62%)}
+.efc-palco:is([data-k=tele],[data-k=transf],[data-k=invoca]) .fx{border:4px dotted var(--c);background:conic-gradient(from 0deg,transparent,color-mix(in srgb,var(--c) 55%,transparent),transparent)}
+.efc-palco .efc-pm{align-self:end;justify-self:end;margin:6px 9px;color:#f3e7d3;font-size:12px;z-index:5}
+#efcp .nt.c{text-align:center;margin-top:0}
+@keyframes efcGira{to{transform:rotate(360deg)}}
+html.leve .efc-palco *{animation:none!important}

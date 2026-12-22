@@ -15,6 +15,15 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-22 · Claude · branch `claude/affectionate-thompson-k7owh8` · Ficha 0.20.1 Alpha
+
+- Pedido do dono (print): a prévia do Criar efeito usa o token animado do personagem.
+  - `Token.anima(cv, N)` em `src/token.js` anima o último estilo baixado no criador de token; sem ele, usa o padrão com `S.foto` e a mana.
+  - O estilo fica em `S.tkc` (guardado ao baixar, sem a imagem; `foto` diz se o recorte era da foto da ficha).
+  - Palco `.efc-palco` em `efeitos.js`: uma casa = 90 px = moldura do token; a aura no tamanho certo; tocar repete o visual. Com `html.leve` fica parado.
+- Custo: escolher uma barra ou contador de `S.ss.cont`, ou escrever outro nome, e a quantidade (`gq`, padrão 1). A extensão do Owlbear 0.33.2 lê `gq`.
+- Teste no Playwright: modelo Aura de Fogo com foto e mana Fogo, Cargas ×2 gravado, sem erros.
+
 ## 2026-12-22 · Claude · branch `claude/affectionate-thompson-k7owh8` · Ficha 0.20.0 Alpha
 
 - Pedido do dono: juntar "Criar efeito" e "Criar modificador temporário" da extensão num só efeito, com efeitos prontos e um criador no APP, ligado à ficha.

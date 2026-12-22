@@ -980,12 +980,27 @@
   }
 
   /* ---------- janela ---------- */
-  let st = null;
+  let st = null, fotoAtual = null;
+  /* token animado do personagem num canvas (prévia dos efeitos): o último estilo baixado (S.tkc) ou o padrão do criador.
+     Devolve uma função que para a animação. */
+  async function anima(cv, N = 240) {
+    const mana = S.f.mana && EL[S.f.mana] ? S.f.mana : 'Sem Mana', b = S.tkc || {};
+    const o = { fam: 'el', est: mana, selo: true, classe: temClasse(), faixa: '', faixaTipo: 'nada', brilho: true, fundo: '#1a0a0e', x: 0, y: 0, z: 1, cel: 1, vida: null, ...b, img: await carregaImg(S.foto), N };
+    if (!b.foto) { o.x = o.y = 0; o.z = 1; }
+    cv.width = cv.height = N;
+    const leve = document.documentElement.classList.contains('leve'), x = cv.getContext('2d');
+    if (leve) { desenha(cv, N, o); return () => { }; }
+    const q = preparaAnim(N, o); let id = 0, vivo = true;
+    const laco = t => { if (!vivo || !cv.isConnected) return; q(x, (t / 1000 / CICLO) % 1); id = requestAnimationFrame(laco); };
+    id = requestAnimationFrame(laco);
+    return () => { vivo = false; cancelAnimationFrame(id); };
+  }
   const temClasse = () => { const c = (S.cls || []).find(c => CLASSES.includes(c.n)); return c ? c.n : 'Guerreiro'; };
   function carregaImg(src) { return new Promise(ok => { if (!src) return ok(null); const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; }); }
   async function abrir() {
     const mana = S.f.mana && EL[S.f.mana] ? S.f.mana : 'Sem Mana';
-    st = { fam: 'el', est: mana, selo: true, classe: temClasse(), faixa: '', faixaTipo: 'nada', brilho: true, fundo: '#1a0a0e', x: 0, y: 0, z: 1, img: await carregaImg(S.foto), N: 1024, anim: false, fmt: 'webm', cel: 1, vida: null };
+    fotoAtual = await carregaImg(S.foto);
+    st = { fam: 'el', est: mana, selo: true, classe: temClasse(), faixa: '', faixaTipo: 'nada', brilho: true, fundo: '#1a0a0e', x: 0, y: 0, z: 1, img: fotoAtual, N: 1024, anim: false, fmt: 'webm', cel: 1, vida: null };
     modal(`<h2 class="titulo">Token do personagem</h2><p class="nt">Para o Owlbear Rodeo: baixe e arraste para a cena (o token inteiro ocupa 1 quadrado). Arraste o retrato para mover; pinça ou roda para o zoom.</p>
       <div class="ch tk-tipo">${[['n', 'Normal'], ['a', 'Animado']].map(([k, n]) => `<button data-tkt="${k}" class="${k === 'n' ? 'on' : ''}">${n}</button>`).join('')}</div>
       <div class="tk-prev"><canvas id="tkcv" width="512" height="512" aria-label="Prévia do token"></canvas></div>
@@ -1047,7 +1062,7 @@
       const tp = e.target.closest('[data-tkt]'); if (tp) { st.anim = tp.dataset.tkt === 'a'; m.querySelectorAll('[data-tkt]').forEach(b => b.classList.toggle('on', b === tp)); m.querySelector('.tk-animop').hidden = !st.anim;
         if (st.anim && st.N > 512) { st.N = 512; $('#tkn').value = '512'; } rotulo(); pinta(); return; }
     });
-    $('#tkfoto').onclick = async () => { st.img = await carregaImg(S.foto); st.x = st.y = 0; st.z = 1; $('#tkz').value = 100; pinta(); };
+    $('#tkfoto').onclick = async () => { st.img = fotoAtual = await carregaImg(S.foto); st.x = st.y = 0; st.z = 1; $('#tkz').value = 100; pinta(); };
     $('#tkimg').onchange = async e => { const f = e.target.files[0]; if (!f) return; const u = URL.createObjectURL(f); st.img = await carregaImg(u); st.x = st.y = 0; st.z = 1; $('#tkz').value = 100; pinta(); };
     $('#tkz').oninput = e => { st.z = +e.target.value / 100; pinta(); };
     $('#tksel').onchange = e => { st.selo = e.target.checked; pinta(); };
@@ -1080,6 +1095,8 @@
     const base = 'Token - ' + (nomeDe(S).replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'personagem'), bt = $('#tkok'), txt = bt.textContent;
     try {
       gerando = true; bt.disabled = true;
+      /* guarda o estilo na ficha (sem a imagem) para a prévia dos efeitos (efeitos.js) usar o mesmo token */
+      if (!VER) { const { img, N, fmt, ...resto } = st; S.tkc = { ...resto, foto: !!img && img === fotoAtual }; save(); }
       if (!st.anim) {
         const N = tamanho(); const cv = document.createElement('canvas'); desenha(cv, N, st);
         const blob = await pngComDpi(await new Promise(ok => cv.toBlob(ok, 'image/png')), N / (st.cel || 1));
@@ -1102,5 +1119,5 @@
     (fp.querySelector('.foto-t') || fp).appendChild(b);
   }
   botao();
-  window.Token = { abrir, desenha, _prep: preparaAnim, ICONE };
+  window.Token = { abrir, desenha, anima, _prep: preparaAnim, ICONE };
 })();

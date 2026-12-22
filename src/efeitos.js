@@ -2,7 +2,7 @@
    O jogador cria aqui, com calma, os efeitos que usa na mesa do Owlbear: o visual ao usar (um disparo, um impacto…),
    a animação ou a aura enquanto dura, os modificadores (CA, atributos, testes, PV…), a duração e o custo.
    S.efc = [{id, n, d, k visual ao usar, el elemento, anim, mods:[{k,v}], u ('inst'|'r'|'min'|'h'|'descanso'|'sem'), dur,
-   aura:{e,f,n casas}|null, pm, gasta (nome de barra/contador)}]. A extensão do Owlbear lê pelo vínculo (paraToken → f.app.efc,
+   aura:{e,f,n casas}|null, pm, gasta (nome de barra/contador), gq (quanto gasta, padrão 1)}]. A extensão do Owlbear lê pelo vínculo (paraToken → f.app.efc,
    `src/criados.js` de lá, mesmo formato e mesmos nomes de campos: não mudar sem mudar lá) e mostra em Efeitos e Magias › Da ficha. */
 (function () {
   const soLe = () => VER && !VER.ed;
@@ -18,7 +18,7 @@
   const UN = { inst: 'Instantâneo', r: 'Rodadas', min: 'Minutos', h: 'Horas', descanso: 'Até o fim do descanso', sem: 'Até encerrar' };
   const COR = { Ar: '#7ad0d0', 'Água': '#4aa0e0', Terra: '#a8823c', Fogo: '#e0601a', Eletricidade: '#8a6aff', Trevas: '#8a4aff', Luz: '#f0d070', 'Criação': '#d86ae0' };
   const corDe = p => COR[p.el] || COR[S && S.f && S.f.mana] || '#d8b25a';
-  const ef = (n, o) => ({ n, d: '', k: '', el: '', anim: 'off', mods: [], u: 'inst', dur: 1, aura: null, pm: 0, gasta: '', ...o });
+  const ef = (n, o) => ({ n, d: '', k: '', el: '', anim: 'off', mods: [], u: 'inst', dur: 1, aura: null, pm: 0, gasta: '', gq: 1, ...o });
   /* modelos prontos: tocar copia para a ficha, já editável */
   const MODELOS = [
     ['Disparos', [
@@ -64,11 +64,24 @@
     else if (p.anim && p.anim !== 'off') r.push(ANIM[p.anim]);
     r.push(tempo(p));
     if (p.pm) r.push(p.pm + ' PM');
-    if (p.gasta) r.push('gasta 1 de ' + p.gasta);
+    if (p.gasta) r.push('gasta ' + (p.gq || 1) + ' de ' + p.gasta);
     return r.join(' · ');
   }
   /* prévia (só um gosto do que aparece na mesa): token, aura e o visual ao usar */
   const previa = p => `<div class="efc-prev" style="--c:${corDe(p)};--a:${p.aura ? AURAS[p.aura.e][1] : 'transparent'};--ar:${p.aura ? Math.min(4, p.aura.n) : 0}" data-k="${p.k || ''}" data-an="${p.anim !== 'off' && p.u !== 'inst' ? 1 : ''}"${p.aura && p.u !== 'inst' ? ` data-au="${p.aura.f}"` : ''}><i class="au"></i><i class="tk"></i><i class="fx"></i></div>`;
+
+  /* palco da janela: o token animado do personagem (Token.anima, o mesmo do criador de token), a aura no tamanho certo
+     (1 casa = a moldura do token) e o visual ao usar por cima. Só muda atributos: o canvas continua animando. */
+  const CASA = 90;   // px de uma casa no palco (a moldura do token tem 79% da imagem)
+  const palco = () => `<div class="efc-palco"><i class="au"></i><i class="dura"></i><canvas class="tkc" width="200" height="200"></canvas><i class="fx"></i><small class="efc-pm"></small></div>`;
+  function atualizaPalco(el, p) {
+    const dura = p.u !== 'inst', a = dura && p.aura;
+    el.style.setProperty('--c', corDe(p));
+    el.dataset.k = p.k || ''; el.dataset.an = dura && p.anim !== 'off' ? '1' : '';
+    if (a) { el.dataset.au = a.f; el.style.setProperty('--a', AURAS[a.e][1]); el.style.setProperty('--ad', (CASA + 2 * a.n * CASA) + 'px'); } else delete el.dataset.au;
+    el.querySelector('.efc-pm').textContent = a ? String(a.n * 1.5).replace('.', ',') + ' m' : '';
+  }
+  function tocaPalco(el) { const fx = el.querySelector('.fx'); fx.classList.remove('toca'); void fx.offsetWidth; fx.classList.add('toca'); }
 
   function desenha() {
     const box = $('#efcx'); if (!box || !S) return;
@@ -87,7 +100,7 @@
     const contadores = ((S.ss && S.ss.cont) || []).map(c => c && c.n).filter(Boolean);
     modal(`<h2 class="titulo">${i == null ? 'Criar efeito' : 'Editar efeito'}</h2>
       <div class="efc-ed">
-      <div id="efcp"></div>
+      <div id="efcp">${palco()}<p class="nt c">Toque no token para ver o efeito de novo.</p></div>
       <label>Nome</label><input id="efn" maxlength="40" value="${esc(p0.n)}" placeholder="Ex.: Escudo de Ossos">
       <label>Descrição (opcional)</label><textarea id="efd" maxlength="400" rows="2" placeholder="O que acontece, para lembrar na mesa">${esc(p0.d)}</textarea>
       <h3>Ao usar</h3>
@@ -106,7 +119,11 @@
       </div>
       <h3>Custo</h3>
       <div class="g g2"><div><label>PM</label><input id="efpm" inputmode="numeric" value="${esc(p0.pm || 0)}"></div>
-      <div><label>Gasta 1 de</label><input id="efg" list="efgl" maxlength="40" value="${esc(p0.gasta)}" placeholder="Barra ou contador"><datalist id="efgl">${contadores.map(n => `<option value="${esc(n)}">`).join('')}</datalist></div></div>
+      <div><label>Quantidade</label><input id="efgq" inputmode="numeric" value="${esc(p0.gq || 1)}"></div></div>
+      <label>Barra ou contador que consome</label>
+      <select id="efgs">${op('', 'Nenhum', p0.gasta ? (contadores.includes(p0.gasta) ? p0.gasta : '*') : '')}${contadores.map(n => op(n, n, p0.gasta)).join('')}${op('*', 'Outro (escrever o nome)', contadores.includes(p0.gasta) || !p0.gasta ? '' : '*')}</select>
+      <input id="efg" maxlength="40" value="${esc(contadores.includes(p0.gasta) ? '' : p0.gasta)}" placeholder="Nome da barra ou contador no token" style="margin-top:6px">
+      <p class="nt">PM e a quantidade da barra ou contador saem do token a cada uso. Sem saldo, o efeito não é usado.</p>
       </div>
       <div class="g g2" style="margin-top:12px"><button class="btn o" data-fecha>Cancelar</button><button class="btn main" id="efok">Salvar</button></div>`);
     const m = $('#modal');
@@ -116,20 +133,25 @@
         anim: u === 'inst' ? 'off' : $('#efa').value, u, dur: Math.max(1, Math.min(99999, Math.trunc(num($('#efr').value)) || 1)),
         mods: u === 'inst' ? [] : [...m.querySelectorAll('.efc-mod')].map(l => ({ k: l.querySelector('[data-em=k]').value, v: Math.trunc(num(l.querySelector('[data-em=v]').value.replace('−', '-'))) })),
         aura: u !== 'inst' && aura ? { e: aura, f: $('#efaf').value, n: num($('#efan').value) || 1 } : null,
-        pm: Math.max(0, Math.trunc(num($('#efpm').value)) || 0), gasta: $('#efg').value.trim().slice(0, 40) };
+        pm: Math.max(0, Math.trunc(num($('#efpm').value)) || 0), gasta: ($('#efgs').value === '*' ? $('#efg').value.trim() : $('#efgs').value).slice(0, 40),
+        gq: Math.max(1, Math.min(999, Math.trunc(num($('#efgq').value)) || 1)) };
     };
     const ajusta = () => {
       const u = $('#efu').value;
       $('#efr').disabled = ['inst', 'descanso', 'sem'].includes(u);
       $('#efdura').hidden = u === 'inst';
       $('#efauo').hidden = !$('#efau').value;
-      $('#efcp').innerHTML = previa(ler());
+      $('#efg').hidden = $('#efgs').value !== '*';
+      $('#efgq').disabled = !$('#efgs').value;
+      const p = ler(), pal = $('#efcp .efc-palco'), sig = [p.k, p.el, p.u, p.anim, p.aura && p.aura.e].join('|');
+      atualizaPalco(pal, p);
+      if (sig !== pal.dataset.sig) { pal.dataset.sig = sig; tocaPalco(pal); }
     };
     m.addEventListener('change', ajusta); m.addEventListener('input', e => { if (e.target.matches('#efn,[data-em]')) return; ajusta(); });
     m.addEventListener('click', e => {
       if (e.target.id === 'efm+') { if (m.querySelectorAll('.efc-mod').length < 8) $('#efms').insertAdjacentHTML('beforeend', linha({ k: 'ca', v: 1 })); return; }
       const b = e.target.closest('[data-em=tira]'); if (b) { b.closest('.efc-mod').remove(); ajusta(); return; }
-      if (e.target.closest('[data-k]') && e.target.closest('#efcp')) { const pv = e.target.closest('.efc-prev'); pv.classList.remove('toca'); void pv.offsetWidth; pv.classList.add('toca'); }
+      if (e.target.closest('#efcp .efc-palco')) tocaPalco($('#efcp .efc-palco'));
     });
     $('#efok').onclick = () => {
       const p = ler();
@@ -140,6 +162,8 @@
       fecharModal(); save(); desenha(); tt('Efeito salvo: ' + p.n);
     };
     ajusta();
+    const cv = $('#efcp .tkc');
+    if (window.Token && Token.anima) Token.anima(cv, 200).catch(() => { });
     if (i == null) $('#efn').focus();
   }
 
