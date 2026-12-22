@@ -25,6 +25,9 @@ Referências no Google Drive do dono: livro "Almas Impuras 2e.pdf" e "Ficha Alma
 ## Habilidades e recursos (0.9.5)
 `src/usos.js` (`window.Usos`): cartão `#usox` depois de Classes e níveis. Usos de habilidades de classe/talentos em `S.ss.cont` (`{n,v,max,hab,mf}`), criados pelo nível (`sync`); barras (com `cor`) e contadores do jogador na mesma lista, mostrados no cartão "Vida, Mana, Defesa e Outros" (`#outx`, `outros()`); Descanso devolve tudo (não existe Descanso Longo no sistema; Resiliência até a metade). Paladino: `S.dv = {d,m,g}`, ✠ no Grimório (`data-md`). Nomes iguais aos da `habilidades.js` da extensão (paraToken copia `x.dv` e o `hab` dos contadores).
 
+## Efeitos e modificadores (0.20.0)
+`src/efeitos.js` (`window.Efeitos`): cartão `#efcx` depois de Habilidades e recursos; `S.efc` = efeitos criados pelo jogador (visual ao usar, animação ou aura enquanto dura, modificadores, duração, custo), com Modelos prontos. Mesmo formato da `src/criados.js` da extensão do Owlbear (lida em `paraToken` → `f.app.efc`, mostrada em Efeitos e Magias › Da ficha do app; a extensão Ficha também lista).
+
 ## Ordem da ficha (pedido do dono)
 Personagem, Vida mana e defesa, Atributos, Classes e níveis, Perícias, BBA, Salvaguardas, Armas, Armaduras e itens de proteção, Equipamentos, Magias; depois Talentos e os textos.
 

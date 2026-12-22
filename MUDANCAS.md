@@ -15,6 +15,16 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-22 · Claude · branch `claude/affectionate-thompson-k7owh8` · Ficha 0.20.0 Alpha
+
+- Pedido do dono: juntar "Criar efeito" e "Criar modificador temporário" da extensão num só efeito, com efeitos prontos e um criador no APP, ligado à ficha.
+- `src/efeitos.js` (novo, `window.Efeitos`): cartão "Efeitos e modificadores" (`#efcx`) logo depois de Habilidades e recursos. `S.efc = [{id,n,d,k,el,anim,mods:[{k,v}],u,dur,aura:{e,f,n},pm,gasta}]`.
+  - Campos: `k` é o visual ao usar (TIPOS da extensão); `anim` é a animação enquanto dura (ANIMACOES, ou `efx:<tipo>`); `aura` = {e efeito das Auras, f círculo/quadrado, n casas}; `mods` usa os CAMPOS de `modificadores.js` da extensão; `u` = inst/r/min/h/descanso/sem; `pm` = custo; `gasta` = nome de uma barra ou contador.
+  - Janela de edição com prévia animada em CSS, Modelos prontos (disparos, auras, fortalecimentos, enfraquecimentos, outros), duplicar e apagar.
+- Mesmo formato da `src/criados.js` da extensão do Owlbear 0.33.0: não mudar os nomes dos campos sem mudar lá. `paraToken` leva para `f.app.efc`.
+- Arquivos: `src/efeitos.js`, `src/app.js` (cartão e `Efeitos.r()` no `upd`), `src/style.css`, `build.py`, notas 0.20.0.
+- Teste: Playwright, modelo copiado e editado, efeito novo, salvo no `ai-fichas`, sem erros. Pendente: o dono testar na sala real com a ficha vinculada.
+
 ## 2026-12-20 · Codex · codex/aljava-cacador · Ficha 0.19.0 Alpha
 
 - Caçador a partir do 3º nível. Em Munições Rúnicas, escolher quantidades de cada elemento da mana do Caçador ou de um aliado. A produção transforma flechas comuns conforme o livro e usa o limite do contador existente. O disparo é separado da produção. Ver src/flechas.js e src/usos.js.

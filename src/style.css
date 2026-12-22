@@ -1273,3 +1273,39 @@ html[data-tema=Livro] .livro .lv-cab>small{color:#7a1a1a}
 .fl-caixa .btn{margin:0;min-height:42px}
 .fl-caixa .titulo{margin-bottom:0}
 .fl-caixa small{font-size:13px;line-height:1.35}
+
+/* Efeitos e modificadores (0.20.0, efeitos.js) */
+.efc-l{display:grid;gap:6px;margin-bottom:8px}
+.efc-i{display:flex;align-items:center;gap:10px;padding:7px 9px;border:1px solid color-mix(in srgb,var(--c) 40%,var(--tBtnBorda));border-radius:8px;background:color-mix(in srgb,var(--c) 7%,transparent);text-align:left;color:inherit;font:inherit;width:100%}
+.efc-i>span:not(.efc-ac){flex:1;min-width:0;display:flex;flex-direction:column}
+.efc-i small{color:var(--muted,#bfa98d);font-size:12px}
+.efc-i .efc-d{font-style:italic}
+.efc-ac{display:flex;gap:4px}
+.efc-ac .btn{min-width:38px;padding:6px 8px;margin:0}
+.efc-mo{cursor:pointer}
+.efc-ed label{display:block;margin:8px 0 3px}
+.efc-ed h3{margin:14px 0 6px}
+.efc-ed textarea{width:100%}
+.efc-mod{display:grid;grid-template-columns:64px 1fr 40px;gap:6px;margin-bottom:6px}
+.efc-mod input{text-align:center;font-weight:600}
+.efc-mod .btn{margin:0;padding:6px}
+/* prévia: token no centro, aura em volta e o visual ao usar */
+.efc-prev{--s:46px;position:relative;width:var(--s);height:var(--s);flex:none;display:grid;place-items:center}
+#efcp .efc-prev{--s:120px;margin:0 auto 6px;cursor:pointer}
+.efc-prev i{position:absolute;border-radius:50%;pointer-events:none}
+.efc-prev .tk{width:44%;height:44%;background:radial-gradient(circle at 40% 35%,#5a2230,#20080e);border:2px solid var(--ouro2,#a87a3c)}
+.efc-prev .au{inset:calc(28% - var(--ar)*6%);border:2px solid var(--a);background:radial-gradient(circle,transparent 45%,color-mix(in srgb,var(--a) 30%,transparent));opacity:0}
+.efc-prev[data-au] .au{opacity:1;animation:efcPulso 2.4s ease-in-out infinite}
+.efc-prev[data-au=quadrado] .au{border-radius:12%}
+.efc-prev[data-an="1"] .tk{box-shadow:0 0 10px 3px color-mix(in srgb,var(--c) 70%,transparent);animation:efcPulso 1.8s ease-in-out infinite}
+.efc-prev .fx{inset:20%;opacity:0}
+.efc-prev:not([data-k=""]) .fx{animation:efcUso 2.6s ease-out infinite}
+.efc-prev[data-k=impacto] .fx{background:radial-gradient(circle,#fff 0 8%,var(--c) 14%,transparent 60%)}
+.efc-prev[data-k=cura] .fx,.efc-prev[data-k=forca] .fx{background:radial-gradient(circle,transparent 40%,var(--c) 52%,transparent 64%)}
+.efc-prev[data-k=escudo] .fx,.efc-prev[data-k=arma] .fx{border:3px dashed var(--c)}
+.efc-prev[data-k=fraco] .fx{background:radial-gradient(circle,color-mix(in srgb,var(--c) 70%,#000) 0 30%,transparent 62%)}
+.efc-prev[data-k=tele] .fx,.efc-prev[data-k=transf] .fx,.efc-prev[data-k=invoca] .fx{border:3px dotted var(--c);background:conic-gradient(from 0deg,transparent,color-mix(in srgb,var(--c) 50%,transparent),transparent)}
+.efc-prev.toca .fx{animation:efcUso 1s ease-out 1}
+@keyframes efcUso{0%{transform:scale(.3) rotate(0);opacity:1}55%{opacity:.9}70%,100%{transform:scale(1.5) rotate(90deg);opacity:0}}
+@keyframes efcPulso{0%,100%{opacity:.65}50%{opacity:1}}
+html.leve .efc-prev *{animation:none!important}
