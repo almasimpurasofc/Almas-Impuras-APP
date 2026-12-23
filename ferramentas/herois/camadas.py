@@ -1,6 +1,6 @@
 import sys,os,torch,numpy as np,cv2,json,time
 from PIL import Image
-from ajuste import P,Z,MOLE,FURO,FOLGA,LIVRE,EXT,COMPL,PONTA,LARGO,APAGA,SUAVE
+from ajuste import P,Z,MOLE,FURO,FOLGA,LIVRE,EXT,COMPL,PONTA,LARGO,APAGA,SUAVE,CONTEXTO,CTXPOL
 from pintura import PINTA
 from seg import pol
 torch.set_num_threads(2);os.environ['HF_HUB_OFFLINE']='1'
@@ -49,6 +49,9 @@ for c in (sys.argv[1:] if __name__=='__main__' else []):
         ys,xs=np.where(a2>.02);y0,y1,x0,x1=max(0,ys.min()-10),min(H,ys.max()+11),max(0,xs.min()-10),min(W,xs.max()+11)
         lg=LARGO.get(c,{}).get(n,2);ap=pol(APAGA.get(c,{}).get(n,[]));kn=ero(v,2)&~dil(fr,lg+1)&~ap
         if kn.sum()<200:kn=v&~dil(fr,1)
+        cx=CONTEXTO.get(c,{}).get(n)
+        if cx:
+            am=np.logical_or.reduce([m[k] for k in cx]);q=CTXPOL.get(c,{}).get(n);am=am&pol(q) if q else am;ot=np.logical_or.reduce([m[k] for k in z if k!=n and k not in cx]+[np.logical_or.reduce([m[k] for k in cx])&~am]);kn=ero(v|am,2)&~dil(ot,lg+1)&~ap
         P2=pinta(im[y0:y1,x0:x1],~kn[y0:y1,x0:x1]);sv=SUAVE.get(c,{}).get(n)
         if sv:
             q=cv2.GaussianBlur((np.ones((H,W)) if sv==1 else pol(sv)*1.).astype('float32'),(0,0),2)[y0:y1,x0:x1,None];P2=P2*(1-q)+liso(im,kn)[y0:y1,x0:x1]*q

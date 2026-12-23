@@ -100,3 +100,11 @@ SUAVE={'naim':{'capa':1,'gola':1},'kanzai':{'manto':[[(336,110),(442,110),(442,1
 LARGO['calliope']={'braco':2}
 APAGA['calliope']={'braco':[[(579,250),(585,250),(586,275),(581,275)],[(584,256),(590,258),(598,273),(593,275),(586,266)]]}
 COMPL['caelrion']['corpo'].append([(394,187),(378,199),(362,209),(346,222),(340,236),(395,228)])
+# Eli: tecido atrás dos dedos sem o contorno deles
+LARGO['eli']={'corpo':9,'cabeca':9,'pano':9}; EXT['eli']['cabeca']=999
+LARGO['eli']={'corpo':6,'cabeca':6}; A('eli','braco',engorda=2)
+CONTEXTO={'eli':{'corpo':['cabeca'],'cabeca':['corpo']}}   # peças do mesmo tecido: uma ajuda a refazer a outra
+A('eli','braco',menos=[[(278,535),(358,535),(352,615),(278,615)]]); APAGA['eli']={'corpo':[[(140,456),(168,456),(168,479),(140,479)]],'cabeca':[[(140,456),(168,456),(168,479),(140,479)]]}
+CTXPOL={'eli':{'corpo':[[(162,380),(420,330),(420,480),(162,480)]]}}   # só o tecido liso, sem a barra do capuz
+g('eli','braco')['menos'].append([(60,200),(345,200),(345,388),(60,388)])   # o rosto tem a cor da mão
+SUAVE['eli']={'corpo':[[(85,425),(165,395),(165,470),(85,482)]]}
