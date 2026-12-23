@@ -1073,6 +1073,7 @@ details.sp.sis .star{flex:none;min-width:32px;min-height:42px}
 /* prévia formatada como a página do livro do Sistema (0.15.0) */
 .textoFormatado.livro{white-space:normal;border-left:0;margin:8px 0 4px;padding:18px 16px 12px;line-height:1.42;font-size:16px}
 .textoFormatado.livro h3:first-child{margin-top:0}
+.textoFormatado.livro :is(h3,h4){clear:both}   /* a capitular do parágrafo curto não empurra o título seguinte */
 .textoFormatado.livro table.ct{margin:4px 0 12px}
 .textoFormatado.livro strong,.textoFormatado.livro b{color:var(--sangue2)}
 

@@ -172,12 +172,13 @@ html[data-tema=Retrato] body::before{background:radial-gradient(120% 46% at 50% 
 html[data-tema=Retrato] #fxt,html[data-tema=Retrato] #fxb{display:none}
 html[data-tema=Retrato] :is(.card,details.sp,.pers,.caixa){background:var(--rc);border:1px solid var(--rl);border-radius:17px;box-shadow:none}
 html[data-tema=Retrato] #modal .caixa{background:#1c1013;border-color:#ffffff2b;box-shadow:0 20px 60px #000c}
-html[data-tema=Retrato] :is(h2,h3,h4,summary h2){text-transform:none;letter-spacing:0;text-shadow:none;color:var(--ink)}
+/* a página do livro (.livro) fica com as cores do livro: títulos vermelhos no pergaminho */
+html[data-tema=Retrato] :is(h2,h3,h4,summary h2):not(:where(.livro *)){text-transform:none;letter-spacing:0;text-shadow:none;color:var(--ink)}
 html[data-tema=Retrato] .card summary h2{font:600 18px/1.25 var(--rtit);padding:8px 0;background:none}
 html[data-tema=Retrato] details.card[open]>summary{margin-bottom:4px}
 html[data-tema=Retrato] details.card>summary::after{margin-bottom:2px;width:9px;height:9px}
-html[data-tema=Retrato] h3{font:600 16px/1.25 var(--rtit)}
-html[data-tema=Retrato] h4{font:700 13px var(--body);color:var(--ouro);border-bottom-color:#ffffff1f}
+html[data-tema=Retrato] h3:not(:where(.livro *)){font:600 16px/1.25 var(--rtit)}
+html[data-tema=Retrato] h4:not(:where(.livro *)){font:700 13px var(--body);color:var(--ouro);border-bottom-color:#ffffff1f}
 html[data-tema=Retrato] .titulo{font:600 21px/1.2 var(--rtit);background:none;padding-bottom:4px}
 html[data-tema=Retrato] :is(label,.lb){font:600 12.5px var(--body);letter-spacing:0;text-transform:none;color:var(--mut)}
 html[data-tema=Retrato] :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea){background-color:#120a0d;border:1px solid #ffffff2b;border-radius:11px;color:var(--ink);box-shadow:none}
@@ -281,9 +282,14 @@ html[data-tema=Livro] :is(.me-num>*,.me-atr>div,.me-vt button){background:#fffaf
 html[data-tema=Livro] #resumo i{color:#1c5f9a}
 html[data-tema=Livro] .ini-add input{color:var(--ink)}
 /* ficha de um amigo: a faixa "só leitura" fica sobre a foto */
-body.ver[data-aba="0"] header{background:var(--rf)!important}
 body.ver .verb{background-color:var(--rc)}
-body.ver .rt-nome{top:calc(50px + var(--st));right:18px}
+/* faixa "NPC · Voltar ao Mestre" / "Ficha de…" sobre a foto: não ocupa espaço (a foto começa no topo da tela) e o nome desce para baixo dela; --vb = altura (retrato.js) */
+body[data-aba="0"] .verb{position:relative;top:0}   /* fica no topo da ficha e sai com a rolagem (pedido do dono) */
+body[data-aba="0"][data-modo=jogo] .verb{top:calc(var(--st) + 8px);margin:0 54px calc(-1*var(--vb,0px)) 0;flex-wrap:wrap}
+body[data-modo=jogo] #t0.com-verb .rt-nome{top:calc(var(--st) + 18px + var(--vb,0px))}
+body[data-modo=jogo].ver .verb span{flex:1 1 100%}
+/* com papel de parede, a foto se desfaz nele em vez de terminar num corte reto */
+body.com-wall .rt-foto{background:none;-webkit-mask-image:linear-gradient(#000 62%,#0000);mask-image:linear-gradient(#000 62%,#0000)}
 /* Livro Oficial: a faixa vinho do livro continua no cabeçalho (menos sobre a foto) */
 html[data-tema=Livro] header.sol{background:url(livro/faixa.webp) left bottom/auto 100% repeat-x,#5a1414;padding-bottom:14px;box-shadow:0 6px 10px -6px #3a0a0a66}
 html[data-tema=Livro] header.sol :is(#htit,.hinfo .troca){color:#f7e9c8!important}

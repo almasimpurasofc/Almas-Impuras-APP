@@ -74,6 +74,16 @@ with sync_playwright() as pw:
             confere('runas na fonte oficial (M, F)', r2.startswith('MF|') and 'Almas Impuras Simbolos' in r2, r2)
             g = p.evaluate("()=>{aba(6);return {ex:document.querySelectorAll('#cfgx .fmt-l').length,prev:!!document.querySelector('#fmtTeste+.textoFormatado h3'),livro:!!document.querySelector('#cfgx [data-tema=Livro].on')}}")
             confere('Configurações: tutorial com exemplos e prévia; Livro marcado', g['ex'] >= 12 and g['prev'] and g['livro'], g)
+        if cfg is None:   # pergaminho: nenhum texto claro sobre a página do livro, em nenhum tema
+            c = p.evaluate("""async()=>{const cor=e=>getComputedStyle(e).color.match(/[\\d.]+/g).map(Number),lum=a=>[.2126,.7152,.0722].reduce((s,k,i)=>s+k*Math.pow(a[i]/255,2.2),0),ruins={};
+              document.querySelector('[data-abx=continuar]').click();const f=novaFicha('T');arruma(f);f.cls=[{n:'Samurai',l:'4'}];B.fichas[f.id]=f;S=f;preencher();aba(2);montarSistema();aba(1);lst();
+              const ta=document.querySelector('#fh [data-f=classeinfo]')||document.querySelector('#fh textarea');ta.value='**Proficiência**\\n**Armas:** simples\\n# Título\\n## Sub\\n@Fúria: x\\n> **Caixa**\\n> y\\nA | B\\n1 | 2';ta.dispatchEvent(new Event('input',{bubbles:true}));
+              document.querySelectorAll('#ls details.sp').forEach((d,i)=>{if(i<4){encheSp(d);d.open=true}});document.querySelectorAll('#t2 details').forEach(d=>d.open=true);document.querySelectorAll('section').forEach(x=>x.style.contentVisibility='visible');
+              for(const [t] of [...document.querySelectorAll('.tema')].length?[...document.querySelectorAll('.tema')].map(b=>[b.dataset.tema]):(aba(6),[...document.querySelectorAll('.tema')].map(b=>[b.dataset.tema]))){document.documentElement.dataset.tema=t;await new Promise(r=>setTimeout(r,60));const vis=new Set();
+                for(const l of document.querySelectorAll('.livro')){const w=document.createTreeWalker(l,4);while(w.nextNode()){const e=w.currentNode.parentElement;if(!w.currentNode.data.trim()||vis.has(e))continue;vis.add(e);let q=e,fundo=false;while(q&&q!==l){const g=getComputedStyle(q);if(g.backgroundImage!=='none'||!/, 0\\)$|transparent/.test(g.backgroundColor)){fundo=true;break}q=q.parentElement}
+                  if(!fundo&&lum(cor(e))>.4){const k=t+' '+e.tagName+'.'+e.className;ruins[k]=(ruins[k]||0)+1}}}
+                ruins._n=(ruins._n||0)+vis.size}return ruins}""")
+            confere('pergaminho: textos e títulos escuros em todos os temas', len(c) == 1 and c['_n'] > 500, dict(list(c.items())[:12]))
         p.close()
     b.close()
 print('OK · tema Livro, pastas e campanhas, formatação e abertura' if not falhas else f'{len(falhas)} falha(s)')

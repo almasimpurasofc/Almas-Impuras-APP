@@ -19,7 +19,7 @@ with sync_playwright() as pw:
     p.on('dialog', lambda d: d.accept())
     p.add_init_script("localStorage.setItem('ficha:convidado','1');localStorage.setItem('ficha:notas','%s');if(!localStorage.getItem('ficha:modo'))localStorage.setItem('ficha:modo','jogo')" % json.loads(Path('versao.json').read_text())['numero'])
     p.goto('https://teste.local/')
-    p.click('[data-abx=continuar]')
+    p.click('[data-abx=continuar]', timeout=25000)
     p.wait_for_timeout(600)
     confere('Continuar a aventura leva à escolha de personagem', p.evaluate("aba.n===3 && document.querySelector('#abertura').hidden!==false || aba.n===3"))
     p.evaluate("""()=>{const f=novaFicha('Naim');arruma(f);Object.assign(f.f,{for:'16',des:'14',pv:'20',pvm:'30',pvt:'3',pm:'8',pmm:'10',ca:'15',ini:'+4',mana:'Fogo',sg0:'4'});f.cls=[{n:'Paladino',l:'3'}];
@@ -48,7 +48,10 @@ with sync_playwright() as pw:
     p.click('[data-rt=cond]'); p.wait_for_timeout(200); confere('Condição abre a lista', p.locator('#modal').count() == 1); p.evaluate("fecharModal()")
     p.click('[data-rt=sessao]'); p.wait_for_timeout(300); confere('Modo sessão abre', p.locator('#sessao').is_visible() and '15' in p.locator('.ss-pv').first.inner_text())
     p.locator('.ss-pv button').first.click(); p.wait_for_timeout(100); p.evaluate("Sessao.fechar()"); 
-    p.click('[data-rt=descanso]'); confere('Descanso recupera tudo', (f('pv'), f('pm')) == ('30', '10'), (f('pv'), f('pm')))
+    usos = "Math.min(...S.ss.cont.filter(c=>c.hab&&c.hab!=='resil').map(c=>+c.v))"
+    gasta = "S.ss.cont.forEach(c=>{if(c.hab)c.v=0})"; antes = (f('pv'), f('pm'))
+    p.evaluate(gasta); p.click('[data-rt=descanso]'); confere('Descanso devolve só as habilidades', (f('pv'), f('pm')) == antes and antes != ('30', '10') and p.evaluate(usos) > 0, (antes, f('pv'), f('pm'), p.evaluate(usos)))
+    p.evaluate(gasta); p.evaluate("Sessao.abrir()"); p.locator('[data-ss=descanso]').click(); confere('Descanso do Modo sessão: igual', (f('pv'), f('pm')) == antes and p.evaluate(usos) > 0, (f('pv'), f('pm'), p.evaluate(usos))); p.evaluate("Sessao.fechar()")
     p.click('[data-rt=nivel]'); p.wait_for_timeout(300); confere('Subir nível abre o assistente', p.locator('#modal').count() == 1); p.evaluate("fecharModal()")
     p.evaluate("Retrato.secao('talentos')"); p.click('[data-rttal="0"]'); confere('talento abre o texto', 'Texto do talento' in p.locator('#modal').inner_text()); p.evaluate("fecharModal()")
     p.evaluate("Retrato.secao('magias')"); p.locator('[data-rtm]').first.click(); p.wait_for_timeout(200); confere('magia conhecida abre para lançar', p.locator('#modal').count() == 1); p.evaluate("fecharModal();Retrato.secao('combate')")
@@ -86,6 +89,16 @@ with sync_playwright() as pw:
     confere('o total do jogador entra no combate do mestre', d == [['Bea', 13, 'j:FBBBBBB:x1']], d)
     # personagem novo abre em editar
     p.evaluate("aba(3)"); p.click('#nova'); p.wait_for_timeout(600); confere('personagem novo abre na ficha completa', p.evaluate("aba.n===0&&document.body.dataset.modo==='editar'"))
+    # faixa de NPC e de ficha de outra pessoa: a foto começa no topo e nada cobre o nome
+    LIVRE = """()=>{const r=s=>document.querySelector(s).getBoundingClientRect(),v=r('#t0>.verb:not([hidden])'),n=r('.rt-nome'),l=r('#rtlapis'),f=r('.rt-foto');return {foto:f.top,nome:n.top-v.bottom,lapis:l.left-v.right,orbe:r('.orbe').top-n.bottom}}"""
+    p.evaluate("()=>{fecharModal();document.documentElement.style.setProperty('--st','44px');const c=document.createElement('canvas');c.width=c.height=384;const x=c.getContext('2d');x.fillStyle='#4a7';x.fillRect(0,0,384,384);x.fillStyle='#fc8';x.beginPath();x.arc(192,150,90,0,7);x.fill();const f=novaFicha('Hoshi Kagemoto');arruma(f);f.npc=true;f.foto=c.toDataURL();f.f.raca='Meio Elfo';f.cls=[{n:'Samurai',l:'4'}];B.fichas[f.id]=f;S=f;preencher();Mestre.faixaNpc();Retrato.modo('jogo');aba(0);scrollTo(0,0)}"); p.wait_for_timeout(500)
+    r = p.evaluate(LIVRE); confere('NPC: foto no topo, nome e lápis livres da faixa', abs(r['foto']) < 1 and r['nome'] >= 4 and r['lapis'] >= 0 and r['orbe'] >= 0, r)
+    if __import__('sys').argv[1:]: p.screenshot(path=__import__('sys').argv[1] + '/npc.png')
+    p.evaluate("scrollTo(0,400)"); p.wait_for_timeout(400); r = p.evaluate("()=>document.querySelector('#npcb').getBoundingClientRect().bottom"); confere('NPC: rolando, a faixa sai da tela', r <= 0, r)
+    if __import__('sys').argv[1:]: p.screenshot(path=__import__('sys').argv[1] + '/npc2.png')
+    p.evaluate("()=>{const f=JSON.parse(JSON.stringify(S));f.npc=false;verFicha(f,'Fulano de Tal',{cod:'FAAAAAA',mid:'m',fid:'x'})}"); p.wait_for_timeout(500)
+    r = p.evaluate(LIVRE); confere('ficha de outro jogador: foto no topo, nome e lápis livres', abs(r['foto']) < 1 and r['nome'] >= 4 and r['lapis'] >= 0 and r['orbe'] >= 0, r)
+    if __import__('sys').argv[1:]: p.screenshot(path=__import__('sys').argv[1] + '/ver.png')
     p.close(); b.close()
 print('OK · interface Retrato, iniciativa do mapa e convites' if not falhas else f'{len(falhas)} falha(s): {falhas}')
 if falhas: raise SystemExit(1)

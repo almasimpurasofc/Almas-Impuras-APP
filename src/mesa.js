@@ -365,7 +365,7 @@
         envia(J.mestre, { op: 'sai', mid: J.id }).catch(() => {}); tiraDasFichas(J.id); delete MJ()[J.id]; MX()[J.id] = Date.now(); aberta = null; guarda(); Mestre.render(); tt('Você saiu da mesa.'); return; }
       if (a === 'rolateste') { const x = (J.testes || []).find(y => y.id === b.dataset.id); if (!x) return; if (VER) { tt('Volte para a sua ficha antes de rolar.'); return; }
         const bn = bonusDe(x.tipo);
-        if (x.sec) { const d = sorteia(20); mandaResultado(J.id, x, d + bn, d); tt('Rolado em segredo: o resultado foi só para o mestre.'); return; }
+        if (x.sec) { const d = sorteia(20); mandaResultado(J.id, x, (d === 20 ? 25 : d === 1 ? -5 : d) + bn, d); tt('Rolado em segredo: o resultado foi só para o mestre.'); return; }
         rolaTeste = { mid: J.id, x }; Dados3D.rolarCom({ pool: { d20: 1 }, mod: bn, rotulo: 'Teste: ' + (x.nome || nomeTipo(x.tipo)) }); return; }
       if (a === 'pres') { const e2 = J.e || {}; if (!e2.sessao || !PRES[b.dataset.s]) return; J.presenca = { s: b.dataset.s, ses: e2.sessao }; J.at = Date.now();
         envia(J.mestre, { op: 'presenca', mid: J.id, s: b.dataset.s, ses: e2.sessao }).then(() => tt('O mestre foi avisado: ' + PRES[b.dataset.s][1] + '.')).catch(() => tt('Sem conexão: tente de novo.')); guarda(); render(); return; }

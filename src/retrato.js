@@ -152,7 +152,7 @@
     if (a === 'pv' || a === 'pm') janelaVital(a);
     else if (/^p[vm][+-]$/.test(a)) { const k = a.slice(0, 2); if (a[2] === '-' && num(S.f[k]) <= 0 && num(S.f[k + 't']) <= 0) return; Sessao.vital(k, a[2] === '+' ? 'mais' : 'menos', 1, true); upd(); }
     else if (a === 'foto') document.getElementById('fotof').click();
-    else if (a === 'descanso') { if (confirm('Descansar? PV, PM e os usos das habilidades voltam ao máximo.')) { Sessao.vital('', 'descanso'); upd(); } }
+    else if (a === 'descanso') { if (confirm('Descansar? Os usos das habilidades voltam. PV e PM não mudam.')) { Sessao.vital('', 'descanso'); upd(); } }
     else if (a === 'cond') Sessao.condicao();
     else if (a === 'token') Token.abrir();
     else if (a === 'efeito') mostra('Efeitos e modificadores');
@@ -195,5 +195,9 @@
   document.addEventListener('click', e => { const c = e.target.closest('#lp .pers'); if (c && !e.target.closest('button,a,input')) c.querySelector('.acoes button.on')?.click(); });
 
   window.Retrato = { desenha: () => { ultimo = {}; desenha(); }, modo: trocaModo, editando, mostra, secao: trocaSec, cartaoMagia, ic, ref: () => editando() ? vida : hero.querySelector('.rt-num') };
+  /* altura da faixa de NPC ou de ficha de outra pessoa: o nome do personagem fica logo abaixo dela */
+  const sec0 = document.getElementById('t0'), medeFaixa = () => { const f = sec0.querySelector('.verb:not([hidden])'), h = f ? f.offsetHeight : 0; if (f && !h) return; sec0.classList.toggle('com-verb', !!f); sec0.style.setProperty('--vb', h + 'px'); };
+  const obsFaixa = new ResizeObserver(medeFaixa), olhaFaixas = () => { sec0.querySelectorAll(':scope>.verb').forEach(f => obsFaixa.observe(f)); medeFaixa(); };
+  new MutationObserver(olhaFaixas).observe(sec0, { childList: true }); olhaFaixas();
   aplicaModo(); desenha(); solido();
 })();

@@ -103,7 +103,7 @@
       <section class="ss-chips">${mags || '<p class="ss-vazio">Nenhuma magia ativa.</p>'}</section>
       ${o.cond.some(c => c.r) || o.mag.some(m => m.r) ? '<button class="ss-rodada" data-ss="rodada">Passar rodada (−1 nas durações)</button>' : ''}
       ${divisor}
-      <section class="ss-desc"><button data-ss="descanso">${SVG.lua}<span>Descanso</span><small>PV e PM ao máximo</small></button><button data-ss="limpa">${SVG.x}<span>Encerrar efeitos</span><small>Condições e magias ativas</small></button></section>
+      <section class="ss-desc"><button data-ss="descanso">${SVG.lua}<span>Descanso</span><small>Recupera as habilidades</small></button><button data-ss="limpa">${SVG.x}<span>Encerrar efeitos</span><small>Condições e magias ativas</small></button></section>
       <h3 class="ss-h">Rolagens da sessão ${o.log.length ? '<button class="ss-add" data-ss="limpalog"><span>Limpar</span></button>' : ''}</h3>
       <ol class="ss-log">${log || '<p class="ss-vazio">As rolagens que você fizer aparecem aqui.</p>'}</ol>
     </div>`;
@@ -206,7 +206,7 @@
     else if (a === 'vermag') { const m = o.mag[i], s = magTodas().find(x => x.n === m.n); mostra(m.n, s ? [s.e, s.c, s.p, s.t, s.a, s.d].filter(Boolean).join(' · ') : '', m.r); }
     else if (a === 'tiramag') { o.mag.splice(i, 1); grava(); }
     else if (a === 'rodada') passaRodada();
-    else if (a === 'descanso') { Flechas.descansar(); setF('pv', v('pvm') || v('pv')); setF('pm', v('pmm') || v('pm')); o.cond = o.cond.filter(c => c.n !== 'Morrendo'); grava(); tt('Descansou: PV e PM ao máximo.'); }
+    else if (a === 'descanso') mudaVital('', 'descanso');
     else if (a === 'limpa') { o.cond = []; o.mag = []; grava(); tt('Condições e magias ativas encerradas.'); }
     else if (a === 'limpalog') { o.log = []; grava(); }
   });
@@ -224,7 +224,7 @@
   /* a mesma lógica para a ficha de jogo (retrato.js): k 'pv'|'pm'; a 'menos'|'mais'|'temp'|'descanso' */
   function mudaVital(k, a, q, quieto) {
     const o = ss();
-    if (a === 'descanso') { Flechas.descansar(); setF('pv', v('pvm') || v('pv')); setF('pm', v('pmm') || v('pm')); o.cond = o.cond.filter(c => c.n !== 'Morrendo'); if (window.Usos) Usos.descanso(); grava(); tt('Descansou: PV, PM e usos das habilidades de volta.'); return; }
+    if (a === 'descanso') { Usos.descanso(); grava(); tt('Descansou: usos das habilidades de volta. PV e PM não mudam.'); return; }   // o Descanso não enche PV nem PM (regra do dono, 0.23.0.1)
     if (a === 'menos') { tira(k, q, quieto ? 'quieto' : k === 'pv' ? 'dano' : 'gasta'); return; }
     if (a === 'temp') { setF(k + 't', q); grava(); tt(q + ' temporários.'); return; }
     const max = num(v(k + 'm')) || Infinity; setF(k, Math.min(max, num(v(k)) + q)); if (k === 'pv' && num(v('pv')) > 0) o.cond = o.cond.filter(c => c.n !== 'Morrendo'); grava();

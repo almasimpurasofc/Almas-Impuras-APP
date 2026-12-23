@@ -25,9 +25,16 @@ with sync_playwright() as pw:
         r = p.evaluate(rola, c)
         ruins = [d for d in r['dados'] if int(d['topo']) != d['val'] and not (d['topo'] == '0' and d['val'] == 10)]
         confere(f'{c}: a face de cima é o valor', not ruins, ruins)
-        if 'd100' not in c: confere('  a soma bate', r['total'] == 2 + sum(d['val'] for d in r['dados']), r['total'])
+        if 'd100' not in c: confere('  a soma bate', r['total'] == 2 + sum(({20: 25, 1: -5}.get(d['val'], d['val']) if d['t'] == 'd20' else d['val']) for d in r['dados']), r['total'])
         confere('  as batidas soam', r['sons'] > 3, r['sons'])
     p.click('[data-dd=som]'); r = p.evaluate(rola, {'d6': 2}); confere('sem som quando desligado', r['sons'] == 0 and p.evaluate("localStorage.getItem('ficha:som')") == '0', r['sons'])
+    # 20 natural = 25 e 1 natural = −5 (sorteio forçado): total, texto e aviso
+    for alvo, vale, marca in ((20, 25, 'crit'), (1, -5, 'falha')):
+        p.evaluate("""n=>{window.GRV=window.GRV||crypto.getRandomValues.bind(crypto);let um=true;crypto.getRandomValues=a=>{if(um&&a.length===1&&a instanceof Uint32Array){um=false;a[0]=n-1;return a}return GRV(a)}}""", alvo)
+        r = p.evaluate(rola, {'d20': 1}); confere(f'd20: {alvo} natural vale {vale}', r['dados'][0]['val'] == alvo and r['total'] == vale + 2 and r[marca] and 'natural' in r['txt'], r)
+        p.wait_for_timeout(900)
+        if __import__('sys').argv[1:]: p.screenshot(path=__import__('sys').argv[1] + f'/d20-{alvo}.png')
+        p.evaluate("()=>{crypto.getRandomValues=GRV}")
     # física pura: muitos lances de cada tipo param com a face apoiada e nenhum fica fora da mesa
     f = p.evaluate("""()=>{const s=1/Math.sqrt(2),V=[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]].map(v=>v.map(x=>x*.72)),F=[[[1,0,0],[1,2,6,5]],[[-1,0,0],[0,4,7,3]],[[0,1,0],[3,7,6,2]],[[0,-1,0],[0,1,5,4]],[[0,0,1],[4,5,6,7]],[[0,0,-1],[0,3,2,1]]].map(([n,v])=>({n,d:.72,v})),sol=FisicaDados.solido(V,F),c=[0,0,0,0,0,0];
       for(let i=0;i<240;i++){const r=FisicaDados.simula({dados:[{sol}],x:4,z:4});if(!r)return 'sem lance';const q=r.q[0].slice(-7),m=[];if(Math.abs(q[0])>4||Math.abs(q[2])>4||Math.abs(q[1]-.72)>.03)return 'fora '+q;FisicaDados.matriz([q[3],q[4],q[5],q[6]],m);c[F.findIndex(f=>FisicaDados.gira(m,f.n)[1]>.999)]++}return c}""")

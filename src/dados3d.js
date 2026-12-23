@@ -449,15 +449,18 @@
     const a = R.vista.slice(), b = perto(), t0 = performance.now(), D = window.Config && Config.calmo() ? 1 : 520; R.vista = b;
     const passo = () => { if (rolando || caixa.hidden || R.vista !== b) return; const t = Math.min(1, (performance.now() - t0) / D), e = 1 - Math.pow(1 - t, 3); poe(a.map((x, i) => x + (b[i] - x) * e)); ordena(); render(); if (t < 1) requestAnimationFrame(passo); }; requestAnimationFrame(passo);
   }
+  // regra do dono (0.23.0.1): no d20, 20 natural vale 25 e 1 natural vale −5; o número da face de cima também muda
+  const conta = d => d.t === 'd20' ? (d.val === 20 ? 25 : d.val === 1 ? -5 : d.val) : d.val;
   function mostra(lista) {
+    for (const d of R.dados) if (conta(d) !== d.val) { const f = d.g.children[2 + d.fi]; f.material.map = textura(String(conta(d)).replace('-', '−'), ESTILOS[R.estilo].num); f.material.needsUpdate = true; d.face = f; }
     // resultado
     const grupos = {}; R.dados.forEach(d => { (grupos[d.t] = grupos[d.t] || []).push(d); });
     const valores = []; let soma = 0;
     TIPOS.forEach(t => { const g = grupos[t]; if (!g) return;
       if (t === 'd100') for (let i = 0; i < g.length; i += 2) { let v = g[i].val + g[i + 1].val; if (v === 0) v = 100; valores.push([t, v]); soma += v; }
-      else g.forEach(d => { valores.push([t, d.val]); soma += d.val; }); });
+      else g.forEach(d => { valores.push([t, d.val]); soma += conta(d); }); });
     const total = soma + mod, so20 = valores.length === 1 && valores[0][0] === 'd20';
-    const txt = valores.map(([t, v]) => `${t} ${v}`).join(' · ') + (mod ? ` ${mod > 0 ? '+' : '−'} ${Math.abs(mod)}` : '');
+    const txt = valores.map(([t, v]) => t === 'd20' && v === 20 ? 'd20 25 (20 natural)' : t === 'd20' && v === 1 ? 'd20 −5 (1 natural)' : `${t} ${v}`).join(' · ') + (mod ? ` ${mod > 0 ? '+' : '−'} ${Math.abs(mod)}` : '');
     const res = $d('#ddRes');
     res.innerHTML = `${rotulo ? `<span class="dd-rot">${esc(rotulo)}</span>` : ''}<b class="dd-total">${total}</b><small>${esc(txt)}</small>${so20 && valores[0][1] === 20 ? '<em class="dd-crit">Acerto crítico!</em>' : so20 && valores[0][1] === 1 ? '<em class="dd-falha">Falha crítica</em>' : ''}${depois ? `<button class="btn o dd-depois" data-dd="depois">${esc(depois.botao || 'Rolar de novo')}</button>` : ''}`;
     res.classList.remove('vazio');
