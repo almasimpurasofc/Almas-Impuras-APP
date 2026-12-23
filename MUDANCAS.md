@@ -15,7 +15,7 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
-## 2026-12-23 · Claude · branch `claude/affectionate-thompson-k7owh8` · Ficha 0.24.0 Alpha (aguardando o dono autorizar a publicação)
+## 2026-12-23 · Claude · branch `claude/affectionate-thompson-k7owh8` · Ficha 0.24.0 Alpha (publicada, autorizada pelo dono)
 
 - Pedido do dono: as animações dos personagens distorciam o fundo (ex.: a mariposa da Calliope). Os dez foram refeitos: personagem recortado em peças, fundo reconstruído atrás dele, esqueleto com ossos e cordas. `src/vivo.js` e `src/herois.js` reescritos, `src/herois-atlas.js` novo (gerado), `heroi/<id>-f.webp` e `-c.webp` novos; os mapas `-1/-2/-3`, `m1`, `m2` saíram e `palpebra.webp` virou `amalia-p.webp`.
 - Scripts em `ferramentas/herois/` (LEIA-ME lá). Animação a 60 quadros (30 no modo leve), com redução automática de pontos.
