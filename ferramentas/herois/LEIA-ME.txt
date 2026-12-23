@@ -1,0 +1,7 @@
+Personagens da abertura (heroi/ e src/herois.js), feitos das artes do repositório do livro.
+Numa pasta de trabalho, com ARTES apontando para diagramacao/assets/img do livro:
+  python3 grade.py   (arte 864x1152 e grade de coordenadas)
+  python3 alfa.py    (alinha o recorte do livro com a arte)
+  python3 mapas.py [id...]   (imagem e mapas -1, -2, -3)
+  python3 palp.py    (pálpebras -p e olhos.json: copiar os retângulos para herois.js)
+Depois copiar os .webp para heroi/. A Amalia (amalia, m1, m2, palpebra) é anterior a estes scripts.

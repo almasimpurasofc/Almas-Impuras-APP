@@ -240,13 +240,20 @@ html.abrindo,html.abrindo body{overflow:hidden;overscroll-behavior:none}
 #abertura.saindo{opacity:0;pointer-events:none}
 .ab-arte,.ab-veu{position:fixed;inset:0;pointer-events:none}
 .ab-arte img,.ab-arte canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.ab-arte img{object-fit:cover;object-position:51% 4%}
+.ab-arte img{object-fit:cover;object-position:50% 4%}.ab-arte img:not([src]){visibility:hidden}
 .ab-arte canvas{opacity:0;transition:opacity .6s}.ab-arte canvas.on{opacity:1}
 .ab-veu{background:linear-gradient(#0d060800 34%,#0d0608d9 70%,#0d0608 86%);transition:background .4s}
 #abertura.login .ab-veu{background:linear-gradient(#0d060833 0,#0d0608e6 46%,#0d0608 70%)}
 .ab-in{position:relative;width:min(420px,100%);animation:abEntra .7s ease-out both}
 .ab-logo{display:block;width:min(230px,64%);height:auto;margin:0 auto 6px;filter:drop-shadow(0 4px 14px #000)}
 .ab-status{min-height:1.5em;margin:0;font:500 15px/1.5 'Montserrat',sans-serif;color:#e2cdbd;text-shadow:0 1px 6px #000}
+.ab-status small{display:block;font-size:12px;opacity:.75}
+#abprevia{position:fixed;inset:0;z-index:40;background:#0d0608}#abprevia img,#abprevia canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#abprevia canvas{opacity:0;transition:opacity .6s}#abprevia canvas.on{opacity:1}
+#abprevia p{position:absolute;left:0;right:0;bottom:calc(78px + var(--sb));margin:0;padding:60px 20px 8px;text-align:center;color:#f3e6d6;font:600 16px/1.4 'Montserrat',sans-serif;text-shadow:0 1px 8px #000,0 0 2px #000}#abprevia p small{display:block;font-size:12.5px;opacity:.85}
+html[data-tema] #abprevia .btn{position:absolute;left:50%;bottom:calc(22px + var(--sb));transform:translateX(-50%);min-width:150px;background:#0d0608cc;color:#f3e6d6}
+.herois{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}.heroi{display:flex;flex-direction:column;align-items:center;gap:5px;padding:7px 4px 8px;border:1px solid var(--tBorda);border-radius:12px;background:none;color:inherit;cursor:pointer;font:600 12px/1.25 var(--body);text-align:center;min-width:0}
+.heroi img,.heroi .hr-al{width:64px;height:64px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1px var(--tBorda)}.heroi .hr-al{display:grid;place-items:center;background:linear-gradient(160deg,var(--tC),var(--tD));color:#fff}.heroi .hr-al svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.heroi small{font-weight:500;font-size:11px;opacity:.75}.heroi.on{border-color:var(--ouro);box-shadow:0 0 0 1px var(--ouro)}
 .ab-status i{font-style:normal;animation:abPonto 1.2s infinite}.ab-status i:nth-child(2){animation-delay:.2s}.ab-status i:nth-child(3){animation-delay:.4s}
 .ab-botoes{display:flex;flex-direction:column;gap:10px;margin-top:18px}
 .ab-botoes:empty{display:block;height:26px;margin:0}
@@ -484,8 +491,9 @@ body:not([data-aba="0"]) .dadobtn{display:none}
 .dd-box{width:min(560px,100%);max-height:100%;overflow-y:auto;margin:0;padding:14px 14px 12px}
 .dd-topo{display:flex;align-items:center}.dd-topo .titulo{flex:1;margin:0}
 .dd-x{background:none;border:0;color:var(--ouro2);font-size:20px;padding:4px 8px}
-.dd-mesa{position:relative;height:min(44vh,330px);margin:8px 0 10px;border-radius:8px;overflow:hidden;
-  background:radial-gradient(90% 80% at 50% 45%,color-mix(in srgb,var(--tC) 70%,#000),var(--tA) 90%);box-shadow:inset 0 0 0 1px var(--tBorda),inset 0 0 0 4px #0008,inset 0 0 40px #000c}
+.dd-som svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.dd-som[aria-pressed=false]{color:var(--mut)}
+.dd-mesa{position:relative;height:min(46vh,360px);margin:8px 0 10px;border-radius:8px;overflow:hidden;
+  background:#0a0605;box-shadow:inset 0 0 0 1px var(--tBorda)}
 .dd-mesa canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .dd-dica{position:absolute;inset:auto 12px 12px;margin:0;text-align:center;color:var(--mut);font-size:13px}
 .dd-res{display:flex;flex-direction:column;align-items:center;margin:-2px 0 10px;padding:6px 14px 8px;border-radius:10px;background:#0006;box-shadow:0 0 0 1px var(--tBorda);text-align:center}

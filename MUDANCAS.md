@@ -15,6 +15,14 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-23 · Claude · branch `claude/affectionate-thompson-k7owh8` · Ficha 0.23.0 Alpha (NO BRANCH, esperando o dono autorizar publicar; inclui a 0.22.0)
+
+- Pedido do dono: sons reais de dados, dados rolando como de verdade na mesa; todos os personagens do capítulo de Classes animados na abertura, com escolha nas Configurações (padrão aleatório).
+- Dados: `src/dados-fisica.js` (corpo rígido próprio: mesa, borda e dados entre si), `src/dados3d.js` (bandeja de madeira, câmera, som por batida, numeração de dado real). Valor por crypto; a simetria do dado põe o número na face que a física deixou para cima. `dados/batidas.mp3` e `dados/mesa.webp` (CC0, fontes em `dados/LEIA-ME.txt`), feitos por `ferramentas/sons_dados.py`.
+- Abertura: `src/herois.js` (10 personagens, um por classe), `src/vivo.js` (cena da Amalia igual; as outras usam `MAIN2` + trechos `D`/`L`), `heroi/<id>*.webp` (feitos por `ferramentas/herois/`). Configurações: Personagem da abertura (`cfg.heroi`, "Ver agora") e Som dos dados (`ficha:som`).
+- Testes: `teste/dados.py`, `teste/herois.py` (novos). Todos os testes passam.
+- A confirmar com o dono: publicar; ouvir os sons (só foram conferidos por análise); direitos das artes (site e repositório públicos), em especial a do Dorn, de Bob Kehl: as anotações do livro pedem permissão e crédito (o crédito aparece no app).
+
 ## 2026-12-23 · Claude · branch `claude/affectionate-thompson-k7owh8` · Ficha 0.22.0 Alpha (NO BRANCH, esperando o dono autorizar publicar)
 
 - Pedido do dono: interface da proposta 2 ("Retrato vivo") no app de verdade, sem perder mecânica; personagem do livro animado só na abertura (nunca no lugar da foto do jogador); iniciativa do app = a do mapa; mapa do Owlbear dentro do aplicativo, com convites.

@@ -19,18 +19,29 @@
     if (ativa() && !(e.target.closest && (e.target.closest('.ab-botoes') || (e.type === 'keydown' && e.key === 'Tab') || (tela.classList.contains('login') && e.type !== 'keydown' && tela.contains(e.target))))) { e.preventDefault(); e.stopPropagation(); } };
   ['touchmove', 'wheel', 'keydown'].forEach(t => window.addEventListener(t, bloqueia, { passive: false, capture: true }));
   trava();
-  /* 0.22.0: a Amalia, personagem do livro, viva atrás da abertura (vivo.js). A imagem parada fica embaixo: aparece antes do shader,
-     sem WebGL, com pouco movimento pedido no aparelho ou no modo Desempenho ligado. Só personagens do livro entram aqui, nunca o do jogador. */
-  const NOME_ARTE = 'Amalia Gowen, a Princesa de Crimson';
+  /* um personagem do livro, vivo atrás da abertura (vivo.js, herois.js): o escolhido em Configurações ou, no padrão, um aleatório a cada
+     abertura. A imagem parada fica embaixo: aparece antes do shader, sem WebGL, com pouco movimento pedido no aparelho ou no modo Desempenho
+     ligado. Só personagens do livro entram aqui, nunca o do jogador. */
+  let H = Herois.escolhe();
+  const foto = q('.ab-arte img'), poeFoto = () => { foto.style.objectPosition = H.pos; foto.src = H.img; };
+  foto.onerror = () => { if (H.id === 'amalia') return; desligaArte(); H = Herois.um('amalia'); poeFoto(); ligaArte(); if (tela.classList.contains('espera')) legenda(); };   // sem internet e fora do cache: a que sempre está guardada
+  poeFoto();
+  const legenda = () => { q('.ab-status').innerHTML = `${esc(H.nome)}<small>${esc(H.classe)}${H.credito ? ' · ' + esc(H.credito) : ''}</small>`; };
   let arte = null, pedido = 0;
+  const parado = () => { let cfg = {}; try { cfg = JSON.parse(localStorage.getItem('ficha:cfg') || '{}'); } catch (e) { /* padrão */ } return cfg.desempenho === 'on' || matchMedia('(prefers-reduced-motion: reduce)').matches; };
+  const anima = (cv, h) => { const leve = document.documentElement.classList.contains('leve'); return Vivo.monta(cv, { ...h, dpr: leve ? 1 : 0, fps: leve ? 20 : 30 }); };
   function ligaArte() {
-    const L = q('.ab-arte'); if (arte || pedido || !L || !window.Vivo) return;
-    let cfg = {}; try { cfg = JSON.parse(localStorage.getItem('ficha:cfg') || '{}'); } catch (e) { /* padrão */ }
-    if (cfg.desempenho === 'on' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const leve = document.documentElement.classList.contains('leve'), cv = document.createElement('canvas'), n = pedido = Date.now();
+    const L = q('.ab-arte'); if (arte || pedido || !L || !window.Vivo || parado()) return;
+    const cv = document.createElement('canvas'), n = pedido = Date.now();
     L.appendChild(cv);
-    Vivo.monta(cv, { img: 'heroi/amalia.webp', m1: 'heroi/m1.webp', m2: 'heroi/m2.webp', palpebra: 'heroi/palpebra.webp', olhos: [382, 292, 86, 48], foco: [440, 40], largura: 560, dpr: leve ? 1 : 0, fps: leve ? 20 : 30 })
-      .then(a => { if (!a || pedido !== n) { if (a) a.para(); cv.remove(); return; } arte = a; cv.classList.add('on'); }).catch(() => cv.remove());
+    anima(cv, H).then(a => { if (!a || pedido !== n) { if (a) a.para(); cv.remove(); return; } arte = a; cv.classList.add('on'); }).catch(() => cv.remove());
+  }
+  // "Ver agora" das Configurações: o personagem em tela cheia, sem os botões; um toque fecha
+  function previa(h) {
+    const d = document.createElement('div'); d.id = 'abprevia'; d.setAttribute('role', 'dialog'); d.innerHTML = `<img src="${h.img}" alt="" style="object-position:${h.pos}"><canvas></canvas><p>${esc(h.nome)}<small>${esc(h.classe)}${h.credito ? ' · ' + esc(h.credito) : ''}</small></p><button class="btn o" type="button">Fechar</button>`;
+    document.body.appendChild(d); let v = null, fim = false; const fecha = () => { if (fim) return; fim = true; if (v) v.para(); d.remove(); removeEventListener('keydown', tecla); }, tecla = e => { if (e.key === 'Escape') fecha(); };
+    d.onclick = fecha; addEventListener('keydown', tecla); d.querySelector('button').focus();
+    if (!parado()) anima(d.querySelector('canvas'), h).then(a => { if (!a) return; if (fim) a.para(); else { v = a; d.querySelector('canvas').classList.add('on'); } }).catch(() => {});
   }
   function desligaArte() { pedido = 0; if (arte) arte.para(); arte = null; tela.querySelectorAll('.ab-arte canvas').forEach(c => c.remove()); }
   const status = (t, pontos) => { q('.ab-status').innerHTML = esc(t) + (pontos ? '<i>.</i><i>.</i><i>.</i>' : ''); };
@@ -124,12 +135,12 @@
 
   /* tudo pronto: "Continuar a aventura" leva aos Personagens (o jogador escolhe com quem jogar); a Mesa do Mestre vai direto */
   function continuar() {
-    tela.classList.add('pronta', 'espera'); status(NOME_ARTE);
+    tela.classList.add('pronta', 'espera'); legenda();
     const b = q('.ab-botoes');
     b.innerHTML = '<button type="button" class="btn main" data-abx="continuar">Continuar a aventura</button><button type="button" class="btn o" data-abx="mestre">Mesa do Mestre</button>';
     return new Promise(ok => { b.onclick = ev => { const x = ev.target.closest('[data-abx]'); if (!x) return; b.onclick = null; tela.classList.remove('espera'); aba(x.dataset.abx === 'mestre' ? 7 : 3); ok(); }; });
   }
 
   verificar().then(login).then(continuar).then(sair).then(() => { if (window.depoisAbertura) setTimeout(window.depoisAbertura, 650); });
-  window.Abertura = { verificar: () => verificar().then(sair), nativo };
+  window.Abertura = { verificar: () => verificar().then(sair), nativo, previa };
 })();

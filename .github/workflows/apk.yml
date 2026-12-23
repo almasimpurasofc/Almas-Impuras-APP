@@ -5,7 +5,7 @@ name: Aplicativos (Android e Windows)
 
 on:
   push:
-    paths: ['src/**', 'index.html', 'fontes/**', 'heroi/**', 'logo.webp', '*.png', 'manifest.webmanifest', 'build.py', 'app/**', '.github/workflows/apk.yml']
+    paths: ['src/**', 'index.html', 'fontes/**', 'heroi/**', 'dados/**', 'logo.webp', '*.png', 'manifest.webmanifest', 'build.py', 'app/**', '.github/workflows/apk.yml']
   workflow_dispatch:
 
 permissions:

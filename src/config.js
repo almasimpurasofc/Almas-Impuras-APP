@@ -246,6 +246,9 @@
     const el = document.getElementById('cfgx'); if (!el) return;
     el.innerHTML = `<details class="card" open data-sem-anim="1"><summary><h2>Tema</h2></summary><p class="nt">Cada mana muda as cores de todo o aplicativo e traz a sua animação ao fundo.</p>
       <div class="temas">${TEMAS.map(([t, d]) => `<button class="tema t-${t}${cfg.tema === t ? ' on' : ''}" data-tema="${t}" aria-pressed="${cfg.tema === t}"><span class="tm-ico">${t === 'Padrão' ? '<i class="tm-pad"></i>' : t === 'Livro' ? '' : gi(t)}</span><b>${t}</b><small>${d}</small></button>`).join('')}</div></details>
+    <details class="card" open data-sem-anim="1"><summary><h2>Personagem da abertura</h2></summary><p class="nt">Quem aparece em movimento quando o aplicativo abre. No aleatório, muda a cada abertura.</p>
+      <div class="herois" role="radiogroup" aria-label="Personagem da abertura">${[{ id: 'aleatorio', nome: 'Aleatório', classe: 'Muda sempre' }, ...Herois.lista()].map(h => { const on = (Herois.um(cfg.heroi) ? cfg.heroi : 'aleatorio') === h.id; return `<button class="heroi${on ? ' on' : ''}" data-heroi="${h.id}" role="radio" aria-checked="${on}" title="${esc(h.nome)}">${h.img ? `<img src="heroi/${h.id}-t.webp" alt="" loading="lazy" width="64" height="64">` : '<span class="hr-al"><svg viewBox="0 0 24 24"><path d="M3 7h3.5c5 0 6 10 11 10H21m-3-3 3 3-3 3M3 17h3.5c1.8 0 3-1.3 4-3M13.500 9.500c1-1.500 2.200-2.500 4-2.500H21m-3-3 3 3-3 3"/></svg></span>'}<span>${esc(h.nome.split(/[ ,]/)[0])}<br><small>${esc(h.classe)}</small></span></button>`; }).join('')}</div>
+      <button class="btn o" id="cfghver" style="margin-top:12px">Ver agora</button></details>
     <details class="card" open data-sem-anim="1"><summary><h2>Papel de parede</h2></summary><p class="nt">Uma imagem sua ao fundo de todas as telas. Fica só neste aparelho.</p>
       <div class="wprev${wall.hidden ? ' vazio' : ''}" style="${wall.hidden ? '' : `height:${Math.round(Math.min(300, 300 * innerHeight / innerWidth))}px;width:${Math.round(Math.min(300, 300 * innerHeight / innerWidth) * innerWidth / innerHeight)}px;`}--wimg:${wall.hidden ? 'none' : `url(${urlWall})`}">${wall.hidden ? 'Sem papel de parede' : '<i class="wimg"></i><span class="wdica">Arraste para mover · pinça ou roda para o zoom</span>'}</div>
       ${wall.hidden ? '' : `<label style="margin-top:10px" for="cfgzoom">Zoom: <b id="cfgzoomv">${Math.round(cfg.wz * 100)}%</b></label><div class="wzrow"><input type="range" id="cfgzoom" min="100" max="400" step="5" value="${Math.round(cfg.wz * 100)}"><button class="btn o" id="cfgcentro">Centralizar</button></div>`}
@@ -260,6 +263,7 @@
     <textarea id="fmtTeste" rows="8" spellcheck="false">${esc(FMT_EXEMPLO)}</textarea></details>
     <details class="card" open data-sem-anim="1"><summary><h2>Desempenho</h2></summary><p class="nt">Para celulares mais fracos: tira as animações do tema e as transições. ${cfg.desempenho === 'auto' ? (fraco() ? 'Neste aparelho, o automático está ligado.' : 'Neste aparelho, o automático está desligado.') : ''}</p>
       <div class="ch">${[['auto', 'Automático'], ['on', 'Ligado'], ['off', 'Desligado']].map(([v, l]) => `<button data-desemp="${v}" class="${cfg.desempenho === v ? 'on' : ''}">${l}</button>`).join('')}</div></details>
+    <details class="card" open data-sem-anim="1"><summary><h2>Dados</h2></summary><label class="aj-op"><input type="checkbox" id="cfgsom"${Dados3D.som.ligado() ? ' checked' : ''}><span><b>Som dos dados</b><small>Batidas gravadas de dados de verdade. Também liga e desliga na bandeja.</small></span></label></details>
     <details class="card" open data-sem-anim="1"><summary><h2>Ajudas da ficha</h2></summary><p class="nt">Desligue o que não quiser usar. Fica só neste aparelho (e na sua conta).</p>
       <div class="aj-ops">${AJ.map(([k, n, d]) => `<label class="aj-op"><input type="checkbox" data-aj="${k}"${aj(k) ? ' checked' : ''}><span><b>${n}</b><small>${d}</small></span></label>`).join('')}</div></details>`;
     el.querySelectorAll('[data-fmtex]').forEach(d => d.replaceChildren(blocos(d.dataset.fmtex.replace(/\\n/g, '\n'))));
@@ -296,6 +300,8 @@
   document.addEventListener('click', e => {
     const t = e.target.closest('button'); if (!t) return;
     if (t.dataset.tema) { cfg.tema = t.dataset.tema; guarda(); aplicar(); render(); tt('Tema: ' + cfg.tema + '.'); }
+    if (t.dataset.heroi) { cfg.heroi = t.dataset.heroi; guarda(); render(); const h = Herois.um(cfg.heroi); tt(h ? h.nome.split(',')[0] + ' aparece na próxima abertura.' : 'Um personagem diferente a cada abertura.'); }
+    if (t.id === 'cfghver') { const L = Herois.lista(); Abertura.previa(Herois.um(cfg.heroi) || L[Math.floor(Math.random() * L.length)]); }
     if (t.dataset.desemp) { cfg.desempenho = t.dataset.desemp; guarda(); aplicar(); render(); }
     if (t.id === 'cfgcentro') { cfg.wx = 50; cfg.wy = 50; cfg.wz = 1; posWall(); guarda(); }
     if (t.id === 'cfgsem') { gravaImg(null).catch(() => {}); mostraWall(null); cfg.temWall = false; cfg.wallAt = Date.now(); guarda(); if (window.Conta && Conta.wall) Conta.wall.salvar('').catch(() => {}); render(); tt('Papel de parede removido.'); }
@@ -307,6 +313,7 @@
   });
   document.addEventListener('change', async e => {
     if(e.target.id==='cfgFormato'){cfg.formatar=e.target.checked; guarda(); atualizarTextos();return;}
+    if (e.target.id === 'cfgsom') { try { localStorage.setItem('ficha:som', e.target.checked ? '1' : '0'); } catch (er) { /* sem espaço */ } return; }
     if (e.target.id !== 'cfgimg' || !e.target.files[0]) return;
     try { const b = await reduz(e.target.files[0], 1600); await gravaImg(b); cfg.wx = 50; cfg.wy = 50; cfg.wz = 1; cfg.temWall = true; cfg.wallAt = Date.now(); guarda(); mostraWall(b); render(); tt('Papel de parede aplicado. Arraste a prévia para ajustar.');
       if (window.Conta && Conta.wall) { try { const leve2 = await reduz(e.target.files[0], 1280, 'image/jpeg', 0.78); Conta.wall.salvar(await blobUrl(leve2)).catch(() => {}); } catch (er) { /* só neste aparelho */ } } }

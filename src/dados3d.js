@@ -1,7 +1,8 @@
 /* Dados 3D da ficha (botão de dado no canto, sobre a barra de baixo): d100, d20, d12, d10, d8, d6, d4 e d3, com modificador.
-   O resultado é sorteado (crypto) e o dado é girado em 3D de verdade (Three.js, carregado só quando a bandeja abre: three.module.min.js)
-   até assentar com a face sorteada para cima e o número virado para quem olha. d100 = dezenas (00–90) + unidades (0–9); d3 = d6 com 1–3.
-   Desenho só durante a rolagem (requestAnimationFrame) e uma vez ao parar. */
+   0.23.0: o lance é física de verdade (dados-fisica.js: quica, rola, bate na borda e nos outros) numa mesa de madeira, com batidas gravadas
+   de dados reais (dados/batidas.mp3, CC0) em cada toque. O valor continua sorteado (crypto): a física diz qual face para em cima e o dado é
+   virado por uma simetria dele mesmo antes do lance, para essa face ter o número sorteado. d4: vale a ponta de cima (a face que fica embaixo).
+   d100 = dezenas (00–90) + unidades (0–9); d3 = d6 com 1–3. Desenho só durante a rolagem e uma vez ao parar. */
 (function () {
   'use strict';
   const TIPOS = ['d4', 'd6', 'd8', 'd10', 'd12', 'd20', 'd100', 'd3'];
@@ -35,7 +36,7 @@
   botao.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 2 21 7v10l-9 5-9-5V7z"/><path d="M12 2 7.5 9.5h9zM3 7l4.5 2.5L12 22l4.5-12.5L21 7M7.5 9.5 3 17M16.5 9.5 21 17"/></svg>';
   document.body.appendChild(botao);
   const caixa = document.createElement('div'); caixa.id = 'dados'; caixa.hidden = true;
-  caixa.innerHTML = `<div class="dd-box caixa"><div class="dd-topo"><h2 class="titulo">Dados</h2><button class="dd-x" data-dd="fechar" aria-label="Fechar">✕</button></div>
+  caixa.innerHTML = `<div class="dd-box caixa"><div class="dd-topo"><h2 class="titulo">Dados</h2><button class="dd-x dd-som" data-dd="som" id="ddSom"></button><button class="dd-x" data-dd="fechar" aria-label="Fechar">✕</button></div>
     <div class="dd-mesa" id="ddMesa"><canvas id="ddTela"></canvas><p class="dd-dica" id="ddDica">Toque nos dados abaixo para escolher e depois em Rolar.</p></div><div class="dd-res vazio" id="ddRes"><small>Escolha os dados e role</small></div>
     <div class="dd-estilos" id="ddEstilos" role="radiogroup" aria-label="Estilo dos dados"></div>
     <div class="dd-tipos">${TIPOS.map(t => `<button class="dd-tipo" data-dd="mais" data-tipo="${t}"><b>${t}</b><i data-n="${t}"></i></button>`).join('')}</div>
@@ -56,6 +57,8 @@
     $d('#ddEstilos').innerHTML = [['auto', 'Do tema', ESTILOS[tema]], ...Object.keys(ESTILOS).map(k => [k, ESTILOS[k].nome, ESTILOS[k]])]
       .map(([k, n, e]) => `<button class="dd-est${p === k ? ' on' : ''}" data-dd="estilo" data-e="${k}" role="radio" aria-checked="${p === k}" title="${k === 'auto' ? 'Segue o tema (' + tema + ')' : k}"><i style="${amostra(e)}"></i><span>${n}</span></button>`).join('');
   }
+  function desenhaSom() { const b = $d('#ddSom'), on = Som.ligado(); b.setAttribute('aria-label', on ? 'Tirar o som dos dados' : 'Ligar o som dos dados'); b.setAttribute('aria-pressed', on); b.title = b.getAttribute('aria-label');
+    b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/>' + (on ? '<path d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4"/>' : '<path d="m16 9.5 5 5m0-5-5 5"/>') + '</svg>'; }
   function desenhaHist() { $d('#ddHist').innerHTML = hist.map(h => `<span><b>${h.total}</b> ${h.txt}</span>`).join(''); }
 
   botao.addEventListener('click', abrir);
@@ -64,6 +67,7 @@
     const b = e.target.closest('[data-dd]'); if (!b) return;
     const a = b.dataset.dd;
     if (a === 'fechar') fechar();
+    if (a === 'som') { try { localStorage.setItem('ficha:som', Som.ligado() ? '0' : '1'); } catch (er) { /* sem espaço */ } if (Som.ligado()) { Som.prepara(); Som.toca('mesa', { g: .7 }); } else Som.para(); desenhaSom(); }
     if (a === 'depois' && depois && !rolando) { rolarCom(depois); return; }
     if ((a === 'mais' || a === 'limpar' || a === 'mod') && !rolando) { rotulo = ''; depois = null; }
     if (a === 'mais' && !rolando) { const t = b.dataset.tipo, tot = Object.values(pool).reduce((s, v) => s + v, 0); if (tot >= 12) { tt('Até 12 dados por vez.'); return; } pool[t] = (pool[t] || 0) + 1; desenhaPool(); }
@@ -80,12 +84,50 @@
   $d('#ddMod').addEventListener('input', e => { mod = Math.trunc(+e.target.value || 0); desenhaPool(); });
 
   function abrir() {
-    caixa.hidden = false; document.body.classList.add('dados-abertos'); desenhaPool(); desenhaHist(); desenhaEstilos();
+    caixa.hidden = false; document.body.classList.add('dados-abertos'); desenhaPool(); desenhaHist(); desenhaEstilos(); desenhaSom(); Som.busca();
     if (caixa.animate && !(window.Config && Config.calmo())) $d('.dd-box').animate([{ opacity: 0, transform: 'translateY(30px) scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.3,1)' });
     carregar().then(() => { prepara(); if (!R.dados.length) vitrine(); else if (R.estilo !== nomeEstilo()) reestiliza(); render(); }).catch(() => { $d('#ddDica').textContent = 'Não consegui carregar os dados 3D neste aparelho.'; });
   }
-  function fechar() { caixa.hidden = true; document.body.classList.remove('dados-abertos'); }
+  function fechar() { Som.para(); caixa.hidden = true; document.body.classList.remove('dados-abertos'); }
   if (window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.App) Capacitor.Plugins.App.addListener('backButton', () => { if (!caixa.hidden) fechar(); });
+
+  /* ---------- som: batidas gravadas de dados de verdade ----------
+     MAPA vem de ferramentas/sons_dados.py: [começo do espaço, duração]; o começo exato de cada batida é achado depois de decodificar */
+  const Som = (() => {
+    const MAPA = { mesa: [[0, .2], [.45, .15], [.85, .122], [1.2, .134], [1.6, .137], [2, .121], [2.35, .116], [2.7, .111], [3.05, .121], [3.4, .1]], baque: [[3.75, .12], [4.1, .147], [4.5, .15], [4.9, .148]], dado: [[5.3, .042], [5.6, .044], [5.9, .04], [6.2, .1]], mao: [[6.55, 1.4], [8.2, 1.3]] };
+    let bruto = null, A = null, buf = null, saida = null, vivos = new Set(), ult = {};
+    const ligado = () => { try { return localStorage.getItem('ficha:som') !== '0'; } catch (e) { return true; } };
+    const busca = () => bruto || (bruto = fetch('dados/batidas.mp3').then(r => r.ok ? r.arrayBuffer() : null).catch(() => { bruto = null; return null; }));
+    async function prepara() {          // só pode acordar o áudio num toque
+      if (!ligado()) return null;
+      try {
+        if (!A) { A = new (window.AudioContext || window.webkitAudioContext)(); const c = A.createDynamicsCompressor(); c.threshold.value = -14; c.ratio.value = 5; c.attack.value = .002; c.release.value = .12; saida = A.createGain(); saida.gain.value = .9; saida.connect(c); c.connect(A.destination); }
+        if (A.state !== 'running') A.resume();
+        if (!buf) { const b = await busca(); if (!b) return null; const x = await A.decodeAudioData(b.slice(0)); const d = x.getChannelData(0), sr = x.sampleRate;
+          for (const k in MAPA) for (const m of MAPA[k]) { let i = Math.floor((m[0] + .04) * sr); const f = i + Math.floor(.2 * sr); while (i < f && Math.abs(d[i]) < .05) i++; m[2] = Math.max(0, i / sr - .002); }
+          buf = x; }
+        return A;
+      } catch (e) { return null; }
+    }
+    // toca um som; em = instante no relógio do áudio, g = força 0..1, v = velocidade (dado menor soa mais agudo), x = lado da mesa
+    function toca(k, o) {
+      if (!A || !buf) return; const L = MAPA[k]; let n = sorte(L.length); if (n === ult[k]) n = (n + 1) % L.length; ult[k] = n;
+      const [, dur, ini] = L[n], s = A.createBufferSource(), f = A.createBiquadFilter(), g = A.createGain(), v = (o.v || 1) * (.95 + sorte(100) / 1000), t = o.em || A.currentTime;
+      s.buffer = buf; s.playbackRate.value = v; f.type = 'lowpass'; f.frequency.value = 1500 + 15000 * Math.pow(o.g, .75); g.gain.value = o.g;
+      s.connect(f); f.connect(g); if (A.createStereoPanner) { const p = A.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, o.x || 0)) * .55; g.connect(p); p.connect(saida); } else g.connect(saida);
+      s.start(t, ini, o.dur || dur); if (o.dur) { g.gain.setValueAtTime(o.g, t + o.dur - .06); g.gain.linearRampToValueAtTime(.0001, t + o.dur); } vivos.add(s); s.onended = () => vivos.delete(s); return s;
+    }
+    const VOZ = { d4: 1.16, d6: 1, d3: 1, d8: 1.1, d10: 1.04, d10x: 1.02, d12: .95, d20: .92 };
+    // agenda todas as batidas do lance; t0 = instante do áudio em que a física começa
+    function lance(r, dados, t0) {
+      if (!A || !buf) return; const cheio = Math.max(1, Math.sqrt(dados.length / 2));
+      for (const b of r.batidas) { const g = Math.min(1, Math.pow(b.f / 36, .8)); if (g < .035) continue; const v = VOZ[dados[b.i].vis] || 1, em = t0 + b.t, x = b.x;
+        if (b.tipo === 'dado') { toca('dado', { g: Math.min(1, g * 1.25) / cheio, v, em, x }); continue; }
+        toca('mesa', { g: g / cheio, v: b.tipo === 'borda' ? v * .9 : v, em, x }); if (g > .3 || b.tipo === 'borda') toca('baque', { g: g * .55 / cheio, v, em, x }); }
+    }
+    const para = () => { for (const s of vivos) { try { s.stop(); } catch (e) { /* já parou */ } } vivos.clear(); };
+    return { ligado, busca, prepara, toca, lance, para, relogio: () => A && buf ? { agora: A.currentTime, atraso: Math.min(.25, A.outputLatency || A.baseLatency || 0) } : null };
+  })();
 
   /* ---------- Three.js ---------- */
   function carregar() {
@@ -101,11 +143,10 @@
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
     renderer.outputColorSpace = T.SRGBColorSpace;
     const scene = new T.Scene();
-    const camera = new T.PerspectiveCamera(32, 1, 0.1, 100);
-    camera.position.set(0, 15, 7.5); camera.lookAt(0, 0, 0.4);
-    scene.add(new T.AmbientLight(0xffe8d0, 1.1));
-    const sol = new T.DirectionalLight(0xffffff, 2.4); sol.position.set(-4, 12, 6); sol.castShadow = true;
-    sol.shadow.mapSize.set(1024, 1024); Object.assign(sol.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 1, far: 30 }); sol.shadow.radius = 4;
+    const camera = new T.PerspectiveCamera(30, 1, 0.1, 120);
+    scene.add(new T.AmbientLight(0xffe8d0, .75));
+    const sol = new T.DirectionalLight(0xfff1dc, 2.6); sol.position.set(-6, 13, 1); sol.castShadow = true;
+    sol.shadow.mapSize.set(1024, 1024); sol.shadow.camera.near = 1; sol.shadow.camera.far = 40; sol.shadow.radius = 3.5; sol.shadow.bias = -.0006;
     scene.add(sol);
     const ouro = new T.PointLight(0xffc46a, 18, 30); ouro.position.set(5, 6, -3); scene.add(ouro);
     // reflexos: um "estúdio" pequeno (fundo escuro e três janelas de luz) vira o mapa de ambiente; é o que faz a resina brilhar nas arestas
@@ -114,21 +155,49 @@
     [[new T.Color(7, 6.6, 6), 0, 8, 2, 9, 5], [new T.Color(5, 3.6, 2.2), 7, 3, -4, 4, 6], [new T.Color(2.4, 3, 4.4), -7, 2, -3, 3, 7]].forEach(([c, x, y, z, w, h]) => {
       const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: c, side: T.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); est.add(m); });
     scene.environment = pm.fromScene(est, 0.035).texture; pm.dispose();
-    const chao = new T.Mesh(new T.PlaneGeometry(40, 40), new T.ShadowMaterial({ opacity: 0.32 }));
-    chao.rotation.x = -Math.PI / 2; chao.receiveShadow = true; scene.add(chao);
-    R = { renderer, scene, camera, dados: [], modelos: {} };
-    tamanho();
+    // mesa: tampo e borda de madeira (textura CC0 do Poly Haven); sem a imagem, fica a cor lisa
+    const mad = new T.TextureLoader().load('dados/mesa.webp', () => { if (!caixa.hidden && !rolando) render(); }); mad.wrapS = mad.wrapT = T.RepeatWrapping; mad.colorSpace = T.SRGBColorSpace; mad.anisotropy = 4;
+    const tampoM = new T.MeshStandardMaterial({ map: mad, color: 0xa06f54, roughness: .62, metalness: 0, envMapIntensity: .07 }), bordaM = new T.MeshStandardMaterial({ map: mad, color: 0x6a4238, roughness: .4, envMapIntensity: .25 }), friso = new T.MeshStandardMaterial({ color: 0xd9a84e, roughness: .3, metalness: .9 });
+    const chao = new T.Mesh(new T.PlaneGeometry(1, 1), tampoM); chao.rotation.x = -Math.PI / 2; chao.receiveShadow = true; scene.add(chao);
+    const borda = [0, 1, 2, 3].map(() => { const m = new T.Mesh(new T.BoxGeometry(1, 1, 1), bordaM), f = new T.Mesh(new T.BoxGeometry(1, 1, 1), friso); m.castShadow = m.receiveShadow = true; scene.add(m, f); return [m, f]; });
+    // sombra de contato, bem embaixo de cada dado
+    const sc = document.createElement('canvas'); sc.width = sc.height = 64; const sx = sc.getContext('2d'), sg = sx.createRadialGradient(32, 32, 4, 32, 32, 31); sg.addColorStop(0, '#000d'); sg.addColorStop(.55, '#0007'); sg.addColorStop(1, '#0000'); sx.fillStyle = sg; sx.fillRect(0, 0, 64, 64);
+    const contato = { geo: new T.PlaneGeometry(1, 1), tex: new T.CanvasTexture(sc) };
+    R = { contato, renderer, scene, camera, sol, chao, borda, dados: [], modelos: {}, vista: null };
+    arena(1); vista();
     addEventListener('resize', () => { if (!caixa.hidden) { tamanho(); render(); } });
   }
-  function tamanho() {
-    const m = $d('#ddMesa'), w = m.clientWidth, h = m.clientHeight;
-    R.renderer.setSize(w, h, false); R.camera.aspect = w / h;
-    // mesa estreita (celular em pé): afasta a câmera para caberem os dados
-    // aproxima o quanto der: cabe a largura ocupada pelos dados (R.ancho, metade dela) e um d20 sozinho fica grande
-    const k = Math.max(0.7, ((R.ancho || 1.6) + 0.5) / 5.1) / Math.min(1, w / h * 1.15); R.camera.position.set(0, 15 * k, 7.5 * k); R.camera.lookAt(0, 0, -0.7);
-    R.camera.updateProjectionMatrix();
+  // tamanho da mesa para n dados, na proporção da janela; a borda que se vê é a parede em que os dados batem
+  function arena(n) {
+    const m = $d('#ddMesa'), as = Math.max(.6, Math.min(2.6, (m.clientWidth || 340) / (m.clientHeight || 320))) * .84, A = 13.5 + n * 3.7, X = Math.sqrt(A * as), Z = X / as;
+    R.X = X; R.Z = Z; R.chao.scale.set(X * 2 + 1.4, Z * 2 + 1.4, 1); const p = R.chao.geometry.attributes.uv; [[0, 1], [1, 1], [0, 0], [1, 0]].forEach(([u, v], i) => p.setXY(i, u * X / 5, v * Z / 5)); p.needsUpdate = true;
+    const e = .55, h = 1.05; R.borda.forEach(([m, f], i) => { const lado = i < 2 ? 1 : 0, s = i % 2 ? 1 : -1; m.scale.set(lado ? e : X * 2 + e * 2, h, lado ? Z * 2 : e); m.position.set(lado ? s * (X + e / 2) : 0, h / 2, lado ? 0 : s * (Z + e / 2));
+      f.scale.set(lado ? .07 : X * 2 + .14, .05, lado ? Z * 2 + .14 : .07); f.position.set(lado ? s * (X + .1) : 0, h + .01, lado ? 0 : s * (Z + .1)); });
+    const c = R.sol.shadow.camera, k = Math.max(X, Z) + 3; Object.assign(c, { left: -k, right: k, top: k, bottom: -k }); c.updateProjectionMatrix();
   }
-  const render = () => R && R.renderer.render(R.scene, R.camera);
+  // câmera de quem está sentado à mesa: olha para o centro c e recua até caber a área (hx × hz)
+  const DIR = [0, .9, .44];
+  function mira(cx, cz, hx, hz, h) {
+    const c = R.camera, d = Math.hypot(...DIR), v = new T.Vector3(); c.near = .1; let a = 3, b = 90;
+    const cabe = k => { c.position.set(cx + DIR[0] * k / d, DIR[1] * k / d, cz + DIR[2] * k / d); c.lookAt(cx, 0, cz); c.updateMatrixWorld(); c.matrixWorldInverse.copy(c.matrixWorld).invert();
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) for (const y of [0, h]) { v.set(cx + sx * hx, y, cz + sz * hz).project(c); if (Math.abs(v.x) > .985 || Math.abs(v.y) > .985 || v.z > 1) return false; } return true; };
+    c.updateProjectionMatrix(); for (let i = 0; i < 18; i++) { const m = (a + b) / 2; if (cabe(m)) b = m; else a = m; } cabe(b); return [cx, cz, b];
+  }
+  const poe = v => { const d = Math.hypot(...DIR); R.camera.position.set(v[0] + DIR[0] * v[2] / d, DIR[1] * v[2] / d, v[1] + DIR[2] * v[2] / d); R.camera.lookAt(v[0], 0, v[1]); };
+  const toda = () => mira(0, 0, R.X + .5, R.Z + .5, .6);
+  // de perto dos dados que pararam (sem sair da mesa)
+  function perto() { let a = 1e9, b = -1e9, c = 1e9, d = -1e9; R.dados.forEach(({ g }) => { a = Math.min(a, g.position.x); b = Math.max(b, g.position.x); c = Math.min(c, g.position.z); d = Math.max(d, g.position.z); });
+    const T1 = toda(), hx = Math.max(2.1, (b - a) / 2 + 1.7), hz = Math.max(2.1, (d - c) / 2 + 1.7), lim = (v, L) => L > 0 ? Math.max(-L, Math.min(L, v)) : 0;
+    const P = mira(lim((a + b) / 2, R.X + .5 - hx), lim((c + d) / 2, R.Z - .2 - hz), hx, hz, 1.6); return P[2] < T1[2] ? P : T1; }
+  function vista() { R.vista = R.dados.length ? perto() : R.amostra ? mira(0, 0, 2.3, 2.1, 1.8) : toda(); poe(R.vista); }
+  function tamanho() {
+    const m = $d('#ddMesa'), w = m.clientWidth, h = m.clientHeight; if (!w || !h) return;
+    R.renderer.setSize(w, h, false); R.camera.aspect = w / h; R.camera.updateProjectionMatrix(); if (!rolando) vista();
+  }
+  const render = () => { if (!R) return; const l = R.dados.map(d => d.g); if (R.amostra) l.push(R.amostra);
+    for (const g of l) { const s = g.userData.contato, y = g.position.y - g.userData.m.raio, e = g.userData.m.sol.raio * (2.1 + y * .5); s.position.set(g.position.x, .012, g.position.z); s.scale.set(e, e, 1); s.material.opacity = .8 * Math.exp(-Math.max(0, y) * 1.3); if (s.parent !== R.scene) R.scene.add(s); }
+    R.renderer.render(R.scene, R.camera); };
+  const tira = g => { R.scene.remove(g); R.scene.remove(g.userData.contato); };
 
   /* ---------- geometrias e faces ---------- */
   // agrupa os triângulos de um poliedro em faces (mesma normal): normal, centro, vértices e uma direção "para cima" do número
@@ -174,18 +243,34 @@
     if (R.modelos[tipo]) return R.modelos[tipo];
     let m;
     if (tipo === 'd4') m = facesDe(new T.TetrahedronGeometry(1.25));
-    else if (tipo === 'd6' || tipo === 'd3') m = facesDe(new T.BoxGeometry(1.45, 1.45, 1.45));
+    else if (tipo === 'd6' || tipo === 'd3') { m = facesDe(new T.BoxGeometry(1.45, 1.45, 1.45)); m.faces.forEach(f => { f.up = new T.Vector3().addVectors(f.vs[0], f.vs[1]).multiplyScalar(.5).sub(f.c); if (f.up.length() < .1) f.up = new T.Vector3().addVectors(f.vs[0], f.vs[2]).multiplyScalar(.5).sub(f.c); f.up.normalize(); }); }
     else if (tipo === 'd8') m = facesDe(new T.OctahedronGeometry(1.15));
     else if (tipo === 'd12') m = facesDe(new T.DodecahedronGeometry(1.15));
     else if (tipo === 'd20') m = facesDe(new T.IcosahedronGeometry(1.2));
     else m = d10();
-    m.geo.computeVertexNormals();
+    m.geo.computeVertexNormals(); solido(m);
     // rótulos de cada face
     const n = m.faces.length;
-    m.rot = tipo === 'd3' ? [1, 2, 3, 1, 2, 3] : tipo === 'd10' ? Array.from({ length: n }, (_, i) => String(i)) : tipo === 'd10x' ? Array.from({ length: n }, (_, i) => (i * 10 + '').padStart(2, '0')) : Array.from({ length: n }, (_, i) => i + 1);
+    // como nos dados de verdade, faces opostas somam sempre o mesmo (d6: 7, d20: 21, d10: 9); no d4 vale a ponta oposta à face
+    const par = m.faces.map(f => m.faces.findIndex(g => g.n.dot(f.n) < -.99)), rot = Array(n).fill(0); let k = 1;
+    m.faces.forEach((_, i) => { if (rot[i]) return; if (par[i] < 0) { rot[i] = i + 1; return; } const a = k % 2 ? k : n + 1 - k; rot[i] = a; rot[par[i]] = n + 1 - a; k++; });
+    m.rot = tipo === 'd3' ? rot.map(v => v > 3 ? 7 - v : v) : tipo === 'd10' ? rot.map(v => String(v - 1)) : rot;
     m.raio = Math.min(...m.faces.map(f => f.d));
     m.lado = tipo === 'd4' ? 0.62 : tipo === 'd6' || tipo === 'd3' ? 0.9 : tipo === 'd8' ? 0.62 : tipo === 'd12' ? 0.62 : tipo === 'd20' ? 0.48 : 0.55;
     return R.modelos[tipo] = m;
+  }
+  // o mesmo poliedro para a física: vértices, faces em ordem e as rotações que levam o dado nele mesmo
+  function solido(m) {
+    const V = [], id = v => { let i = V.findIndex(w => w.distanceTo(v) < 1e-3); if (i < 0) { V.push(v.clone()); i = V.length - 1; } return i; };
+    const F = m.faces.map(f => { const c = f.vs.reduce((s, v) => s.add(v), new T.Vector3()).divideScalar(f.vs.length), u = f.vs[0].clone().sub(c).normalize(), w = f.n.clone().cross(u), g = v => Math.atan2(v.clone().sub(c).dot(w), v.clone().sub(c).dot(u));
+      return { n: f.n.toArray(), d: f.vs[0].dot(f.n), v: f.vs.slice().sort((a, b) => g(a) - g(b)).map(id) }; });
+    m.V = V; m.F = F; m.sol = FisicaDados.solido(V.map(v => v.toArray()), F);
+  }
+  // rotações do dado que põem a face a no lugar da face b (uma para cada jeito de encaixar)
+  function simetrias(m, a, b) {
+    const base = (f, i) => { const n = m.faces[f].n, u = m.V[m.F[f].v[i]].clone().projectOnPlane(n).normalize(); return new T.Matrix4().makeBasis(u, n.clone().cross(u), n.clone()); }, out = [], A = base(a, 0).invert();
+    for (let i = 0; i < m.F[b].v.length; i++) { const M = base(b, i).multiply(A); if (m.V.every(v => { const w = v.clone().applyMatrix4(M); return m.V.some(x => x.distanceTo(w) < 5e-3); })) out.push(new T.Quaternion().setFromRotationMatrix(M)); }
+    return out;
   }
   const texCache = {};
   // número gravado: cor do metal do estilo (ouro, cobre ou prata), contorno escuro e um brilho em cima
@@ -256,7 +341,7 @@
     return nucleos[tipo] = g;
   }
   function criaDado(tipo, rotTipo) {
-    const m = modelo(tipo === 'd10x' ? 'd10' : tipo), rot = rotTipo === 'd10x' ? m.faces.map((_, i) => (i * 10 + '').padStart(2, '0')) : m.rot;
+    const m = modelo(tipo === 'd10x' ? 'd10' : tipo), rot = rotTipo === 'd10x' ? m.rot.map(v => v + '0') : m.rot;
     const nome = nomeEstilo(), E = ESTILOS[nome], folha = E.nucleo === 'folha';
     const g = new T.Group();
     // dentro: as inclusões (um pouco de luz própria, para aparecerem através da resina)
@@ -269,16 +354,20 @@
     const corpo = new T.Mesh(m.geo, new T.MeshPhysicalMaterial({ color: cor, transparent: true, opacity: E.op, roughness: 0.05, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.04,
       iridescence: E.iri || 0, iridescenceIOR: 1.45, iridescenceThicknessRange: [180, 620], specularIntensity: 1, envMapIntensity: 1.6, flatShading: true, depthWrite: false }));
     corpo.castShadow = true; corpo.renderOrder = 2; g.add(corpo);
-    m.faces.forEach((f, i) => {
+    // d4: cada face mostra três números, um por ponta; o da ponta de cima é o resultado
+    const nums = tipo === 'd4' ? m.faces.flatMap(f => f.vs.map(v => ({ n: f.n, c: f.c.clone().lerp(v, .47), up: v.clone().sub(f.c), t: 1 + m.F.findIndex(g => !g.v.some(i => m.V[i].distanceTo(v) < 1e-3)) })))
+      : m.faces.map((f, i) => ({ n: f.n, c: f.c, up: f.up, t: rot[i] }));
+    nums.forEach(f => {
       const s = m.lado * (tipo === 'd6' || tipo === 'd3' ? 1.05 : 1.38);
-      const plano = new T.Mesh(new T.PlaneGeometry(s, s), new T.MeshStandardMaterial({ map: textura(rot[i], E.num), transparent: true, roughness: 0.3, metalness: 0.75, envMapIntensity: 1.2, polygonOffset: true, polygonOffsetFactor: -2, depthWrite: false }));
+      const plano = new T.Mesh(new T.PlaneGeometry(s, s), new T.MeshStandardMaterial({ map: textura(f.t, E.num), transparent: true, roughness: 0.3, metalness: 0.75, envMapIntensity: 1.2, polygonOffset: true, polygonOffsetFactor: -2, depthWrite: false }));
       plano.position.copy(f.c).addScaledVector(f.n, 0.004); plano.renderOrder = 3;
       // orienta o plano: normal da face e o "para cima" do número
       const z = f.n.clone(), y = f.up.clone().projectOnPlane(z).normalize(), x = new T.Vector3().crossVectors(y, z);
       plano.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(x, y, z));
       g.add(plano);
     });
-    g.userData = { m, rot };
+    const contato = new T.Mesh(R.contato.geo, new T.MeshBasicMaterial({ map: R.contato.tex, transparent: true, depthWrite: false })); contato.rotation.x = -Math.PI / 2; contato.renderOrder = -1;
+    g.userData = { m, rot, contato };
     return g;
   }
   // troca o estilo dos dados que estão na mesa (mesma posição e mesma face para cima)
@@ -286,16 +375,16 @@
     if (!R) return;
     R.estilo = nomeEstilo();
     if (!R.dados.length) { vitrine(); render(); return; }
-    R.dados.forEach(d => { const g = criaDado(d.vis, d.vis); g.position.copy(d.g.position); g.quaternion.copy(d.g.quaternion); R.scene.remove(d.g); R.scene.add(g); d.g = g; });
+    R.dados.forEach(d => { const g = criaDado(d.vis, d.vis); g.position.copy(d.g.position); g.quaternion.copy(d.g.quaternion); tira(d.g); R.scene.add(g); d.g = g; });
     render();
   }
   // mesa vazia: um d20 de amostra no meio, com o 20 para cima, para ver o estilo
   function vitrine() {
-    R.estilo = nomeEstilo(); R.ancho = 1.6; tamanho();
-    if (R.amostra) R.scene.remove(R.amostra);
+    R.estilo = nomeEstilo();
+    if (R.amostra) tira(R.amostra);
     const g = criaDado('d20', 'd20'), m = g.userData.m;
-    g.quaternion.copy(qFinal(m, 19)); g.position.set(0, m.raio, 0); g.scale.setScalar(1.25); g.position.y = m.raio * 1.25;
-    R.scene.add(g); R.amostra = g;
+    g.quaternion.copy(qFinal(m, m.rot.indexOf(20))); g.position.set(0, m.raio, 0);
+    R.scene.add(g); R.amostra = g; arena(1); tamanho();
   }
 
   /* ---------- rolar ---------- */
@@ -308,61 +397,59 @@
     const ang = Math.PI - Math.atan2(u.x, u.z);
     return new T.Quaternion().setFromAxisAngle(up, ang + (sorte(31) - 15) * Math.PI / 180).multiply(q);
   }
-  function lugares(n) {
-    const cols = n <= 3 ? n : n <= 8 ? Math.ceil(n / 2) : Math.ceil(n / 3), linhas = Math.ceil(n / cols), out = [];
-    for (let i = 0; i < n; i++) { const c = i % cols, l = Math.floor(i / cols);
-      out.push(new T.Vector3((c - (cols - 1) / 2) * 2.5 + (sorte(41) - 20) / 60, 0, (l - (linhas - 1) / 2) * 2.4 + (sorte(41) - 20) / 60)); }
-    return out;
-  }
-  function somToc(at) { try { const A = window.__ddAC || (window.__ddAC = new (window.AudioContext || window.webkitAudioContext)()); const t = A.currentTime + at, o = A.createOscillator(), g = A.createGain();
-    o.type = 'triangle'; o.frequency.setValueAtTime(700 + sorte(400), t); o.frequency.exponentialRampToValueAtTime(180, t + .06); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.18, t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + .08);
-    o.connect(g); g.connect(A.destination); o.start(t); o.stop(t + .1); } catch (e) { /* sem som */ } }
-
   async function rolar() {
     if (rolando) return;
-    await carregar(); prepara();
-    rolando = true; desenhaPool(); $d('#ddDica').hidden = true;
+    rolando = true; const somP = Som.prepara(); await carregar(); prepara();
+    desenhaPool(); $d('#ddDica').hidden = true;
     const res0 = $d('#ddRes'); res0.classList.add('vazio'); res0.innerHTML = '<small>Rolando…</small>';
-    R.dados.forEach(d => R.scene.remove(d.g)); R.dados = [];
-    if (R.amostra) { R.scene.remove(R.amostra); R.amostra = null; }
+    R.dados.forEach(d => tira(d.g)); R.dados = [];
+    if (R.amostra) { tira(R.amostra); R.amostra = null; }
     R.estilo = nomeEstilo();
     // cada dado: tipo, valor sorteado e face
     const lista = [];
     TIPOS.forEach(t => { for (let k = 0; k < (pool[t] || 0); k++) {
-      if (t === 'd100') { const dez = sorte(10), uni = sorte(10); lista.push({ t, vis: 'd10x', fi: dez, val: dez * 10 }, { t, vis: 'd10', fi: uni, val: uni, par: true }); }
-      else if (t === 'd10') { const v = sorte(10); lista.push({ t, vis: 'd10', fi: v, val: v === 0 ? 10 : v }); }
-      else if (t === 'd3') { const v = sorte(3); lista.push({ t, vis: 'd3', fi: v + 3 * sorte(2), val: v + 1 }); }
-      else { const n = +t.slice(1), v = sorte(n); lista.push({ t, vis: t, fi: v, val: v + 1 }); }
+      if (t === 'd100') { const dez = sorte(10), uni = sorte(10), r10 = v => modelo('d10').rot.indexOf(String(v)); lista.push({ t, vis: 'd10x', fi: r10(dez), val: dez * 10 }, { t, vis: 'd10', fi: r10(uni), val: uni, par: true }); }
+      else if (t === 'd10') { const v = sorte(10); lista.push({ t, vis: 'd10', fi: modelo('d10').rot.indexOf(String(v)), val: v === 0 ? 10 : v }); }
+      else if (t === 'd3') { const v = sorte(3); const m = modelo('d3').rot; lista.push({ t, vis: 'd3', fi: sorte(2) ? m.indexOf(v + 1) : m.lastIndexOf(v + 1), val: v + 1 }); }
+      else { const n = +t.slice(1), v = sorte(n); lista.push({ t, vis: t, fi: modelo(t).rot.indexOf(v + 1), val: v + 1 }); }
     } });
-    const pos = lugares(lista.length), D = 1700;
-    R.ancho = Math.max(...pos.map(v => Math.max(Math.abs(v.x), Math.abs(v.z) * 1.05))) + 1.3; tamanho();
+    arena(lista.length); R.vista = toda(); poe(R.vista); render();
+    // os dados chacoalham na mão enquanto o lance é calculado (em fatias curtas, para a tela não travar)
+    const relogio = await Promise.race([somP, new Promise(ok => setTimeout(ok, 700))]) ? Som.relogio() : null, ini = performance.now(), maos = lista.length > 1 ? .55 : .3;
+    if (relogio) Som.toca('mao', { g: Math.min(.5, .2 + lista.length * .05), dur: maos + .05, v: lista.length > 1 ? 1 : 1.12 });
+    const g = FisicaDados.passos({ dados: lista.map(d => ({ sol: modelo(d.vis === 'd10x' ? 'd10' : d.vis).sol })), x: R.X, z: R.Z, sorte: () => sorte(4294967295) / 4294967296 });
+    let r = g.next(); while (!r.done) { const f = performance.now() + 9; while (!r.done && performance.now() < f) r = g.next(); if (!r.done) await new Promise(ok => setTimeout(ok)); }
+    const L = r.value || parados(lista), falta = maos * 1000 - (performance.now() - ini); if (relogio && falta > 0) await new Promise(ok => setTimeout(ok, falta));
+    const up = new T.Vector3(0, 1, 0), v = new T.Vector3();
     lista.forEach((d, i) => {
-      d.g = criaDado(d.vis, d.vis); const m = d.g.userData.m;
-      d.q1 = qFinal(m, d.fi); d.fim = pos[i].clone(); d.fim.y = m.raio;
-      d.ini = new T.Vector3(7 + sorte(30) / 10, 3.5 + sorte(20) / 10, 4 + sorte(30) / 10 - i * 0.2);
-      d.eixo = new T.Vector3(sorte(200) - 100, sorte(200) - 100, sorte(200) - 100).normalize();
-      d.voltas = (3 + sorte(30) / 10) * Math.PI * 2; d.atraso = i * 55; d.h = 2.6 + sorte(10) / 10;
-      R.scene.add(d.g); R.dados.push(d);
+      d.g = criaDado(d.vis, d.vis); const m = d.g.userData.m, q = L.q[i], n = (L.n - 1) * 7, fq = new T.Quaternion(q[n + 3], q[n + 4], q[n + 5], q[n + 6]);
+      // face que a física deixou valendo e, das rotações que põem nela o número sorteado, a que o deixa mais de pé para quem olha
+      const s = d.vis === 'd4' ? -1 : 1; let fim = 0, my = -2; m.faces.forEach((f, k) => { const y = s * v.copy(f.n).applyQuaternion(fq).y; if (y > my) { my = y; fim = k; } });
+      let bom = -9; for (const k of simetrias(m, d.fi, fim)) { const z = -v.copy(m.faces[d.fi].up).applyQuaternion(k).applyQuaternion(fq).z; if (z > bom) { bom = z; d.sim = k; } }
+      d.q = q; R.scene.add(d.g); R.dados.push(d);
     });
-    [0.30, 0.55, 0.72, 0.84].forEach((f, i) => somToc(f * D / 1000 + i * 0.01));
-    const t0 = performance.now();
-    await new Promise(fim => {
-      const passo = agora => {
-        let todos = true;
-        for (const d of R.dados) {
-          let t = Math.min(1, Math.max(0, (agora - t0 - d.atraso) / D)); if (t < 1) todos = false;
-          const e = 1 - Math.pow(1 - t, 3);
-          d.g.position.lerpVectors(d.ini, d.fim, e);
-          // quiques que diminuem até assentar
-          d.g.position.y = d.fim.y + d.h * Math.exp(-4.2 * t) * Math.abs(Math.cos(Math.PI * 2.6 * Math.pow(t, 0.85))) * (1 - t);
-          const giro = new T.Quaternion().setFromAxisAngle(d.eixo, d.voltas * Math.pow(1 - t, 2.4));
-          d.g.quaternion.copy(d.q1).multiply(giro);
-        }
-        render();
-        if (todos) fim(); else requestAnimationFrame(passo);
-      };
-      requestAnimationFrame(passo);
-    });
+    const qa = new T.Quaternion(), qb = new T.Quaternion(), tFim = (L.n - 1) * L.dt;
+    const quadro = t => {
+      const k = Math.min(L.n - 1, Math.max(0, t / L.dt)), i = Math.min(L.n - 2, Math.floor(k)), f = k - i;
+      for (const d of R.dados) { const a = i * 7, b = a + 7, q = d.q; d.g.position.set(q[a] + (q[b] - q[a]) * f, q[a + 1] + (q[b + 1] - q[a + 1]) * f, q[a + 2] + (q[b + 2] - q[a + 2]) * f);
+        qa.set(q[a + 3], q[a + 4], q[a + 5], q[a + 6]); qb.set(q[b + 3], q[b + 4], q[b + 5], q[b + 6]); d.g.quaternion.copy(qa.slerp(qb, f)).multiply(d.sim); }
+      ordena();
+    };
+    // imagem e som no mesmo relógio (o som sai um pouco depois de pedido: a imagem espera por ele)
+    const rel = Som.ligado() ? Som.relogio() : null; if (rel) Som.lance(L, lista, rel.agora + .05);
+    const t0 = performance.now() + (rel ? 50 + rel.atraso * 1000 : 0);
+    await new Promise(fim => { const passo = () => { const t = (performance.now() - t0) / 1000; quadro(t); render(); if (t >= tFim || caixa.hidden) { quadro(tFim); fim(); } else requestAnimationFrame(passo); }; requestAnimationFrame(passo); });
+    mostra(lista); aproxima();
+  }
+  // sem lance possível (nunca visto nos testes): dados já parados em fila
+  function parados(l) { const n = Math.ceil(Math.sqrt(l.length)); return { n: 2, dt: .05, batidas: [], q: l.map((d, i) => { const m = modelo(d.vis === 'd10x' ? 'd10' : d.vis), f = m.faces[0].n.clone(), q = new T.Quaternion().setFromUnitVectors(f, new T.Vector3(0, d.vis === 'd4' ? -1 : 1, 0)), a = [(i % n - (n - 1) / 2) * 2.6, m.raio, (Math.floor(i / n) - (n - 1) / 2) * 2.6, q.x, q.y, q.z, q.w]; return Float32Array.from([...a, ...a]); }) }; }
+  // de trás para a frente: um dado translúcido não deixa ver os números do que está atrás por cima dele
+  function ordena() { const c = R.camera.position; R.dados.slice().sort((a, b) => b.g.position.distanceToSquared(c) - a.g.position.distanceToSquared(c)).forEach((d, k) => d.g.children.forEach((m, i) => { m.renderOrder = k * 4 + (i < 2 ? i + 1 : 3); })); }
+  function aproxima() {
+    const a = R.vista.slice(), b = perto(), t0 = performance.now(), D = window.Config && Config.calmo() ? 1 : 520; R.vista = b;
+    const passo = () => { if (rolando || caixa.hidden || R.vista !== b) return; const t = Math.min(1, (performance.now() - t0) / D), e = 1 - Math.pow(1 - t, 3); poe(a.map((x, i) => x + (b[i] - x) * e)); ordena(); render(); if (t < 1) requestAnimationFrame(passo); }; requestAnimationFrame(passo);
+  }
+  function mostra(lista) {
     // resultado
     const grupos = {}; R.dados.forEach(d => { (grupos[d.t] = grupos[d.t] || []).push(d); });
     const valores = []; let soma = 0;
@@ -382,7 +469,7 @@
   }
   /* conferência (testes): o rótulo da face que ficou para cima em cada dado */
   const conferir = () => R ? R.dados.map(d => { const m = d.g.userData.m; let melhor = -2, i = -1;
-    m.faces.forEach((f, k) => { const y = f.n.clone().applyQuaternion(d.g.quaternion).y; if (y > melhor) { melhor = y; i = k; } });
+    const s = d.vis === 'd4' ? -1 : 1; m.faces.forEach((f, k) => { const y = s * f.n.clone().applyQuaternion(d.g.quaternion).y; if (y > melhor) { melhor = y; i = k; } });
     return { t: d.vis, val: d.val, topo: d.g.userData.rot[i], esperado: d.g.userData.rot[d.fi] }; }) : [];
   /* rolagem pronta (da ficha ou do modo sessão): pool {d20:1}, mod, rotulo e, opcional, depois = outra rolagem oferecida num botão
      (ex.: o dano depois do ataque) */
@@ -393,5 +480,5 @@
     $d('#ddMod').value = mod; desenhaPool();
     await carregar(); rolar();
   }
-  window.Dados3D = { abrir, fechar, conferir, rolarCom };
+  window.Dados3D = { abrir, fechar, conferir, rolarCom, som: { ligado: Som.ligado } };
 })();

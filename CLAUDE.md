@@ -36,6 +36,11 @@ Referências no Google Drive do dono: livro "Almas Impuras 2e.pdf" e "Ficha Alma
 - `src/mapa.js` (`window.Mapa`): o Owlbear proíbe iframe; Android = `MapaPlugin.java` (segundo WebView, sem ponte para a ficha), Windows = segunda janela (`almasApp.mapa`), site = aba nova. Convite = `m.mapa` na mesa (vai no `estado`), `op:'mapa'` avisa de novo. Só aceita endereço do Owlbear (`Mapa.link`).
 - Teste: `teste/retrato.py`. Os testes de tela usam `teste/entra.js` para passar da abertura.
 
+## Dados reais e personagens da abertura (0.23.0)
+- `src/dados-fisica.js` (`FisicaDados`): simula o lance inteiro antes de mostrar; `dados3d.js` gira a malha por uma simetria do sólido para o valor sorteado ficar na face de cima (d4 = ponta de cima). Som: `Som` em `dados3d.js`, uma batida gravada por colisão, no relógio do áudio; `ficha:som`='0' desliga (só no aparelho). `dados/` está no `WEB` e no `sw.js`. Teste `teste/dados.py`.
+- `src/herois.js` (`Herois`): personagens do livro da abertura. Cada um tem `D` (o que o vento mexe, por mapas `-1`: R cabelo, G tecido, B extra) e `L` (luz e clima), dentro do `MAIN2` de `vivo.js`; coordenadas da arte 864×1152. Rosto e mãos ficam fora dos mapas (não podem deformar). Partículas não passam na frente do rosto. A Amalia usa o `MAIN` antigo: não mexer. Arquivos por `ferramentas/herois/`. Só a Amalia fica no cache do site; sem os arquivos dos outros, cai nela.
+- Escolha em Configurações: `cfg.heroi` ('aleatorio' ou id; vai para a conta); `ficha:heroi` = último mostrado, para não repetir. `credito` aparece na abertura e na prévia: não tirar. Teste `teste/herois.py`.
+
 ## Ordem da ficha (pedido do dono)
 Personagem, Vida mana e defesa, Atributos, Classes e níveis, Perícias, BBA, Salvaguardas, Armas, Armaduras e itens de proteção, Equipamentos, Magias; depois Talentos e os textos.
 

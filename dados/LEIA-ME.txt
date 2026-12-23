@@ -1,0 +1,6 @@
+batidas.mp3: batidas gravadas de dados de verdade, todas CC0 (uso livre, inclusive comercial, sem exigir crédito).
+- "2 dice roll (29 throws)", OpenGameArt: https://opengameart.org/content/2-dice-roll-29-throws
+- "54 Casino sound effects", Kenney (kenney.nl): https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips
+- "Wooden dice on wooden table roll", OpenGameArt: https://opengameart.org/content/wooden-dice-on-wodden-table-roll
+Montado por ferramentas/sons_dados.py.
+mesa.webp: textura de madeira "Dark Wood", Poly Haven (CC0): https://polyhaven.com/a/dark_wood
