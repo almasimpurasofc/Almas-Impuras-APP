@@ -22,6 +22,8 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 - Extensão 0.35.1: barra de PV/PM que não pulsa deixou de pedir o relógio (`time`). Ver o MUDANCAS dela.
 - Modo mapa: "Testar o desempenho" (`res/raw/teste_mapa.js`, `testar()` em `ModoMapa.java`): 5 s parado, 8 s arrastando; quadros, redesenhos, código da página, desenhos por quadro, travadas, tela e janelas de extensões. Não lê nada da sala e desfaz tudo no fim. Testes `teste/desempenho_mapa.py` e `teste/android/modo_mapa.py`.
 - Não testado aqui: a sala real do Owlbear (o site recusa acesso automático). Pendente: resultado do teste no tablet, na sala da sessão e numa cena só com o mapa.
+- O teste do Android virtual roda sem rede no mapa: o Owlbear barra acesso automático ("Verify you are human") e isso não se contorna. O resultado do teste de desempenho não fecha com um toque fora.
+- Pedido do dono: `mapa/PROMPT.md`, o plano para a VTT ter as funções do Owlbear e rodar a nossa extensão por uma camada compatível. Espera as gravações do dono e o "pode começar".
 - Aviso ao dono: o blog do Owlbear (02/12/2026) proíbe extensões feitas por IA na loja e nos canais oficiais.
 
 ## 2026-12-23 · Claude · branch `claude/affectionate-thompson-k7owh8` · Mapa próprio, etapa 1 (teste, não publicado no app)

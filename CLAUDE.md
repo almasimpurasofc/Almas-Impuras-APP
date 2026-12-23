@@ -43,6 +43,7 @@ Referências no Google Drive do dono: livro "Almas Impuras 2e.pdf" e "Ficha Alma
 - Teste: `teste/retrato.py`. Os testes de tela usam `teste/entra.js` para passar da abertura.
 
 ## Mapa próprio (em teste, fora do app)
+Plano, limites e etapas: `mapa/PROMPT.md` (ler antes de mexer).
 `mapa/src/` → `python3 mapa/build.py` → `mapa/index.html`. `nucleo.js` (itens imutáveis, `muda`/`poe`/`tira` com desfazer, encaixe, medida, IndexedDB `ai-mapa`), `desenho.js` (WebGL2, só desenha quando muda; névoa por estêncil; resolução automática), `ferramentas.js` (gestos), `ui.js`, `demo.js`. 1 casa = 100 unidades (`G`).
 Refeito do zero no jeito do Owlbear 2.0: nunca copiar código, ícones ou arte do Owlbear. Toda mudança de item passa por `registra` (será a base da sala online). Teste `teste/mapa_proprio.py`.
 

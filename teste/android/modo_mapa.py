@@ -50,7 +50,8 @@ sh('settings put secure immersive_mode_confirmations confirmed')   # aviso do An
 sh(f'am start -n {APP}/.MainActivity')
 confere('a abertura mostra Modo mapa', entra(), [t for t, _ in nos()]); foto('abertura'); antes = render()
 toca('Modo mapa (tablet)'); foto('salas'); confere('a escolha de sala abre', bool(acha('Abrir o Owlbear')))
-toca('Abrir o Owlbear'); time.sleep(12); foto('mapa')
+sh('svc wifi disable'); sh('svc data disable'); time.sleep(3)   # sem rede: testa as nossas ferramentas sem visitar o site do Owlbear, que não aceita acesso automático
+toca('Abrir o Owlbear'); time.sleep(8); foto('mapa')
 a = acha('Ferramentas do mapa'); confere('o mapa abre com o botão redondo', bool(a), nos())
 confere('as barras do sistema somem', not re.search(r'type=(statusBars|navigationBars).*visible=true', '\n'.join(l for l in sh(f'dumpsys window').splitlines() if 'InsetsSource ' in l and 'mRequested' in l)))
 confere('a tela fica acesa', 'KEEP_SCREEN_ON' in sh('dumpsys window windows'))

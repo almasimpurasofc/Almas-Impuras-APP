@@ -219,7 +219,7 @@ class ModoMapa {
     }
     private void fimTeste() { testando = false; raiz.removeCallbacks(passoTeste); aviso.setVisibility(View.GONE); alca.setVisibility(View.VISIBLE); }
     private void mostrarTeste(JSONObject o) {
-        abrir();
+        abrir(); fundo.setOnClickListener(null); fundo.setClickable(true); // quem ainda está arrastando o mapa não fecha o resultado sem querer
         LinearLayout l = new LinearLayout(c);
         l.setOrientation(LinearLayout.VERTICAL); l.setPadding(dp(16), dp(14), dp(16), dp(16));
         l.addView(texto("Resultado do teste", 18, CLARO, true));
@@ -241,7 +241,7 @@ class ModoMapa {
 
     /* ---------- painel ---------- */
     private void abrir() {
-        montarPainel();
+        montarPainel(); fundo.setOnClickListener(v -> fechar());
         FrameLayout.LayoutParams l = (FrameLayout.LayoutParams) painel.getLayoutParams();
         l.width = Math.min(dp(360), raiz.getWidth() - dp(24)); l.topMargin = l.bottomMargin = dp(12); l.gravity = Gravity.CENTER_VERTICAL | (g().getFloat("ax", 0) > .5f ? Gravity.RIGHT : Gravity.LEFT); l.leftMargin = l.rightMargin = dp(12);
         painel.setLayoutParams(l);
