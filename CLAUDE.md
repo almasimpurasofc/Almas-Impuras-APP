@@ -63,7 +63,7 @@ Atenção: o clique global de `app.js` troca de aba em qualquer botão com `data
 `src/token.js`: criador de token (Owlbear), molduras por elemento/raça/clássicas/arcanas/classe/divindade, selo de classe. PNG com `pHYs` (imagem inteira = 1, 2 ou 3 casas, aro com 79% da largura, espaço externo para os efeitos); animado (0.2.18): `preparaAnim` + `EFX`, WebM VP8 com alfa montado à mão (`webmAlfa`) ou WebP animado. Arquivos salvos por `salvarArquivo` (Documentos/Almas Impuras no app).
 
 ## Mestre, combate, inventário (0.2.19)
-`src/mestre.js`: aba Mestre (nav `data-t=7`, `#tme`), NPCs = fichas `npc:true` (fora de Personagens), cartões rápidos, jogadores = fichas visíveis dos amigos; `Iniciativa` (Mestre em `B.mestre.ini`, sessão em `S.ss.ini`); `Magia.lancar`.
+`src/mestre.js`: aba Mestre (nav `data-t=7`, `#tme`), NPCs = fichas `npc:true` (fora de Personagens), cartões rápidos, jogadores = fichas visíveis dos amigos; `Iniciativa` (Mestre em `B.mestre.ini`, sessão em `S.ss.ini`); `Magia.lancar`. A iniciativa nunca sorteia (pedido do dono, 0.21.0.2): `v:''` até alguém digitar o total.
 `src/ferramentas.js`: inventário visual (`#inv`, embrulha `rs`) e versões da ficha (`ficha:hist:<id>`, via `Desfazer.marca`).
 
 ## Ajudas e NPC aleatório (0.9.0)

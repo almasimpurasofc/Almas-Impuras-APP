@@ -71,7 +71,8 @@
   function estado(g) {
     const nv=nvDe(g.classe), limite=g.niveis.filter(l=>nv>=l).length;
     const todos=[];
-    for(const n of Array.isArray(S[g.id])?S[g.id]:[]){
+    for(const n0 of Array.isArray(S[g.id])?S[g.id]:[]){
+      const n=n0==='Segredo Viçoso'?'Segredo Viscoso':n0;   // nome antigo guardado em fichas até a 0.21.0.1
       const item=g.opcoes.find(o=>o.n===n || (g.id==='dobras'&&o.n==='Dobra '+n));
       if(item && (item.n===repetivel || !todos.includes(item.n)) && todos.length<g.niveis.length)todos.push(item.n);
     }

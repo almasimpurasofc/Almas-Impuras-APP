@@ -244,7 +244,7 @@
   }
   function iniHtml(ini) {
     if (!ini || !ini.lista || !ini.lista.length) return '<p class="nt">Nenhum combate agora.</p>';
-    return `<div class="ini-topo"><b>Rodada ${ini.rod}</b><span>Vez de <b>${esc((ini.lista[ini.vez] || {}).n || '—')}</b></span></div><ol class="ini-lista mz-ini">${ini.lista.map((it, i) => `<li class="${i === ini.vez ? 'vez' : ''}${String(it.ref || '').startsWith('j:' + eu() + ':') ? ' meu' : ''}"><b class="mz-v">${esc(it.v)}</b><span>${esc(it.n)}</span></li>`).join('')}</ol>`;
+    return `<div class="ini-topo"><b>Rodada ${ini.rod}</b><span>Vez de <b>${esc((ini.lista[ini.vez] || {}).n || '—')}</b></span></div><ol class="ini-lista mz-ini">${ini.lista.map((it, i) => `<li class="${i === ini.vez ? 'vez' : ''}${String(it.ref || '').startsWith('j:' + eu() + ':') ? ' meu' : ''}"><b class="mz-v">${it.v === '' || it.v == null ? '—' : esc(it.v)}</b><span>${esc(it.n)}</span></li>`).join('')}</ol>`;
   }
   const itemHtml = (x, botoes) => `<div class="mz-coisa"><div><b>${esc(x.n)}</b><small>${esc([x.k, x.e ? x.e + ' esp.' : '', x.c, x.pre ? 'Pré: ' + x.pre : ''].filter(Boolean).join(' · '))}</small>${x.d ? `<p>${esc(typeof x.d === 'string' ? x.d : (x.d || []).map(b => b.t || '').join(' ')).slice(0, 400)}</p>` : ''}</div><div class="mz-bts">${botoes}</div></div>`;
   const magiaHtml = (s, botoes) => `<div class="mz-coisa"><div><b>${gis(s.e)}${esc(s.n)}</b><small>${esc([s.e, s.c, s.p, s.t].filter(Boolean).join(' · '))}</small>${s.d ? `<p>${esc(typeof s.d === 'string' ? s.d : (s.d || []).map(b => b.t || '').join(' ')).slice(0, 300)}</p>` : ''}</div><div class="mz-bts">${botoes}</div></div>`;

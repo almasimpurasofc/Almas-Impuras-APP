@@ -15,6 +15,12 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-23 · Claude · branch `claude/affectionate-thompson-k7owh8` · Ficha 0.21.0.2 Alpha
+
+- Pedido do dono: "Nada é para ser rolado, nem iniciativa". A ordem do combate (Mestre e modo sessão) não sorteia mais: entra com `v:''` e o bônus anotado, e o total é digitado (`Iniciativa.entra`, `st.on`). Os dados 3D abertos por toque continuam; perguntado ao dono se saem.
+- Segredo Viscoso (era "Viçoso"); `estado` em `src/usos.js` lê o nome antigo das fichas. Extensão 0.34.2 junto.
+- Pendente: o livro (repositório almas-impuras-livro) ainda pode ter o nome antigo.
+
 ## 2026-12-23 · Claude · branch `claude/affectionate-thompson-k7owh8` · Ficha 0.21.0.1 Alpha
 
 - Pedido do dono: sem rolagem automática. Textos do Criar efeito agora dizem que dados, salvaguarda e CD são só anotação. Extensão 0.34.1 deixou de rolar.

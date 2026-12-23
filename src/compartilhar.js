@@ -11,6 +11,7 @@ function fecharModal(){const m=$('#modal');if(m){m.remove();return true}return f
 
 /* ---------- notas de atualização (a mais nova primeiro) ---------- */
 const NOTAS=[
+  ['0.21.0.2',['Iniciativa: nada é sorteado. Cada um entra no combate sem valor, com o bônus anotado ao lado, rola o seu dado e digita o total. Quem tem o maior valor começa.','Discípulo de Gaia: nome corrigido para Segredo Viscoso. Quem já tinha escolhido continua com ele.','Na mesa do Owlbear (extensão 0.34.2) nenhum dado é rolado: iniciativa, salvaguardas, concentração e teste contra a morte ficam por conta do jogador.']],
   ['0.21.0.1',['Criar efeito: dados, salvaguarda e CD são só anotação para o jogador. Nada é rolado sozinho na mesa. Atualize também a extensão do Owlbear (0.34.1).']],
   ['0.21.0',['Criar efeito agora também serve para magias e habilidades suas: escolha se ele afeta você, criaturas (com alcance e quantas) ou uma área (círculo, quadrado, cone, linha ou em volta de você). Na mesa do Owlbear, usar abre a mira no mapa, como numa magia.',
     'Dezesseis visuais novos: projétil, feixe, relâmpago, explosão, chamas, cristais, névoa, chuva, coluna de luz, espinhos, correntes, garras, lâminas, orbes, mente e pétalas. Os que já existiam ganharam desenho próprio, e nenhum repete outro. Todos com brilho, volume, faíscas e o mesmo acabamento das magias do livro.',
