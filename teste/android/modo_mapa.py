@@ -61,7 +61,9 @@ toca('Medidor de fluidez'); toca('Fechar as ferramentas'); time.sleep(4); foto('
 toca('Ferramentas do mapa'); toca('Deitada'); time.sleep(2); w, h = tam(); d = w > h; toca('Em pé'); time.sleep(4)
 # em pé numa tela deitada: faixas pretas até girar o tablet, com um aviso do Android por cima que não entra na leitura da tela
 f = acha('Fechar as ferramentas') or ('', [0, 0, 0, 0]); m = max([b for x, b in nos() if x == 'Fechar as ferramentas'] or [f[1]], key=lambda b: (b[2] - b[0]) * (b[3] - b[1])); foto('em-pe'); confere('girar a tela', d and m[3] - m[1] > m[2] - m[0], (d, m))
-toca('Livre'); toca('Livre'); time.sleep(4); foto('livre'); m = max([b for x, b in nos() if x == 'Fechar as ferramentas'] or [[0, 0, 0, 0]], key=lambda b: (b[2] - b[0]) * (b[3] - b[1])); confere('livre volta a encher a tela', m[2] - m[0] >= tam()[0] - 10, m)
+sh('input tap 1280 1074'); time.sleep(2)   # o "Got it" desse aviso, no tablet virtual de 2560 x 1600
+if not acha('Livre', 2): toca('Ferramentas do mapa')
+toca('Livre'); time.sleep(4); foto('livre'); m = max([b for x, b in nos() if x == 'Fechar as ferramentas'] or [[0, 0, 0, 0]], key=lambda b: (b[2] - b[0]) * (b[3] - b[1])); confere('livre volta a encher a tela', m[2] - m[0] >= tam()[0] - 10, m)
 toca('Nítido'); time.sleep(6); toca('Ferramentas do mapa'); foto('nitido'); toca('Máximo desempenho'); time.sleep(6)
 toca('Ferramentas do mapa'); a = toca('Travar toques', 2)
 if not a: rola(); a = toca('Travar toques')
