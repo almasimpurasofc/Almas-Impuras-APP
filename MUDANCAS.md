@@ -15,7 +15,7 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
-## 2026-12-23 · Claude · branch `claude/affectionate-thompson-k7owh8` · Ficha 0.25.0 Alpha (aguardando o dono autorizar a publicação)
+## 2026-12-23 · Claude · branch `claude/affectionate-thompson-k7owh8` · Ficha 0.25.0 Alpha (publicada, autorizada pelo dono)
 
 - Pedido do dono: "modo mapa (tablet)" no início, só o mapa com ferramentas, com o maior desempenho possível. Só no Android: o botão aparece na abertura (`src/abertura.js`) e a escolha da sala em `Mapa.telaModo` (`src/mapa.js`).
 - `MapaPlugin.modo()`: a página da ficha é trocada por `about:blank` (os dois WebViews dividem processo e memória) e o mapa fica em tela cheia. `ModoMapa.java` (novo): botão redondo arrastável e painel com qualidade (Nítido, Equilibrado = 1,5 ponto, Máximo desempenho = 1 ponto e tela a 60 Hz; nos dois últimos sai o `backdrop-filter` do Owlbear), medidor de quadros, travar toques, tela acesa, girar, salas, convite, recarregar, navegador e voltar. Padrão pela memória do aparelho (7 GB ou mais = Equilibrado).
