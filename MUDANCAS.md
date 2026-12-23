@@ -15,7 +15,7 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
-## 2026-12-23 · Claude · branch `claude/affectionate-thompson-k7owh8` · Ficha 0.23.1 Alpha (NO BRANCH, esperando o dono autorizar publicar)
+## 2026-12-23 · Claude · branch `claude/affectionate-thompson-k7owh8` · Ficha 0.23.1 Alpha (publicada, autorizada pelo dono)
 
 - Mapa do Owlbear no app, desempenho: Android esconde o WebView da ficha enquanto o mapa está na frente (para de desenhar; os dois dividem o processo), pausa o mapa com o app em segundo plano e ganhou "Leve" (devicePixelRatio até 1,5 só em `/room/`, desligado por padrão). Windows: `force_high_performance_gpu` e animações da ficha pausadas sem foco (`html.mapa-frente`).
   Android reconhece o app como jogo (`appCategory="game"`, `res/xml/game_mode_config.xml`), pedido do dono.
