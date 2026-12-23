@@ -2,13 +2,25 @@
    O jogador cria aqui, com calma, os efeitos que usa na mesa do Owlbear: o visual ao usar (um disparo, um impacto…),
    a animação ou a aura enquanto dura, os modificadores (CA, atributos, testes, PV…), a duração e o custo.
    S.efc = [{id, n, d, k visual ao usar, el elemento, anim, mods:[{k,v}], u ('inst'|'r'|'min'|'h'|'descanso'|'sem'), dur,
-   aura:{e,f,n casas}|null, pm, gasta (nome de barra/contador), gq (quanto gasta, padrão 1)}]. A extensão do Owlbear lê pelo vínculo (paraToken → f.app.efc,
+   aura:{e,f,n casas}|null, pm, gasta (nome de barra/contador), gq (quanto gasta, padrão 1),
+   alvo ('eu'|'criatura'|'area'), qt criaturas, al alcance em metros (0 = livre), ar:{f,t,l}|null área, quem ('todos'|'aliados'|'inimigos'),
+   rol dados ("2d6+3"), rt ('dano'|'cura'), sv (''|'fo'|'re'|'vo'), cd (0 = CD da ficha)}] (alvo e o resto: 0.21.0). A extensão do Owlbear lê pelo vínculo (paraToken → f.app.efc,
    `src/criados.js` de lá, mesmo formato e mesmos nomes de campos: não mudar sem mudar lá) e mostra em Efeitos e Magias › Da ficha. */
 (function () {
   const soLe = () => VER && !VER.ed;
   const num = t => { const n = parseFloat(String(t ?? '').replace('−', '-').replace(',', '.')); return isNaN(n) ? 0 : n; };
-  const TIPOS = { impacto: 'Impacto / disparo', cura: 'Cura', escudo: 'Escudo / barreira', forca: 'Fortalecimento', fraco: 'Enfraquecimento', tele: 'Teletransporte / portal', invoca: 'Invocação', transf: 'Transformação', arma: 'Arma encantada' };
-  const ANIM = { escudo: 'Barreira', forca: 'Fortalecimento', fraco: 'Enfraquecimento', invoca: 'Runas', transf: 'Transformação', cura: 'Cura', 'efx:impacto': 'Faíscas contínuas', 'efx:arma': 'Arco de energia', 'efx:tele': 'Redemoinho' };
+  const TIPOS = { impacto: 'Impacto', cura: 'Cura', escudo: 'Escudo / barreira', forca: 'Fortalecimento', fraco: 'Enfraquecimento', tele: 'Teletransporte / portal', invoca: 'Invocação', transf: 'Transformação', arma: 'Arma encantada',
+    projetil: 'Projétil', raio: 'Raio / feixe', relampago: 'Relâmpago', explosao: 'Explosão', chamas: 'Chamas', cristal: 'Cristais', nevoa: 'Névoa', chuva: 'Chuva', coluna: 'Coluna de luz',
+    espinhos: 'Espinhos', correntes: 'Correntes', garras: 'Garras', laminas: 'Lâminas', orbes: 'Orbes', mente: 'Mente / ilusão', petalas: 'Folhas e pétalas' };
+  const ANIM = { escudo: 'Barreira', forca: 'Fortalecimento', fraco: 'Enfraquecimento', invoca: 'Runas', transf: 'Transformação', cura: 'Cura', 'efx:impacto': 'Faíscas contínuas', 'efx:arma': 'Arco de energia', 'efx:tele': 'Redemoinho',
+    'efx:raio': 'Feixes em volta', 'efx:relampago': 'Descargas elétricas', 'efx:chamas': 'Labaredas', 'efx:cristal': 'Cristais', 'efx:nevoa': 'Névoa', 'efx:chuva': 'Chuva', 'efx:coluna': 'Coluna de luz',
+    'efx:espinhos': 'Espinhos', 'efx:correntes': 'Correntes', 'efx:laminas': 'Lâminas girando', 'efx:orbes': 'Orbes em órbita', 'efx:mente': 'Ondas hipnóticas', 'efx:petalas': 'Pétalas no vento' };
+  const ALVO = { eu: 'Em mim', criatura: 'Criaturas', area: 'Uma área' };
+  const FORMA = { circulo: 'Círculo (raio)', quadrado: 'Quadrado (lado)', cone: 'Cone', reta: 'Linha', emanacao: 'Em volta de mim' };
+  const QUEM = { todos: 'Todos', aliados: 'Só aliados', inimigos: 'Só inimigos' };
+  const SALVA = { fo: 'Fortitude', re: 'Reflexo', vo: 'Vontade' };
+  const mt = v => String(v).replace('.', ',') + ' m';
+  const LONGE = ['circulo', 'quadrado'];   // áreas postas a distância
   const ELS = ['Ar', 'Água', 'Terra', 'Fogo', 'Eletricidade', 'Trevas', 'Luz', 'Criação'];
   const AURAS = { fogo: ['Fogo', '#ff8a2a'], agua: ['Água', '#53b8ff'], terra: ['Terra', '#c08a48'], ar: ['Ar', '#b8f4ec'], raio: ['Raio', '#8f80ff'], trevas: ['Trevas', '#7a2fd0'], luz: ['Luz', '#ffd76a'], gelo: ['Gelo', '#bfe6ff'],
     cura: ['Cura', '#5fe08a'], veneno: ['Veneno', '#a6e02a'], escudo: ['Escudo arcano', '#5fa0ff'], furia: ['Fúria', '#e0263a'], silencio: ['Silêncio', '#9a9aa8'] };
@@ -18,17 +30,25 @@
   const UN = { inst: 'Instantâneo', r: 'Rodadas', min: 'Minutos', h: 'Horas', descanso: 'Até o fim do descanso', sem: 'Até encerrar' };
   const COR = { Ar: '#7ad0d0', 'Água': '#4aa0e0', Terra: '#a8823c', Fogo: '#e0601a', Eletricidade: '#8a6aff', Trevas: '#8a4aff', Luz: '#f0d070', 'Criação': '#d86ae0' };
   const corDe = p => COR[p.el] || COR[S && S.f && S.f.mana] || '#d8b25a';
-  const ef = (n, o) => ({ n, d: '', k: '', el: '', anim: 'off', mods: [], u: 'inst', dur: 1, aura: null, pm: 0, gasta: '', gq: 1, ...o });
+  const ef = (n, o) => ({ n, d: '', k: '', el: '', anim: 'off', mods: [], u: 'inst', dur: 1, aura: null, pm: 0, gasta: '', gq: 1, alvo: 'eu', qt: 1, al: 9, ar: null, quem: 'todos', rol: '', rt: 'dano', sv: '', cd: 0, ...o });
   /* modelos prontos: tocar copia para a ficha, já editável */
   const MODELOS = [
     ['Disparos', [
-      ef('Disparo de Fogo', { k: 'impacto', el: 'Fogo', d: 'Um jato de chamas sai das mãos.' }),
-      ef('Lança de Água', { k: 'impacto', el: 'Água' }),
-      ef('Rajada de Vento', { k: 'impacto', el: 'Ar' }),
-      ef('Estilhaço de Pedra', { k: 'impacto', el: 'Terra' }),
-      ef('Faísca', { k: 'impacto', el: 'Eletricidade' }),
-      ef('Toque Sombrio', { k: 'impacto', el: 'Trevas' }),
-      ef('Lampejo', { k: 'impacto', el: 'Luz' })]],
+      ef('Disparo de Fogo', { k: 'projetil', el: 'Fogo', alvo: 'criatura', al: 18, rol: '2d6', d: 'Uma esfera de chamas voa até o alvo.' }),
+      ef('Lança de Água', { k: 'raio', el: 'Água', alvo: 'criatura', al: 9, rol: '1d8' }),
+      ef('Rajada de Vento', { k: 'impacto', el: 'Ar', alvo: 'criatura', al: 9, sv: 'fo' }),
+      ef('Estilhaços de Pedra', { k: 'projetil', el: 'Terra', alvo: 'criatura', qt: 3, al: 9, rol: '1d6' }),
+      ef('Faísca', { k: 'relampago', el: 'Eletricidade', alvo: 'criatura', al: 18, rol: '1d10' }),
+      ef('Toque Sombrio', { k: 'garras', el: 'Trevas', alvo: 'criatura', al: 1.5, rol: '1d6' }),
+      ef('Raio de Luz', { k: 'raio', el: 'Luz', alvo: 'criatura', al: 18, rol: '1d8' })]],
+    ['Em área', [
+      ef('Bola de Fogo', { k: 'projetil', el: 'Fogo', alvo: 'area', al: 18, ar: { f: 'circulo', t: 4.5 }, rol: '4d6', sv: 're' }),
+      ef('Sopro Gélido', { k: 'cristal', el: 'Água', alvo: 'area', ar: { f: 'cone', t: 4.5 }, rol: '2d6', sv: 'fo' }),
+      ef('Linha de Trovão', { k: 'relampago', el: 'Eletricidade', alvo: 'area', ar: { f: 'reta', t: 9, l: 1.5 }, rol: '3d6', sv: 're' }),
+      ef('Campo de Espinhos', { k: 'espinhos', el: 'Terra', alvo: 'area', al: 9, ar: { f: 'quadrado', t: 4.5 }, u: 'min', dur: 1, anim: 'efx:espinhos', mods: [{ k: 'mov', v: -3 }] }),
+      ef('Nuvem Tóxica', { k: 'nevoa', el: 'Criação', alvo: 'area', al: 9, ar: { f: 'circulo', t: 3 }, u: 'r', dur: 3, anim: 'efx:nevoa', sv: 'fo', mods: [{ k: 'ataque', v: -1 }] }),
+      ef('Chuva Curativa', { k: 'chuva', el: 'Água', alvo: 'area', ar: { f: 'emanacao', t: 4.5 }, quem: 'aliados', rol: '2d8', rt: 'cura' }),
+      ef('Grito de Coragem', { k: 'forca', el: 'Luz', alvo: 'area', ar: { f: 'emanacao', t: 9 }, quem: 'aliados', u: 'r', dur: 3, anim: 'forca', mods: [{ k: 'ataque', v: 1 }] })]],
     ['Auras', [
       ef('Aura de Fogo', { k: 'forca', el: 'Fogo', u: 'min', dur: 1, aura: { e: 'fogo', f: 'circulo', n: 1 } }),
       ef('Aura Gélida', { k: 'escudo', el: 'Água', u: 'min', dur: 1, aura: { e: 'gelo', f: 'circulo', n: 1 } }),
@@ -43,11 +63,16 @@
       ef('Pés Ligeiros', { k: 'forca', el: 'Ar', u: 'min', dur: 1, anim: 'forca', mods: [{ k: 'mov', v: 3 }] }),
       ef('Vigor', { k: 'cura', u: 'h', dur: 1, anim: 'cura', mods: [{ k: 'pvt', v: 5 }] })]],
     ['Enfraquecimentos', [
-      ef('Maldição', { k: 'fraco', el: 'Trevas', u: 'r', dur: 3, anim: 'fraco', mods: [{ k: 'ataque', v: -2 }, { k: 'ca', v: -1 }] }),
-      ef('Lentidão', { k: 'fraco', el: 'Água', u: 'r', dur: 3, anim: 'fraco', mods: [{ k: 'mov', v: -3 }, { k: 're', v: -2 }] }),
-      ef('Guarda Baixa', { k: 'fraco', u: 'r', dur: 1, anim: 'fraco', mods: [{ k: 'ca', v: -2 }] })]],
+      ef('Prender com Correntes', { k: 'correntes', el: 'Trevas', alvo: 'criatura', al: 9, sv: 're', u: 'r', dur: 2, anim: 'efx:correntes', mods: [{ k: 'mov', v: -9 }] }),
+      ef('Congelar', { k: 'cristal', el: 'Água', alvo: 'criatura', al: 9, sv: 'fo', u: 'r', dur: 1, anim: 'efx:cristal', mods: [{ k: 'des', v: -4 }] }),
+      ef('Confundir', { k: 'mente', el: 'Trevas', alvo: 'criatura', al: 9, sv: 'vo', u: 'r', dur: 2, anim: 'efx:mente', mods: [{ k: 'vo', v: -2 }] }),
+      ef('Maldição', { alvo: 'criatura', al: 9, sv: 'vo', k: 'fraco', el: 'Trevas', u: 'r', dur: 3, anim: 'fraco', mods: [{ k: 'ataque', v: -2 }, { k: 'ca', v: -1 }] }),
+      ef('Lentidão', { alvo: 'criatura', al: 9, k: 'fraco', el: 'Água', u: 'r', dur: 3, anim: 'fraco', mods: [{ k: 'mov', v: -3 }, { k: 're', v: -2 }] }),
+      ef('Guarda Baixa', { alvo: 'criatura', al: 1.5, k: 'fraco', u: 'r', dur: 1, anim: 'fraco', mods: [{ k: 'ca', v: -2 }] })]],
     ['Outros', [
-      ef('Cura Rápida', { k: 'cura', el: 'Luz' }),
+      ef('Cura Rápida', { k: 'cura', el: 'Luz', alvo: 'criatura', al: 1.5, rol: '1d8', rt: 'cura' }),
+      ef('Julgamento', { k: 'coluna', el: 'Luz', alvo: 'criatura', al: 18, rol: '3d6', sv: 'vo' }),
+      ef('Dança de Lâminas', { k: 'laminas', el: 'Ar', u: 'r', dur: 3, anim: 'efx:laminas', mods: [{ k: 'dano', v: 2 }] }),
       ef('Passo Etéreo', { k: 'tele', el: 'Ar' }),
       ef('Chamado', { k: 'invoca' }),
       ef('Forma Selvagem', { k: 'transf', u: 'min', dur: 10, anim: 'transf' })]]
@@ -58,6 +83,10 @@
   const tempo = p => p.u === 'inst' ? 'instantâneo' : p.u === 'descanso' ? 'até o descanso' : p.u === 'sem' ? 'até encerrar' : p.dur + ' ' + { r: 'rod.', min: 'min', h: 'h' }[p.u];
   function resumo(p) {
     const r = [];
+    if (p.alvo === 'criatura') r.push((p.qt > 1 ? 'até ' + p.qt + ' criaturas' : '1 criatura') + (p.al ? ' a ' + mt(p.al) : ''));
+    if (p.alvo === 'area' && p.ar) r.push(FORMA[p.ar.f].replace(/ \(.*/, '').toLowerCase() + ' ' + mt(p.ar.t) + (LONGE.includes(p.ar.f) && p.al ? ' a ' + mt(p.al) : '') + (p.quem && p.quem !== 'todos' ? ', ' + QUEM[p.quem].toLowerCase() : ''));
+    if (p.rol) r.push(p.rol + ' de ' + (p.rt || 'dano'));
+    if (p.sv) r.push(SALVA[p.sv] + (p.cd ? ' CD ' + p.cd : ''));
     if (p.mods && p.mods.length) r.push(p.mods.map(m => sg(m.v) + ' ' + CAMPOS[m.k]).join(', '));
     if (p.k) r.push(TIPOS[p.k]);
     if (p.aura) r.push('aura de ' + AURAS[p.aura.e][0] + ' ' + String(p.aura.n * 1.5).replace('.', ',') + ' m');
@@ -68,28 +97,58 @@
     return r.join(' · ');
   }
   /* prévia (só um gosto do que aparece na mesa): token, aura e o visual ao usar */
-  const previa = p => `<div class="efc-prev" style="--c:${corDe(p)};--a:${p.aura ? AURAS[p.aura.e][1] : 'transparent'};--ar:${p.aura ? Math.min(4, p.aura.n) : 0}" data-k="${p.k || ''}" data-an="${p.anim !== 'off' && p.u !== 'inst' ? 1 : ''}"${p.aura && p.u !== 'inst' ? ` data-au="${p.aura.f}"` : ''}><i class="au"></i><i class="tk"></i><i class="fx"></i></div>`;
+  const previa = p => `<div class="efc-prev" style="--c:${corDe(p)};--a:${p.aura ? AURAS[p.aura.e][1] : 'transparent'};--ar:${p.aura ? Math.min(4, p.aura.n) : 0}" data-k="${p.k || ''}" data-an="${p.anim !== 'off' && p.u !== 'inst' ? 1 : ''}"${p.aura && p.u !== 'inst' ? ` data-au="${p.aura.f}"` : ''}><i class="au"></i><i class="tk"></i><i class="fx"${p.k ? ` data-ic="${p.k}|${esc(manaDe(p))}"` : ''}></i></div>`;
 
   /* palco da janela: o token animado do personagem (Token.anima, o mesmo do criador de token), a animação e a aura enquanto
      dura, com os MESMOS shaders e medidas da mesa (EFC_VFX, gerado da extensão por ferramentas/vfx_efeitos.mjs), e o visual
      ao usar por cima. 1 casa = a moldura do token; aura grande afasta a câmera; sem aura, ela chega perto. Sem WebGL, valem os anéis em CSS. */
   const CASA = 90;   // px de uma casa no palco (a moldura do token tem 79% da imagem)
-  const palco = () => `<div class="efc-palco"><canvas class="efc-gl" data-gl="baixo"></canvas><i class="au"></i><canvas class="tkc" width="200" height="200"></canvas><canvas class="efc-gl cima" data-gl="cima"></canvas><i class="dura"></i><i class="fx"></i><small class="efc-pm"></small></div>`;
-  const manaDe = p => p.el || (EFC_VFX.cores[S.f.mana] ? S.f.mana : '');
+  const palco = () => `<div class="efc-palco"><canvas class="efc-gl" data-gl="baixo"></canvas><i class="au"></i><canvas class="tkc" width="200" height="200"></canvas><canvas class="efc-gl cima" data-gl="cima"></canvas><i class="dura"></i><i class="fx"></i><i class="alvo">Alvo</i><small class="efc-pm"></small></div>`;
+  const manaDe = p => p.el || (window.EFC_VFX && EFC_VFX.cores[S.f.mana] ? S.f.mana : '');
   /* o que a mesa desenha enquanto dura (visuais, planejaMod, planejaEfx e planoAura da extensão): [camada, programa, lado, uniformes] */
-  function planos(p, d) {
-    const V = EFC_VFX, r = d / 2, out = [];
+  function planos(p, c) {
+    const V = EFC_VFX, d = c.casa, r = d / 2, out = [], el = manaDe(p), cor = V.cores[el || 'Neutro'], cr = V.coresC[el || 'Neutro'];
     if (p.u === 'inst') return out;
+    const em = c.alvo || c.eu, [dx, dy] = c.px(em.x, em.y), cont = p.anim.startsWith('efx:'), k = p.anim === 'off' ? '' : cont ? p.anim.slice(4) : p.anim;
+    // setas ⟨⟨⟨ da mesa: bônus sobe (verde), penalidade desce (vermelha); sem modificadores, Fortalecimento e Enfraquecimento dizem o lado
+    const v = p.mods.map(m => m.v).filter(Boolean), seta = (s, x) => out.push(['cima', 'seta', .45 * r, { sentido: s }, dx + x * r, dy - .46 * r]);
+    if (v.some(x => x > 0) || (!v.length && k === 'forca')) seta(1, -.55);
+    if (v.some(x => x < 0) || (!v.length && k === 'fraco')) seta(-1, .55);
+    if (c.area) {
+      const j = V.janelaArea(c.area), [x, y] = c.px(j.x + j.l / 2, j.y + j.l / 2);
+      out.push(['baixo', 'cra-' + (k || 'nevoa'), j.l * d, { k: 0, ...j.uni, ca: cr[0], cb: cr[1], prog: -1, opac: k ? .8 : .45 }, x, y]);
+      return out;
+    }
     if (p.aura) {
       const [estilo, c1, c2, c3] = V.auras[p.aura.e], R = r + p.aura.n * d, M = R + 0.35 * d;
-      out.push(['baixo', 'aura', 2 * M, { forma: p.aura.f === 'quadrado' ? 1 : 0, estilo, borda: R / M, cel: d / M, rin: Math.min(.95, r / M), cor1: c1, cor2: c2, cor3: c3 }]);
+      out.push(['baixo', 'aura', 2 * M, { forma: p.aura.f === 'quadrado' ? 1 : 0, estilo, borda: R / M, cel: d / M, rin: Math.min(.95, r / M), cor1: c1, cor2: c2, cor3: c3 }, dx, dy]);
     }
-    if (p.anim === 'off') return out;
-    const el = manaDe(p), cont = p.anim.startsWith('efx:'), k = cont ? p.anim.slice(4) : p.anim, cor = V.cores[el || 'Neutro'];
-    if (!cont && el) out.push(['cima', el, r * 3.12, { tipo: { escudo: 0, forca: 1, fraco: 2, invoca: 3, transf: 4, cura: 5 }[k], fase: 0, densidade: 14 }]);
-    else { const R = cont ? V.raio : 1.46; out.push(['cima', 'efx', 2 * r * R, { k: V.tipos[k], ca: cor[0], cb: cor[1], prog: -1, rin: (cont ? V.fora : 1) / R, opac: .88 }]); }
-    if (!cont && (k === 'cura' || k === 'escudo')) out.push(['cima', 'interior', 2 * r, { cura: k === 'cura' ? 1 : 0, barreira: k === 'escudo' ? 1 : 0, reflexo: cor[1] }]);
+    if (!k) return out;
+    if (cont && !(k in V.tipos)) out.unshift(['cima', 'cr-' + k, 2 * r * V.raio, { k: 0, ca: cr[0], cb: cr[1], prog: -1, rin: 1 / V.raio, opac: .88 }, dx, dy]);
+    else if (!cont && el) out.push(['cima', el, r * 3.12, { tipo: { escudo: 0, forca: 1, fraco: 2, invoca: 3, transf: 4, cura: 5 }[k], fase: 0, densidade: 14 }, dx, dy]);
+    else { const R = cont ? V.raio : 1.46; out.push(['cima', 'efx', 2 * r * R, { k: V.tipos[k], ca: cor[0], cb: cor[1], prog: -1, rin: (cont ? V.fora : 1) / R, opac: .88 }, dx, dy]); }
+    if (!cont && (k === 'cura' || k === 'escudo')) out.push(['cima', 'interior', 2 * r, { cura: k === 'cura' ? 1 : 0, barreira: k === 'escudo' ? 1 : 0, reflexo: cor[1] }, dx, dy]);
     return out;
+  }
+  /* onde fica cada coisa na prévia, em casas: o personagem na casa 0,0; alvo e área conforme o que o efeito afeta */
+  function cena(p, W) {
+    const eu = { x: .5, y: .5, r: .5, id: 'eu' };
+    let alvo = null, area = null, b = [0, 0, 1, 1];
+    if (p.alvo === 'criatura') { alvo = { x: 3.5, y: .5, r: .5, id: 'alvo' }; b = [-.3, -.6, 4.3, 1.6]; }
+    if (p.alvo === 'area' && p.ar) {
+      const f = p.ar.f, R = Math.max(1, Math.round(p.ar.t / 1.5));
+      alvo = { x: 1.5, y: .5, r: .5, id: 'alvo' };
+      if (f === 'emanacao') { area = { f, R, blk: { x: 0, y: 0, n: 1 } }; b = [-R, -R, R + 1, R + 1]; }
+      else if (f === 'circulo') { const x = R + 2; area = { f, R, o: [x, 1] }; alvo.x = x + .5; b = [0, 1 - R, x + R, 1 + R]; }
+      else if (f === 'quadrado') { const y = -Math.floor((R - 1) / 2); area = { f, R, box: [2, y, R, R] }; alvo.x = 2 + Math.floor(R / 2) + .5; b = [0, Math.min(0, y), 2 + R, y + R]; }
+      else { area = { f, R, o: [1, .5], ang: 0, W: f === 'reta' ? Math.max(1, Math.round((p.ar.l || 1.5) / 1.5)) : 1, lado: 1 }; alvo.x = Math.min(R, 2) + .5;
+        const h = f === 'cone' ? R * .75 : area.W / 2; b = [0, .5 - Math.max(.5, h), 1 + R, .5 + Math.max(.5, h)]; }
+    }
+    const a = p.u !== 'inst' && p.aura && p.alvo !== 'area' ? p.aura.n : 0;
+    if (a) b = alvo ? [Math.min(b[0], alvo.x - .5 - a), alvo.y - .5 - a, alvo.x + .5 + a, alvo.y + .5 + a] : [-a, -a, 1 + a, 1 + a];
+    const casa = Math.max(12, Math.min(alvo || a ? CASA : 144, 268 / (b[3] - b[1] + (area ? .3 : 0)), (W - 16) / (b[2] - b[0] + .3)));
+    const mx = (b[0] + b[2]) / 2, my = (b[1] + b[3]) / 2;
+    return { eu, alvo, area, casa, px: (x, y) => [(x - mx) * casa, (y - my) * casa] };
   }
   function camada(cv) {
     const gl = window.EFC_VFX && cv.getContext('webgl', { premultipliedAlpha: true, antialias: false });
@@ -101,7 +160,8 @@
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     const prog = n => {
       if (progs[n]) return progs[n];
-      const corpo = V.sk[n] || V.molde.replace('@G', () => V.mat[n][0]).replace('@M', () => V.mat[n][1]), pg = gl.createProgram();
+      const [q, id] = n.split('-'), C = V.cr;
+      const corpo = V.sk[n] || (q === 'crv' ? C.pre + '\n' + C.viagem : C.corpos[id] && /^cra?$/.test(q) ? C.pre + '\n' + (q === 'cra' ? C.casas + '\n' : '') + C.molde[C.tipo[id][q === 'cra' ? 1 : 0]].replace('@C', () => C.corpos[id]) : '') || V.molde.replace('@G', () => V.mat[n][0]).replace('@M', () => V.mat[n][1]), pg = gl.createProgram();
       const sh = (t, f) => { const x = gl.createShader(t); gl.shaderSource(x, f); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS) && !gl.isContextLost()) throw Error(n + ': ' + gl.getShaderInfoLog(x)); gl.attachShader(pg, x); };
       sh(gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}');
       sh(gl.FRAGMENT_SHADER, 'precision highp float;\nuniform vec2 origem;\nfloat ss(float a,float b,float x){float t=clamp((x-a)/(b-a),0.,1.);return t*t*(3.-2.*t);}\n' + corpo
@@ -110,12 +170,12 @@
       return progs[n] = { pg, u: {} };
     };
     return {
-      pinta(lista, t) {
-        const q = Math.min(2, window.devicePixelRatio || 1), W = Math.round(cv.clientWidth * q), H = Math.round(cv.clientHeight * q);
+      pinta(lista, t, lado) {
+        const q = lado ? 1 : Math.min(2, window.devicePixelRatio || 1), W = lado || Math.round(cv.clientWidth * q), H = lado || Math.round(cv.clientHeight * q);
         if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
         gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-        for (const [, n, lado, uni] of lista) {
-          const w = Math.round(lado * q), x = Math.round((W - w) / 2), y = Math.round((H - w) / 2), P = prog(n);
+        for (const [, n, l, uni, dx = 0, dy = 0] of lista) {
+          const w = Math.max(1, Math.round(l * q)), x = Math.round((W - w) / 2 + dx * q), y = Math.round((H - w) / 2 - dy * q), P = prog(n);
           gl.useProgram(P.pg); gl.viewport(x, y, w, w);
           for (const [k, v] of Object.entries({ ...uni, time: t, size: [w, w], origem: [x, y] })) {
             const l = k in P.u ? P.u[k] : (P.u[k] = gl.getUniformLocation(P.pg, k));
@@ -137,24 +197,61 @@
     const laco = t => {
       if (!el.isConnected) return solta();
       requestAnimationFrame(laco);
-      const l = el._planos || [];
+      const l = [...(el._planos || []), ...ao(el, performance.now())];
       if (t - ultimo < passo || (vazio && !l.length)) return;
       ultimo = t; vazio = !l.length;
       try { for (const k in cams) cams[k].pinta(l.filter(x => x[0] === k), t / 1000); }
-      catch (e) { console.warn('[Efeitos] prévia', e); el.dataset.css = '1'; el._planos = []; }
+      catch (e) { console.warn('[Efeitos] prévia', e); el.dataset.css = '1'; el._planos = []; el._inst = null; }
     };
     requestAnimationFrame(laco);
   }
-  function atualizaPalco(el, p) {
-    const dura = p.u !== 'inst', a = dura && p.aura;
-    const z = a ? Math.max(.3, Math.min(1, 280 / (CASA * (1 + 2 * a.n)))) : 1.6, d = CASA * z;
-    el.style.setProperty('--c', corDe(p)); el.style.setProperty('--z', z);
-    el.dataset.k = p.k || ''; el.dataset.an = dura && p.anim !== 'off' ? '1' : '';
-    if (a) { el.dataset.au = a.f; el.style.setProperty('--a', AURAS[a.e][1]); el.style.setProperty('--ad', d * (1 + 2 * a.n) + 'px'); } else delete el.dataset.au;
-    el._planos = el.dataset.css || !window.EFC_VFX ? [] : planos(p, d);
-    el.querySelector('.efc-pm').textContent = a ? String(a.n * 1.5).replace('.', ',') + ' m' : '';
+  /* o visual ao usar neste instante: o roteiro da mesa (fio, projétil, feixe, estouro no alvo ou na área) */
+  function ao(el, agora) {
+    const s = el._inst; if (!s) return [];
+    let t = agora - s.t0;
+    for (const [ms, l] of s.fases) {
+      if (t < ms) return l.map(x => [x.sk.startsWith('cra-') ? 'baixo' : 'cima', x.sk, x.l * s.c.casa, { ...x.uni, ca: s.cor[0], cb: s.cor[1], prog: Math.max(0, t / ms), opac: 1 }, ...s.c.px(x.x + x.l / 2, x.y + x.l / 2)]);
+      t -= ms;
+    }
+    el._inst = null; return [];
   }
-  function tocaPalco(el) { const fx = el.querySelector('.fx'); fx.classList.remove('toca'); void fx.offsetWidth; fx.classList.add('toca'); }
+  function atualizaPalco(el, p) {
+    const dura = p.u !== 'inst', a = dura && p.alvo !== 'area' && p.aura, c = cena(p, el.clientWidth || 340), d = c.casa, pos = (q, o) => { const [x, y] = c.px(o.x, o.y); q.style.transform = `translate(${x}px,${y}px)`; return [x, y]; };
+    el.style.setProperty('--c', corDe(p)); el.style.setProperty('--z', d / CASA);
+    el.dataset.k = p.k || ''; el.dataset.an = dura && p.anim !== 'off' ? '1' : ''; el.dataset.alvo = p.alvo || 'eu';
+    const [x, y] = pos(el.querySelector('.tkc'), c.eu); el.style.setProperty('--gx', x + 'px'); el.style.setProperty('--gy', y + 'px');
+    if (c.alvo) { const q = el.querySelector('.alvo'); pos(q, c.alvo); q.dataset.amigo = p.quem === 'aliados' && p.alvo === 'area' || p.rt === 'cura' && p.rol ? '1' : ''; }
+    if (a) { el.dataset.au = a.f; el.style.setProperty('--a', AURAS[a.e][1]); el.style.setProperty('--ad', d * (1 + 2 * a.n) + 'px'); } else delete el.dataset.au;
+    el._p = p; el._cena = c;
+    el._planos = el.dataset.css || !window.EFC_VFX ? [] : planos(p, c);
+    if (el._inst) tocaPalco(el);   // mudou o alvo ou o tamanho no meio do visual: recomeça no lugar certo
+    el.querySelector('.efc-pm').textContent = a ? mt(a.n * 1.5) : p.alvo === 'area' && p.ar ? mt(p.ar.t) : '';
+  }
+  function tocaPalco(el) {
+    const p = el._p, c = el._cena, V = window.EFC_VFX;
+    if (el.dataset.css || !V) { const fx = el.querySelector('.fx'); fx.classList.remove('toca'); void fx.offsetWidth; fx.classList.add('toca'); return; }
+    el._inst = p && p.k ? { t0: performance.now(), c, cor: V.coresC[manaDe(p) || 'Neutro'], fases: V.roteiro(p.k, c.eu, c.alvo && !c.area ? [c.alvo] : [], c.area, V.janelaArea) } : null;
+  }
+  /* miniaturas da lista e dos modelos: um quadro do próprio visual, desenhado aos poucos e guardado */
+  const icones = new Map(); let oficina, fazendo = false;
+  function miniaturas() {
+    if (fazendo || oficina === null || !window.EFC_VFX) return;
+    const passo = () => {
+      const i = document.querySelector('[data-ic]'); if (!i) { fazendo = false; return; }
+      const ch = i.dataset.ic, [k, el] = ch.split('|'); i.removeAttribute('data-ic');
+      try {
+        if (!icones.has(ch)) {
+          if (!oficina) { const cv = document.createElement('canvas'), g = camada(cv); if (!g) { oficina = null; fazendo = false; return; } oficina = { cv, g }; }
+          const c = EFC_VFX.coresC[el || 'Neutro'];
+          oficina.g.pinta([['', 'cr-' + k, 104, { k: 0, ca: c[0], cb: c[1], prog: k === 'projetil' ? .36 : .45, rin: 1 / 2.2, opac: 1 }]], .75, 104);
+          icones.set(ch, oficina.cv.toDataURL());
+        }
+        i.style.backgroundImage = `url(${icones.get(ch)})`; i.classList.add('ic');
+      } catch (e) { console.warn('[Efeitos] miniatura', e); oficina = null; fazendo = false; return; }
+      setTimeout(passo, 0);
+    };
+    fazendo = true; setTimeout(passo, 60);
+  }
 
   function desenha() {
     const box = $('#efcx'); if (!box || !S) return;
@@ -163,27 +260,43 @@
       ${le ? '' : `<span class="efc-ac"><button class="btn o" data-efc="ed" data-ei="${i}" aria-label="Editar ${esc(p.n)}">✎</button><button class="btn o" data-efc="dup" data-ei="${i}" aria-label="Duplicar">⧉</button><button class="btn o" data-efc="tira" data-ei="${i}" aria-label="Apagar">✕</button></span>`}</div>`).join('')}</div>`
       : '<p class="nt">Nenhum efeito criado ainda.</p>')
       + (le ? '' : '<div class="g g2"><button class="btn main" data-efc="novo">＋ Criar efeito</button><button class="btn o" data-efc="modelos">Modelos prontos</button></div>')
-      + '<p class="nt">Na mesa do Owlbear (token vinculado a esta ficha): menu do token › Almas Impuras › Mais › Efeitos e Magias › "Da ficha do app". Tocar toca o visual para a mesa, gasta o custo e aplica os modificadores pelo tempo escolhido.</p>';
+      + '<p class="nt">Na mesa do Owlbear (token vinculado a esta ficha): menu do token › Almas Impuras › Mais › Efeitos e Magias › "Da ficha do app". Tocar toca o visual para a mesa, gasta o custo e aplica os modificadores pelo tempo escolhido. Se ele afeta criaturas ou uma área, o mapa abre a mira para escolher.</p>';
+    miniaturas();
   }
 
   function editor(i) {
     const p0 = i == null ? ef('') : JSON.parse(JSON.stringify(lista()[i]));
+    for (const [k, v] of Object.entries(ef(''))) if (p0[k] === undefined) p0[k] = v;   // efeitos salvos antes da 0.21.0
     const op = (v, t, a) => `<option value="${esc(v)}"${String(v) === String(a) ? ' selected' : ''}>${esc(t)}</option>`;
     const linha = m => `<div class="efc-mod"><input data-em="v" inputmode="text" value="${m.v > 0 ? '+' + m.v : m.v}" aria-label="Valor"><select data-em="k">${Object.entries(CAMPOS).map(([k, n]) => op(k, n, m.k)).join('')}</select><button class="btn o" data-em="tira" aria-label="Tirar">✕</button></div>`;
     const contadores = ((S.ss && S.ss.cont) || []).map(c => c && c.n).filter(Boolean);
     modal(`<h2 class="titulo">${i == null ? 'Criar efeito' : 'Editar efeito'}</h2>
       <div class="efc-ed">
-      <div id="efcp">${palco()}<p class="nt c">Toque no token para ver o efeito de novo. O token é o que você salvou em Token (Owlbear) › Salvar na ficha.</p></div>
+      <div id="efcp">${palco()}<p class="nt c">Toque no token para ver o efeito de novo. A prévia usa os mesmos desenhos da mesa. O token é o que você salvou em Token (Owlbear) › Salvar na ficha.</p></div>
       <label>Nome</label><input id="efn" maxlength="40" value="${esc(p0.n)}" placeholder="Ex.: Escudo de Ossos">
       <label>Descrição (opcional)</label><textarea id="efd" maxlength="400" rows="2" placeholder="O que acontece, para lembrar na mesa">${esc(p0.d)}</textarea>
+      <h3>Afeta</h3>
+      <div class="g g2"><div><label>Quem ou onde</label><select id="efq">${Object.entries(ALVO).map(([k, n]) => op(k, n, p0.alvo)).join('')}</select></div>
+      <div id="efalo"><label>Alcance em metros (0 = livre)</label><input id="efal" inputmode="decimal" value="${esc(String(p0.al).replace('.', ','))}"></div></div>
+      <div id="efcro"><label>Quantas criaturas, no máximo</label><input id="efqt" inputmode="numeric" value="${esc(p0.qt)}"></div>
+      <div id="efaro"><div class="g g2"><div><label>Forma</label><select id="effo">${Object.entries(FORMA).map(([k, n]) => op(k, n, p0.ar ? p0.ar.f : 'circulo')).join('')}</select></div>
+        <div><label>Tamanho</label><select id="eft">${[1.5, 3, 4.5, 6, 7.5, 9, 12, 15, 18, 24, 30].map(n => op(n, mt(n), p0.ar ? p0.ar.t : 3)).join('')}</select></div></div>
+        <div class="g g2"><div><label>Atinge</label><select id="efqm">${Object.entries(QUEM).map(([k, n]) => op(k, n, p0.quem)).join('')}</select></div>
+        <div id="efllo"><label>Largura da linha</label><select id="efl">${[1.5, 3, 4.5, 6].map(n => op(n, mt(n), p0.ar && p0.ar.l || 1.5)).join('')}</select></div></div></div>
+      <p class="nt" id="efqn">Ao usar na mesa, você escolhe no mapa quem é atingido ou onde fica a área, como numa magia.</p>
       <h3>Ao usar</h3>
       <div class="g g2"><div><label>Visual</label><select id="efk">${op('', 'Nenhum', p0.k)}${Object.entries(TIPOS).map(([k, n]) => op(k, n, p0.k)).join('')}</select></div>
       <div><label>Elemento (cor)</label><select id="efe">${op('', 'Mana do personagem', p0.el)}${ELS.map(e => op(e, e, p0.el)).join('')}</select></div></div>
+      <div class="g g2"><div><label>Dados (opcional)</label><input id="efrol" maxlength="24" value="${esc(p0.rol)}" placeholder="Ex.: 2d6+3"></div>
+      <div><label>Valem como</label><select id="efrt">${op('dano', 'Dano', p0.rt)}${op('cura', 'Cura', p0.rt)}</select></div></div>
+      <div class="g g2"><div><label>Salvaguarda do alvo</label><select id="efsv">${op('', 'Nenhuma', p0.sv)}${Object.entries(SALVA).map(([k, n]) => op(k, n, p0.sv)).join('')}</select></div>
+      <div><label>CD (0 = CD da ficha)</label><input id="efcd" inputmode="numeric" value="${esc(p0.cd || 0)}"></div></div>
+      <p class="nt">A mesa rola os dados e mostra o resultado e a CD sobre o alvo. Os PV não mudam sozinhos.</p>
       <h3>Duração</h3>
       <div class="g g2"><select id="efu">${Object.entries(UN).map(([k, n]) => op(k, n, p0.u)).join('')}</select><input id="efr" inputmode="numeric" value="${esc(p0.dur)}" aria-label="Quanto"></div>
       <div id="efdura">
         <div class="g g2"><div><label>Animação enquanto dura</label><select id="efa">${op('off', 'Sem animação', p0.anim)}${Object.entries(ANIM).map(([k, n]) => op(k, n, p0.anim)).join('')}</select></div>
-        <div><label>Aura em volta</label><select id="efau">${op('', 'Sem aura', p0.aura ? p0.aura.e : '')}${Object.entries(AURAS).map(([k, a]) => op(k, a[0], p0.aura ? p0.aura.e : '')).join('')}</select></div></div>
+        <div id="efauq"><label>Aura em volta</label><select id="efau">${op('', 'Sem aura', p0.aura ? p0.aura.e : '')}${Object.entries(AURAS).map(([k, a]) => op(k, a[0], p0.aura ? p0.aura.e : '')).join('')}</select></div></div>
         <div class="g g2" id="efauo"><select id="efaf">${op('circulo', 'Círculo', p0.aura ? p0.aura.f : 'circulo')}${op('quadrado', 'Quadrado', p0.aura ? p0.aura.f : '')}</select>
         <select id="efan">${[0.5, 1, 2, 3, 4, 6, 8].map(n => op(n, String(n * 1.5).replace('.', ',') + ' m a partir do token', p0.aura ? p0.aura.n : 1)).join('')}</select></div>
         <h3>Modificadores</h3><div id="efms">${(p0.mods || []).map(linha).join('')}</div>
@@ -201,26 +314,32 @@
       <div class="g g2" style="margin-top:12px"><button class="btn o" data-fecha>Cancelar</button><button class="btn main" id="efok">Salvar</button></div>`);
     const m = $('#modal');
     const ler = () => {
-      const u = $('#efu').value, aura = $('#efau').value;
+      const u = $('#efu').value, alvo = $('#efq').value, aura = alvo === 'area' ? '' : $('#efau').value, al = num($('#efal').value);
       return { id: p0.id || novoId(), n: $('#efn').value.trim().slice(0, 40), d: $('#efd').value.trim().slice(0, 400), k: $('#efk').value, el: $('#efe').value,
         anim: u === 'inst' ? 'off' : $('#efa').value, u, dur: Math.max(1, Math.min(99999, Math.trunc(num($('#efr').value)) || 1)),
         mods: u === 'inst' ? [] : [...m.querySelectorAll('.efc-mod')].map(l => ({ k: l.querySelector('[data-em=k]').value, v: Math.trunc(num(l.querySelector('[data-em=v]').value.replace('−', '-'))) })),
         aura: u !== 'inst' && aura ? { e: aura, f: $('#efaf').value, n: num($('#efan').value) || 1 } : null,
         pm: Math.max(0, Math.trunc(num($('#efpm').value)) || 0), gasta: ($('#efgs').value === '*' ? $('#efg').value.trim() : $('#efgs').value).slice(0, 40),
-        gq: Math.max(1, Math.min(999, Math.trunc(num($('#efgq').value)) || 1)) };
+        gq: Math.max(1, Math.min(999, Math.trunc(num($('#efgq').value)) || 1)),
+        alvo, qt: Math.max(1, Math.min(12, Math.trunc(num($('#efqt').value)) || 1)), al: al <= 0 ? 0 : Math.min(300, Math.max(1.5, Math.round(al / 1.5) * 1.5)),
+        ar: alvo === 'area' ? { f: $('#effo').value, t: num($('#eft').value), ...($('#effo').value === 'reta' ? { l: num($('#efl').value) } : {}) } : null, quem: $('#efqm').value,
+        rol: $('#efrol').value.replace(/\s+/g, '').replace(/−/g, '-').toLowerCase(), rt: $('#efrt').value, sv: $('#efsv').value, cd: Math.max(0, Math.min(99, Math.trunc(num($('#efcd').value)) || 0)) };
     };
     const ajusta = () => {
       const u = $('#efu').value;
       $('#efr').disabled = ['inst', 'descanso', 'sem'].includes(u);
       $('#efdura').hidden = u === 'inst';
-      $('#efauo').hidden = !$('#efau').value;
+      const q = $('#efq').value, fo = $('#effo').value;
+      $('#efalo').hidden = q === 'eu' || (q === 'area' && !LONGE.includes(fo)); $('#efcro').hidden = q !== 'criatura'; $('#efaro').hidden = q !== 'area'; $('#efllo').hidden = fo !== 'reta';
+      $('#efqn').hidden = q === 'eu'; $('#efauq').hidden = q === 'area'; $('#efcd').disabled = !$('#efsv').value;
+      $('#efauo').hidden = q === 'area' || !$('#efau').value;
       $('#efg').hidden = $('#efgs').value !== '*';
       $('#efgq').disabled = !$('#efgs').value;
-      const p = ler(), pal = $('#efcp .efc-palco'), sig = p.k + '|' + p.el;   // mudar só a duração não toca o visual por cima da animação
+      const p = ler(), pal = $('#efcp .efc-palco'), sig = [p.k, p.el, p.alvo, JSON.stringify(p.ar)].join('|');   // mudar só a duração não toca o visual por cima da animação
       atualizaPalco(pal, p);
       if (sig !== pal.dataset.sig) { pal.dataset.sig = sig; tocaPalco(pal); }
     };
-    m.addEventListener('change', ajusta); m.addEventListener('input', e => { if (e.target.matches('#efn,[data-em]')) return; ajusta(); });
+    m.addEventListener('change', ajusta); m.addEventListener('input', e => { if (e.target.matches('#efn,#efd,#efrol,[data-em=k]')) return; ajusta(); });
     m.addEventListener('click', e => {
       if (e.target.id === 'efm+') { if (m.querySelectorAll('.efc-mod').length < 8) $('#efms').insertAdjacentHTML('beforeend', linha({ k: 'ca', v: 1 })); return; }
       const b = e.target.closest('[data-em=tira]'); if (b) { b.closest('.efc-mod').remove(); ajusta(); return; }
@@ -230,6 +349,7 @@
       const p = ler();
       if (!p.n) { tt('Dê um nome ao efeito.'); $('#efn').focus(); return; }
       if (m.querySelectorAll('.efc-mod').length && [...m.querySelectorAll('.efc-mod [data-em=v]')].some(x => !Math.trunc(num(x.value.replace('−', '-'))))) { tt('Use valores inteiros diferentes de zero (ex.: +2 ou -1).'); return; }
+      if (p.rol && !/^[+-]?(\d{0,2}d[1-9]\d{0,2}|\d{1,3})([+-](\d{0,2}d[1-9]\d{0,2}|\d{1,3})){0,5}$/.test(p.rol)) { tt('Escreva os dados assim: 2d6+3.'); $('#efrol').focus(); return; }
       if (!p.k && p.u === 'inst') { tt('Escolha um visual ou uma duração.'); return; }
       const l = lista(); if (i == null) l.push(p); else l[i] = p;
       fecharModal(); save(); desenha(); tt('Efeito salvo: ' + p.n);
@@ -244,6 +364,7 @@
     modal(`<h2 class="titulo">Modelos prontos</h2><p class="nt">Toque para copiar para a ficha. Depois dá para mudar tudo.</p>
       ${MODELOS.map(([g, l], gi) => `<h3>${esc(g)}</h3><div class="efc-l">${l.map((p, i) => `<button class="efc-i efc-mo" data-mo="${gi}:${i}" style="--c:${corDe(p)}">${previa(p)}<span><b>${esc(p.n)}</b><small>${esc(resumo(p))}</small></span></button>`).join('')}</div>`).join('')}
       <button class="btn o" data-fecha style="width:100%;margin-top:10px">Fechar</button>`);
+    miniaturas();
     $('#modal').addEventListener('click', e => {
       const b = e.target.closest('[data-mo]'); if (!b) return;
       const [g, i] = b.dataset.mo.split(':').map(Number), p = { ...JSON.parse(JSON.stringify(MODELOS[g][1][i])), id: novoId() };

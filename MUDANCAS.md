@@ -15,6 +15,13 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-23 · Claude · branch `claude/affectionate-thompson-k7owh8` · Ficha 0.21.0 Alpha
+
+- Pedido do dono: visuais "Ao usar" sem repetição, setas no Fortalecimento/Enfraquecimento contínuos, mais animações e efeitos que afetam criaturas ou áreas, para criar magias e habilidades próprias. Precisa da extensão 0.34.0.
+- `src/efeitos.js`: 16 visuais e 13 animações novas, seção "Afeta" (em mim, criaturas, área), dados, salvaguarda e CD, modelos prontos novos. Efeitos antigos continuam valendo "em mim".
+- Prévia: `cena` posiciona personagem, alvo e área; `ao` toca o visual com os shaders e o `roteiro` da mesa; miniaturas da lista desenhadas com o próprio visual. `src/efeitos-vfx.js` gerado de novo (`ferramentas/vfx_efeitos.mjs` agora lê `vfx-criados.js`).
+- Pendente: ver em celular real e numa sala real do Owlbear.
+
 ## 2026-12-23 · Claude · branch `claude/affectionate-thompson-k7owh8` · Ficha 0.20.2 Alpha
 
 - Pedido do dono (vídeo): não dava para ver a "Animação enquanto dura" na prévia do Criar efeito. Era um anel tracejado igual para todas as opções, em cima da moldura do token e da mesma cor.

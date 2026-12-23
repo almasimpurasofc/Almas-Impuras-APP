@@ -27,6 +27,7 @@ Referências no Google Drive do dono: livro "Almas Impuras 2e.pdf" e "Ficha Alma
 
 ## Efeitos e modificadores (0.20.0)
 `src/efeitos.js` (`window.Efeitos`): cartão `#efcx` depois de Habilidades e recursos; `S.efc` = efeitos criados pelo jogador (visual ao usar, animação ou aura enquanto dura, modificadores, duração, custo), com Modelos prontos. Mesmo formato da `src/criados.js` da extensão do Owlbear (lida em `paraToken` → `f.app.efc`, mostrada em Efeitos e Magias › Da ficha do app; a extensão Ficha também lista). `gq` = quanto gasta da barra/contador `gasta`. Prévia no token animado: `Token.anima(cv,N)` com `S.tkc` (`salvo` = botão Salvar na ficha do criador de token, `im` = outra imagem; sem salvar, o último baixado). Animação e aura da prévia = shaders da mesa em `src/efeitos-vfx.js`, GERADO por `node ferramentas/vfx_efeitos.mjs` (rodar de novo quando mudarem na extensão).
+0.21.0: `alvo` ('eu'|'criatura'|'area'), `qt`, `al`, `ar:{f,t,l}`, `quem`, `rol`/`rt`, `sv`/`cd`; visual novo = id igual em `TIPOS`/`ANIM` daqui e em `src/tipos-criados.js` + `CORPOS` de `src/vfx-criados.js` da extensão, depois gerar. Dados e CD só anunciam, nunca mudam PV.
 
 ## Ordem da ficha (pedido do dono)
 Personagem, Vida mana e defesa, Atributos, Classes e níveis, Perícias, BBA, Salvaguardas, Armas, Armaduras e itens de proteção, Equipamentos, Magias; depois Talentos e os textos.

@@ -1310,8 +1310,8 @@ html[data-tema=Livro] .livro .lv-cab>small{color:#7a1a1a}
 @keyframes efcPulso{0%,100%{opacity:.65}50%{opacity:1}}
 html.leve .efc-prev *{animation:none!important}
 /* palco da prévia com o token animado do personagem (0.20.1) */
-.efc-palco{--z:1;--c:#d8b25a;--a:transparent;--ad:0px;position:relative;height:290px;margin:0 0 4px;border-radius:10px;overflow:hidden;display:grid;place-items:center;cursor:pointer;
-  background:linear-gradient(#ffffff14 1px,transparent 1px) 50% calc(50% + 45px*var(--z))/calc(90px*var(--z)) calc(90px*var(--z)),linear-gradient(90deg,#ffffff14 1px,transparent 1px) 50% 50%/calc(90px*var(--z)) calc(90px*var(--z)),radial-gradient(circle at 50% 50%,#3d2c25 0,#1b1210 75%)}
+.efc-palco{--z:1;--gx:0px;--gy:0px;--c:#d8b25a;--a:transparent;--ad:0px;position:relative;height:290px;margin:0 0 4px;border-radius:10px;overflow:hidden;display:grid;place-items:center;cursor:pointer;
+  background:linear-gradient(#ffffff14 1px,transparent 1px) 50% calc(50% + var(--gy))/calc(90px*var(--z)) calc(90px*var(--z)),linear-gradient(90deg,#ffffff14 1px,transparent 1px) calc(50% + var(--gx)) 50%/calc(90px*var(--z)) calc(90px*var(--z)),radial-gradient(circle at 50% 50%,#3d2c25 0,#1b1210 75%)}
 .efc-palco>*{grid-area:1/1;pointer-events:none}
 .efc-palco .tkc{width:calc(114px*var(--z));height:calc(114px*var(--z));position:relative;z-index:2}
 .efc-palco .efc-gl{width:100%;height:290px;position:relative;z-index:1}
@@ -1330,6 +1330,10 @@ html.leve .efc-prev *{animation:none!important}
 .efc-palco[data-k=fraco] .fx{background:radial-gradient(circle,color-mix(in srgb,var(--c) 70%,#000) 0 30%,transparent 62%)}
 .efc-palco:is([data-k=tele],[data-k=transf],[data-k=invoca]) .fx{border:4px dotted var(--c);background:conic-gradient(from 0deg,transparent,color-mix(in srgb,var(--c) 55%,transparent),transparent)}
 .efc-palco .efc-pm{align-self:end;justify-self:end;margin:6px 9px;color:#f3e7d3;font-size:12px;z-index:5}
+.efc-palco .alvo{display:none;width:calc(86px*var(--z));height:calc(86px*var(--z));border-radius:50%;border:max(2px,calc(4px*var(--z))) solid #a5202c;background:radial-gradient(circle at 40% 32%,#6b2a30,#1c0a0d);color:#ffd9d2;font:600 max(8px,calc(15px*var(--z)))/1 Montserrat,sans-serif;place-items:center;z-index:2;position:relative}
+.efc-palco:is([data-alvo=criatura],[data-alvo=area]) .alvo{display:grid}
+.efc-palco .alvo[data-amigo="1"]{border-color:#2f8a4e;background:radial-gradient(circle at 40% 32%,#2a5a3c,#0a1c10)}
+.efc-prev .fx.ic{inset:0;border:0!important;border-radius:0;background:center/contain no-repeat;opacity:1;animation:none!important}
 #efcp .nt.c{text-align:center;margin-top:0}
 @keyframes efcGira{to{transform:rotate(360deg)}}
 html.leve .efc-palco *{animation:none!important}
