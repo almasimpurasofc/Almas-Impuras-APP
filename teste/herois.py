@@ -21,7 +21,7 @@ with sync_playwright() as pw:
     s = p.evaluate("Array.from({length:60},()=>Herois.escolhe().id)"); confere('aleatório não repete em seguida e passa por todos', all(x != y for x, y in zip(s, s[1:])) and len(set(s)) == 10, s)
     r = p.evaluate("""async()=>{const o={};for(const h of Herois.lista()){const cv=document.createElement('canvas');cv.style.cssText='position:fixed;left:0;top:0;width:195px;height:420px';document.body.append(cv);
       try{const v=await Vivo.monta(cv,{...h,dpr:1,manual:true,guarda:true});const px=()=>{const t=document.createElement('canvas');t.width=60;t.height=130;const x=t.getContext('2d');x.drawImage(cv,0,0,60,130);return x.getImageData(0,0,60,130).data};
-      v.pinta(.1);const a=px();v.pinta(.32);const b=px();let d=0,s=0;for(let i=0;i<a.length;i++){d+=Math.abs(a[i]-b[i]);s+=a[i]}o[h.id]=[+(d/a.length).toFixed(2),+(s/a.length).toFixed(0)];v.para()}catch(e){o[h.id]=String(e).slice(0,200)}cv.remove()}return o}""")
+      v.pinta(.1);const a=px();v.pinta(2.4);const b=px();let d=0,s=0;for(let i=0;i<a.length;i++){d+=Math.abs(a[i]-b[i]);s+=a[i]}o[h.id]=[+(d/a.length).toFixed(2),+(s/a.length).toFixed(0)];v.para()}catch(e){o[h.id]=String(e).slice(0,200)}cv.remove()}return o}""")
     for k, v in r.items(): confere(f'{k}: desenha e se mexe', isinstance(v, list) and v[0] > .3 and 60 < v[1] < 230, v)
     confere('sem erros na página', not er, er); c.close()
     c, p, er = nova({'heroi': 'kanzai'}); p.wait_for_selector('.ab-arte canvas.on', timeout=20000); p.wait_for_selector('[data-abx=continuar]')

@@ -82,7 +82,7 @@ with sync_playwright() as pw:
       return {t:/Crimson/.test(t),abriu,ruins:['https://evil.com/','https://owlbear.rodeo.evil.com/room/x','https://www.owlbear.rodeo/','javascript:alert(1)'].map(Mapa.link)}}""")
     confere('convite da mesa abre a sala certa e só aceita o Owlbear', m['t'] and m['abriu'] == ['https://www.owlbear.rodeo/room/abc/Cripta'] and m['ruins'] == ['', '', '', ''], m)
     c = p.evaluate("""()=>{cartas.length=0;B.mesas={M2:{id:'M2',nome:'Minha',jog:{FBBBBBB:{nome:'Beto',estado:'jogador'}},iniOn:true}};aba(7);const x=document.createElement('div');x.innerHTML=Mapa.cartaoMesa(B.mesas.M2,true);document.querySelector('#me').append(x);
-      x.querySelector('#mpm').value='owlbear.rodeo/room/zzz/Torre';x.querySelector('[data-mp=salva]').click();return new Promise(ok=>setTimeout(()=>ok({mapa:B.mesas.M2.mapa,vai:cartas.filter(([c,x])=>x.op==='estado').map(([c,x])=>[c,JSON.parse(x.e).mapa])}),1900))}""")
+      x.querySelector('#mpm').value='owlbear.rodeo/room/zzz/Torre';x.querySelector('[data-mp=salva]').click();return new Promise(ok=>{const t0=Date.now(),ve=()=>{const vai=cartas.filter(([c,x])=>x.op==='estado').map(([c,x])=>[c,JSON.parse(x.e).mapa]);if(vai.length||Date.now()-t0>9000)ok({mapa:B.mesas.M2.mapa,vai});else setTimeout(ve,100)};ve()})}""")
     confere('o mestre põe o link e os jogadores recebem', c['mapa'] == 'https://owlbear.rodeo/room/zzz/Torre' and c['vai'][:1] == [['FBBBBBB', c['mapa']]], c)
     # total digitado pelo jogador chega ao mestre
     d = p.evaluate("""()=>{Mesa.recebe({mid:'M2',op:'ini',fid:'x1',pn:'Bea',v:13,b:2},'FBBBBBB','Beto',true);return B.mestre.ini.lista.map(x=>[x.n,x.v,x.ref])}""")

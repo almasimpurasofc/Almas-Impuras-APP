@@ -1,13 +1,79 @@
-/* Arte viva (0.22.0): uma ilustração parada + mapas de quem se mexe e da profundidade, num shader só; laço perfeito de 12 s.
-   0.23.0: a cena da Amalia continua igual; os outros personagens (herois.js) usam MAIN2 com o seu trecho de movimento (D) e de luz (L).
-   heroi/m1.webp: R cabelo, G cortina, B planta. m2.webp: R respiração, G capa e tecidos soltos, B profundidade. palpebra.webp: pele sem os olhos (esq.) e distâncias da pálpebra (dir.). */
+/* Arte viva (0.24.0): cada ilustração é um boneco articulado. O personagem foi recortado do fundo em peças (heroi/<id>-c.webp, lugares em herois-atlas.js)
+   e o fundo foi completado por trás dele (heroi/<id>-f.webp), por isso nada em volta estica quando ele se mexe.
+   Cada peça é uma malha presa a ossos (herois.js): osso(id, pai, de, até, movimento) e corda(...) para cabelo e tecido, que recebem o vento
+   e chegam atrasados em relação ao corpo. 1º passo: fundo e peças numa textura (alfa = personagem). 2º passo: luz e clima (L) por cima. */
 window.Vivo = (() => {
-const VS = 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;v.y=1.-v.y;gl_Position=vec4(p,0.,1.);}';
-const TOPO = `precision highp float;varying vec2 v;uniform sampler2D I,A,B,P;uniform float u;uniform vec4 q;uniform vec2 par;uniform vec4 o1;
+/* ---------- movimento: tudo é função do tempo em segundos, sem estado ---------- */
+const sen = Math.sin, rnd = n => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); }, sua = f => f * f * (3 - 2 * f);
+const ruido = (t, s) => { const i = Math.floor(t), f = sua(t - i); return (rnd(i + s * 57) * (1 - f) + rnd(i + 1 + s * 57) * f) * 2 - 1; };                       // vai e vem suave, -1 a 1
+const pose = (t, per, s, vel = .7) => { t += rnd(s) * per; const i = Math.floor(t / per), f = Math.min(1, (t - i * per) / vel), e = 1 - Math.pow(1 - f, 3) * Math.cos(f * 2.2);   // muda de pose, passa um pouco e assenta
+  const v = k => rnd(k * 3.7 + s * 91) * 2 - 1; return v(i - 1) + (v(i) - v(i - 1)) * e; };
+const pulso = (t, per, dur, s) => { const i = Math.floor(t / per), a = rnd(i + s * 33) * (per - dur), f = (t - i * per - a) / dur; return f > 0 && f < 1 ? Math.sin(f * Math.PI) : 0; };   // acontece uma vez a cada `per` segundos
+const vento = t => Math.max(0, Math.min(1, .5 + .28 * sen(t * .61 + 1) + .2 * sen(t * 1.33 + 4) + .12 * sen(t * 2.7)));
+const M = { sen, ruido, pose, pulso, vento, rnd, sua };
+/* pisca a cada 2 a 5 s, às vezes duas vezes */
+const pisca = t => { const per = 3.4, i = Math.floor(t / per), a = .4 + rnd(i + 5) * 2.2, d = t - i * per - a, um = x => x < 0 || x > .3 ? 0 : x < .08 ? sua(x / .08) : x < .13 ? 1 : 1 - sua((x - .13) / .17); return Math.max(um(d), rnd(i + 77) > .7 ? um(d - .36) : 0); };
+
+/* ---------- esqueleto ---------- */
+const G = Math.PI / 180;
+function esqueleto(def) {
+  const B = {}, L = [];
+  const poe = o => { o.p = B[o.pai] || null; B[o.id] = o; L.push(o); return o; };
+  const api = {
+    osso: (id, pai, de, ate, mov) => poe({ id, pai, a: de, b: ate, mov }),
+    /* k: a amplitude por junta (graus), v velocidade, o onda entre juntas, s semente, l quanto o vento empurra, d atraso, c0 rigidez da raiz */
+    corda: (id, pai, ps, k = {}) => { const c = { a: 3, v: 1.7, o: .7, s: 0, l: 0, d: 1.6, ...k }; for (let i = 0; i < ps.length - 1; i++) poe({ id: id + i, pai: i ? id + (i - 1) : pai, a: ps[i], b: ps[i + 1], corda: c, i, raiz: pai, n: ps.length - 1 }); }
+  };
+  def(api, M);
+  const ang = (b, t) => { let a = 0; for (; b; b = b.p) if (b.mov) a += b.mov(t).r || 0; return a; };
+  function move(t, forca, solto) {
+    for (const b of L) {
+      let r = 0, x = 0, y = 0, sx = 1, sy = 1; b.luz = 0; b.alfa = 1;
+      if (b.mov) { const m = b.mov(t); r = m.r || 0; x = m.x || 0; y = m.y || 0; sx = m.sx || 1; sy = m.sy || 1; b.alfa = m.alfa === undefined ? 1 : m.alfa; }
+      else if (b.corda) {
+        const c = b.corda, i = b.i, g = (i + .6) / b.n, w = vento(t - i * .16 - c.s * .05) * forca, q = t * c.v - i * c.o + c.s;
+        const on = .56 * sen(q) + .3 * sen(q * 1.71 + 1.3 - i * c.o * .4) + .14 * sen(q * 2.9 + c.s * 2);
+        const z = B[b.raiz], at = z && c.d ? ang(z, t - .1 - i * .11) - ang(z, t - i * .11) : 0;
+        r = (c.a * (.45 + .55 * g) * on * (.4 + .85 * w) + c.l * w * g) * solto + c.d * at; b.luz = on * (.3 + .7 * w) * Math.min(1, c.a / 5) * (i ? 1 : .4);
+      }
+      const co = Math.cos(r * G), si = Math.sin(r * G), jx = b.a[0], jy = b.a[1], A = co * sx, C = si * sx, D = -si * sy, E = co * sy, X = jx + x - A * jx - D * jy, Y = jy + y - C * jx - E * jy, p = b.p && b.p.m;
+      const m = b.m || (b.m = new Float64Array(6));
+      if (p) { m[0] = p[0] * A + p[2] * C; m[1] = p[1] * A + p[3] * C; m[2] = p[0] * D + p[2] * E; m[3] = p[1] * D + p[3] * E; m[4] = p[0] * X + p[2] * Y + p[4]; m[5] = p[1] * X + p[3] * Y + p[5]; }
+      else { m[0] = A; m[1] = C; m[2] = D; m[3] = E; m[4] = X; m[5] = Y; }
+    }
+  }
+  return { B, L, move };
+}
+const dist2 = (x, y, a, b) => { const vx = b[0] - a[0], vy = b[1] - a[1], n = vx * vx + vy * vy, k = n ? Math.max(0, Math.min(1, ((x - a[0]) * vx + (y - a[1]) * vy) / n)) : 0, dx = x - a[0] - vx * k, dy = y - a[1] - vy * k; return dx * dx + dy * dy; };
+/* malha de uma peça: só os quadradinhos que têm desenho; cada ponto segue os 4 ossos mais próximos */
+function malha(r, at, esq, d, im) {
+  const [, x0, y0, w, h, ax, ay] = r, P = Math.max(8, Math.min(15, Math.max(w, h) / 16)), nx = Math.max(2, Math.ceil(w / P)), ny = Math.max(2, Math.ceil(h / P));
+  const cv = document.createElement('canvas'); cv.width = nx * 2; cv.height = ny * 2; const c = cv.getContext('2d', { willReadFrequently: true }); c.imageSmoothingQuality = 'high'; c.drawImage(im, ax, ay, w, h, 0, 0, nx * 2, ny * 2); const px = c.getImageData(0, 0, nx * 2, ny * 2).data;
+  const tem = (i, j) => { if (i < 0 || j < 0 || i >= nx || j >= ny) return false; for (let b = 0; b < 2; b++) for (let a = 0; a < 2; a++) if (px[((j * 2 + b) * nx * 2 + i * 2 + a) * 4 + 3] > 0) return true; return false; };
+  const ids = d.o.flatMap(o => o.endsWith('*') ? esq.L.filter(b => b.id.startsWith(o.slice(0, -1)) && /^\d+$/.test(b.id.slice(o.length - 1))) : [esq.B[o]]).filter(Boolean);
+  const mapa = new Map(), V = [], I = [], W = [], K = [];
+  const ponto = (i, j) => { const k = j * (nx + 1) + i; if (mapa.has(k)) return mapa.get(k); const x = x0 + w * i / nx, y = y0 + h * j / ny, n = V.length / 4; mapa.set(k, n);
+    V.push(x, y, (ax + w * i / nx) / at[0], (ay + h * j / ny) / at[1]);
+    const l = ids.map(b => [b, 1 / Math.pow(dist2(x, y, b.a, b.b) + 16, d.e || 2)]).sort((a, b) => b[1] - a[1]).slice(0, 4), s = l.reduce((a, b) => a + b[1], 0);
+    for (let q = 0; q < 4; q++) { K.push(l[q] ? esq.L.indexOf(l[q][0]) : 0); W.push(l[q] ? l[q][1] / s : 0); } return n; };
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { if (!tem(i, j) && !tem(i - 1, j) && !tem(i + 1, j) && !tem(i, j - 1) && !tem(i, j + 1)) continue; const a = ponto(i, j), b = ponto(i + 1, j), e = ponto(i, j + 1), f = ponto(i + 1, j + 1); I.push(a, b, e, b, f, e); }
+  return { d, V: new Float32Array(V), W: new Float32Array(W), K: new Uint16Array(K), I: new Uint16Array(I), out: new Float32Array(V.length / 4 * 7) };
+}
+
+/* ---------- desenho ---------- */
+const COMUM = `precision highp float;uniform float u,z;
 #define T 6.2831853
 float S(float n,float f){return sin(T*n*u+f);}
-float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float ell(vec2 d,float a,vec2 r){float c=cos(a),s=sin(a);d=vec2(c*d.x+s*d.y,-s*d.x+c*d.y)/r;return dot(d,d);}
+`;
+const VSP = 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;v.y=1.-v.y;gl_Position=vec4(p,0.,1.);}';
+const FSF = `varying vec2 v;uniform vec4 q;uniform vec2 cam;uniform sampler2D I;uniform float chao;
+void main(){vec2 p=q.xy+v*q.zw,E=vec2(864.,1152.),s=p+cam*(1.-smoothstep(250.,chao,p.y));vec3 c;
+  /*F*/
+  c=texture2D(I,s/E).rgb;/*G*/
+  gl_FragColor=vec4(c,0.);}`;
+const VSM = 'attribute vec2 p,t,o;attribute float l;uniform vec4 q;varying vec2 w,s;varying float k;void main(){w=t;s=o;k=l;vec2 a=(p-q.xy)/q.zw*2.-1.;gl_Position=vec4(a.x,-a.y,0.,1.);}';
+const FSM = `varying vec2 w,s;varying float k;uniform sampler2D A,P;uniform vec4 o1;uniform float pis,alfa,bri;
 /* pálpebra pintada: P tem à esquerda a pele sem o olho e à direita as distâncias (R até a linha de cima, G até a linha fechada, B grossura dos cílios) */
 vec3 olho(vec3 c,vec2 p,float f){
   vec2 t=(p-o1.xy)/o1.zw;if(f<.01||t.x<.01||t.y<.01||t.x>.99||t.y>.99)return c;
@@ -17,48 +83,12 @@ vec3 olho(vec3 c,vec2 p,float f){
   c*=1.-.62*f*smoothstep(5.,.5,y)*smoothstep(-.4,.4,y)*smoothstep(.6,-.6,e.y)*smoothstep(.02,.12,k.b);   // sombra da pálpebra na íris
   c=mix(c,pele,smoothstep(.02,.12,k.b)*(1.-smoothstep(-.35,.35,y)));
   return mix(c,vec3(.125,.055,.06),smoothstep(g+.45,g-.45,abs(y))*smoothstep(.1,.3,k.b)*.92);}
-float po(vec2 p,float esc,float vel,float seed){              // poeira dourada no feixe de luz
-  p*=esc;p.y+=u*vel;p.x+=.35*sin(T*u+p.y*.9+seed);vec2 g=floor(p),f=fract(p)-.5;g.y=mod(g.y,vel);
-  float r=h(g+seed);vec2 c=(vec2(h(g+seed+3.),h(g+seed+7.))-.5)*.7;
-  return step(.62,r)*smoothstep(.055*(.4+r),0.,length(f-c))*max(0.,.45+.55*S(2.,r*40.));}
-`;
-const MAIN = `void main(){
-  vec2 p=q.xy+v*q.zw, uv=p/vec2(864.,1152.);
-  float prof=texture2D(B,uv).b;
-  vec2 cam=par+vec2(3.2*S(1.,0.),2.*S(1.,1.7));
-  vec2 b=p-cam*(prof-.45);                                    // câmera com profundidade
-  vec3 a=texture2D(A,b/vec2(864.,1152.)).rgb;vec2 r=texture2D(B,b/vec2(864.,1152.)).rg;
-  float raj=.62+.38*S(1.,-.6);                                // rajada de vento
-  vec2 d=vec2(0.);
-  float k=b.y*.021;
-  d+=a.r*raj*vec2(9.*S(2.,-k)+3.4*S(5.,-k*2.1+1.),1.8*S(3.,-k));
-  float f1=b.x*.042+b.y*.010,f2=b.x*.075-b.y*.013,oc=S(2.,-f1)+.45*S(3.,-f2+2.);
-  d+=a.g*(.55+.45*raj)*vec2(7.*oc,2.*S(2.,-f1+1.2));
-  float dist=length(b-vec2(25.,1040.));
-  d+=a.b*raj*(vec2(b.y-1040.,-(b.x-25.))/900.)*(9.*S(2.,-dist*.006)+2.8*S(7.,-dist*.03+b.y*.02));
-  float ar=.5-.5*S(3.,1.57);
-  d+=r.r*vec2(-(b.x-430.)*.0042*smoothstep(330.,420.,b.y),2.5)*ar;
-  d+=r.g*raj*vec2(4.8*S(2.,-b.y*.03+1.)+1.9*S(5.,-b.y*.05),1.1*S(3.,-b.y*.02));
-  vec2 s=b+d;vec3 c=texture2D(I,s/vec2(864.,1152.)).rgb;
-  float pis=smoothstep(.300,.309,u)*(1.-smoothstep(.313,.331,u))+smoothstep(.780,.789,u)*(1.-smoothstep(.793,.811,u));   // pisca duas vezes por laço
-  if(o1.z>0.)c=olho(c,s,pis);
-  float L=dot(c,vec3(.3,.59,.11));
-  c*=1.+a.g*.16*(.55+.45*raj)*S(2.,-f1+1.1)+a.g*.07*S(3.,-f2);   // dobras da cortina pegam luz
-  float ouro=smoothstep(.10,.26,c.r-c.b)*smoothstep(.26,.5,L)*smoothstep(-.02,.06,c.g-c.b)*(1.-smoothstep(.45,.75,c.r-c.g));
-  ouro*=smoothstep(.9,1.25,length((s-vec2(437.,312.))/vec2(50.,66.)));   // o rosto não é ouro
-  float faixa=fract(u*2.)*2200.-400.,onda=exp(-pow((s.x+s.y*.55-faixa)/70.,2.));
-  c+=vec3(1.,.82,.45)*ouro*(onda*.55+.05*S(5.,s.x*.02));       // reflexo que corre no ouro
-  c+=vec3(1.,.8,.55)*smoothstep(.5,.85,L)*a.r*.05*S(2.,-k);
-  float vela=.5+.25*S(5.,0.)+.17*S(11.,1.)+.08*S(17.,2.);      // chama de vela vinda da esquerda, embaixo
-  c*=1.+vec3(.20,.10,.02)*(vela-.35)*smoothstep(760.,120.,length((p-vec2(120.,760.))*vec2(1.,.8)));
-  float cone=smoothstep(1.,0.,abs(p.x-432.-(p.y*.05))/(95.+p.y*.36))*smoothstep(-60.,120.,p.y)*smoothstep(980.,260.,p.y);
-  float raio=.72+.16*sin(p.x*.045+T*u)+.12*sin(p.x*.093-T*2.*u+2.);
-  c+=vec3(1.,.86,.62)*cone*raio*(.070+.018*S(1.,.5));          // feixe do alto
-  float pp=po(p-cam*.9,.021,3.,1.)+.8*po(p-cam*.5,.034,4.,9.)+.7*po(p-cam*1.7,.0135,2.,5.);
-  c+=vec3(1.,.83,.52)*pp*(.16+.95*cone)*smoothstep(.8,1.3,ell(p-vec2(428.,318.),0.,vec2(56.,66.)))*smoothstep(.8,1.3,ell(p-vec2(520.,508.),.45,vec2(62.,36.)));
-  gl_FragColor=vec4(c,1.);}`;
-/* peças das outras cenas; z = tempo sem dar a volta (partículas e névoa não têm emenda) */
-const PECAS = `uniform sampler2D C;uniform float z;
+void main(){vec4 t=texture2D(A,w);if(t.a<.004)discard;vec3 c=t.rgb/t.a;
+  if(o1.z>0.&&pis>.01)c=olho(c,s,pis);
+  float lu=dot(c,vec3(.3,.59,.11));c*=1.+clamp(k,-1.,1.)*.17*(.35+.65*smoothstep(.02,.5,lu));
+  if(bri>0.){float f=fract(z*2.)*2100.-450.;c+=vec3(1.,.93,.78)*bri*smoothstep(.24,.66,lu)*exp(-pow((s.x+s.y*.5-f)/58.,2.));}
+  gl_FragColor=vec4(c*t.a,t.a)*alfa;}`;
+const FSL = `varying vec2 v;uniform vec4 q;uniform vec2 cam;uniform sampler2D I;
 float h2(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.13+p.y*3.7);}
 float vn(vec2 p){vec2 g=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(g),h2(g+vec2(1.,0.)),f.x),mix(h2(g+vec2(0.,1.)),h2(g+vec2(1.,1.)),f.x),f.y);}
 float nevoa(vec2 p,vec2 v){p-=z*v;float n=vn(p)*.52+vn(p*2.1+3.1-z*v*.35)*.3+vn(p*4.3+7.7-z*v*.8)*.18;return n;}
@@ -72,47 +102,66 @@ vec4 folha(vec2 p,float esc,vec2 v,float seed){              // máscara, cor, l
 vec2 bolha(vec2 p,float esc,vec2 v,float seed){             // aro e brilho
   p*=esc;p+=z*vec2(-v.x,v.y);p.x+=.16*sin(p.y*2.+seed+T*2.*u);vec2 g=floor(p),f=fract(p)-.5;float n=h2(g+seed*19.);vec2 e=f-(vec2(h2(g+seed),h2(g+seed*3.+1.))-.5)*.5;float R=.05+.13*n*n,l=length(e);
   float on=step(.76,n);return on*vec2(smoothstep(R,R*.86,l)*(smoothstep(R*.45,R,l)*.8+.08),smoothstep(R*.26,R*.05,length(e-vec2(-.36,-.4)*R)));}
-float pulso(float c,float w){float x=abs(fract(u-c+.5)-.5)/w;return smoothstep(1.,.35,x);}
-vec2 bandeira(vec2 b,vec2 o,float k,float n,float A){vec2 e=b-o;float l=max(length(e),1.);return vec2(-e.y,e.x)/l*A*(sin(l*k-T*n*u)+.38*sin(l*k*1.9-T*(n+2.)*u+1.));}
 float vapor(vec2 p,vec2 o,vec2 w,float n){float f=fract(u*n+.2)*1.6;if(f>1.)return 0.;vec2 e=p-o-w*f;float R=mix(7.,44.,f);return exp(-dot(e,e)/(R*R))*smoothstep(0.,.18,f)*smoothstep(1.,.35,f)*(.5+.9*vn(p*.05-w*f*.03));}
-float asa2(vec2 s){return smoothstep(1.,.3,ell(s-vec2(568.,233.),0.,vec2(46.,30.)));}
-`;
-const MAIN2 = `void main(){
-  vec2 p=q.xy+v*q.zw,E=vec2(864.,1152.);
-  vec2 cam=par+vec2(3.2*S(1.,0.),2.*S(1.,1.7)),b=p-cam*(texture2D(B,p/E).b-.45);
-  vec3 a=texture2D(A,b/E).rgb,m=texture2D(C,b/E).rgb;vec2 r=texture2D(B,b/E).rg;float ch=m.b,raj=.62+.38*S(1.,-.6),ar=.5-.5*S(3.,1.57);
-  vec2 d=r.r*vec2(-(b.x-FOCO)*.0035,2.3)*ar;
-  /*D*/
-  vec2 s=b+d;vec3 c=texture2D(I,s/E).rgb;
-  vec2 fl=(m.rg-vec2(.502))*2.*FLUXO;if(dot(fl,fl)>.6){float f1=fract(u*3.),f2=fract(u*3.+.5);c=mix(texture2D(I,(s-fl*(f2-.5))/E).rgb,texture2D(I,(s-fl*(f1-.5))/E).rgb,1.-abs(2.*f1-1.));}
-  float pis=smoothstep(.300,.309,u)*(1.-smoothstep(.313,.331,u))+smoothstep(.780,.789,u)*(1.-smoothstep(.793,.811,u));
-  if(o1.z>0.)c=olho(c,s,pis);
+void main(){vec2 p=q.xy+v*q.zw;vec4 t=texture2D(I,vec2(v.x,1.-v.y));vec3 c=t.rgb;float ch=t.a,raj=.62+.38*S(1.,-.6);
   /*L*/
   gl_FragColor=vec4(c,1.);}`;
-const carrega = s => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = s; });
-/* cv: canvas; o: {img,m1,m2, foco:[x,y], largura (px da arte que cabem na tela), topo, olhos, pele, dpr, fps} */
+const PRUIDO = FSL.slice(FSL.indexOf('float h2('), FSL.indexOf('float neve('));
+const carrega = s => new Promise((ok, no) => { const i = new Image(); i.onload = () => (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(() => ok(i)); i.onerror = no; i.src = s; });
+/* cv: canvas; o: personagem de herois.js {fundo, folha, palpebra, olhos, esq, pecas, L, F, G, foco:[x,y], largura, dpr, fps, manual, guarda} */
 async function monta(cv, o) {
   const g = cv.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power', preserveDrawingBuffer: !!o.guarda }); if (!g) return null;
-  const im = await Promise.all([['I', o.img], ['A', o.m1], ['B', o.m2], ['P', o.palpebra], ['C', o.m3]].filter(x => x[1]).map(async ([k, f]) => [k, await carrega(f)])), sh = (t, s) => { const x = g.createShader(t); g.shaderSource(x, s); g.compileShader(x); if (!g.getShaderParameter(x, g.COMPILE_STATUS)) throw Error(g.getShaderInfoLog(x)); return x; };
-  const pr = g.createProgram(); g.attachShader(pr, sh(g.VERTEX_SHADER, VS)); g.attachShader(pr, sh(g.FRAGMENT_SHADER, o.L ? TOPO + PECAS + MAIN2.replace('/*D*/', () => o.D).replace('/*L*/', () => o.L).replace('FOCO', o.foco[0].toFixed(1)).replace('FLUXO', (o.fluxo || 0).toFixed(1)) : TOPO + MAIN)); g.linkProgram(pr); g.useProgram(pr);
-  g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW); const l = g.getAttribLocation(pr, 'p'); g.enableVertexAttribArray(l); g.vertexAttribPointer(l, 2, g.FLOAT, false, 0, 0);
-  const U = n => g.getUniformLocation(pr, n);
-  im.forEach(([k0, x], i) => { g.activeTexture(g.TEXTURE0 + i); g.bindTexture(g.TEXTURE_2D, g.createTexture()); g.texImage2D(g.TEXTURE_2D, 0, g.RGB, g.RGB, g.UNSIGNED_BYTE, x); for (const [k, w] of [[g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE], [g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR]]) g.texParameteri(g.TEXTURE_2D, k, w); g.uniform1i(U(k0), i); });
-  g.uniform4fv(U('o1'), o.palpebra ? o.olhos : [0, 0, 0, 0]);
-  let vivo = true, px = 0, py = 0, tx = 0, ty = 0, ult = 0;
-  function pinta(u) {
-    const dpr = o.dpr || Math.min(2, window.devicePixelRatio || 1), W = Math.round(cv.clientWidth * dpr) || cv.width, H = Math.round(cv.clientHeight * dpr) || cv.height;
-    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } g.viewport(0, 0, W, H);
-    const m = 10; let w = Math.min(864 - 2 * m, o.largura || 620), hh = w * H / W; if (hh > 1152 - 2 * m) { hh = 1152 - 2 * m; w = hh * W / H; }
-    const x = Math.max(m, Math.min(864 - m - w, (o.foco || [440, 0])[0] - w / 2)), y = Math.max(m, Math.min(1152 - m - hh, (o.foco || [440, 0])[1]));
-    px += (tx - px) * .06; py += (ty - py) * .06;
-    g.uniform4f(U('q'), x, y, w, hh); g.uniform2f(U('par'), px, py); g.uniform1f(U('u'), u % 1); g.uniform1f(U('z'), u % 256); g.drawArrays(g.TRIANGLES, 0, 3);
+  const atlas = HeroisAtlas[o.id], [fundo, folha, pal] = await Promise.all([carrega(o.fundo), carrega(o.folha), o.palpebra ? carrega(o.palpebra) : null]);
+  const sh = (t, s) => { const x = g.createShader(t); g.shaderSource(x, s); g.compileShader(x); if (!g.getShaderParameter(x, g.COMPILE_STATUS)) throw Error(g.getShaderInfoLog(x)); return x; };
+  const prog = (vs, fs) => { const p = g.createProgram(), U = {}; g.attachShader(p, sh(g.VERTEX_SHADER, vs)); g.attachShader(p, sh(g.FRAGMENT_SHADER, fs)); g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS)) throw Error(g.getProgramInfoLog(p)); return { p, u: n => n in U ? U[n] : (U[n] = g.getUniformLocation(p, n)), a: n => g.getAttribLocation(p, n) }; };
+  const pf = prog(VSP, COMUM + PRUIDO + FSF.replace('/*F*/', () => o.F || '').replace('/*G*/', () => o.G || '')), pm = prog(VSM, COMUM + FSM), pl = prog(VSP, COMUM + FSL.replace('/*L*/', () => o.L || ''));
+  const tex = (im, alfa) => { const t = g.createTexture(); g.bindTexture(g.TEXTURE_2D, t); for (const [k, w] of [[g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE], [g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR]]) g.texParameteri(g.TEXTURE_2D, k, w);
+    if (im) { g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !!alfa); const f = alfa ? g.RGBA : g.RGB; g.texImage2D(g.TEXTURE_2D, 0, f, f, g.UNSIGNED_BYTE, im); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); } return t; };
+  const tI = tex(fundo), tA = tex(folha, true), tP = pal && tex(pal), tF = tex(), fb = g.createFramebuffer();
+  const esq = esqueleto(o.esq), peca = atlas[2].filter(r => o.pecas[r[0]]).map(r => malha(r, atlas, esq, o.pecas[r[0]], folha)), dyn = g.createBuffer();
+  for (const m of peca) { m.ib = g.createBuffer(); g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, m.ib); g.bufferData(g.ELEMENT_ARRAY_BUFFER, m.I, g.STATIC_DRAW); }
+  const tri = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, tri); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
+  const liga = (t, i) => { g.activeTexture(g.TEXTURE0 + i); g.bindTexture(g.TEXTURE_2D, t); };
+  function cheia(p, dentro) { g.bindBuffer(g.ARRAY_BUFFER, tri); const l = p.a('p'); for (let i = 0; i < 4; i++) if (i !== l) g.disableVertexAttribArray(i); g.enableVertexAttribArray(l); g.vertexAttribPointer(l, 2, g.FLOAT, false, 0, 0); g.disable(g.BLEND); g.drawArrays(g.TRIANGLES, 0, 3); }
+  let vivo = true, px = 0, py = 0, tx = 0, ty = 0, ult = 0, lento = 0, corte = 1, FW = 0, FH = 0;
+  function deforma(m, t, cx, cy) {
+    const { V, W, K, out, d } = m, n = V.length / 4, B = esq.L, vi = d.vira, gx = vi ? vi.x(t) : 0, gy = vi ? vi.y(t) : 0, pr = d.prof || 0;
+    for (let i = 0; i < n; i++) {
+      let x = V[i * 4], y = V[i * 4 + 1], X = 0, Y = 0, l = 0; const x0 = x, y0 = y;
+      if (vi) { const a = (x - vi.c[0]) / vi.r[0], b = (y - vi.c[1]) / vi.r[1], f = 1 - a * a - b * b; if (f > 0) { x += gx * f; y += gy * f; } }     // rosto vira: o meio anda mais que a borda
+      for (let q = i * 4; q < i * 4 + 4; q++) { const w = W[q]; if (!w) continue; const b = B[K[q]], e = b.m; X += w * (e[0] * x + e[2] * y + e[4]); Y += w * (e[1] * x + e[3] * y + e[5]); l += w * b.luz; }
+      const j = i * 7; out[j] = X + cx * pr; out[j + 1] = Y + cy * pr; out[j + 2] = V[i * 4 + 2]; out[j + 3] = V[i * 4 + 3]; out[j + 4] = x0; out[j + 5] = y0; out[j + 6] = l;
+    }
+  }
+  /* t em segundos */
+  function pinta(t) {
+    const dpr = (o.dpr || Math.min(2, window.devicePixelRatio || 1)) * corte, Wc = Math.round(cv.clientWidth * dpr) || cv.width, Hc = Math.round(cv.clientHeight * dpr) || cv.height;
+    if (cv.width !== Wc || cv.height !== Hc) { cv.width = Wc; cv.height = Hc; }
+    if (FW !== Wc || FH !== Hc) { FW = Wc; FH = Hc; liga(tF, 0); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, Wc, Hc, 0, g.RGBA, g.UNSIGNED_BYTE, null); g.bindFramebuffer(g.FRAMEBUFFER, fb); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, tF, 0); }
+    const m = 14, zo = 1 - .012 * (1 + sen(t * .23)); let w = Math.min(864 - 2 * m, o.largura || 620) * zo, hh = w * Hc / Wc; if (hh > 1152 - 2 * m) { hh = 1152 - 2 * m; w = hh * Wc / Hc; }
+    const x = Math.max(m, Math.min(864 - m - w, (o.foco || [440, 0])[0] + (o.passeio || 0) * Math.cos(t * .2) - w / 2)), y = Math.max(m, Math.min(1152 - m - hh, (o.foco || [440, 0])[1]));
+    px += (tx - px) * .06; py += (ty - py) * .06; const cx = px + 5 * sen(t * .31), cy = py + 2.4 * sen(t * .24 + 1), u = t / 12;
+    const base = p => { g.useProgram(p.p); g.uniform4f(p.u('q'), x, y, w, hh); g.uniform1f(p.u('u'), u % 1); g.uniform1f(p.u('z'), u % 256); };
+    g.viewport(0, 0, Wc, Hc); g.bindFramebuffer(g.FRAMEBUFFER, fb);
+    base(pf); liga(tI, 0); g.uniform1i(pf.u('I'), 0); g.uniform2f(pf.u('cam'), cx * .8, cy * .8); g.uniform1f(pf.u('chao'), o.chao || 1000); cheia(pf);
+    esq.move(t, o.vento === undefined ? 1 : o.vento, o.solto || 1.2);
+    base(pm); liga(tA, 0); g.uniform1i(pm.u('A'), 0); if (tP) liga(tP, 1); g.uniform1i(pm.u('P'), 1); g.uniform1f(pm.u('pis'), pisca(t)); g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); g.bindBuffer(g.ARRAY_BUFFER, dyn);
+    const at = ['p', 't', 'o', 'l'].map(n => pm.a(n));
+    for (const e of peca) {
+      const al = e.d.o.length === 1 && esq.B[e.d.o[0]] ? esq.B[e.d.o[0]].alfa : 1; if (al < .01) continue;
+      deforma(e, t, cx, cy); g.bufferData(g.ARRAY_BUFFER, e.out, g.DYNAMIC_DRAW); at.forEach((l, i) => { g.enableVertexAttribArray(l); g.vertexAttribPointer(l, i < 3 ? 2 : 1, g.FLOAT, false, 28, i * 8); });
+      g.uniform4fv(pm.u('o1'), e.d.olho && tP ? o.olhos : [0, 0, 0, 0]); g.uniform1f(pm.u('alfa'), al); g.uniform1f(pm.u('bri'), e.d.brilho || 0);
+      g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, e.ib); g.drawElements(g.TRIANGLES, e.I.length, g.UNSIGNED_SHORT, 0);
+    }
+    g.bindFramebuffer(g.FRAMEBUFFER, null); base(pl); liga(tF, 0); g.uniform1i(pl.u('I'), 0); g.uniform2f(pl.u('cam'), cx, cy); cheia(pl);
   }
   const quieto = matchMedia('(prefers-reduced-motion: reduce)');
-  function laco(t) { if (!vivo) return; requestAnimationFrame(laco); if (document.hidden || !cv.offsetParent || t - ult < 1000 / (o.fps || 30) - 3) return; ult = t; pinta(quieto.matches ? .1 : t / 12000); }
+  function laco(t) { if (!vivo) return; requestAnimationFrame(laco); if (document.hidden || !cv.offsetParent || t - ult < 1000 / (o.fps || 60) - 3) return;
+    const d = t - ult, meta = 1000 / (o.fps || 60); ult = t; if (d < 400) lento += d > meta * 1.7 ? 1 : lento > 0 ? -.5 : 0; if (lento > 14 && corte > .5) { corte *= .75; lento = 0; }   // aparelho não acompanha: menos pontos, mesma fluidez
+    pinta(quieto.matches ? 1 : t / 1000); }
   if (!o.manual) { requestAnimationFrame(laco); addEventListener('pointermove', olha, { passive: true }); }
-  function olha(e) { tx = (e.clientX / innerWidth - .5) * -14; ty = (e.clientY / innerHeight - .5) * -9; }
+  function olha(e) { tx = (e.clientX / innerWidth - .5) * -11; ty = (e.clientY / innerHeight - .5) * -7; }
   return { pinta, para() { vivo = false; removeEventListener('pointermove', olha); g.getExtension('WEBGL_lose_context')?.loseContext(); } };
 }
-return { monta };
+return { monta, M };
 })();

@@ -1,7 +1,14 @@
-Personagens da abertura (heroi/ e src/herois.js), feitos das artes do repositório do livro.
-Numa pasta de trabalho, com ARTES apontando para diagramacao/assets/img do livro:
-  python3 grade.py   (arte 864x1152 e grade de coordenadas)
-  python3 alfa.py    (alinha o recorte do livro com a arte)
-  python3 mapas.py [id...]   (imagem e mapas -1, -2, -3)
-  python3 palp.py    (pálpebras -p e olhos.json: copiar os retângulos para herois.js)
-Depois copiar os .webp para heroi/. A Amalia (amalia, m1, m2, palpebra) é anterior a estes scripts.
+Personagens da abertura (heroi/, src/herois.js, src/vivo.js), feitos das artes do repositório do livro.
+Cada arte vira um boneco: peças recortadas do fundo, fundo refeito atrás delas, ossos que movem as peças.
+
+Numa pasta de trabalho com ambiente Python próprio (torch 2.9, transformers, pymatting, opencv, pillow) e o modelo lama.pt (LaMa big, TorchScript):
+  grade.py, alfa.py      arte 864x1152 (<id>_o.png) e recorte do livro alinhado (<id>_a.png), com ARTES = diagramacao/assets/img do livro
+  pecas.py, ajuste.py    lista das peças: pontos para o SAM2, correções, ordem (Z), bordas macias (MOLE), quanto cada peça continua por trás da vizinha (EXT)
+  seg.py <ids>           máscaras das peças (m_<id>.npz) e conferência colorida (s_<id>.jpg)
+  camadas.py <ids>       borda fina (ViTMatte), fundo refeito e a parte escondida de cada peça; r_<id>.jpg compara com a arte
+  folha.py <ids>         peças soltas em fundo magenta, para achar lascas
+  empacota.py <pasta do APP> [ids]   grava heroi/<id>-f.webp, heroi/<id>-c.webp e src/herois-atlas.js (um de cada vez)
+  roda.sh                S="ids a segmentar" A="grupo 1" B="grupo 2" bash roda.sh
+  palp.py                pálpebras -p e os retângulos dos olhos
+  video.cjs <id> saida.mp4   vídeo para conferir (com python3 -m http.server 8123 na raiz do APP)
+Lasca que aparece quando a peça da frente se mexe: diminuir a continuação (EXT) ou passar o pedaço para a peça certa (preto, claro, mais, menos em ajuste.py).

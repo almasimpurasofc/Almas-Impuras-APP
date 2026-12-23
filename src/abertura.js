@@ -29,7 +29,7 @@
   const legenda = () => { q('.ab-status').innerHTML = `${esc(H.nome)}<small>${esc(H.classe)}${H.credito ? ' · ' + esc(H.credito) : ''}</small>`; };
   let arte = null, pedido = 0;
   const parado = () => { let cfg = {}; try { cfg = JSON.parse(localStorage.getItem('ficha:cfg') || '{}'); } catch (e) { /* padrão */ } return cfg.desempenho === 'on' || matchMedia('(prefers-reduced-motion: reduce)').matches; };
-  const anima = (cv, h) => { const leve = document.documentElement.classList.contains('leve'); return Vivo.monta(cv, { ...h, dpr: leve ? 1 : 0, fps: leve ? 20 : 30 }); };
+  const anima = (cv, h) => { const leve = document.documentElement.classList.contains('leve'); return Vivo.monta(cv, { ...h, dpr: leve ? 1 : 0, fps: leve ? 30 : 60 }); };
   function ligaArte() {
     const L = q('.ab-arte'); if (arte || pedido || !L || !window.Vivo || parado()) return;
     const cv = document.createElement('canvas'), n = pedido = Date.now();
