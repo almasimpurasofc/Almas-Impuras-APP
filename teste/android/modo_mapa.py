@@ -45,6 +45,7 @@ def entra():
     return False
 
 adb('install', '-r', sys.argv[1]); sh(f'pm grant {APP} android.permission.POST_NOTIFICATIONS'); adb('logcat', '-c')
+sh('settings put secure immersive_mode_confirmations confirmed')   # aviso do Android na primeira tela cheia
 sh(f'am start -n {APP}/.MainActivity')
 confere('a abertura mostra Modo mapa', entra(), [t for t, _ in nos()]); foto('abertura'); antes = render()
 toca('Modo mapa (tablet)'); foto('salas'); confere('a escolha de sala abre', bool(acha('Abrir o Owlbear')))
@@ -62,7 +63,7 @@ toca('Ferramentas do mapa'); a = toca('Travar toques', 2)
 if not a: rola(); a = toca('Travar toques')
 time.sleep(1); foto('travado'); confere('travar toques', a and bool(acha('Toques travados. Segure')))
 toca('Toques travados. Segure', ms=1200); confere('segurar destrava', bool(acha('Ferramentas do mapa', 5)))
-a = acha('Ferramentas do mapa'); x, y = (a[1][0] + a[1][2]) // 2, (a[1][1] + a[1][3]) // 2; sh(f'input swipe {x} {y} {x//4} {y//2} 500'); time.sleep(1); b = acha('Ferramentas do mapa'); foto('arrastado')
+a = acha('Ferramentas do mapa') or ('', [0, 0, 0, 0]); x, y = (a[1][0] + a[1][2]) // 2, (a[1][1] + a[1][3]) // 2; sh(f'input swipe {x} {y} {x//4} {y//2} 500'); time.sleep(1); b = acha('Ferramentas do mapa'); foto('arrastado')
 confere('o botão arrasta e gruda no lado', bool(b) and b[1][0] < 40 and b[1][1] < a[1][1], (a, b))
 sh('input keyevent BACK'); time.sleep(1); confere('Voltar do aparelho não sai do mapa', bool(acha('Ferramentas do mapa')))
 if not acha('Qualidade do mapa', 1): toca('Ferramentas do mapa')
@@ -75,7 +76,7 @@ toca('Voltar ao aplicativo'); confere('volta ao aplicativo pela abertura', entra
 toca('Continuar a aventura'); time.sleep(3); foto('ficha')
 if toca('Mais', 5, True) or True:
     if toca('Mapa', 5, True): 
-        toca('Abrir o Owlbear'); time.sleep(6); foto('mapa-com-barra'); confere('o mapa com a barra continua igual', bool(acha('‹ Ficha', 5)) or bool(acha('Voltar à ficha', 5))); toca('Fechar o mapa', 5) ; time.sleep(1); foto('fim')
+        toca('Abrir o Owlbear'); time.sleep(12); foto('mapa-com-barra'); print('   navegador (MB): mapa por cima da ficha', render(), flush=True); confere('o mapa com a barra continua igual', bool(acha('‹ Ficha', 5)) or bool(acha('Voltar à ficha', 5))); toca('Fechar o mapa', 5) ; time.sleep(1); foto('fim')
     else: confere('achar o Mapa na ficha', False, [t for t, _ in nos()])
 e = [l for l in adb('logcat', '-d', '-s', 'AndroidRuntime:E').splitlines() if 'FATAL' in l or 'Caused' in l or 'at com.almas' in l]; confere('nenhum fechamento inesperado', not e, e[:10])
 print('OK · modo mapa no Android' if not falhas else f'{len(falhas)} falha(s): {falhas}'); sys.exit(bool(falhas))
