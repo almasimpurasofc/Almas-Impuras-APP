@@ -15,7 +15,7 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
-## 2026-12-23 · Claude · branch `claude/affectionate-thompson-k7owh8` · Ficha 0.26.0 Alpha (no branch, falta o dono autorizar a publicação)
+## 2026-12-23 · Claude · branch `claude/affectionate-thompson-k7owh8` · Ficha 0.26.0 Alpha (publicada, autorizada pelo dono)
 
 - Pedido do dono: orbes de Vida e Mana de vidro, com o líquido balançando com o giroscópio. `src/orbes.js` (novo, `window.Orbes`): esfera em WebGL, líquido com molas (inclina, passa do ponto, assenta), ondas e bolhas, pelo evento `devicemotion`. Dorme parado; desliga o sensor fora da ficha de jogo. Sem WebGL ficam os orbes antigos. Opção em Configurações › Ajudas da ficha (`orbes`).
 - Alinhamento: janela com os nove do Pathfinder 1e e "Outro" (`escolherAlin` em `src/app.js`). O campo é `readonly` para não abrir o teclado.
