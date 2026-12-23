@@ -14,6 +14,7 @@ with sync_playwright() as pw:
     erros=[]
     p.on('pageerror',lambda e:(print(e,e.stack),erros.append(str(e))))
     p.add_init_script("localStorage.setItem('ficha:notas','"+json.loads(Path('versao.json').read_text())['numero']+"')")
+    p.add_init_script(path='teste/entra.js')
     p.add_init_script("""if(!localStorage.getItem('ai-fichas')){
     const f={id:'a',criada:1,atualizado:1,f:{nome:'Caçadora',sab:'16',mana:'Fogo',e_bolsa:'8'},cls:[{n:'Caçador',l:2},{n:'Guerreiro',l:6}],l:{eq:[]}};
     localStorage.setItem('ai-fichas',JSON.stringify({v:3,atual:'a',fichas:{a:f},apagadas:{},custom:[]}))}""")

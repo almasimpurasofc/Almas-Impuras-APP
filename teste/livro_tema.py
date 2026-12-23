@@ -1,4 +1,4 @@
-"""0.16.0: tema Livro Oficial (padrão e migração única), pastas e campanhas, formatação de texto e abertura com a ficha."""
+"""Temas (Retrato é o padrão desde a 0.22.0, com migração única), pastas e campanhas, formatação de texto e abertura com a arte viva."""
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 import json
@@ -21,8 +21,8 @@ with sync_playwright() as pw:
         p.add_init_script(js)
         p.goto('https://teste.local/')
         return p
-    # tema: sem configuração → Livro; Carmesim antigo → Livro uma vez; outra mana fica; Carmesim escolhido depois fica
-    casos = [(None, 'Livro'), ({'tema': 'Padrão'}, 'Livro'), ({'tema': 'Fogo'}, 'Fogo'), ({'tema': 'Padrão', 'livro1': True}, 'Padrão')]
+    # tema: sem configuração, Livro e Carmesim antigo → Retrato uma vez; outra mana fica; o que for escolhido depois fica
+    casos = [(None, 'Retrato'), ({'tema': 'Livro', 'livro1': True}, 'Retrato'), ({'tema': 'Fogo'}, 'Fogo'), ({'tema': 'Livro', 'livro1': True, 'retrato1': True}, 'Livro'), ({'tema': 'Padrão', 'livro1': True, 'retrato1': True}, 'Padrão')]
     for cfg, quer in casos:
         p = pagina(cfg); p.wait_for_timeout(800)
         cedo = p.evaluate("document.documentElement.dataset.tema")
@@ -30,11 +30,14 @@ with sync_playwright() as pw:
         t = p.evaluate("document.documentElement.dataset.tema")
         confere(f'tema com {cfg} → {quer} (já na abertura)', t == quer and cedo == quer, [cedo, t])
         if cfg is None:
+            ab = p.evaluate("()=>({arte:!!document.querySelector('#abertura .ab-arte img, #abertura img.ab-arte'),bot:!!document.querySelector('[data-abx=continuar]')})")
+            confere('abertura: arte da Amalia e Continuar a aventura', ab['arte'] and ab['bot'], ab)
+        if quer == 'Livro':
+            p.evaluate("document.querySelector('[data-abx=continuar]').click()"); p.wait_for_timeout(700)
+            p.evaluate("aba(3)"); p.wait_for_timeout(500)
             st = p.evaluate("""()=>{const s=getComputedStyle(document.body),h=getComputedStyle(document.querySelector('header'));
               return {fonte:s.fontFamily,cor:s.color,faixa:h.backgroundImage.includes('faixa.webp'),fundo:getComputedStyle(document.body,'::before').backgroundImage.includes('pagina.webp')}}""")
             confere('Livro: fonte do corpo, tinta escura, faixa e página do livro', 'Crimson Pro' in st['fonte'] and st['cor'] == 'rgb(42, 29, 20)' and st['faixa'] and st['fundo'], st)
-            ab = p.evaluate("()=>!!document.querySelector('#abertura .ab-ficha .af-pena') && document.querySelectorAll('#abertura .af-esc').length===3 && document.querySelectorAll('#abertura .af-atv').length===6")
-            confere('abertura: ficha com pena, 3 linhas escritas e 6 atributos', ab)
             # pastas e campanhas
             r = p.evaluate("""()=>{const mk=(n,npc,c,pa)=>{const x=novaFicha();x.f.nome=n;if(npc)x.npc=true;if(c)x.camp=c;if(pa)x.pasta=pa;B.fichas[x.id]=x;return x};
               mk('Arin',0,'Gaia','Grupo');mk('Bea',0,'Norte');mk('Goblin',1,'Gaia','Vilões');mk('Lobo',1,'Norte');gravar();aba(3);rp();

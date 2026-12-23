@@ -17,6 +17,7 @@ with sync_playwright() as pw:
         r.abort()
     p.route('**/*',servir)
     p.add_init_script("localStorage.setItem('ficha:notas','"+json.loads(Path('versao.json').read_text())['numero']+"')")
+    p.add_init_script(path='teste/entra.js')
     p.set_default_timeout(4000)
     p.add_init_script("""(()=>{
       const de=location.hash==='#B'?'FBBBBBB':'FAAAAAA';

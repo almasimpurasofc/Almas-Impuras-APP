@@ -12,6 +12,7 @@ with sync_playwright() as pw:
  p.route('**/*',serve)
  p.on('pageerror',lambda err:print(str(err)[:200]))
  p.add_init_script("localStorage.setItem('ficha:notas','"+__import__('json').loads(Path('versao.json').read_text())['numero']+"')")
+ p.add_init_script(path='teste/entra.js')
  erros=[]
  p.on('pageerror',lambda e:erros.append(str(e)))
  p.goto('https://teste.local/')

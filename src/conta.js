@@ -208,7 +208,7 @@
   let combCb = null, combOff = null, combUlt = '';
   const chegaCombate = d => { if (d === combUlt) return; combUlt = d; if (combCb) combCb(d); };
   const sala = n => ref().collection('fichaWall').doc(n);
-  function ouveCombate(u) { if (combOff) { combOff(); combOff = null; } combUlt = ''; if (!u) return; combOff = sala('combate').onSnapshot(s => { if (s.exists && s.data().d) chegaCombate(s.data().d); }, () => { combOff = null; }); }
+  function ouveCombate(u) { if (combOff) { combOff(); combOff = null; } combUlt = ''; if (!u) return; try { combOff = sala('combate').onSnapshot(s => { if (s.exists && s.data().d) chegaCombate(s.data().d); }, () => { combOff = null; }); } catch (e) { combOff = null; } }
   async function mandaCombate(cmd) {
     if (!user || !db || navigator.onLine === false) throw new Error('sem conta');
     const c = { cid: Math.random().toString(36).slice(2, 10), ...cmd, at: Date.now() }, junta = l => [...(Array.isArray(l) ? l : []).filter(x => c.at - x.at < 90000), c].slice(-40);

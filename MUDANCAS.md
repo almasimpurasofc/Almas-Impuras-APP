@@ -15,6 +15,17 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-23 · Claude · branch `claude/affectionate-thompson-k7owh8` · Ficha 0.22.0 Alpha (NO BRANCH, esperando o dono autorizar publicar)
+
+- Pedido do dono: interface da proposta 2 ("Retrato vivo") no app de verdade, sem perder mecânica; personagem do livro animado só na abertura (nunca no lugar da foto do jogador); iniciativa do app = a do mapa; mapa do Owlbear dentro do aplicativo, com convites.
+- Interface: `src/retrato.js`, `src/retrato.css` (tema `Retrato`, padrão, migração única `cfg.retrato1`). Ficha de jogo (#rt) + lápis para a ficha completa de sempre. Navegação Início/Ficha/Magias/Mestre/Mais.
+- Abertura: `src/vivo.js` (WebGL) com `heroi/*.webp`; termina em "Continuar a aventura" → Personagens.
+- Combate: `src/combate.js` (o componente saiu do `mestre.js`). Fontes: mapa, mesa do mestre, lista do aparelho. Precisa da extensão 0.35.0.
+- Mapa: `src/mapa.js`, `MapaPlugin.java` (Android) e janela em `app/windows/main.js`. Link da sala em `m.mapa`.
+- Testes: `teste/retrato.py` (novo), `teste/entra.js` (passa pela abertura nos outros). Todos passam. O APK e o .exe montam no GitHub.
+- Não testado: sala real do Owlbear dentro do aplicativo Android/Windows, e Firestore real (regra de `fichaWall/combate`; se recusar, os dois lados usam campos do documento principal).
+- A confirmar com o dono: publicar; os dados 3D por toque ficam ou saem; direitos da arte da Amalia (o repositório e o site são públicos).
+
 ## 2026-12-23 · Claude · branch `claude/affectionate-thompson-k7owh8` · Ficha 0.21.0.2 Alpha
 
 - Pedido do dono: "Nada é para ser rolado, nem iniciativa". A ordem do combate (Mestre e modo sessão) não sorteia mais: entra com `v:''` e o bônus anotado, e o total é digitado (`Iniciativa.entra`, `st.on`). Os dados 3D abertos por toque continuam; perguntado ao dono se saem.

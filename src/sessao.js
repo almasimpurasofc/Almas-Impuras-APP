@@ -222,7 +222,7 @@
   }
   botaoEntrada();
   /* a mesma lógica para a ficha de jogo (retrato.js): k 'pv'|'pm'; a 'menos'|'mais'|'temp'|'descanso' */
-  function vital(k, a, q, quieto) {
+  function mudaVital(k, a, q, quieto) {
     const o = ss();
     if (a === 'descanso') { Flechas.descansar(); setF('pv', v('pvm') || v('pv')); setF('pm', v('pmm') || v('pm')); o.cond = o.cond.filter(c => c.n !== 'Morrendo'); if (window.Usos) Usos.descanso(); grava(); tt('Descansou: PV, PM e usos das habilidades de volta.'); return; }
     if (a === 'menos') { tira(k, q, quieto ? 'quieto' : k === 'pv' ? 'dano' : 'gasta'); return; }
@@ -235,5 +235,5 @@
     if (tipo === 'cond') { mostra(x.n, x.d, x.r); return; }
     const s = magTodas().find(y => y.n === x.n); mostra(x.n, s ? [s.e, s.c, s.p, s.t, s.a, s.d].filter(y => typeof y === 'string' && y).join(' · ') : '', x.r);
   }
-  window.Sessao = { abrir, fechar, aberto, render, vital, efeito, condicao: janelaCond, passaRodada };
+  window.Sessao = { abrir, fechar, aberto, render, vital: mudaVital, efeito, condicao: janelaCond, passaRodada };
 })();

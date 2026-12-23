@@ -114,7 +114,7 @@ html[data-tema] .rt-p small{display:block;font:500 12px var(--rtx);color:var(--m
 .rt-qt{height:62px;margin:6px 0 10px;text-align:center;font:600 28px var(--rtit)!important}
 
 /* ---- magias: brilho e runa do elemento ---- */
-.rt-mg,#ls details.sp{position:relative;display:block;width:100%;margin:0 0 9px;overflow:hidden;border:1px solid color-mix(in srgb,var(--ec,#8a6a5a) 48%,transparent)!important;border-radius:17px;text-align:left;color:#f8ecdd;
+.rt-mg,html[data-tema=Retrato] #ls details.sp{position:relative;display:block;width:100%;margin:0 0 9px;overflow:hidden;border:1px solid color-mix(in srgb,var(--ec,#8a6a5a) 48%,transparent)!important;border-radius:17px;text-align:left;color:#f8ecdd;
   background:radial-gradient(150px 130px at 86% 50%,color-mix(in srgb,var(--ec,#8a6a5a) 82%,#0000),color-mix(in srgb,var(--ec,#8a6a5a) 34%,#0000) 60%,transparent),linear-gradient(100deg,#170b0f,#1a0d11)}
 .rt-mg{min-height:104px;padding:12px 104px 12px 15px}
 .rt-mg .pm{display:inline-block;padding:3px 11px;border-radius:99px;background:#1c4f94;color:#fff;font:700 13px 'Montserrat',sans-serif}
@@ -124,12 +124,12 @@ html[data-tema] .rt-mg small{display:block;margin-top:3px;font:500 13px/1.35 'Mo
 .rt-mg .ru .gl{display:block;width:54px;height:54px;margin:0;color:#fff;filter:drop-shadow(0 0 8px #fff6)}
 
 /* ---- navegação ---- */
-html[data-tema] nav{left:14px;right:14px;bottom:calc(12px + var(--sb));max-width:520px;margin:auto;height:64px;padding:5px;gap:2px;border:0;border-radius:32px;overflow:visible;
-  background:color-mix(in srgb,var(--rc) 92%,#000);box-shadow:inset 0 0 0 1px var(--rl),0 8px 26px #000a}
-html[data-tema] nav::before{content:"";position:absolute;z-index:-1;inset:auto -14px calc(-12px - var(--sb));height:calc(100px + var(--sb));width:auto;background:linear-gradient(transparent,var(--rf) 58%);box-shadow:none;animation:none;pointer-events:none}
+html[data-tema] nav{left:14px;right:14px;bottom:calc(12px + var(--sb));max-width:520px;margin:auto;height:64px;padding:5px;gap:2px;border:0;border-radius:32px;overflow:visible;background:none;box-shadow:none;--nf:color-mix(in srgb,var(--rc) 92%,#000)}
+html[data-tema] nav::after{content:"";position:absolute;z-index:-1;inset:0;width:auto;height:auto;border-radius:32px;background:var(--nf);box-shadow:inset 0 0 0 1px var(--rl),0 8px 26px #0008;animation:none;opacity:1;transform:none;pointer-events:none}
+html[data-tema] nav::before{content:"";position:absolute;z-index:-1;inset:auto calc(50% - 50vw) calc(-12px - var(--sb));height:calc(100px + var(--sb));width:auto;background:linear-gradient(transparent,var(--rf) 58%);box-shadow:none;animation:none;pointer-events:none}
 html[data-tema] nav button{flex:1;gap:2px;justify-content:center;padding:4px 1px;border-radius:27px;color:var(--mut);font:600 11.5px var(--rtx);letter-spacing:0;box-shadow:none;background:none}
 html[data-tema] nav>button.on{background:linear-gradient(var(--ra1),var(--ra2));color:var(--rat)}
-html[data-tema=Livro] nav{background:#5a1212}html[data-tema=Livro] nav button{color:#efdcb8}html[data-tema=Livro] nav>button.on{background:#f3e6c4;color:#5a1010}
+html[data-tema=Livro] nav{--nf:#5a1212}html[data-tema=Livro] nav button{color:#efdcb8}html[data-tema=Livro] nav>button.on{background:#f3e6c4;color:#5a1010}
 nav .nx{display:none;position:absolute;right:0;bottom:74px;width:230px;padding:8px;border-radius:22px;background:color-mix(in srgb,var(--rc) 94%,#000);box-shadow:inset 0 0 0 1px var(--rl),0 14px 40px #000d}
 html[data-tema=Livro] nav .nx{background:#5a1212}
 nav.aberto .nx{display:grid;gap:2px;animation:rtSobe .18s ease-out}
@@ -276,3 +276,14 @@ html[data-tema] .cx-t h2{margin:0;padding:0;border:0;background:none;font:600 24
 .mp-c{flex:none;margin:0 0 9px;padding:0 13px;border:1px solid var(--rl);border-radius:15px;background:none;color:var(--ouro2);font:600 13px var(--rtx)}
 .mp-n{display:grid;grid-template-columns:1fr auto;gap:8px}.mp-n .btn{margin:0}
 .com-mapa #nmapa::after{content:"";width:9px;height:9px;margin-left:auto;border-radius:50%;background:#43c07a}
+html[data-tema=Retrato] .me-org{background:#ffffff0d;border-color:#ffffff2b;color:var(--mut)}
+html[data-tema=Livro] :is(.me-num>*,.me-atr>div,.me-vt button){background:#fffaf0;border-color:#c4a46c}
+html[data-tema=Livro] #resumo i{color:#1c5f9a}
+html[data-tema=Livro] .ini-add input{color:var(--ink)}
+/* ficha de um amigo: a faixa "só leitura" fica sobre a foto */
+body.ver[data-aba="0"] header{background:var(--rf)!important}
+body.ver .verb{background-color:var(--rc)}
+body.ver .rt-nome{top:calc(50px + var(--st));right:18px}
+/* Livro Oficial: a faixa vinho do livro continua no cabeçalho (menos sobre a foto) */
+html[data-tema=Livro] header.sol{background:url(livro/faixa.webp) left bottom/auto 100% repeat-x,#5a1414;padding-bottom:14px;box-shadow:0 6px 10px -6px #3a0a0a66}
+html[data-tema=Livro] header.sol :is(#htit,.hinfo .troca){color:#f7e9c8!important}

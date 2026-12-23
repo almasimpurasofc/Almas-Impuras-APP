@@ -12,6 +12,7 @@ with sync_playwright() as pw:
  p.route('**/*',serve)
  p.on('pageerror',lambda err:print(str(err)[:200]))
  p.add_init_script("localStorage.setItem('ficha:notas','"+__import__('json').loads(Path('versao.json').read_text())['numero']+"')")
+ p.add_init_script(path='teste/entra.js')
  erros=[]
  p.on('pageerror',lambda e:erros.append(str(e)))
  p.goto('https://teste.local/')
@@ -19,7 +20,7 @@ with sync_playwright() as pw:
  def clicar(q):
   p.locator(q).first.click()
   p.wait_for_timeout(450)
- clicar('nav [data-t="2"]')
+ p.evaluate('document.querySelector("nav [data-t=\\"2\\"]").click()');p.wait_for_timeout(450)
  for i,sel in [(2,'#sp2 .sis[data-q]'),(3,'#tls .sis'),(4,'#sp4 .volume'),(5,'#sp5 .volume'),(1,'#ls .sp')]:
   clicar('nav [data-t="1"]' if i==1 else f'[data-sm="{i}"]')
   if i in [4,5]:
@@ -62,6 +63,6 @@ with sync_playwright() as pw:
   if i==4:
    clicar('#sp4 [data-sa]')
    assert p.evaluate("Token.teste().S.l.arm.some(a=>Object.values(a).includes('Adaga'))")
-   clicar('nav [data-t="2"]')
+   p.evaluate('document.querySelector("nav [data-t=\\"2\\"]").click()');p.wait_for_timeout(450)
  assert not erros,erros
  b.close()

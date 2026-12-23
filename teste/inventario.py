@@ -14,6 +14,7 @@ with sync_playwright() as pw:
     erros=[]
     p.on('pageerror',lambda e:erros.append(str(e)))
     p.add_init_script("localStorage.setItem('ficha:notas','"+json.loads(Path('versao.json').read_text())['numero']+"')")
+    p.add_init_script(path='teste/entra.js')
     p.add_init_script("""const f={id:'a',criada:1,atualizado:1,f:{nome:'Cibelé'},l:{eq:[{n:'Objeto de teste',q:'5',s:'corpo'}]}};
       localStorage.setItem('ai-fichas',JSON.stringify({v:3,atual:'a',fichas:{a:f},apagadas:{},custom:[],mesas:{m:{itens:[{n:'Item de teste',k:'3 PO',d:'Teste do mestre'}]}}}));""")
     p.goto('https://teste.local/')
@@ -42,7 +43,7 @@ with sync_playwright() as pw:
     tap(add)
     tap('[data-pk="eq,,"]')
     assert len(linhas('eq'))==3
-    tap('nav [data-t="2"]')
+    p.evaluate('document.querySelector("nav [data-t=\\"2\\"]").click()');p.wait_for_timeout(450)
     tap('[data-sm="6"]')
     assert p.locator('#sp6 .volume').count()==2
     tap('#sp6 .nm')
@@ -108,7 +109,7 @@ with sync_playwright() as pw:
         drag(True,True)
         assert [len(linhas(l))-i for l,i in zip(['arm','arv','eq'],antes)]=={'arm':[2,0,0],'arv':[0,2,0],'eq':[1,0,1]}[k]
     dev.detach()
-    tap('nav [data-t="2"]')
+    p.evaluate('document.querySelector("nav [data-t=\\"2\\"]").click()');p.wait_for_timeout(450)
     tap('[data-sm="3"]')
     def estilo(q):
         return p.locator(q+' .lv-cab h1').first.evaluate('x=>{let s=getComputedStyle(x);return [s.fontSize,s.fontWeight,s.letterSpacing]}')

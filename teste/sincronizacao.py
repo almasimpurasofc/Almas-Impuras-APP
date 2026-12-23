@@ -17,6 +17,7 @@ with sync_playwright() as pw:
         r.abort()
     p.route('**/*',servir)
     p.add_init_script("localStorage.setItem('ficha:notas','"+json.loads(Path('versao.json').read_text())['numero']+"')")
+    p.add_init_script(path='teste/entra.js')
     p.add_init_script("""(()=>{
       const ficha={id:'abc',criada:1,atualizado:10,f:{nome:'Teste',ca:'12',pv:'19',pvm:'19',pm:'25',pmm:'25'},
         ss:{cont:[{n:'A',max:8,v:6},{n:'B',max:10,v:7}]}};
