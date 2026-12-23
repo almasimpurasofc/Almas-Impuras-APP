@@ -41,6 +41,10 @@ Referências no Google Drive do dono: livro "Almas Impuras 2e.pdf" e "Ficha Alma
 - Texto formatado fora dos campos: `Config.blocos(texto)` devolve o fragmento. `section` é aba do app (escondida por padrão): não usar a tag dentro de janelas.
 - Teste: `teste/retrato.py`. Os testes de tela usam `teste/entra.js` para passar da abertura.
 
+## Mapa próprio (em teste, fora do app)
+`mapa/src/` → `python3 mapa/build.py` → `mapa/index.html`. `nucleo.js` (itens imutáveis, `muda`/`poe`/`tira` com desfazer, encaixe, medida, IndexedDB `ai-mapa`), `desenho.js` (WebGL2, só desenha quando muda; névoa por estêncil; resolução automática), `ferramentas.js` (gestos), `ui.js`, `demo.js`. 1 casa = 100 unidades (`G`).
+Refeito do zero no jeito do Owlbear 2.0: nunca copiar código, ícones ou arte do Owlbear. Toda mudança de item passa por `registra` (será a base da sala online). Teste `teste/mapa_proprio.py`.
+
 ## Dados reais e personagens da abertura (0.23.0)
 - `src/dados-fisica.js` (`FisicaDados`): simula o lance inteiro antes de mostrar; `dados3d.js` gira a malha por uma simetria do sólido para o valor sorteado ficar na face de cima (d4 = ponta de cima). Som: `Som` em `dados3d.js`, uma batida gravada por colisão, no relógio do áudio; `ficha:som`='0' desliga (só no aparelho). No d20, 20 natural vale 25 e 1 natural vale −5, na face e no total (`conta`, regra do dono). `dados/` está no `WEB` e no `sw.js`. Teste `teste/dados.py`.
 - Personagens da abertura (refeitos na 0.24.0): cada arte é um boneco de peças. `heroi/<id>.webp` arte parada, `-f` fundo sem o personagem, `-c` atlas das peças, `-p` pálpebras, `-t` miniatura; `src/herois-atlas.js` é GERADO (`ferramentas/herois/empacota.py`). `src/vivo.js` (`Vivo.monta` → `pinta(t em segundos)`) é o motor: malha por peça com pesos de ossos, `E.osso` e `E.corda` (cabelo e pano, com atraso), piscada, clima e luz por cima. `src/herois.js`: esqueleto (`esq`), peças e luz (`L`) de cada um, coordenadas da arte 864×1152.

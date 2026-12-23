@@ -15,6 +15,15 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-23 · Claude · branch `claude/affectionate-thompson-k7owh8` · Mapa próprio, etapa 1 (teste, não publicado no app)
+
+- Pedido do dono: um mapa próprio, o mais parecido possível com o Owlbear Rodeo 2.0 e mais leve. O código do Owlbear 2.0 é fechado: funções e jeito de usar são refeitos do zero, com código, ícones e arte nossos. Nada foi copiado, nem do Owlbear 1.0 (licença não comercial).
+- `mapa/src/` → `python3 mapa/build.py` → `mapa/index.html` (página única). Fora do `WEB` do build: não vai para o app. Roda num aparelho só; ainda não há sala online.
+- Tem: camadas, tokens, grade quadrada e hexagonal, encaixe, régua, desenho, névoa, texto, ponteiro, auras, montaria e acessório, etiqueta, esconder/travar, desfazer, cenas gravadas no aparelho, envio de imagens, visão do jogador, qualidade automática, medidor, teste de 12 segundos e cena pesada.
+- Marca a bater, medida pelo dono no Redmi Pad 2 com o Owlbear no app: Máximo 90 parado e 40–45 em movimento; Equilibrado 62 e 33–37; Nítido 25 e 22.
+- Backup antes do teste: Release `ficha-v0.26.0-alpha` (mesmo código do main) e extensão 0.35.0 no main dela.
+- Teste: `teste/mapa_proprio.py`. Desempenho real só no aparelho (aqui não há placa de vídeo). Pendente: resultado do dono; depois sala online, efeitos da extensão e crédito das artes.
+
 ## 2026-12-23 · Claude · branch `claude/affectionate-thompson-k7owh8` · Ficha 0.26.0 Alpha (publicada, autorizada pelo dono)
 
 - Pedido do dono: orbes de Vida e Mana de vidro, com o líquido balançando com o giroscópio. `src/orbes.js` (novo, `window.Orbes`): esfera em WebGL, líquido com molas (inclina, passa do ponto, assenta), ondas e bolhas, pelo evento `devicemotion`. Dorme parado; desliga o sensor fora da ficha de jogo. Sem WebGL ficam os orbes antigos. Opção em Configurações › Ajudas da ficha (`orbes`).
