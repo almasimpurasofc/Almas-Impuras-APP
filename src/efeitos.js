@@ -134,7 +134,7 @@
   function cena(p, W) {
     const eu = { x: .5, y: .5, r: .5, id: 'eu' };
     let alvo = null, area = null, b = [0, 0, 1, 1];
-    if (p.alvo === 'criatura') { alvo = { x: 3.5, y: .5, r: .5, id: 'alvo' }; b = [-.3, -.6, 4.3, 1.6]; }
+    if (p.alvo === 'criatura') { alvo = { x: 3.5, y: .5, r: .5, id: 'alvo' }; b = [-.3, -.6, 4.95, 1.6]; }
     if (p.alvo === 'area' && p.ar) {
       const f = p.ar.f, R = Math.max(1, Math.round(p.ar.t / 1.5));
       alvo = { x: 1.5, y: .5, r: .5, id: 'alvo' };

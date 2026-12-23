@@ -12,7 +12,7 @@ function fecharModal(){const m=$('#modal');if(m){m.remove();return true}return f
 /* ---------- notas de atualização (a mais nova primeiro) ---------- */
 const NOTAS=[
   ['0.21.0',['Criar efeito agora também serve para magias e habilidades suas: escolha se ele afeta você, criaturas (com alcance e quantas) ou uma área (círculo, quadrado, cone, linha ou em volta de você). Na mesa do Owlbear, usar abre a mira no mapa, como numa magia.',
-    'Dezesseis visuais novos: projétil, feixe, relâmpago, explosão, chamas, cristais, névoa, chuva, coluna de luz, espinhos, correntes, garras, lâminas, orbes, mente e pétalas. Os que já existiam ganharam desenho próprio, e nenhum repete outro.',
+    'Dezesseis visuais novos: projétil, feixe, relâmpago, explosão, chamas, cristais, névoa, chuva, coluna de luz, espinhos, correntes, garras, lâminas, orbes, mente e pétalas. Os que já existiam ganharam desenho próprio, e nenhum repete outro. Todos com brilho, volume, faíscas e o mesmo acabamento das magias do livro.',
     'Fortalecimento e Enfraquecimento mostram as setas verde (para cima) e vermelha (para baixo) enquanto duram.',
     'Dados e salvaguarda no efeito: a mesa rola, por exemplo, 4d6 e mostra o resultado e a CD sobre o alvo. Os PV continuam com vocês.',
     'A prévia mostra o alvo ou a área no tamanho certo, com os desenhos da mesa. Modelos prontos novos, como Bola de Fogo, Campo de Espinhos e Prender com Correntes. Atualize também a extensão do Owlbear (0.34.0).']],
