@@ -19,7 +19,7 @@
   const ultimas = () => { try { return (JSON.parse(localStorage.getItem('ficha:mapas')) || []).filter(x => link(x.u)); } catch (e) { return []; } };
   function lembra(u, n) { const l = link(u); if (!l) return; const a = ultimas(), velho = a.find(x => chave(x.u) === chave(l)); try { localStorage.setItem('ficha:mapas', JSON.stringify([{ u: l, n: n || (velho && velho.n) || nomeSala(l), t: Date.now() }, ...a.filter(x => x !== velho)].slice(0, 6))); } catch (e) { /* sem espaço */ } }
   function recebe(e) { est = e || est; if (est.url && /\/room\//.test(est.url)) lembra(est.url); document.body.classList.toggle('com-mapa', !!est.ligado); pausa(); }
-  if (P()) { P().addListener('mudou', recebe); P().estado().then(recebe).catch(() => {}); } else if (PC()) almasApp.aoMapa(recebe);
+  if (P()) { P().addListener('mudou', recebe); P().estado().then(e => { if (e.ultima) lembra(e.ultima); recebe(e); }).catch(() => {}); } else if (PC()) almasApp.aoMapa(recebe);
 
   /* Windows: com o mapa em uso, a janela da ficha (sem foco) para as animações do tema e deixa a placa de vídeo para ele */
   const pausa = () => document.documentElement.classList.toggle('mapa-frente', !!(PC() && est.visivel && !document.hasFocus()));
@@ -59,6 +59,21 @@
     cx.querySelectorAll('[data-mpc]').forEach(b => b.onclick = () => convida(L[+b.dataset.mpc], ms));
   }
 
+  /* ---------- modo mapa (0.25.0, só no Android): a página da ficha é descarregada e fica só o mapa, com as ferramentas de ModoMapa.java.
+     A escolha da sala é na própria abertura (abertura.js); sair do modo abre o aplicativo de novo. ---------- */
+  const temModo = () => !!P();
+  function telaModo(b, volta) {
+    const L = salas();
+    b.innerHTML = `${L.slice(0, 4).map((x, i) => `<button type="button" class="btn${i ? ' o' : ' main'}" data-mpo="${i}"><span class="ab-sala">${esc(x.n)}<small>${esc(x.s)}</small></span></button>`).join('')}
+      <form class="mp-n"><input inputmode="url" autocapitalize="off" autocomplete="off" placeholder="Link ou convite da sala" aria-label="Link ou convite da sala"><button class="btn">Entrar</button></form>
+      <button type="button" class="btn o" data-mpo="site">Abrir o Owlbear</button><button type="button" class="linkbtn" data-mpo="volta">Voltar</button>
+      <small class="ab-msg" role="status"></small><small>Só o mapa, em tela cheia, sem a ficha gastando o tablet. As ferramentas ficam no botão redondo.</small>`;
+    const msg = t => { b.querySelector('.ab-msg').textContent = t; };
+    const vai = (u, n) => { if (u) lembra(u, n); P().modo({ url: u || '', salas: L.map(x => ({ u: x.u, n: x.n })) }).catch(e => msg(/not implemented/i.test((e && e.message) || '') ? 'Atualize o aplicativo para usar o modo mapa.' : (e && e.message) || 'Não deu para abrir o mapa.')); };
+    b.querySelector('form').onsubmit = ev => { ev.preventDefault(); const u = link(b.querySelector('input').value); if (u) vai(u); else msg('Cole o link de uma sala do Owlbear.'); };
+    b.onclick = ev => { const x = ev.target.closest('[data-mpo]'); if (!x) return; const v = x.dataset.mpo; if (v === 'volta') volta(); else if (v === 'site') vai(''); else vai(L[+v].u, L[+v].n); };
+  }
+
   /* ---------- convidar ---------- */
   function convida(x, ms) {
     modal(`<h2 class="titulo">Convidar para o mapa</h2><p class="nt c">${esc(x.n)}</p>
@@ -95,5 +110,5 @@
     if (a === 'avisa') poeMesa(i, B.mesas[i].mapa, true);
     if (a === 'usa') poeMesa(i, est.url);
   });
-  window.Mapa = { abrir, janela, link, cartaoMesa, estado: () => est };
+  window.Mapa = { abrir, janela, link, cartaoMesa, estado: () => est, temModo, telaModo };
 })();

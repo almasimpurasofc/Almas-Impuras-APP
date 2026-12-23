@@ -40,6 +40,8 @@ import com.getcapacitor.annotation.CapacitorPlugin;
    Voltar para a ficha só esconde o mapa: a sala continua carregada e conectada. "Fechar" descarrega.
    Desempenho (0.23.1): com o mapa na frente, a ficha fica invisível e o navegador dela para de desenhar (os dois dividem o mesmo processo);
    dados e avisos continuam chegando. "Leve" na barra = mapa com menos pontos por centímetro (guardado no aparelho, desligado por padrão).
+   Modo mapa (0.25.0): só o mapa, em tela cheia, com as ferramentas de ModoMapa.java. A página da ficha é descarregada (os dois navegadores
+   dividem o mesmo processo e a mesma memória) e volta pela abertura ao sair do modo.
    O site do Owlbear não tem acesso nenhum à ficha (nenhuma ponte JavaScript é criada neste navegador).
    Do lado da ficha: src/mapa.js (Capacitor.Plugins.MapaOwlbear). */
 @CapacitorPlugin(name = "MapaOwlbear")
@@ -51,11 +53,20 @@ public class MapaPlugin extends Plugin {
     private OnBackPressedCallback voltar;
     private TextView bLeve;
     private ScriptHandler menor;
+    private ModoMapa modo; // null = mapa por cima da ficha, com a barra
     private ValueCallback<Uri[]> arquivos;
     private ActivityResultLauncher<Intent> escolher;
 
     @Override
     public void load() {
+        // faltou memória e o Android encerrou o navegador: volta para a abertura, em vez de fechar o aplicativo
+        bridge.addWebViewListener(new com.getcapacitor.WebViewListener() {
+            @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
+                android.widget.Toast.makeText(getContext(), "Faltou memória e a página foi reaberta. No mapa, use Máximo desempenho.", android.widget.Toast.LENGTH_LONG).show();
+                getActivity().recreate();
+                return true;
+            }
+        });
         // imagens de mapas e tokens: o seletor de arquivos do Android
         escolher = bridge.registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), r -> {
             if (arquivos == null) return;
@@ -72,6 +83,7 @@ public class MapaPlugin extends Plugin {
         });
     }
 
+    static final String INICIO = "https://www.owlbear.rodeo/";
     static boolean owlbear(Uri u) {
         String h = u == null || u.getHost() == null ? "" : u.getHost().toLowerCase();
         return "https".equals(u == null ? "" : u.getScheme()) && (h.equals("owlbear.rodeo") || h.endsWith(".owlbear.rodeo") || h.equals("owlbear.app") || h.endsWith(".owlbear.app"));
@@ -83,19 +95,59 @@ public class MapaPlugin extends Plugin {
         Uri u = Uri.parse(url == null ? "" : url);
         if (!url.isEmpty() && !owlbear(u)) { call.reject("Endereço que não é do Owlbear."); return; }
         getActivity().runOnUiThread(() -> {
+            if (modo != null) { call.reject("O modo mapa está aberto."); return; }
             boolean novo = web == null;
             if (novo) montar();
-            if (novo || (!url.isEmpty() && !mesma(web.getUrl(), url))) web.loadUrl(url.isEmpty() ? "https://www.owlbear.rodeo/" : url);
+            if (novo || (!url.isEmpty() && !mesma(web.getUrl(), url))) web.loadUrl(url.isEmpty() ? INICIO : url);
             mostrar(true);
             call.resolve();
         });
+    }
+
+    /* só o mapa: {url, salas:[{u,n}]} */
+    @PluginMethod
+    public void modo(PluginCall call) {
+        String url = call.getString("url", "");
+        if (url == null) url = "";
+        if (!url.isEmpty() && !owlbear(Uri.parse(url))) { call.reject("Endereço que não é do Owlbear."); return; }
+        final String alvo = url.isEmpty() ? INICIO : url;
+        final com.getcapacitor.JSArray salas = call.getArray("salas", new com.getcapacitor.JSArray());
+        getActivity().runOnUiThread(() -> {
+            call.resolve(); // antes de descarregar a ficha, que é quem espera a resposta
+            descarregar();
+            modo = new ModoMapa(this, salas);
+            montar();
+            web.loadUrl(alvo);
+            mostrar(true);
+            modo.entrar(corpo);
+            WebView ficha = bridge.getWebView();
+            ficha.setVisibility(View.GONE);
+            ficha.loadUrl("about:blank");
+        });
+    }
+
+    /* volta ao aplicativo: descarrega o mapa e abre a ficha de novo, pela abertura */
+    void sairDoModo() {
+        if (modo == null) return;
+        String u = web == null ? null : web.getUrl();
+        if (u != null && u.contains("/room/")) guardado().edit().putString("ultima", u).apply();
+        modo.sair(); modo = null;
+        descarregar();
+        WebView ficha = bridge.getWebView();
+        ficha.onResume();
+        ficha.loadUrl(bridge.getAppUrl());
     }
 
     @PluginMethod
     public void fechar(PluginCall call) { getActivity().runOnUiThread(() -> { descarregar(); call.resolve(); }); }
 
     @PluginMethod
-    public void estado(PluginCall call) { getActivity().runOnUiThread(() -> call.resolve(situacao())); }
+    public void estado(PluginCall call) { getActivity().runOnUiThread(() -> {
+        JSObject o = situacao();
+        o.put("ultima", guardado().getString("ultima", "")); // última sala do modo mapa: entra nas "abertas neste aparelho"
+        guardado().edit().remove("ultima").apply();
+        call.resolve(o);
+    }); }
 
     private JSObject situacao() {
         JSObject o = new JSObject();
@@ -125,13 +177,7 @@ public class MapaPlugin extends Plugin {
         return b;
     }
 
-    @SuppressLint("SetJavaScriptEnabled")
-    private void montar() {
-        caixa = new LinearLayout(getContext());
-        caixa.setOrientation(LinearLayout.VERTICAL);
-        caixa.setBackgroundColor(Color.parseColor("#0d0608"));
-        caixa.setClickable(true); // os toques não passam para a ficha, que fica atrás
-
+    private void barra() {
         LinearLayout barra = new LinearLayout(getContext());
         barra.setGravity(Gravity.CENTER_VERTICAL);
         barra.addView(botao("‹ Ficha", "Voltar à ficha", v -> mostrar(false)));
@@ -145,9 +191,19 @@ public class MapaPlugin extends Plugin {
             barra.addView(bLeve);
         }
         barra.addView(botao("⟳", "Recarregar o mapa", v -> web.reload()));
-        barra.addView(botao("↗", "Abrir no navegador", v -> fora(Uri.parse(web.getUrl() == null ? "https://www.owlbear.rodeo/" : web.getUrl()))));
+        barra.addView(botao("↗", "Abrir no navegador", v -> fora(Uri.parse(web.getUrl() == null ? INICIO : web.getUrl()))));
         barra.addView(botao("✕", "Fechar o mapa", v -> descarregar()));
         caixa.addView(barra, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48)));
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    private void montar() {
+        caixa = new LinearLayout(getContext());
+        caixa.setOrientation(LinearLayout.VERTICAL);
+        caixa.setBackgroundColor(Color.parseColor("#0d0608"));
+        caixa.setClickable(true); // os toques não passam para a ficha, que fica atrás
+
+        if (modo == null) barra();
 
         corpo = new FrameLayout(getContext());
         caixa.addView(corpo, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
@@ -163,6 +219,9 @@ public class MapaPlugin extends Plugin {
         s.setUseWideViewPort(true); s.setLoadWithOverviewMode(true); s.setTextZoom(100);
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, true); // as extensões da sala abrem dentro da página
+        web.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        web.setVerticalScrollBarEnabled(false); web.setHorizontalScrollBarEnabled(false);
+        if (android.os.Build.VERSION.SDK_INT >= 26) web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
         aplicaLeve();
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
@@ -173,7 +232,7 @@ public class MapaPlugin extends Plugin {
             }
             @Override public void doUpdateVisitedHistory(WebView v, String url, boolean recarga) { rotulo(); avisa(); }
             @Override public void onPageFinished(WebView v, String url) { rotulo(); }
-            @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) { descarregar(); return true; } // faltou memória: a ficha continua
+            @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) { if (modo != null) { modo.sair(); modo = null; } descarregar(); return true; } // faltou memória: a ficha continua
         });
         web.setWebChromeClient(new WebChromeClient() {
             @Override public void onReceivedTitle(WebView v, String t) { rotulo(); }
@@ -209,22 +268,33 @@ public class MapaPlugin extends Plugin {
         ViewCompat.setOnApplyWindowInsetsListener(caixa, (v, ins) -> { margens(); return ins; });
         caixa.addOnLayoutChangeListener((v, a, b, c, d, e, f, g, h) -> margens());
 
-        voltar = new OnBackPressedCallback(false) { @Override public void handleOnBackPressed() { mostrar(false); } };
+        voltar = new OnBackPressedCallback(false) { @Override public void handleOnBackPressed() { if (modo != null) modo.voltar(); else mostrar(false); } };
         getActivity().getOnBackPressedDispatcher().addCallback(voltar);
     }
 
-    /* mapa leve: dentro da sala, a página enxerga uma tela de no máximo 1,5 ponto por pixel e desenha bem menos (celulares têm de 2,5 a 3,5) */
-    private android.content.SharedPreferences guardado() { return getContext().getSharedPreferences("mapa", android.content.Context.MODE_PRIVATE); }
+    /* menos pontos: dentro da sala, a página enxerga uma tela de no máximo 1,5 (ou 1) ponto por pixel e desenha bem menos (os aparelhos têm
+       de 1,5 a 3,5). No modo mapa sai também o desfoque dos painéis do Owlbear, refeito a cada quadro sobre o mapa. Só o mapa perde
+       nitidez: textos e botões continuam iguais. Precisa recarregar a página para valer. */
+    android.content.SharedPreferences guardado() { return getContext().getSharedPreferences("mapa", android.content.Context.MODE_PRIVATE); }
     private boolean leve() { return guardado().getBoolean("leve", false); }
-    private void aplicaLeve() {
-        if (bLeve == null || web == null) return;
+    static boolean ajusta() { return WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT); }
+    void aplicaLeve() {
+        if (web == null || !ajusta()) return;
         if (menor != null) { menor.remove(); menor = null; }
-        if (leve()) menor = WebViewCompat.addDocumentStartJavaScript(web,
-            "(()=>{const d=Object.getOwnPropertyDescriptor(window,'devicePixelRatio');if(!d||!d.get)return;const g=d.get;Object.defineProperty(window,'devicePixelRatio',{configurable:true,enumerable:true,get(){const r=g.call(window);return location.pathname.startsWith('/room/')?Math.min(r,1.5):r}})})()",
+        int q = modo != null ? modo.qualidade() : leve() ? 1 : 0;
+        if (q > 0) menor = WebViewCompat.addDocumentStartJavaScript(web,
+            "(()=>{const d=Object.getOwnPropertyDescriptor(window,'devicePixelRatio');if(d&&d.get){const g=d.get;Object.defineProperty(window,'devicePixelRatio',{configurable:true,enumerable:true,get(){const r=g.call(window);return location.pathname.startsWith('/room/')?Math.min(r," + (q == 1 ? "1.5" : "1") + "):r}})}"
+            + (modo == null ? "" : "try{const c=new CSSStyleSheet();c.replaceSync('*,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}');document.adoptedStyleSheets=[...document.adoptedStyleSheets,c]}catch(e){}")
+            + "})()",
             new java.util.HashSet<>(java.util.Arrays.asList("https://www.owlbear.rodeo", "https://owlbear.rodeo")));
+        if (bLeve == null) return;
         bLeve.setTextColor(Color.parseColor(leve() ? "#e9c27a" : "#8f7c72"));
         bLeve.setContentDescription(leve() ? "Mapa leve ligado" : "Mapa leve desligado");
     }
+
+    WebView web() { return web; }
+    void abrirSala(String u) { if (web != null) web.loadUrl(u); }
+    Activity tela() { return getActivity(); }
 
     /* barra de status, recorte da câmera e teclado */
     private void margens() {
@@ -240,8 +310,10 @@ public class MapaPlugin extends Plugin {
 
     /* de qual site é a página: importante saber quando se escreve uma senha */
     private void rotulo() {
-        if (web == null || titulo == null) return;
+        if (web == null) return;
         String h = web.getUrl() == null ? null : Uri.parse(web.getUrl()).getHost();
+        if (modo != null) modo.site(h, web.getUrl() == null || owlbear(Uri.parse(web.getUrl())));
+        if (titulo == null) return;
         titulo.setText(h == null ? "Mapa" : h.replaceFirst("^www\\.", ""));
     }
 
@@ -272,7 +344,7 @@ public class MapaPlugin extends Plugin {
         avisa();
     }
 
-    private void fora(Uri u) {
+    void fora(Uri u) {
         try { getActivity().startActivity(new Intent(Intent.ACTION_VIEW, u).addCategory(Intent.CATEGORY_BROWSABLE)); }
         catch (ActivityNotFoundException e) { /* nenhum aplicativo abre esse endereço */ }
     }
@@ -282,5 +354,5 @@ public class MapaPlugin extends Plugin {
     @Override
     protected void handleOnPause() { CookieManager.getInstance().flush(); if (web != null) web.onPause(); }
     @Override
-    protected void handleOnResume() { if (web != null) web.onResume(); }
+    protected void handleOnResume() { if (web != null) web.onResume(); if (modo != null) modo.telaCheia(); }
 }

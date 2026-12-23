@@ -135,10 +135,12 @@
 
   /* tudo pronto: "Continuar a aventura" leva aos Personagens (o jogador escolhe com quem jogar); a Mesa do Mestre vai direto */
   function continuar() {
-    tela.classList.add('pronta', 'espera'); legenda();
-    const b = q('.ab-botoes');
-    b.innerHTML = '<button type="button" class="btn main" data-abx="continuar">Continuar a aventura</button><button type="button" class="btn o" data-abx="mestre">Mesa do Mestre</button>';
-    return new Promise(ok => { b.onclick = ev => { const x = ev.target.closest('[data-abx]'); if (!x) return; b.onclick = null; tela.classList.remove('espera'); aba(x.dataset.abx === 'mestre' ? 7 : 3); ok(); }; });
+    tela.classList.add('pronta', 'espera'); tela.classList.remove('login'); legenda();
+    const b = q('.ab-botoes'), modo = window.Mapa && Mapa.temModo();
+    b.innerHTML = '<button type="button" class="btn main" data-abx="continuar">Continuar a aventura</button><button type="button" class="btn o" data-abx="mestre">Mesa do Mestre</button>' + (modo ? '<button type="button" class="btn o" data-abx="mapa">Modo mapa (tablet)</button>' : '');
+    return new Promise(ok => { b.onclick = ev => { const x = ev.target.closest('[data-abx]'); if (!x) return; b.onclick = null;
+      if (x.dataset.abx === 'mapa') { tela.classList.remove('espera'); tela.classList.add('login'); status('Modo mapa'); Mapa.telaModo(b, () => continuar().then(ok)); return; }
+      tela.classList.remove('espera'); aba(x.dataset.abx === 'mestre' ? 7 : 3); ok(); }; });
   }
 
   verificar().then(login).then(continuar).then(sair).then(() => { if (window.depoisAbertura) setTimeout(window.depoisAbertura, 650); });

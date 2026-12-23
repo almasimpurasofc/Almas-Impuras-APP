@@ -1,0 +1,45 @@
+# Modo mapa num tablet Android virtual: roda nos branches de trabalho quando o lado Android muda. As fotos ficam como artefato.
+name: Teste do mapa no Android
+
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['app/android/android/app/src/main/java/**', 'teste/android/**', '.github/workflows/teste-mapa.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: teste-mapa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tablet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21', cache: gradle }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: python3 build.py && cd app/android && npm ci && npx cap sync android && cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+      - name: Ligar o KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_tablet
+          ram-size: 4096M
+          cores: 4
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: python3 teste/android/modo_mapa.py app/android/android/app/build/outputs/apk/debug/app-debug.apk
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: fotos-mapa, path: fotos, if-no-files-found: ignore }

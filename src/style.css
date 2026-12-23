@@ -287,6 +287,8 @@ html[data-tema] #abertura .ab-botoes small{color:#d8c3b4;font-family:'Montserrat
 .ab-login .linkbtn{align-self:center}
 .ab-msg{min-height:1.2em;margin:0;font-size:12px;text-align:center;color:#ff9a8a}.ab-msg.ok{color:var(--ouro2)}
 .ab-msg:empty{min-height:0}
+.ab-sala small{display:block;font-weight:500;font-size:12px;opacity:.8}html[data-tema] #abertura .mp-n .btn{min-height:50px;padding:0 18px}
+@media (max-height:560px) and (min-width:560px){#abertura:not(.login) .ab-botoes{flex-direction:row}#abertura:not(.login) .ab-botoes .btn{flex:1}#abertura:not(.login) .ab-in{width:min(680px,100%)}}
 .ab-ou{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.2em}
 .ab-ou::before,.ab-ou::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--tA,#d3a85c),transparent);opacity:.5}
 .ab-chk{display:flex;align-items:center;justify-content:center;gap:8px;margin:0;font:400 12px var(--body);text-transform:none;letter-spacing:0;color:var(--mut)}

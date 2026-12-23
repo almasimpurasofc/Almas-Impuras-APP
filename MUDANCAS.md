@@ -15,6 +15,14 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-23 · Claude · branch `claude/affectionate-thompson-k7owh8` · Ficha 0.25.0 Alpha (aguardando o dono autorizar a publicação)
+
+- Pedido do dono: "modo mapa (tablet)" no início, só o mapa com ferramentas, com o maior desempenho possível. Só no Android: o botão aparece na abertura (`src/abertura.js`) e a escolha da sala em `Mapa.telaModo` (`src/mapa.js`).
+- `MapaPlugin.modo()`: a página da ficha é trocada por `about:blank` (os dois WebViews dividem processo e memória) e o mapa fica em tela cheia. `ModoMapa.java` (novo): botão redondo arrastável e painel com qualidade (Nítido, Equilibrado = 1,5 ponto, Máximo desempenho = 1 ponto e tela a 60 Hz; nos dois últimos sai o `backdrop-filter` do Owlbear), medidor de quadros, travar toques, tela acesa, girar, salas, convite, recarregar, navegador e voltar. Padrão pela memória do aparelho (7 GB ou mais = Equilibrado).
+- Se o Android encerra o navegador por falta de memória, o app reabre na abertura em vez de fechar.
+- Testes: `teste/modo_mapa.py` (abertura) e `teste/android/modo_mapa.py` num tablet virtual (`.github/workflows/teste-mapa.yml`, só nos branches `claude/**`).
+- Não medido em tablet de verdade, nem dentro de uma sala. Confirmar com o dono pelo medidor.
+
 ## 2026-12-23 · Claude · branch `claude/affectionate-thompson-k7owh8` · Ficha 0.24.0 Alpha (publicada, autorizada pelo dono)
 
 - Pedido do dono: as animações dos personagens distorciam o fundo (ex.: a mariposa da Calliope). Os dez foram refeitos: personagem recortado em peças, fundo reconstruído atrás dele, esqueleto com ossos e cordas. `src/vivo.js` e `src/herois.js` reescritos, `src/herois-atlas.js` novo (gerado), `heroi/<id>-f.webp` e `-c.webp` novos; os mapas `-1/-2/-3`, `m1`, `m2` saíram e `palpebra.webp` virou `amalia-p.webp`.
