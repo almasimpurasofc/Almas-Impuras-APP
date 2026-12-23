@@ -47,10 +47,10 @@ function cenaInicial() {
 }
 function cenaPesada() {
   const c = cenaVazia('Cena pesada'); abreCena(c); const r = acaso(5), N = Object.keys(HEROIS), L = [coloca('d-masmorra', 0, 0)], ocup = new Set(); let n = 0;
-  while (n < 60) { const s = SALAS[r() * 6 | 0], i = s[0] + r() * s[2] | 0, j = s[1] + r() * s[3] | 0; if (ocup.has(i + ',' + j)) continue; ocup.add(i + ',' + j); L.push(coloca('d-' + (n % 3 ? N[n % N.length] : 'Bandido'), ...casa(i, j), n % 5 === 0 ? { aura: { cor: CORES[(n / 5 | 0) % 8], r: 1 + n % 3 } } : {})); n++; }
+  while (n < 60) { const s = SALAS[r() * 6 | 0], i = s[0] + r() * s[2] | 0, j = s[1] + r() * s[3] | 0; if (ocup.has(i + ',' + j)) continue; ocup.add(i + ',' + j); L.push(coloca('d-' + (n % 3 ? N[n % N.length] : 'Bandido'), ...casa(i, j), U.ext ? { meta: { ...(n % 3 ? { 'br.almasimpuras/ficha': { v: 1, pv: 4 + n % 17, pvm: 20, pvt: 0, pm: 3 + n % 11, pmm: 14, ca: 12 + n % 7 } } : {}), ...(n % 10 === 0 ? { 'br.almasimpuras/aura': { e: ['fogo', 'raio', 'agua', 'trevas', 'cura', 'gelo'][n / 10 | 0], f: 'circulo', n: 1 + n % 3, por: '', at: 1 } } : {}) } } : n % 5 === 0 ? { aura: { cor: CORES[(n / 5 | 0) % 8], r: 1 + n % 3 } } : {})); n++; }
   for (let k = 0; k < 24; k++) { const a = [(r() - .5) * 2600, (r() - .5) * 1700]; L.push(comCentro({ t: 'des', camada: 'desenho', forma: 'livre', pts: Array.from({ length: 40 }, (_, q) => [a[0] + q * 9, a[1] + Math.sin(q * .4 + k) * 40]), fechado: false, cor: CORES[k % 8], esp: 7, preen: 0 })); }
   for (const s of SALAS.filter((_, k) => k !== 2 && k !== 3)) { const [a, b] = [(s[0] - 15) * G, (s[1] - 10) * G]; L.push(comCentro({ t: 'nev', camada: 'nevoa', corte: true, esp: 0, pts: [[a, b], [a + s[2] * G, b], [a + s[2] * G, b + s[3] * G], [a, b + s[3] * G]] })); }
-  c.nevoaCheia = true; poe(L); E.feito = []; enquadra([-1500, -1000, 1500, 1000]); mudou(); avisa('Cena pesada: 60 tokens, 12 auras, névoa e desenhos');
+  c.nevoaCheia = true; poe(L); E.feito = []; enquadra([-1500, -1000, 1500, 1000]); mudou(); avisa('Cena pesada: 60 tokens' + (U.ext ? ', 40 com ficha e barras, 6 auras animadas' : ', 12 auras') + ', névoa e desenhos');
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) gravaJa(); else suja(); });
 (async () => {
@@ -58,5 +58,5 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) grava
   try { V.qual = localStorage.getItem('mapa:q') || 'auto'; } catch (e) { /* sem espaço */ }
   monta(); new ResizeObserver(mede).observe(tela.parentNode); mede(); await material(); await abreBd();
   for (const e of await pede('imagens', 'readonly', l => l.getAll()) || []) registraImagem(e); const C = await pede('cenas', 'readonly', l => l.getAll()) || [];
-  if (C.length) { E.cenas = C.map(desembala); abreCena(E.cenas[0]); } else cenaInicial(); docaUi(); desenhaUi(); document.fonts && document.fonts.ready.then(() => { TT.clear(); MT.clear(); suja(); }); window.pronto = true;
+  if (C.length) { E.cenas = C.map(desembala); let u = ''; try { u = localStorage.getItem('mapa:cena'); } catch (e) { /* sem espaço */ } abreCena(E.cenas.find(c => c.id === u) || E.cenas[0]); } else cenaInicial(); docaUi(); desenhaUi(); document.fonts && document.fonts.ready.then(() => { TT.clear(); MT.clear(); suja(); }); window.pronto = true; ligaExtensao();
 })();

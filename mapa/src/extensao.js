@@ -1,0 +1,116 @@
+/* Mapa próprio · a extensão Almas Impuras dentro do mapa. As páginas dela (pasta ext/, montada por ferramentas/extensao.mjs) abrem em janelas
+   da mesma origem e falam com window.__obr (obr.js). Aqui ficam a porta para os itens do mapa e a parte visível: botões, menu, janelas e ferramentas. */
+const EXT = 'ext/', LG = Math.PI / 180;
+const guardado = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* sem espaço */ } };
+
+/* ---------- itens do mapa <-> itens da extensão ---------- */
+const KD = new WeakMap(), semTexto = { type: 'PLAIN', plainText: '', richText: [], width: 'AUTO', height: 'AUTO', style: {} };
+const urlDe = i => { const e = E.imagens.get(i.im); return e ? e.url || e.mini : ''; };
+function kitDe(i) {
+  let k = KD.get(i); if (k) return k;
+  const c = { id: i.id, name: i.nome || i.etq || '', position: { x: i.x, y: i.y }, rotation: i.r / LG, scale: { x: i.s, y: i.s }, visible: i.vis, locked: !!i.trav, zIndex: i.z, layer: CAMADA_KIT[i.camada] || 'PROP', metadata: i.meta || {}, createdUserId: i.quem || '', lastModified: i.lm || '', lastModifiedUserId: i.lmq || '', attachedTo: i.preso, disableHit: i.semToque, disableAttachmentBehavior: i.sem, description: i.desc };
+  if (i.t === 'kit') { k = { ...i.k, ...c }; if (i.k.scale && i.k.scale.x) k.scale.y = i.s * i.k.scale.y / i.k.scale.x; }
+  else if (i.t === 'img') { const e = E.imagens.get(i.im) || { w: 100, h: 100 }; k = { ...c, type: 'IMAGE', image: { url: urlDe(i), mime: 'image/png', width: e.w, height: e.h }, grid: { dpi: e.w / (i.w / G), offset: { x: e.w / 2, y: e.h / 2 } }, textItemType: 'LABEL', text: { ...semTexto, plainText: i.etq || '' } }; }
+  else if (i.t === 'txt') k = { ...c, type: 'TEXT', text: { ...semTexto, plainText: i.txt } };
+  else k = { ...c, type: 'CURVE', points: i.pts.map(([x, y]) => ({ x, y })), style: { fillColor: i.cor || '#000', fillOpacity: i.preen || 0, strokeColor: i.cor || '#000', strokeOpacity: 1, strokeWidth: i.esp || 0, strokeDash: [], tension: 0, closed: !!i.fechado } };
+  for (const n in k) if (k[n] === undefined) delete k[n]; KD.set(i, k); return k;
+}
+function deKit(k, v) {
+  const c = { id: k.id, nome: k.name, vis: k.visible !== false, trav: !!k.locked, z: k.zIndex, camada: DE_KIT[k.layer] || 'acessorio', r: (k.rotation || 0) * LG, s: k.scale.x, x: k.position.x, y: k.position.y, meta: k.metadata, preso: k.attachedTo, quem: k.createdUserId, semToque: k.disableHit || undefined, sem: k.disableAttachmentBehavior, desc: k.description, lm: k.lastModified, lmq: k.lastModifiedUserId };
+  if (k.type === 'IMAGE') {
+    const q = G / k.grid.dpi, lx = (k.image.width / 2 - k.grid.offset.x) * q * k.scale.x, ly = (k.image.height / 2 - k.grid.offset.y) * q * k.scale.y, C = Math.cos(c.r), S = Math.sin(c.r);
+    return { ...v, ...c, t: 'img', im: v && v.t === 'img' && urlDe(v) === k.image.url ? v.im : imagemUrl(k.image), pxi: [k.image.width, k.image.height], w: k.image.width * q, h: k.image.height * q, x: c.x + lx * C - ly * S, y: c.y + lx * S + ly * C };
+  }
+  if (v && v.t !== 'kit') return { ...v, ...c }; return { ...c, t: 'kit', k };
+}
+
+/* ---------- porta ---------- */
+let avisaIt = false, listaKit = { o: null, l: [] };
+const Hs = window.__obr = criaObr({
+  dpi: G, eu: guardado('mapa:eu', null) || (() => { const n = novoId(); guardar('mapa:eu', n); return n; })(), salaId: 'mapa', sala: guardado('mapa:sala', {}), jogadores: [], ferrAtiva: 'mapa:mover',
+  get papel() { return E.papel === 'mestre' ? 'GM' : 'PLAYER'; }, get nome() { return E.papel === 'mestre' ? 'Mestre' : 'Jogador'; }, get cena() { return E.cena.meta || {}; }, get sel() { return [...E.sel]; },
+  get itens() { const o = ordenados(); if (listaKit.o !== o) listaKit = { o, l: o.map(kitDe) }; return listaKit.l; },
+  get escala() { const g = E.cena.grade; return { raw: g.escala + g.un, parsed: { multiplier: g.escala, unit: g.un, digits: (String(g.escala).split('.')[1] || '').length } }; },
+  grava(pares) {
+    const antes = [], depois = [], vai = new Set(pares.map(p => p[0]));
+    for (const [id, k] of pares) {
+      const v = itens().get(id) || null; if (!k) { if (v) for (const f of comPresos([id])) if (!depois.some(d => d[0] === f)) { antes.push([f, itens().get(f)]); depois.push([f, null]); } continue; }
+      const n = deKit(k, v); antes.push([id, v]); depois.push([id, n]);
+      if (v && (v.x !== n.x || v.y !== n.y)) for (const f of comPresos([id])) if (!vai.has(f)) { vai.add(f); const p = itens().get(f); if ((p.sem || []).includes('POSITION')) continue; antes.push([f, p]); depois.push([f, { ...p, x: p.x + n.x - v.x, y: p.y + n.y - v.y }]); }
+    }
+    if (depois.length) registra(antes, depois);
+  },
+  poeSel(ids) { E.sel = new Set(ids.filter(i => itens().has(i))); mudou(); },
+  poeSala(u, sai) { const s = { ...Hs.sala, ...u }; for (const k of sai) delete s[k]; Hs.sala = s; guardar('mapa:sala', s); Hs.emite('sala', s); },
+  poeCena(u, sai) { const m = { ...Hs.cena, ...u }; for (const k of sai) delete m[k]; E.cena.meta = m; grava(); Hs.emite('cena', m); },
+  // por enquanto há uma pessoa só na mesa: o que iria só para os outros não tem para onde ir (sala online é a etapa 5)
+  envia(c, data, destino) { if (destino !== 'REMOTE') queueMicrotask(() => Hs.emite('msg:' + c, { data, connectionId: 'eu' })); },
+  limites(k, ids) { const l = Hs.filtra(Hs.lista(k), ids).map(i => ({ t: 'kit', k: i, x: i.position.x, y: i.position.y, r: i.rotation * LG, s: i.scale.x })); const [a, b, c, d] = l.length ? caixaMundo(l) : [0, 0, 0, 0]; return { min: { x: a, y: b }, max: { x: c, y: d }, width: c - a, height: d - b, center: { x: (a + c) / 2, y: (b + d) / 2 } }; },
+  ui: {
+    altura: () => innerHeight, largura: () => innerWidth, zoom: () => cam().z, posicao: () => ({ x: V.w / 2 - cam().x * cam().z, y: V.h / 2 - cam().y * cam().z }), enquadra: () => enquadra(caixaMundo([...itens().values()].filter(i => i.t !== 'nev'))),
+    redesenha: () => suja(), avisa: m => avisa(m), menus() { if (!Hs.ui.m) { Hs.ui.m = 1; setTimeout(() => { Hs.ui.m = 0; desenhaUi(); }, 30); } },
+    ferramenta(id) { const n = id.startsWith('mapa:') ? id.slice(5) : 'ext:' + id; if (Ferr.nome !== n) { fimPoligono(); Ferr.regua = null; Ferr.nome = n; } desenhaUi(); },
+    previa(l) { E.arrastando = !!l; if (!l) { E.arrasto = null; menuSel(); return suja(); } const m = new Map(); for (const k of l) { const v = itens().get(k.id); if (!v) continue; const n = deKit(k, v); for (const f of comPresos([k.id], true)) { const p = itens().get(f); m.set(f, { x: p.x + n.x - v.x, y: p.y + n.y - v.y }); } m.set(k.id, { x: n.x, y: n.y, r: n.r, s: n.s }); } E.arrasto = m; $('#menusel').hidden = true; suja(1); },
+    abrePopover: o => abreJan(o, 'pop'), fechaPopover: fechaJan, tamanhoPopover: tamanhoJan, abreModal: o => abreJan(o, 'modal'), fechaModal: fechaJan,
+    abreAcao(w) { const a = acaoDe(w); if (a) abreAcao(a); }, fechaAcao(w) { fechaJan('acao'); void w; }, selo() { }, tamanhoAcao: (w, l, a) => tamanhoJan('acao', l, a)
+  }
+});
+const avisaItens = () => { if (avisaIt) return; avisaIt = true; queueMicrotask(() => { avisaIt = false; Hs.emite('itens', Hs.itens); }); };
+let selAntes = '', papelAntes = 'mestre', gradeAntes = null;
+/* chamado por mudou(): conta à extensão o que mudou na seleção, no papel e na grade */
+function avisaExtensao() { const s = [...E.sel].join(); if (s !== selAntes || papelAntes !== E.papel) { selAntes = s; papelAntes = E.papel; queueMicrotask(Hs.avisaJogador); } if (gradeAntes !== E.cena.grade) { const j = gradeAntes; gradeAntes = E.cena.grade; if (j) Hs.emite('grade', { dpi: G, scale: Hs.escala.raw }); } }
+function trocouCena() { imagensDaCena(); Hs.locais = []; Hs.versao++; gradeAntes = E.cena.grade; Hs.emite('pronta', false); setTimeout(() => { Hs.emite('pronta', true); Hs.emite('cena', Hs.cena); }, 60); } // sem avisar os itens junto: a extensão já os lê ao receber "pronta", e os dois avisos no mesmo instante se atropelam
+
+/* imagem que a extensão pôs por endereço: volta a ser conhecida quando a cena gravada abre */
+function imagensDaCena() { for (const i of itens().values()) if (i.pxi && !E.imagens.has(i.im)) imagemUrl({ url: i.im.slice(4), width: i.pxi[0], height: i.pxi[1] }); }
+
+/* ---------- janelas da extensão ---------- */
+/* o toque no painel leva o teclado para ele: desfazer e refazer continuam valendo para o mapa, menos dentro de um campo */
+const prontaJan = q => q.addEventListener('load', () => { q.classList.add('ok'); try { q.contentWindow.addEventListener('keydown', e => { if (!(e.ctrlKey || e.metaKey) || !/^[zy]$/i.test(e.key) || e.target.closest?.('input,textarea,select,[contenteditable]')) return; e.preventDefault(); document.body.dispatchEvent(new KeyboardEvent('keydown', { key: e.key, ctrlKey: true, shiftKey: e.shiftKey, bubbles: true })); }); } catch (e) { /* página de outra origem */ } });
+const JAN = new Map(); let ACOES = [];
+const caixaJan = (o, tipo) => { const w = Math.min(o.fullScreen ? innerWidth : o.width || 360, innerWidth - (o.fullScreen ? 0 : 20)), h = Math.min(o.fullScreen ? innerHeight : o.height || 400, innerHeight - (o.fullScreen ? 0 : tipo === 'pop' ? 84 : 16)); return [w, h]; };
+function abreJan(o, tipo) {
+  fechaJan(o.id); const f = document.createElement('div'), q = document.createElement('iframe'), [w, h] = caixaJan(o, tipo); f.className = 'xjan ' + tipo; q.src = o.url; q.title = o.titulo || 'Almas Impuras'; q.style.width = w + 'px'; q.style.height = h + 'px'; f.append(q); document.body.append(f); JAN.set(o.id, { f, q, o, tipo });
+  if (tipo === 'modal') f.addEventListener('pointerdown', e => { if (e.target === f && !o.disablePointerEvents) fechaJan(o.id); }); else { const a = o.anchorPosition || { left: 10, top: 64 }; f.style.left = lim(a.left, 0, Math.max(0, innerWidth - w - 10)) + 'px'; f.style.top = lim(a.top, 0, Math.max(0, innerHeight - h - 10)) + 'px'; }
+  prontaJan(q);
+}
+function fechaJan(id) { const j = JAN.get(id); if (!j) return; JAN.delete(id); j.f.remove(); if (id === 'acao') desenhaUi(); }
+function tamanhoJan(id, w, h) { const j = JAN.get(id); if (!j) return; if (w) j.o.width = w; if (h) j.o.height = h; const [a, b] = caixaJan(j.o, j.tipo); j.q.style.width = a + 'px'; j.q.style.height = b + 'px'; }
+const acaoDe = w => ACOES.find(a => [a.fundo, JAN.get('acao')?.o.ac === a && JAN.get('acao').q].some(q => q && q.contentWindow === w));
+function abreAcao(a) { const j = JAN.get('acao'); if (j && j.o.ac === a) return fechaJan('acao'); const b = $(`[data-xacao="${ACOES.indexOf(a)}"]`), r = b ? b.getBoundingClientRect() : { left: 10, bottom: 56 }; abreJan({ id: 'acao', ac: a, titulo: a.titulo, url: a.url, width: a.w, height: a.h, anchorPosition: { left: Math.max(10, r.left - 4), top: r.bottom + 10 } }, 'pop'); desenhaUi(); }
+// tocar no mapa fecha a janela do botão (as que a extensão abre sozinha ficam)
+tela.addEventListener('pointerdown', () => fechaJan('acao'), true);
+
+/* ---------- botões, menu e ferramentas ---------- */
+const icx = (u, t) => `<i class="xic" style="--u:url('${esc(u)}')" aria-hidden="true"></i>${t || ''}`;
+const botoesAcoes = () => ACOES.map((a, n) => `<button type="button" data-xacao="${n}" title="${esc(a.titulo)}" aria-label="${esc(a.titulo)}" class="${JAN.get('acao')?.o.ac === a ? 'on' : ''}">${icx(a.icone)}</button>`).join('');
+const botoesFerr = () => Object.values(Hs.ferramentas).map(t => [t, Hs.iconeFerr(t)]).filter(x => x[1]).map(([t, i]) => `<button type="button" data-xferr="${esc(t.id)}" title="${esc(i.label)}" aria-label="${esc(i.label)}" class="${Hs.ferrAtiva === t.id ? 'on' : ''}">${icx(i.icon)}</button>`).join('');
+function botoesModos() { if (!Ferr.nome.startsWith('ext:')) return ''; const M = Object.values(Hs.modos).map(m => [m, Hs.iconeFerr(m)]).filter(x => x[1]), A = Object.values(Hs.acoesF).map(a => [a, Hs.iconeFerr(a)]).filter(x => x[1]), b = (k, o, i, x) => `<button type="button" data-${k}="${esc(o.id)}" title="${esc(i.label)}" aria-label="${esc(i.label)}" ${x}>${icx(i.icon)}</button>`; return M.map(([m, i]) => b('xmodo', m, i, m.id === Hs.modoAtivo ? 'class="on" aria-pressed="true"' : '')).join('') + (A.length ? '<hr>' + A.map(([a, i]) => b('xacf', a, i, '')).join('') : ''); }
+let menusVivos = [];
+function botoesMenu(L) { const S = L.map(kitDe); menusVivos = Hs.menus.map(m => [m, Hs.iconeMenu(m, S)]).filter(x => x[1]); return menusVivos.filter(([m]) => !m.embed).map(([m, i]) => `<button type="button" data-xmenu="${esc(m.id)}" title="${esc(i.label)}" aria-label="${esc(i.label)}">${icx(i.icon)}</button>`).join(''); }
+/* página presa ao menu do token: recarrega ao trocar de token, só muda de altura quando a extensão pede */
+function embutido(L) { const cx = $('#ms-x'), e = menusVivos.find(([m]) => m.embed), ch = e && L.map(i => i.id).join() + '|' + e[0].id + '|' + E.papel; if (!e) { if (cx.firstChild) cx.replaceChildren(); cx.dataset.ch = ''; return false; } let q = cx.firstChild; if (cx.dataset.ch !== ch) { cx.dataset.ch = ch; q = document.createElement('iframe'); q.title = e[1].label; q.src = e[0].embed.url; prontaJan(q); cx.replaceChildren(q); } const h = Math.min(e[0].embed.height || 200, innerHeight - 190) + 'px'; if (q.style.height !== h) q.style.height = h; return true; }
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-xacao],[data-xferr],[data-xmodo],[data-xacf],[data-xmenu]'); if (!b) return; const d = b.dataset;
+  if (d.xacao) abreAcao(ACOES[+d.xacao]); else if (d.xferr) { const t = Hs.ferramentas[d.xferr]; if (!t.onClick || t.onClick(Hs.contexto(), t.id) !== false) Hs.ativa(t.id); } else if (d.xmodo) { const m = Hs.modos[d.xmodo]; if (!m.onClick || m.onClick(Hs.contexto(), m.id) !== false) Hs.ativa(Hs.ferrAtiva, m.id); } else if (d.xacf) Hs.acoesF[d.xacf].onClick?.(Hs.contexto(), d.xacf);
+  else { const m = Hs.menus.find(x => x.id === d.xmenu), L = [...E.sel].map(i => itens().get(i)).filter(Boolean).map(kitDe), r = b.getBoundingClientRect(); m.onClick?.({ items: Hs.copia(L), selectionBounds: Hs.limites('itens', L.map(i => i.id)), activeTool: Hs.ferrAtiva }, m.id); void r; }
+});
+
+/* ---------- toque nas ferramentas da extensão ---------- */
+const evento = (e, w) => { const i = acha(w[0], w[1], 2 / cam().z, i => i.t !== 'nev'); return { pointerPosition: { x: w[0], y: w[1] }, target: i ? kitDe(i) : undefined, altKey: !!e.altKey, shiftKey: !!e.shiftKey, ctrlKey: !!e.ctrlKey, metaKey: !!e.metaKey, transformer: false }; };
+const Toque = {
+  desce(e, p, w) { Hs.chama('onToolDown', evento(e, w)); return { t: 'ext', p, w, e0: evento(e, w) }; },
+  move(e, a, p, w) { if (!a.moveu && Math.hypot(p[0] - a.p[0], p[1] - a.p[1]) < (e.pointerType === 'touch' ? 9 : 4)) return; if (!a.moveu) { a.moveu = true; Hs.chama('onToolDragStart', { ...a.e0 }); } a.u = w; Hs.chama('onToolDragMove', evento(e, w)); suja(1); },
+  sobe(e, a, w) { const v = evento(e, w); if (a.moveu) { Hs.chama('onToolDragEnd', v); Hs.chama('onToolUp', v); return; } Hs.chama('onToolUp', v); const r = Hs.chama('onToolClick', v); Promise.resolve(r).then(x => { if (x === true && v.target) Hs.poeSel([v.target.id]); }); },
+  cancela() { Hs.chama('onToolDragCancel', { pointerPosition: { x: 0, y: 0 } }); },
+  sobre(e, w) { Hs.chama('onToolMove', evento(e, w)); tela.style.cursor = Hs.modos[Hs.modoAtivo]?.cursors?.[0]?.cursor || ''; },
+  duplo(e, w) { Hs.chama('onToolDoubleClick', evento(e, w)); }
+};
+
+/* ---------- liga ---------- */
+async function ligaExtensao() {
+  const M = (await Promise.all(['manifest', 'manifest-iniciativa', 'manifest-auras', 'manifest-ficha'].map(n => fetch(EXT + n + '.json').then(r => r.ok ? r.json() : null).catch(() => null)))).filter(Boolean); if (!M.length) return false;
+  const local = u => EXT + u.split('/').pop(), icone = u => EXT + u.split('/Almas-Impuras-Owlbear/')[1];
+  ACOES = M.map(m => { const a = { titulo: m.action.title, icone: new URL(icone(m.action.icon), location.href).href, url: local(m.action.popover), w: m.action.width, h: m.action.height }; if (m.background_url) { const q = a.fundo = document.createElement('iframe'); q.className = 'xfundo'; q.tabIndex = -1; q.setAttribute('aria-hidden', 'true'); q.src = local(m.background_url); document.body.append(q); } return a; });
+  U.ext = true; desenhaUi(); return true;
+}

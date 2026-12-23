@@ -56,3 +56,14 @@ table{width:100%;border-collapse:collapse}td{padding:7px 0;border-bottom:1px sol
 @media(max-width:760px){#topo-e .nome span,#topo-e .rot{display:none}#modos{top:66px}#barra{translate:0 -46%}#canto{bottom:auto;top:124px;flex-direction:column}#canto hr{display:none}#medidor{left:66px;top:124px}#doca nav button{font-size:12px;padding:0 8px}}
 @media(max-height:560px){#barra button{height:36px;min-width:38px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* extensão Almas Impuras */
+.xic{width:22px;height:22px;display:block;background:currentColor;-webkit-mask:var(--u) center/contain no-repeat;mask:var(--u) center/contain no-repeat}
+.xfundo{position:fixed;left:0;top:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none}
+.xjan{position:fixed;z-index:7}.xjan iframe,#ms-x iframe{color-scheme:light;background:none}
+.xjan iframe{display:block;border:0;border-radius:16px;max-width:100vw;filter:drop-shadow(0 10px 22px #0009)}
+.xjan.modal{inset:0;z-index:8;display:grid;place-items:center;background:#0008}
+#menusel{flex-direction:column;align-items:stretch}#ms-b{display:flex;flex-wrap:wrap;align-items:center;gap:2px}
+#ms-x iframe{display:block;width:252px;border:0;border-radius:10px;margin-top:4px}
+#menusel.com{width:262px}#menusel.com #ms-b{gap:0;justify-content:space-between}#menusel.com #ms-b button{min-width:35px;padding:0 6px}#menusel.com #ms-b hr{display:none}
+#topo-e .xsep{margin:0 4px}
+@media(max-width:760px){#topo-e button{min-width:38px;padding:0 7px}}

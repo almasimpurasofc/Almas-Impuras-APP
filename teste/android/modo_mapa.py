@@ -8,7 +8,7 @@ def adb(*a, b=False):
 def sh(c): return adb('shell', c)
 def foto(n):
     global num; num += 1; open(f'fotos/{num:02d}-{n}.png', 'wb').write(adb('exec-out', 'screencap', '-p', b=True))
-def nos():
+def nos(de_novo=True):
     sh('uiautomator dump /sdcard/u.xml'); x = sh('cat /sdcard/u.xml'); r = []
     try: raiz = ET.fromstring(x[x.index('<?xml'):])
     except Exception: return r
@@ -16,6 +16,10 @@ def nos():
         m = list(map(int, re.findall(r'-?\d+', n.get('bounds', '')))); 
         for t in {(n.get('text') or '').strip(), (n.get('content-desc') or '').strip()} - {''}:   # com o medidor ligado o botão redondo mostra o número
             if len(m) == 4: r.append((t, m))
+    # a tela inicial do emulador às vezes trava e o aviso do Android cobre o app: "Wait" só nesse caso (travamento do nosso app continua aparecendo)
+    if de_novo and any('Pixel Launcher' in t for t, _ in r):
+        e = [m for t, m in r if t == 'Wait']
+        if e: sh(f'input tap {(e[0][0] + e[0][2]) // 2} {(e[0][1] + e[0][3]) // 2}'); time.sleep(1); return nos(False)
     return r
 def acha(t, seg=20, exato=False):
     fim = time.time() + seg

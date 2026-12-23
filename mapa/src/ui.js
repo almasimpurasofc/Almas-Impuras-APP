@@ -14,18 +14,21 @@ const ABAS = [['personagem', 'Personagens'], ['objeto', 'Objetos'], ['montaria',
 const U = { aba: 'personagem', doca: innerWidth > 760, medidor: false };
 let avT = 0; const avisa = t => { const a = $('#aviso'); a.textContent = t; a.classList.add('on'); clearTimeout(avT); avT = setTimeout(() => a.classList.remove('on'), 2600); };
 
-function mudou() { suja(); if (!mudou.p) { mudou.p = true; queueMicrotask(() => { mudou.p = false; desenhaUi(); }); } grava(); }
+function mudou() { suja(); if (!mudou.p) { mudou.p = true; queueMicrotask(() => { mudou.p = false; desenhaUi(); }); } avisaExtensao(); grava(); }
+/* modos no centro da tela, sem passar por cima da barra da esquerda */
+function posModos() { const m = $('#modos'), e = $('#topo-e').getBoundingClientRect(); m.style.left = m.style.maxWidth = ''; if (innerWidth <= 760) return; const w = m.offsetWidth, x = Math.max(innerWidth / 2 - w / 2, e.right + 8), t = innerWidth - x - 10; m.style.left = x + Math.min(w, t) / 2 + 'px'; m.style.maxWidth = t + 'px'; }
+addEventListener('resize', posModos);
 function desenhaUi() {
   const M = E.papel === 'mestre', f = Ferr.nome, m = modoAtual(); document.body.classList.toggle('jogador', !M);
-  $('#topo-e').innerHTML = `<button data-a="cenas" class="nome" title="Cenas" aria-label="Cenas">${ic('cenas')}<span>${esc(E.cena.nome)}</span></button>${bt('grade', 'grade', 'Grade', 'class="so-mestre"')}${bt('papel', M ? 'olho' : 'olhono', M ? 'Ver como jogador' : 'Voltar a mestre', M ? '' : 'class="on"')}${bt('qualidade', 'medidor', 'Desempenho')}`;
-  $('#barra').innerHTML = FERR.map(([k, t]) => bt('f-' + k, k, t, `class="${k === f ? 'on' : ''}${k === 'nevoa' ? ' so-mestre' : ''}" aria-pressed="${k === f}"`)).join('') + '<hr>' + bt('desfaz', 'desfaz', 'Desfazer (Ctrl+Z)', E.feito.length ? '' : 'disabled') + bt('refaz', 'refaz', 'Refazer (Ctrl+Y)', E.refeito.length ? '' : 'disabled');
-  let h = MODOS[f].length > 1 ? MODOS[f].map(([k, t, i]) => bt('m-' + k, i, t, `class="${k === m ? 'on' : ''}" aria-pressed="${k === m}"`)).join('') : '';
+  $('#topo-e').innerHTML = `<button data-a="cenas" class="nome" title="Cenas" aria-label="Cenas">${ic('cenas')}<span>${esc(E.cena.nome)}</span></button>${bt('grade', 'grade', 'Grade', 'class="so-mestre"')}${bt('papel', M ? 'olho' : 'olhono', M ? 'Ver como jogador' : 'Voltar a mestre', M ? '' : 'class="on"')}${bt('qualidade', 'medidor', 'Desempenho')}${U.ext ? '<hr class="xsep">' + botoesAcoes() : ''}`;
+  $('#barra').innerHTML = FERR.map(([k, t]) => bt('f-' + k, k, t, `class="${k === f ? 'on' : ''}${k === 'nevoa' ? ' so-mestre' : ''}" aria-pressed="${k === f}"`)).join('') + (U.ext ? '<hr>' + botoesFerr() : '') + '<hr>' + bt('desfaz', 'desfaz', 'Desfazer (Ctrl+Z)', E.feito.length ? '' : 'disabled') + bt('refaz', 'refaz', 'Refazer (Ctrl+Y)', E.refeito.length ? '' : 'disabled');
+  let h = !MODOS[f] ? botoesModos() : MODOS[f].length > 1 ? MODOS[f].map(([k, t, i]) => bt('m-' + k, i, t, `class="${k === m ? 'on' : ''}" aria-pressed="${k === m}"`)).join('') : '';
   if (f === 'mover') h += '<hr>' + bt('encaixe', 'ima', 'Encaixar na grade', E.cena.grade.encaixe ? 'class="on" aria-pressed="true"' : '');
   if (f === 'desenho' && m !== 'apagar') h += `<hr><button type="button" data-a="tinta" title="Cor e traço" aria-label="Cor e traço"><i class="amostra" style="background:${Ferr.cor}"></i>${ic('seta')}</button>`;
   if (f === 'nevoa') { if (m !== 'apagar' && m !== 'selecionar') h += `<hr><button type="button" data-a="corte" title="Revelar ou cobrir" class="${Ferr.corte ? 'on' : ''}">${Ferr.corte ? ic('olho') + 'Revelar' : ic('nevoa') + 'Cobrir'}</button>`; h += `<hr><button type="button" data-a="cheia" class="${E.cena.nevoaCheia ? 'on' : ''}" title="Cobrir o mapa inteiro">${ic('cheio')}Preencher</button>`; }
   if (f === 'texto') h += `<button type="button" data-a="tinta" title="Cor do texto" aria-label="Cor do texto"><i class="amostra" style="background:${Ferr.cor}"></i>${ic('seta')}</button><span style="padding:0 12px 0 4px">Toque no mapa para escrever</span>`;
   if (f === 'ponteiro') h += '<span style="padding:10px 14px">Arraste para apontar</span>';
-  $('#modos').innerHTML = h;
+  $('#modos').innerHTML = h; posModos();
   $('#canto').innerHTML = bt('menos', 'menos', 'Afastar') + bt('mais', 'mais', 'Aproximar') + bt('caber', 'mapa', 'Ver o mapa inteiro (0)') + bt('tela', 'caber', 'Tela cheia');
   menuSel();
 }
@@ -36,16 +39,19 @@ function docaUi() {
 
 /* ---------- menu que acompanha a seleção ---------- */
 function menuSel() {
-  const m = $('#menusel'), L = [...E.sel].map(id => itens().get(id)).filter(Boolean); if (!L.length || E.arrastando || E.papel !== 'mestre' || acao) { m.hidden = true; return; }
-  const u = L[0], um = L.length === 1; let h = '';
+  const m = $('#menusel'), L = [...E.sel].map(id => itens().get(id)).filter(Boolean); if (!L.length || E.arrastando || acao || Ferr.nome.startsWith('ext:')) { m.hidden = true; if (!L.length) { $('#ms-x').replaceChildren(); $('#ms-x').dataset.ch = ''; } return; }
+  const u = L[0], um = L.length === 1, mestre = E.papel === 'mestre', xb = U.ext ? botoesMenu(L) : '', com = U.ext && embutido(L); let h = ''; m.classList.toggle('com', com);
+  if (!mestre) { if (!xb && !com) { m.hidden = true; return; } h = xb; } else {
   if (um && u.t === 'img') h += bt('nome', 'nome', 'Etiqueta'); if (um && u.t === 'txt') h += bt('editatxt', 'texto', 'Editar texto'); if (L.every(i => i.t === 'des' || i.t === 'txt')) h += `<button type="button" data-a="corsel" title="Cor" aria-label="Cor"><i class="amostra" style="background:${u.cor}"></i></button>`;
   if (L.every(i => i.t === 'nev')) h += `<button type="button" data-a="inverte">${ic(u.corte ? 'nevoa' : 'olho')}${u.corte ? 'Cobrir' : 'Revelar'}</button>`;
-  if (L.every(i => i.t === 'img' && i.camada !== 'mapa')) h += bt('aura', 'aura', 'Aura', u.aura ? 'class="on"' : '');
-  h += bt('oculta', u.vis ? 'olho' : 'olhono', u.vis ? 'Esconder dos jogadores (H)' : 'Mostrar aos jogadores (H)', u.vis ? '' : 'class="on"') + bt('trava', u.trav ? 'trava' : 'solta', u.trav ? 'Destravar (L)' : 'Travar (L)', u.trav ? 'class="on"' : '') + bt('dup', 'copia', 'Duplicar (Ctrl+D)'); if (u.t !== 'nev') h += bt('camada', 'camada', 'Camada e ordem'); h += '<hr>' + bt('apaga', 'apaga', 'Apagar (Delete)');
-  if (m.dataset.h !== h) { m.innerHTML = h; m.dataset.h = h; } m.hidden = false; posMenu(L);
+  if (!U.ext && L.every(i => i.t === 'img' && i.camada !== 'mapa')) h += bt('aura', 'aura', 'Aura', u.aura ? 'class="on"' : '');
+  h += bt('oculta', u.vis ? 'olho' : 'olhono', u.vis ? 'Esconder dos jogadores (H)' : 'Mostrar aos jogadores (H)', u.vis ? '' : 'class="on"') + bt('trava', u.trav ? 'trava' : 'solta', u.trav ? 'Destravar (L)' : 'Travar (L)', u.trav ? 'class="on"' : '') + bt('dup', 'copia', 'Duplicar (Ctrl+D)'); if (u.t !== 'nev') h += bt('camada', 'camada', 'Camada e ordem'); h += '<hr>' + xb + bt('apaga', 'apaga', 'Apagar (Delete)'); }
+  if (m.dataset.h !== h) { $('#ms-b').innerHTML = h; m.dataset.h = h; } m.hidden = false; posMenu(L);
 }
 let posK = '';
-function posMenu(L) { const c = cam(), k = c.x + '|' + c.y + '|' + c.z + '|' + V.w; const b = caixaMundo(L.map(vivo)), a = naTela(b[0], b[1]), d = naTela(b[2], b[3]), m = $('#menusel'), w = m.offsetWidth, h = m.offsetHeight; let y = a[1] - h - 50; if (y < 64) y = Math.min(d[1] + 14, V.h - h - 76); if (y < 64) y = 64; m.classList.toggle('fora', d[0] < 0 || a[0] > V.w || d[1] < 0 || a[1] > V.h); m.style.transform = `translate(${Math.round(lim((a[0] + d[0]) / 2 - w / 2, 8, Math.max(8, V.w - w - 62)))}px,${Math.round(y)}px)`; posK = k; }
+/* cartão alto (menu com o painel da extensão): ao lado do token; no celular, embaixo */
+function posCartao(m, a, d, w, h, k) { const est = V.w < 700, topo = 62, baixo = V.h - 66; let x, y; if (est) { x = (V.w - w) / 2 - 20; y = V.h - h - 64; } else { x = d[0] + 22; if (x + w > V.w - 66) x = a[0] - w - 22; if (x < 8) x = lim((a[0] + d[0] - w) / 2, 8, Math.max(8, V.w - w - 66)); y = lim((a[1] + d[1] - h) / 2, topo, Math.max(topo, baixo - h)); } m.classList.toggle('fora', d[0] < 0 || a[0] > V.w || d[1] < 0 || a[1] > V.h); m.style.transform = `translate(${Math.round(Math.max(4, x))}px,${Math.round(Math.max(4, y))}px)`; posK = k; }
+function posMenu(L) { const c = cam(), k = c.x + '|' + c.y + '|' + c.z + '|' + V.w; const b = caixaMundo(L.map(vivo)), a = naTela(b[0], b[1]), d = naTela(b[2], b[3]), m = $('#menusel'), w = m.offsetWidth, h = m.offsetHeight; if (m.classList.contains('com')) { posCartao(m, a, d, w, h, k); return; } let y = a[1] - h - 50; if (y < 64) y = Math.min(d[1] + 14, V.h - h - 76); if (y < 64) y = 64; m.classList.toggle('fora', d[0] < 0 || a[0] > V.w || d[1] < 0 || a[1] > V.h); m.style.transform = `translate(${Math.round(lim((a[0] + d[0]) / 2 - w / 2, 8, Math.max(8, V.w - w - 62)))}px,${Math.round(y)}px)`; posK = k; }
 let medT = 0;
 function aoParar() { if (U.medidor) $('#medidor').innerHTML = `<b>parado</b>\nsem gastar desenho\ntela: ${tela.width} × ${tela.height}\nitens: ${V.itens}`; }
 function aoQuadro(agora) {

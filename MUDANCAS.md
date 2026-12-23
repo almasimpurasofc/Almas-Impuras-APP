@@ -15,6 +15,17 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-24 · Claude · branch `claude/affectionate-thompson-k7owh8` · Mapa próprio: a extensão roda dentro dele (teste, não publicado no app)
+
+- Etapa 1 do `mapa/PROMPT.md` (prova dos efeitos): `mapa/src/sksl.js` traduz os efeitos da extensão (SkSL) para WebGL. 301 programas comparados com o Skia, o motor original: nenhum erro de tradução; o pior difere em 0,1% dos pontos. Três saíram vazios nos dois lados com os valores do teste (Névoa Congelante, Kata Falcão, Kata Tigre). Ferramentas: `mapa/ferramentas/programas.mjs` e `teste/efeitos_mapa.mjs`.
+- Etapa 2 (camada compatível): o código da extensão não muda, só troca o kit na montagem. `mapa/src/obr-sdk.js` (lado das páginas dela), `obr.js` (anfitrião), `extensao.js` (itens do mapa para itens dela e volta, botões, menu, janelas, ferramentas), `kit.js` (desenho de efeito, traço, texto e imagem por endereço).
+- Montar: `python3 mapa/build.py` e `node mapa/ferramentas/extensao.mjs ../almas-impuras-owlbear` (gera `mapa/ext/`, fora do git). Sem `mapa/ext/`, o mapa funciona como antes.
+- Funciona: ficha no token com barras, painel no menu, magia com mira e gasto de PM, áreas, auras, iniciativa, régua, papel de jogador, desfazer, gravação. Testes: os 315 da própria extensão (`e2e.cjs`) e `transicao.cjs` passam sobre a nossa camada (`extensao.mjs <pasta> --teste <saída>`); `teste/mapa_extensao.py` (28) e `teste/mapa_proprio.py`.
+- Defeito antigo corrigido: ao abrir, o mapa gravava uma cena vazia e depois podia abrir a cena errada. Agora abre a última usada.
+- "Cena pesada" ganhou 40 tokens com ficha e barras e 6 auras animadas, para comparar com o Owlbear no tablet.
+- Teste do Android: a última rodada falhou porque a tela inicial do emulador travou e cobriu o app; o teste agora dispensa só essa janela.
+- Falta: medir no Redmi Pad 2; conta do app dentro do mapa não testada; uma pessoa só (sala online é a etapa 5, perguntar custo antes); etapa 3 espera as gravações do dono.
+
 ## 2026-12-24 · Claude · branch `claude/affectionate-thompson-k7owh8` · Ficha 0.27.0 Alpha (não publicada; espera o dono)
 
 - Decisão do dono: o mapa próprio (`mapa/`) continua só em teste; o app segue com o Owlbear. Ao publicar, não levar `mapa/` para o main (o Pages serve a raiz).

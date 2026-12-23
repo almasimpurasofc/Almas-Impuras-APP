@@ -22,7 +22,7 @@ const topo = () => { let m = 0; for (const i of itens().values()) m = Math.max(m
 const vivo = i => { const a = E.arrasto && E.arrasto.get(i.id); return a ? Object.assign({}, i, a) : i; };
 
 /* ---------- mudanças e desfazer ---------- */
-function aplica(pares) { for (const [id, v] of pares) { if (v) itens().set(id, v); else { itens().delete(id); E.sel.delete(id); } } ordem = null; mudou(); }
+function aplica(pares) { const H = window.__obr; if (H) H.acompanha(pares.filter(([id, v]) => itens().has(id)).map(([id, v]) => [id, itens().get(id), v])); for (const [id, v] of pares) { if (v) itens().set(id, v); else { itens().delete(id); E.sel.delete(id); } } ordem = null; if (H) avisaItens(); mudou(); }
 function registra(antes, depois) { E.feito.push({ antes, depois }); if (E.feito.length > 200) E.feito.shift(); E.refeito = []; aplica(depois); }
 function muda(ids, fn) {
   const antes = [], depois = [];
@@ -51,6 +51,7 @@ function paraMundo(i, x, y) { const c = Math.cos(i.r), s = Math.sin(i.r); return
 const CX = new WeakMap();   // caixa local dos pontos, guardada por lista de pontos
 function caixaLocal(i) {
   if (i.t === 'img') return [-i.w / 2, -i.h / 2, i.w / 2, i.h / 2];
+  if (i.t === 'kit') return caixaKit(i.k);
   if (i.t === 'txt') { const d = medeTexto(i); return [-d.w / 2, -d.h / 2, d.w / 2, d.h / 2]; }
   let c = CX.get(i.pts); if (!c) { c = [1e9, 1e9, -1e9, -1e9]; for (const [x, y] of i.pts) { if (x < c[0]) c[0] = x; if (y < c[1]) c[1] = y; if (x > c[2]) c[2] = x; if (y > c[3]) c[3] = y; } CX.set(i.pts, c); }
   const e = (i.esp || 0) / 2; return [c[0] - e, c[1] - e, c[2] + e, c[3] + e];
@@ -63,11 +64,12 @@ function dentro(i, x, y, folga = 0) {
   const [lx, ly] = paraLocal(i, x, y), c = caixaLocal(i), f = folga / i.s;
   if (lx < c[0] - f || ly < c[1] - f || lx > c[2] + f || ly > c[3] + f) return false;
   if (i.t === 'img' || i.t === 'txt') return true;
+  if (i.t === 'kit') { if (i.k.type !== 'PATH') return true; const { subs } = contornos(i.k.commands), e = (i.k.style.strokeWidth || 0) / 2 + f; let d = false; for (const { p } of subs) if (noPoligono(p, lx, ly)) d = !d; return (d && i.k.style.fillOpacity > 0) || subs.some(({ p, f: fe }) => p.some((a, k) => (fe || k < p.length - 1) && distSeg(lx, ly, a, p[(k + 1) % p.length]) <= e)); }
   const fechado = i.t === 'nev' ? !i.esp : i.fechado; if (fechado && (i.t === 'nev' || i.preen > 0) && noPoligono(i.pts, lx, ly)) return true;
   const e = (i.esp || 0) / 2 + f; for (let k = 0; k < i.pts.length - (i.fechado ? 0 : 1); k++) if (distSeg(lx, ly, i.pts[k], i.pts[(k + 1) % i.pts.length]) <= e) return true;
   return i.pts.length === 1 && Math.hypot(lx - i.pts[0][0], ly - i.pts[0][1]) <= e;
 }
-function acha(x, y, folga, filtro) { const o = ordenados(); for (let k = o.length - 1; k >= 0; k--) { const i = o[k]; if (!i.vis && E.papel !== 'mestre') continue; if (filtro(i) && dentro(i, x, y, folga)) return i; } return null; }
+function acha(x, y, folga, filtro) { const o = ordenados(); for (let k = o.length - 1; k >= 0; k--) { const i = o[k]; if (i.semToque || (!i.vis && E.papel !== 'mestre')) continue; if (filtro(i) && dentro(i, x, y, folga)) return i; } return null; }
 function simplifica(p, tol) {
   if (p.length < 3) return p; const fica = new Uint8Array(p.length); fica[0] = fica[p.length - 1] = 1; const pilha = [[0, p.length - 1]];
   while (pilha.length) { const [a, b] = pilha.pop(); let m = 0, k = -1; for (let i = a + 1; i < b; i++) { const d = distSeg(p[i][0], p[i][1], p[a], p[b]); if (d > m) { m = d; k = i; } } if (m > tol) { fica[k] = 1; pilha.push([a, k], [k, b]); } }
@@ -104,7 +106,7 @@ const embala = c => ({ ...c, itens: [...c.itens.values()] });
 const desembala = c => ({ ...cenaVazia(c.nome), ...c, itens: new Map(c.itens.map(i => [i.id, i])) });
 function grava() { clearTimeout(gravaT); gravaT = setTimeout(() => pede('cenas', 'readwrite', l => l.put(embala(E.cena))), 800); }
 const gravaJa = () => { clearTimeout(gravaT); pede('cenas', 'readwrite', l => l.put(embala(E.cena))); };
-function abreCena(c) { if (E.cenas.length) gravaJa(); E.cena = c; if (!E.cenas.includes(c)) E.cenas.push(c); E.sel.clear(); E.feito = []; E.refeito = []; E.arrasto = null; ordem = null; mudou(); }
+function abreCena(c) { if (E.cenas.includes(E.cena)) gravaJa(); E.cena = c; try { localStorage.setItem('mapa:cena', c.id); } catch (e) { /* sem espaço */ } if (!E.cenas.includes(c)) E.cenas.push(c); E.sel.clear(); E.feito = []; E.refeito = []; E.arrasto = null; ordem = null; if (window.__obr) trocouCena(); mudou(); }
 
 /* ---------- imagens ---------- */
 /* ent = {id,nome,camada,blob|url,w,h (px da imagem original),casas (largura em casas)} */
