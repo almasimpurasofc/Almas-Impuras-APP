@@ -15,15 +15,15 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
-## 2026-12-23 · Claude · branch `claude/affectionate-thompson-k7owh8` · Ficha 0.23.0 Alpha (NO BRANCH, esperando o dono autorizar publicar; inclui a 0.22.0)
+## 2026-12-23 · Claude · branch `claude/affectionate-thompson-k7owh8` · Ficha 0.23.0 Alpha (publicada em 2026-12-23 com a autorização do dono; inclui a 0.22.0 e a 0.21.0.2)
 
 - Pedido do dono: sons reais de dados, dados rolando como de verdade na mesa; todos os personagens do capítulo de Classes animados na abertura, com escolha nas Configurações (padrão aleatório).
 - Dados: `src/dados-fisica.js` (corpo rígido próprio: mesa, borda e dados entre si), `src/dados3d.js` (bandeja de madeira, câmera, som por batida, numeração de dado real). Valor por crypto; a simetria do dado põe o número na face que a física deixou para cima. `dados/batidas.mp3` e `dados/mesa.webp` (CC0, fontes em `dados/LEIA-ME.txt`), feitos por `ferramentas/sons_dados.py`.
 - Abertura: `src/herois.js` (10 personagens, um por classe), `src/vivo.js` (cena da Amalia igual; as outras usam `MAIN2` + trechos `D`/`L`), `heroi/<id>*.webp` (feitos por `ferramentas/herois/`). Configurações: Personagem da abertura (`cfg.heroi`, "Ver agora") e Som dos dados (`ficha:som`).
 - Testes: `teste/dados.py`, `teste/herois.py` (novos). Todos os testes passam.
-- A confirmar com o dono: publicar; ouvir os sons (só foram conferidos por análise); direitos das artes (site e repositório públicos), em especial a do Dorn, de Bob Kehl: as anotações do livro pedem permissão e crédito (o crédito aparece no app).
+- A confirmar com o dono: ouvir os sons (só foram conferidos por análise); direitos das artes (site e repositório públicos), em especial a do Dorn, de Bob Kehl: as anotações do livro pedem permissão e crédito (o crédito aparece no app).
 
-## 2026-12-23 · Claude · branch `claude/affectionate-thompson-k7owh8` · Ficha 0.22.0 Alpha (NO BRANCH, esperando o dono autorizar publicar)
+## 2026-12-23 · Claude · branch `claude/affectionate-thompson-k7owh8` · Ficha 0.22.0 Alpha (publicada junto com a 0.23.0)
 
 - Pedido do dono: interface da proposta 2 ("Retrato vivo") no app de verdade, sem perder mecânica; personagem do livro animado só na abertura (nunca no lugar da foto do jogador); iniciativa do app = a do mapa; mapa do Owlbear dentro do aplicativo, com convites.
 - Interface: `src/retrato.js`, `src/retrato.css` (tema `Retrato`, padrão, migração única `cfg.retrato1`). Ficha de jogo (#rt) + lápis para a ficha completa de sempre. Navegação Início/Ficha/Magias/Mestre/Mais.
@@ -32,7 +32,7 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 - Mapa: `src/mapa.js`, `MapaPlugin.java` (Android) e janela em `app/windows/main.js`. Link da sala em `m.mapa`.
 - Testes: `teste/retrato.py` (novo), `teste/entra.js` (passa pela abertura nos outros). Todos passam. O APK e o .exe montam no GitHub.
 - Não testado: sala real do Owlbear dentro do aplicativo Android/Windows, e Firestore real (regra de `fichaWall/combate`; se recusar, os dois lados usam campos do documento principal).
-- A confirmar com o dono: publicar; os dados 3D por toque ficam ou saem; direitos da arte da Amalia (o repositório e o site são públicos).
+- A confirmar com o dono: os dados 3D por toque ficam ou saem; direitos da arte da Amalia (o repositório e o site são públicos).
 
 ## 2026-12-23 · Claude · branch `claude/affectionate-thompson-k7owh8` · Ficha 0.21.0.2 Alpha
 
