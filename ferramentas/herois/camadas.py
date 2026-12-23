@@ -1,6 +1,7 @@
 import sys,os,torch,numpy as np,cv2,json,time
 from PIL import Image
-from ajuste import P,Z,MOLE,FURO,FOLGA,LIVRE,EXT,COMPL,PONTA
+from ajuste import P,Z,MOLE,FURO,FOLGA,LIVRE,EXT,COMPL,PONTA,LARGO,APAGA,SUAVE
+from pintura import PINTA
 from seg import pol
 torch.set_num_threads(2);os.environ['HF_HUB_OFFLINE']='1'
 from transformers import VitMatteForImageMatting,VitMatteImageProcessor
@@ -16,6 +17,11 @@ def pinta(im,h):    # im 0..1 HxWx3, h buraco
     a=np.pad(a,((0,ph),(0,pw),(0,0)),'reflect');k=np.pad(h,((0,ph),(0,pw)),'reflect')
     with torch.no_grad():o=lama(torch.from_numpy(a.transpose(2,0,1)[None]).float(),torch.from_numpy(k[None,None]).float())[0].numpy().transpose(1,2,0)
     return o[:hh,:ww].clip(0,1)
+def liso(im,k):   # cor dos vizinhos conhecidos, do perto para o longe
+    o=np.zeros_like(im);w=np.zeros(k.shape);
+    for sg in(2,5,12,30,80):
+        b=cv2.GaussianBlur(k.astype('float32'),(0,0),sg);c=cv2.GaussianBlur((im*k[...,None]).astype('float32'),(0,0),sg)/np.maximum(b,1e-5)[...,None];q=np.clip(b*12,0,1)*(1-w);o+=c*q[...,None];w+=q
+    return o/np.maximum(w,1e-5)[...,None]
 def matte(im,tri):
     ys,xs=np.where(tri==.5)
     if not len(ys):return (tri>.6).astype(float)
@@ -38,14 +44,18 @@ for c in sys.argv[1:]:
         X=dil(fr,2)&~ero(v,2)&(fecha|dil(v,40)&(ero(todos,me) if me<999 else False)|dil(v,2)&~dil(atras,2))
         X|=fr&pol(COMPL.get(c,{}).get(n,[]))
         lig=dil(fr,2)&dil(v,2)&~dil(atras&~dil(fr,1),1)
-        a2=np.maximum(a,cv2.GaussianBlur((X&dil(fr,1)).astype('float32'),(0,0),.8));a2=np.where(lig,1,a2)
+        u=X&dil(fr,1);a2=np.maximum(a,cv2.GaussianBlur((u|v&dil(u,4)).astype('float32'),(0,0),.8)*dil(u,2));a2=np.where(lig,1,a2)
         if n in PONTA.get(c,{}):x9,l9=PONTA[c][n];a2=a2*np.clip((x9-np.arange(W))/l9,0,1)
         ys,xs=np.where(a2>.02);y0,y1,x0,x1=max(0,ys.min()-10),min(H,ys.max()+11),max(0,xs.min()-10),min(W,xs.max()+11)
-        kn=ero(v,2)&~dil(fr,3)
+        lg=LARGO.get(c,{}).get(n,2);ap=pol(APAGA.get(c,{}).get(n,[]));kn=ero(v,2)&~dil(fr,lg+1)&~ap
         if kn.sum()<200:kn=v&~dil(fr,1)
-        P2=pinta(im[y0:y1,x0:x1],~kn[y0:y1,x0:x1]);G=F.copy()
-        sub=(~v|dil(fr,2));s=sub[y0:y1,x0:x1]&(a[y0:y1,x0:x1]<.6)|dil(fr,2)[y0:y1,x0:x1]&~kn[y0:y1,x0:x1]
+        P2=pinta(im[y0:y1,x0:x1],~kn[y0:y1,x0:x1]);sv=SUAVE.get(c,{}).get(n)
+        if sv:
+            q=cv2.GaussianBlur((np.ones((H,W)) if sv==1 else pol(sv)*1.).astype('float32'),(0,0),2)[y0:y1,x0:x1,None];P2=P2*(1-q)+liso(im,kn)[y0:y1,x0:x1]*q
+        G=F.copy()
+        sub=(~v|dil(fr,2));s=(ap&v)[y0:y1,x0:x1]|sub[y0:y1,x0:x1]&(a[y0:y1,x0:x1]<.6)|dil(fr,lg)[y0:y1,x0:x1]&~kn[y0:y1,x0:x1]
         q=cv2.GaussianBlur(s.astype('float32'),(0,0),.8)[...,None];G[y0:y1,x0:x1]=F[y0:y1,x0:x1]*(1-q)+P2*q
+        if (c,n) in PINTA:G,a2=PINTA[c,n](im,G,a2)
         L.append((n,G,a2));tot|=(a>.02)|v
     d=dil(tot,FOLGA.get(c,5))|pol(FURO.get(c,[]));fundo=pinta(im,d);q=cv2.GaussianBlur(d.astype('float32'),(0,0),1.5)[...,None];q=np.maximum(q,d[...,None]);fundo=im*(1-q)+fundo*q
     Image.fromarray((fundo*255).astype('uint8')).save('f_'+c+'.png')

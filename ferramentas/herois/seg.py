@@ -44,6 +44,8 @@ def faz(ids):
                 q=np.array(im).astype(float)/255;m|=pol(l['chave'])&(q[...,0]-q[...,2]>.17)&(q.mean(2)>.27)
             if 'preto' in l:m|=cv2.dilate((pol(l['preto'])&(np.array(im).mean(2)<95)).astype('uint8'),np.ones((2,2)))>0
             if 'claro' in l:m|=cv2.dilate((pol(l['claro'])&(np.array(im).mean(2)>98)).astype('uint8'),np.ones((2,2)))>0
+            if 'sombra' in l:m|=pol(l['sombra'])&(np.array(im).mean(2)<168)
+            if 'verde' in l:q=np.array(im).astype(int);m|=pol(l['verde'])&(q[...,1]>q[...,0]-8)
             if 'menos' in l:m&=~pol(l['menos'])
             if 'engorda' in l:m=cv2.dilate(m.astype('uint8'),cv2.getStructuringElement(2,(2*l['engorda']+1,)*2))>0
             m=prop(cv2.GaussianBlur(m.astype('float32'),(0,0),1.1)>.5,l.get('min',60));M.append(m)
@@ -51,6 +53,8 @@ def faz(ids):
         for m in M[::-1]:vis.append(prop(m&~oc,60) if m.any() else m);oc|=m
         vis=vis[::-1];U=np.logical_or.reduce(vis);b=next((i for i,l in enumerate(P[c]) if l['n']=='corpo'),0)
         vis[b]|=prop(U,700 if c!='amalia' else 150)&~U
+        for i,l in enumerate(P[c]):
+            if 'buraco' in l:vis[i]&=~pol(l['buraco'])
         # lascas: sobra fina de uma peça grande colada numa peça da frente passa para a da frente
         el=lambda n:cv2.getStructuringElement(2,(2*n+1,2*n+1))
         for i in range(len(vis)):
