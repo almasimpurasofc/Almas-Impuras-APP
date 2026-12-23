@@ -103,9 +103,9 @@ const L = [
       E.osso('quadril', '', [480, 660], [480, 560]); E.osso('tronco', '', [480, 570], [440, 330], peito(M, 2, .9)); E.osso('ombro', 'tronco', [580, 330], [610, 400]);
       E.osso('cabeca', 'tronco', [428, 292], [420, 140], cabeca(M, 3, 3.4)); E.corda('ha', 'cabeca', [[480, 170], [508, 220], [528, 265]], { a: 4, s: 1 }); E.corda('hb', 'cabeca', [[352, 180], [342, 230], [352, 285]], { a: 4, s: 2 }); E.corda('hc', 'cabeca', [[388, 280], [394, 340], [402, 418]], { a: 5, s: 3 });
       E.osso('braco', 'tronco', [642, 408], [580, 270], t => ({ r: 1.8 * M.ruido(t * .4, 6) + .5 * M.sen(t * 1.3) })); E.osso('cotovelo', 'tronco', [590, 350], [645, 410]);
-      /* a mariposa abre e fecha as asas no dedo; de tempos em tempos levanta voo, dá uma volta e pousa */
-      E.osso('mariposa', 'braco', [568, 246], [568, 215], t => { const per = 13, k = (t + 6) % per, d = 6.5, v = k < d ? k / d : 0, sobe = v ? Math.pow(M.sen(v * Math.PI), .8) : 0, bate = v ? .5 + .5 * Math.cos(t * 34) : .5 + .5 * Math.cos(Math.max(0, M.pulso(t, 3.1, 1.6, 4)) * M.sen(t * 7) * 1.5 + .2);
-        return { x: sobe * (62 * M.sen(v * 6.28 * 1.5) - 10) + (v ? 3 * M.sen(t * 9) * sobe : 0), y: -sobe * (78 + 26 * M.sen(v * 6.28 * 2)) + (v ? 5 * M.sen(t * 11) * sobe : 0), r: v ? 16 * M.sen(v * 6.28 * 1.5 + 1) * sobe : 0, sx: .3 + .7 * bate, sy: 1 + .05 * (1 - bate) }; });
+      /* a mariposa fica pousada na mão (pedido do dono, não voa): abre e fecha as asas devagar e às vezes dá um tremor */
+      E.osso('mariposa', 'braco', [568, 246], [568, 215], t => { const f = .5 + .5 * M.sen(t * 1.15 - .6 * M.sen(t * .37)), q = M.pulso(t, 5.3, .9, 4) * (.5 - .5 * Math.cos(t * 24)), k = .2 * f * f + .13 * q;
+        return { sx: 1 - k, sy: 1 + .12 * k, r: 1.3 * M.ruido(t * .5, 9) }; });
       E.corda('capa', 'tronco', [[612, 440], [640, 560], [680, 680], [745, 735]], { a: 1.7, s: 1, d: .4 });
       E.osso('aPes', '', [120, 578], [250, 538]); E.osso('aguia', '', [150, 530], [170, 390], t => ({ r: 1.3 * M.ruido(t * .4, 12), sy: 1 + .012 * M.sen(t * 1.9), sx: 1 + .02 * M.pulso(t, 7, 1.1, 3) * (1 + .5 * M.sen(t * 30)) })); E.osso('aguiaC', 'aguia', [225, 345], [235, 270], t => ({ r: 9 * M.pose(t, 2.7, 13, .3), x: 2.5 * M.pose(t, 2.7, 14, .3) })); E.osso('aguiaR', 'aguia', [110, 430], [20, 540], t => ({ r: 1.5 * M.sen(t * 1.1) }));
       E.corda('crista', 'aguiaC', [[235, 268], [240, 235]], { a: 4, s: 0, v: 3 });
