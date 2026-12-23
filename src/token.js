@@ -981,15 +981,16 @@
 
   /* ---------- janela ---------- */
   let st = null, fotoAtual = null;
-  /* token animado do personagem num canvas (prévia dos efeitos): o último estilo baixado (S.tkc) ou o padrão do criador.
+  /* token animado do personagem num canvas (prévia dos efeitos): o que o jogador salvou (S.tkc, "Salvar na ficha"), o último
+     estilo baixado ou o padrão do criador. S.tkc = estilo + foto (a imagem é a foto da ficha) | im (outra imagem, reduzida) + salvo.
      Devolve uma função que para a animação. */
   async function anima(cv, N = 240) {
     const mana = S.f.mana && EL[S.f.mana] ? S.f.mana : 'Sem Mana', b = S.tkc || {};
-    const o = { fam: 'el', est: mana, selo: true, classe: temClasse(), faixa: '', faixaTipo: 'nada', brilho: true, fundo: '#1a0a0e', x: 0, y: 0, z: 1, cel: 1, vida: null, ...b, img: await carregaImg(S.foto), N };
-    if (!b.foto) { o.x = o.y = 0; o.z = 1; }
+    const o = { fam: 'el', est: mana, selo: true, classe: temClasse(), faixa: '', faixaTipo: 'nada', brilho: true, fundo: '#1a0a0e', x: 0, y: 0, z: 1, cel: 1, vida: null, ...b, img: await carregaImg(b.im || S.foto), N };
+    if (!b.foto && !b.im) { o.x = o.y = 0; o.z = 1; }
     cv.width = cv.height = N;
     const leve = document.documentElement.classList.contains('leve'), x = cv.getContext('2d');
-    if (leve) { desenha(cv, N, o); return () => { }; }
+    if (leve || (b.salvo && !b.anim)) { desenha(cv, N, o); return () => { }; }
     const q = preparaAnim(N, o); let id = 0, vivo = true;
     const laco = t => { if (!vivo || !cv.isConnected) return; q(x, (t / 1000 / CICLO) % 1); id = requestAnimationFrame(laco); };
     id = requestAnimationFrame(laco);
@@ -997,10 +998,30 @@
   }
   const temClasse = () => { const c = (S.cls || []).find(c => CLASSES.includes(c.n)); return c ? c.n : 'Guerreiro'; };
   function carregaImg(src) { return new Promise(ok => { if (!src) return ok(null); const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; }); }
+  /* imagem de fora reduzida, na mesma proporção (posição e zoom continuam valendo) */
+  function reduz(img, lado = 384) {
+    const w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, lado / Math.max(w, h)), c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k)); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL('image/webp', .78);
+  }
+  function guarda(salvo) {
+    const { img, N, fmt, im, salvo: _, ...resto } = st, foto = !!img && img === fotoAtual;
+    S.tkc = { ...resto, foto, ...(img && !foto ? { im: reduz(img) } : {}), ...(salvo ? { salvo: true } : {}) };
+    save();
+  }
   async function abrir() {
     const mana = S.f.mana && EL[S.f.mana] ? S.f.mana : 'Sem Mana';
     fotoAtual = await carregaImg(S.foto);
     st = { fam: 'el', est: mana, selo: true, classe: temClasse(), faixa: '', faixaTipo: 'nada', brilho: true, fundo: '#1a0a0e', x: 0, y: 0, z: 1, img: fotoAtual, N: 1024, anim: false, fmt: 'webm', cel: 1, vida: null };
+    /* volta com o token salvo na ficha */
+    const sv = S.tkc && S.tkc.salvo ? S.tkc : null;
+    if (sv) {
+      const { im, salvo, foto, ...e } = sv; Object.assign(st, e);
+      if (!familias[st.fam]) st.fam = 'el';
+      st.img = im ? await carregaImg(im) : fotoAtual;
+      if (!im && !foto) { st.x = st.y = 0; st.z = 1; }
+      if (st.anim) st.N = 512;
+    }
     modal(`<h2 class="titulo">Token do personagem</h2><p class="nt">Para o Owlbear Rodeo: baixe e arraste para a cena (o token inteiro ocupa 1 quadrado). Arraste o retrato para mover; pinça ou roda para o zoom.</p>
       <div class="ch tk-tipo">${[['n', 'Normal'], ['a', 'Animado']].map(([k, n]) => `<button data-tkt="${k}" class="${k === 'n' ? 'on' : ''}">${n}</button>`).join('')}</div>
       <div class="tk-prev"><canvas id="tkcv" width="512" height="512" aria-label="Prévia do token"></canvas></div>
@@ -1016,6 +1037,7 @@
       <p class="nt" id="tkobr">No Owlbear: depois de importar, abra o token em <b>Edit Defaults</b>, toque no botão de grade (canto de baixo, à direita) e ajuste a grade para ocupar o token inteiro (1×1, ou 2×2/3×3 se escolheu). Ele guarda o ajuste para esse personagem.</p>
       <div class="g tk-animop" hidden><select id="tkfmt"><option value="webm">Vídeo WebM transparente (Owlbear)</option><option value="webp">WebP animado</option></select>
         <p class="nt">Animação de 3 s que se repete sem emenda. No Owlbear, o vídeo entra como token animado; se o tamanho não vier certo, ajuste para 1×1 na importação.</p></div>
+      ${VER ? '' : `<button class="btn" id="tksalva" style="width:100%;margin-top:10px">Salvar na ficha</button><p class="nt">Guarda este token no personagem: ele volta aqui quando você abrir de novo e aparece na prévia de Criar efeito.</p>`}
       <div class="g g2" style="margin-top:10px"><button class="btn o" data-fecha>Fechar</button><button class="btn main" id="tkok">Baixar PNG</button></div>`);
     const m = $('#modal'); m.classList.add('tk-modal');
     const normal = n => String(n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
@@ -1046,7 +1068,18 @@
       if (st.anim) { quadro = preparaAnim(512, st); if (!raf) raf = requestAnimationFrame(laco); }
       else { quadro = null; desenha($('#tkcv'), 512, st); } };
     const rotulo = () => { $('#tkok').textContent = st.anim ? (st.fmt === 'webm' ? 'Baixar vídeo' : 'Baixar WebP') : 'Baixar PNG'; };
+    if (sv) {
+      m.querySelectorAll('[data-tkf]').forEach(b => b.classList.toggle('on', b.dataset.tkf === st.fam));
+      m.querySelectorAll('[data-tkt]').forEach(b => b.classList.toggle('on', (b.dataset.tkt === 'a') === !!st.anim));
+      m.querySelector('.tk-animop').hidden = !st.anim;
+      $('#tkz').value = Math.round(st.z * 100); $('#tksel').checked = st.selo; $('#tkcl').value = st.classe; $('#tkbri').checked = st.brilho;
+      $('#tkfx').value = st.faixaTipo; $('#tkfxt').hidden = st.faixaTipo !== 'livre'; $('#tkfxt').value = st.faixaTipo === 'livre' ? st.faixa : '';
+      $('#tkbg').value = st.fundo; $('#tkn').value = String(st.N); $('#tkcel').value = String(st.cel);
+      if (st.vida) { const a = parseFloat(S.f.pv) || 0; st.vida = { a, m: parseFloat(S.f.pvm) || a || 1 }; $('#tkvida').checked = true; }
+      rotulo();
+    }
     ests(); pinta();
+    const bs = $('#tksalva'); if (bs) bs.onclick = () => { guarda(true); tt(st.anim ? 'Token animado salvo na ficha.' : 'Token salvo na ficha (parado). Para ele se mexer, escolha Animado.'); };
     m.addEventListener('click', e => {
       const f = e.target.closest('[data-tkf]');
       if (f) {
@@ -1095,8 +1128,8 @@
     const base = 'Token - ' + (nomeDe(S).replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'personagem'), bt = $('#tkok'), txt = bt.textContent;
     try {
       gerando = true; bt.disabled = true;
-      /* guarda o estilo na ficha (sem a imagem) para a prévia dos efeitos (efeitos.js) usar o mesmo token */
-      if (!VER) { const { img, N, fmt, ...resto } = st; S.tkc = { ...resto, foto: !!img && img === fotoAtual }; save(); }
+      /* sem um token salvo pelo jogador, o último baixado vale para a prévia dos efeitos (efeitos.js) */
+      if (!VER && !(S.tkc && S.tkc.salvo)) guarda(false);
       if (!st.anim) {
         const N = tamanho(); const cv = document.createElement('canvas'); desenha(cv, N, st);
         const blob = await pngComDpi(await new Promise(ok => cv.toBlob(ok, 'image/png')), N / (st.cel || 1));

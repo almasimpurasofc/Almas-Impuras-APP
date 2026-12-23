@@ -173,7 +173,7 @@
     const contadores = ((S.ss && S.ss.cont) || []).map(c => c && c.n).filter(Boolean);
     modal(`<h2 class="titulo">${i == null ? 'Criar efeito' : 'Editar efeito'}</h2>
       <div class="efc-ed">
-      <div id="efcp">${palco()}<p class="nt c">Toque no token para ver o efeito de novo.</p></div>
+      <div id="efcp">${palco()}<p class="nt c">Toque no token para ver o efeito de novo. O token é o que você salvou em Token (Owlbear) › Salvar na ficha.</p></div>
       <label>Nome</label><input id="efn" maxlength="40" value="${esc(p0.n)}" placeholder="Ex.: Escudo de Ossos">
       <label>Descrição (opcional)</label><textarea id="efd" maxlength="400" rows="2" placeholder="O que acontece, para lembrar na mesa">${esc(p0.d)}</textarea>
       <h3>Ao usar</h3>

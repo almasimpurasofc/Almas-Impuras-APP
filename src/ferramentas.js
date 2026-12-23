@@ -62,7 +62,7 @@
   /* ---------- histórico da ficha ---------- */
   const CH = id => 'ficha:hist:' + id;
   const le = id => { try { return JSON.parse(localStorage.getItem(CH(id)) || '[]'); } catch (e) { return []; } };
-  const foto = x => { const c = JSON.parse(JSON.stringify(x)); delete c.foto; delete c.ss; return c; };
+  const foto = x => { const c = JSON.parse(JSON.stringify(x)); delete c.foto; delete c.tkc; delete c.ss; return c; };
   function guarda(x, forca) {
     if (!x || !x.id || x.id === 'ver') return;
     const L = le(x.id), json = JSON.stringify(foto(x)), ult = L[L.length - 1];
@@ -85,7 +85,7 @@
       const v = le(id)[+b.dataset.hvv]; if (!v) return;
       if(B.fichas[id]!==x)return janela(id);
       guarda(x, true);
-      const nova = JSON.parse(v.j); nova.id = id; nova.foto = x.foto; nova.ss = x.ss; nova.npc = x.npc; nova.atualizado = Date.now();
+      const nova = JSON.parse(v.j); nova.id = id; nova.foto = x.foto; if (x.tkc) nova.tkc = x.tkc; else delete nova.tkc; nova.ss = x.ss; nova.npc = x.npc; nova.atualizado = Date.now();
       // Rever a ficha não devolve um item enviado nem desfaz um recebimento.
       for(const tipo of ['eq','arm','arv']){
         if((nova.invRev?.[tipo]||0)===(x.invRev?.[tipo]||0))continue;

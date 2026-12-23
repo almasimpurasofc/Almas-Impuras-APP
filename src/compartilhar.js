@@ -11,7 +11,7 @@ function fecharModal(){const m=$('#modal');if(m){m.remove();return true}return f
 
 /* ---------- notas de atualização (a mais nova primeiro) ---------- */
 const NOTAS=[
-  ['0.20.2',['Criar efeito: a prévia mostra a "Animação enquanto dura" em volta do token, cada opção com o seu desenho, e a aura com os mesmos desenhos da mesa do Owlbear. Auras grandes afastam a câmera para caber inteiras.']],
+  ['0.20.2',['Criar efeito: a prévia mostra a "Animação enquanto dura" em volta do token, cada opção com o seu desenho, e a aura com os mesmos desenhos da mesa do Owlbear. Auras grandes afastam a câmera para caber inteiras.','Token (Owlbear): botão Salvar na ficha. Guarda o token do jeito que você montou, com outra imagem se quiser; ele volta quando você abre o criador de novo e é o que aparece na prévia de Criar efeito.']],
   ['0.20.1',['Criar efeito mostra a prévia no token animado do seu personagem (o último estilo baixado no Token do Owlbear, ou o padrão com a sua foto e a sua mana), com a aura no tamanho certo em casas. Toque no token para ver o efeito de novo.','Custo: escolha uma das suas barras ou contadores (ou escreva outro nome) e quanto o efeito consome a cada uso, além dos PM.']],
   ['0.20.0',['Novo cartão Efeitos e modificadores, logo depois de Habilidades e recursos. Crie os seus efeitos com calma: o visual ao usar (de um disparo de fogo a um portal), a animação ou a aura em volta do personagem enquanto dura, os modificadores (CA, atributos, testes, PV, movimento…), a duração e o custo em PM ou num contador. Há modelos prontos para copiar e mudar.','Na mesa do Owlbear, com o token vinculado, os efeitos aparecem em Efeitos e Magias › Da ficha do app. Tocar toca o visual para todos, gasta o custo e aplica os modificadores pelo tempo escolhido.','Nova extensão do Owlbear, Almas Impuras · Ficha: um ícone próprio para consultar a ficha na mesa (atributos, testes, perícias, magias, itens e textos).']],
   ['0.19.0',['Caçador · Escolha as flechas rúnicas que produziu a partir do 3º nível.','Equipamentos · Guarde até 20 flechas em cada aljava. As demais ficam na bolsa.']],
@@ -93,7 +93,7 @@ const deb64u=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');const b=atob(s+'==='.sl
 const zip=async(txt,mode)=>{const st=new Blob([txt]).stream().pipeThrough(mode=='c'?new CompressionStream('gzip'):new DecompressionStream('gzip'));return new Uint8Array(await new Response(st).arrayBuffer())};
 // pacote: a ficha sem identificação do aparelho + as magias criadas que ela conhece
 function pacote(x){const {id,criada,atualizado,...resto}=x;const mg=B.custom.filter(s=>x.known.includes(s.n)||(x.foco||[]).includes(s.n));return {t:'ficha-almas-impuras',v:1,ficha:resto,magias:mg}}
-async function codigo(x){const pk=pacote(x);delete pk.ficha.foto; // a foto deixaria o link enorme: ela vai só no arquivo .json
+async function codigo(x){const pk=pacote(x);delete pk.ficha.foto;if(pk.ficha.tkc){pk.ficha.tkc={...pk.ficha.tkc};delete pk.ficha.tkc.im} // a foto deixaria o link enorme: ela vai só no arquivo .json
   const txt=JSON.stringify(pk);
   if(window.CompressionStream)return 'AIF1.'+b64u(await zip(txt,'c'));return 'AIF0.'+b64u(new TextEncoder().encode(txt))}
 async function lerCodigo(txt){txt=String(txt||'').trim();
