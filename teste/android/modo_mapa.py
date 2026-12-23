@@ -13,8 +13,9 @@ def nos():
     try: raiz = ET.fromstring(x[x.index('<?xml'):])
     except Exception: return r
     for n in raiz.iter('node'):
-        m = list(map(int, re.findall(r'-?\d+', n.get('bounds', '')))); t = (n.get('text') or n.get('content-desc') or '').strip()
-        if len(m) == 4 and t: r.append((t, m))
+        m = list(map(int, re.findall(r'-?\d+', n.get('bounds', '')))); 
+        for t in {(n.get('text') or '').strip(), (n.get('content-desc') or '').strip()} - {''}:   # com o medidor ligado o botão redondo mostra o número
+            if len(m) == 4: r.append((t, m))
     return r
 def acha(t, seg=20, exato=False):
     fim = time.time() + seg
@@ -26,7 +27,7 @@ def toca(t, seg=20, exato=False, ms=0):
     a = acha(t, seg, exato)
     if not a: return False
     x, y = (a[1][0] + a[1][2]) // 2, (a[1][1] + a[1][3]) // 2; sh(f'input swipe {x} {y} {x} {y} {ms}' if ms else f'input tap {x} {y}'); time.sleep(1); return True
-def rola(): w, h = tam(); sh(f'input swipe {w-200} {h*3//4} {w-200} {h//4} 400'); time.sleep(.8)
+def rola(x=300): h = tam()[1]; sh(f'input swipe {x} {h*3//4} {x} {h//4} 400'); time.sleep(1)   # o painel abre do lado do botão
 def tam():
     m = re.findall(r'cur=(\d+)x(\d+)', sh('dumpsys window displays')); return tuple(map(int, m[0]))
 def confere(n, ok, x=''):
@@ -63,13 +64,13 @@ toca('Ferramentas do mapa'); a = toca('Travar toques', 2)
 if not a: rola(); a = toca('Travar toques')
 time.sleep(1); foto('travado'); confere('travar toques', a and bool(acha('Toques travados. Segure')))
 toca('Toques travados. Segure', ms=1200); confere('segurar destrava', bool(acha('Ferramentas do mapa', 5)))
-a = acha('Ferramentas do mapa') or ('', [0, 0, 0, 0]); x, y = (a[1][0] + a[1][2]) // 2, (a[1][1] + a[1][3]) // 2; sh(f'input swipe {x} {y} {x//4} {y//2} 500'); time.sleep(1); b = acha('Ferramentas do mapa'); foto('arrastado')
-confere('o botão arrasta e gruda no lado', bool(b) and b[1][0] < 40 and b[1][1] < a[1][1], (a, b))
+a = acha('Ferramentas do mapa') or ('', [0, 0, 0, 0]); x, y = (a[1][0] + a[1][2]) // 2, (a[1][1] + a[1][3]) // 2; sh(f'input swipe {x} {y} {tam()[0]*3//4} {y//2} 500'); time.sleep(1); b = acha('Ferramentas do mapa'); foto('arrastado')
+confere('o botão arrasta e gruda no lado', bool(b) and b[1][2] > tam()[0] - 40 and b[1][1] < a[1][1], (a, b))
 sh('input keyevent BACK'); time.sleep(1); confere('Voltar do aparelho não sai do mapa', bool(acha('Ferramentas do mapa')))
 if not acha('Qualidade do mapa', 1): toca('Ferramentas do mapa')
 for _ in range(4):
     if acha('Voltar ao aplicativo', 1): break
-    w, h = tam(); sh(f'input swipe 300 {h*3//4} 300 {h//4} 400'); time.sleep(1)
+    rola(tam()[0] - 300)
 foto('painel-fim'); sh('input keyevent HOME'); time.sleep(2); sh(f'monkey -p {APP} -c android.intent.category.LAUNCHER 1'); time.sleep(3)
 confere('sair e voltar pelo ícone mantém o mapa', bool(acha('Voltar ao aplicativo', 5)) or bool(acha('Ferramentas do mapa', 5))); foto('voltou')
 toca('Voltar ao aplicativo'); confere('volta ao aplicativo pela abertura', entra(), [t for t, _ in nos()]); foto('de-volta')

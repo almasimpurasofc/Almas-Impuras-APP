@@ -161,10 +161,11 @@ class ModoMapa {
         rosto(-1); poeAlca();
     }
     private static float lim(float v, float max) { return Math.max(0, Math.min(v, Math.max(0, max))); }
+    /* começa na esquerda: a barra de ferramentas da sala do Owlbear fica à direita */
     private void poeAlca() {
         if (raiz == null || raiz.getWidth() == 0) return;
         float m = dp(6), lx = raiz.getWidth() - dp(48) - m, ly = raiz.getHeight() - dp(48);
-        alca.setX(g().getFloat("ax", 1) > .5f ? lx : m); alca.setY(lim(g().getFloat("ay", .5f) * ly, ly));
+        alca.setX(g().getFloat("ax", 0) > .5f ? lx : m); alca.setY(lim(g().getFloat("ay", .5f) * ly, ly));
     }
     private void rosto(int q) {
         alca.setText(travado ? "🔒" : q >= 0 ? String.valueOf(q) : "");
@@ -190,7 +191,7 @@ class ModoMapa {
     private void abrir() {
         montarPainel();
         FrameLayout.LayoutParams l = (FrameLayout.LayoutParams) painel.getLayoutParams();
-        l.width = Math.min(dp(360), raiz.getWidth() - dp(24)); l.topMargin = l.bottomMargin = dp(12); l.gravity = Gravity.CENTER_VERTICAL | (g().getFloat("ax", 1) > .5f ? Gravity.RIGHT : Gravity.LEFT); l.leftMargin = l.rightMargin = dp(12);
+        l.width = Math.min(dp(360), raiz.getWidth() - dp(24)); l.topMargin = l.bottomMargin = dp(12); l.gravity = Gravity.CENTER_VERTICAL | (g().getFloat("ax", 0) > .5f ? Gravity.RIGHT : Gravity.LEFT); l.leftMargin = l.rightMargin = dp(12);
         painel.setLayoutParams(l);
         fundo.setVisibility(View.VISIBLE); painel.setVisibility(View.VISIBLE); alca.setVisibility(View.GONE);
     }
