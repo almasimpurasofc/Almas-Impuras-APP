@@ -4,7 +4,7 @@
    S.efc = [{id, n, d, k visual ao usar, el elemento, anim, mods:[{k,v}], u ('inst'|'r'|'min'|'h'|'descanso'|'sem'), dur,
    aura:{e,f,n casas}|null, pm, gasta (nome de barra/contador), gq (quanto gasta, padrão 1),
    alvo ('eu'|'criatura'|'area'), qt criaturas, al alcance em metros (0 = livre), ar:{f,t,l}|null área, quem ('todos'|'aliados'|'inimigos'),
-   rol dados ("2d6+3"), rt ('dano'|'cura'), sv (''|'fo'|'re'|'vo'), cd (0 = CD da ficha)}] (alvo e o resto: 0.21.0). A extensão do Owlbear lê pelo vínculo (paraToken → f.app.efc,
+   rol dados só anotados, nunca rolados ("2d6+3"), rt ('dano'|'cura'), sv (''|'fo'|'re'|'vo'), cd (0 = CD da ficha)}] (alvo e o resto: 0.21.0). A extensão do Owlbear lê pelo vínculo (paraToken → f.app.efc,
    `src/criados.js` de lá, mesmo formato e mesmos nomes de campos: não mudar sem mudar lá) e mostra em Efeitos e Magias › Da ficha. */
 (function () {
   const soLe = () => VER && !VER.ed;
@@ -287,11 +287,11 @@
       <h3>Ao usar</h3>
       <div class="g g2"><div><label>Visual</label><select id="efk">${op('', 'Nenhum', p0.k)}${Object.entries(TIPOS).map(([k, n]) => op(k, n, p0.k)).join('')}</select></div>
       <div><label>Elemento (cor)</label><select id="efe">${op('', 'Mana do personagem', p0.el)}${ELS.map(e => op(e, e, p0.el)).join('')}</select></div></div>
-      <div class="g g2"><div><label>Dados (opcional)</label><input id="efrol" maxlength="24" value="${esc(p0.rol)}" placeholder="Ex.: 2d6+3"></div>
-      <div><label>Valem como</label><select id="efrt">${op('dano', 'Dano', p0.rt)}${op('cura', 'Cura', p0.rt)}</select></div></div>
+      <div class="g g2"><div><label>Dados (anotação)</label><input id="efrol" maxlength="24" value="${esc(p0.rol)}" placeholder="Ex.: 2d6+3"></div>
+      <div><label>São de</label><select id="efrt">${op('dano', 'Dano', p0.rt)}${op('cura', 'Cura', p0.rt)}</select></div></div>
       <div class="g g2"><div><label>Salvaguarda do alvo</label><select id="efsv">${op('', 'Nenhuma', p0.sv)}${Object.entries(SALVA).map(([k, n]) => op(k, n, p0.sv)).join('')}</select></div>
       <div><label>CD (0 = CD da ficha)</label><input id="efcd" inputmode="numeric" value="${esc(p0.cd || 0)}"></div></div>
-      <p class="nt">A mesa rola os dados e mostra o resultado e a CD sobre o alvo. Os PV não mudam sozinhos.</p>
+      <p class="nt">Dados e salvaguarda são só anotação para você ler ao usar. Nada é rolado sozinho.</p>
       <h3>Duração</h3>
       <div class="g g2"><select id="efu">${Object.entries(UN).map(([k, n]) => op(k, n, p0.u)).join('')}</select><input id="efr" inputmode="numeric" value="${esc(p0.dur)}" aria-label="Quanto"></div>
       <div id="efdura">

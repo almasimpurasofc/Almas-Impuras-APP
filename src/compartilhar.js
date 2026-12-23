@@ -11,10 +11,11 @@ function fecharModal(){const m=$('#modal');if(m){m.remove();return true}return f
 
 /* ---------- notas de atualização (a mais nova primeiro) ---------- */
 const NOTAS=[
+  ['0.21.0.1',['Criar efeito: dados, salvaguarda e CD são só anotação para o jogador. Nada é rolado sozinho na mesa. Atualize também a extensão do Owlbear (0.34.1).']],
   ['0.21.0',['Criar efeito agora também serve para magias e habilidades suas: escolha se ele afeta você, criaturas (com alcance e quantas) ou uma área (círculo, quadrado, cone, linha ou em volta de você). Na mesa do Owlbear, usar abre a mira no mapa, como numa magia.',
     'Dezesseis visuais novos: projétil, feixe, relâmpago, explosão, chamas, cristais, névoa, chuva, coluna de luz, espinhos, correntes, garras, lâminas, orbes, mente e pétalas. Os que já existiam ganharam desenho próprio, e nenhum repete outro. Todos com brilho, volume, faíscas e o mesmo acabamento das magias do livro.',
     'Fortalecimento e Enfraquecimento mostram as setas verde (para cima) e vermelha (para baixo) enquanto duram.',
-    'Dados e salvaguarda no efeito: a mesa rola, por exemplo, 4d6 e mostra o resultado e a CD sobre o alvo. Os PV continuam com vocês.',
+    'Dados, salvaguarda e CD podem ficar anotados no efeito, como informação para o jogador.',
     'A prévia mostra o alvo ou a área no tamanho certo, com os desenhos da mesa. Modelos prontos novos, como Bola de Fogo, Campo de Espinhos e Prender com Correntes. Atualize também a extensão do Owlbear (0.34.0).']],
   ['0.20.2',['Criar efeito: a prévia mostra a "Animação enquanto dura" em volta do token, cada opção com o seu desenho, e a aura com os mesmos desenhos da mesa do Owlbear. Auras grandes afastam a câmera para caber inteiras.','Token (Owlbear): botão Salvar na ficha. Guarda o token do jeito que você montou, com outra imagem se quiser; ele volta quando você abre o criador de novo e é o que aparece na prévia de Criar efeito.']],
   ['0.20.1',['Criar efeito mostra a prévia no token animado do seu personagem (o último estilo baixado no Token do Owlbear, ou o padrão com a sua foto e a sua mana), com a aura no tamanho certo em casas. Toque no token para ver o efeito de novo.','Custo: escolha uma das suas barras ou contadores (ou escreva outro nome) e quanto o efeito consome a cada uso, além dos PM.']],
