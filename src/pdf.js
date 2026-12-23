@@ -105,7 +105,7 @@
     function paragrafo(t, tam) {
       tam = tam || 9.3;
       fonte('Montserrat', tam); cor(C.tinta);
-      txt(t).split(/\n/).forEach(par => {
+      txt(t).replace(/\*\*([^*]+)\*\*/g, '$1').split(/\n/).forEach(par => {
         const ls = doc.splitTextToSize(par || ' ', LARG), lh = tam * 0.43;
         ls.forEach(l => { precisa(lh + 1); doc.text(l, M, y + lh); y += lh; });
         y += 1.2;

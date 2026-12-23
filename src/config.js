@@ -30,6 +30,7 @@
     ['resumo', 'Resumo fixo da ficha', 'Ao rolar a ficha, uma faixa no topo mostra PV, PM, CA, iniciativa e deslocamento.'],
     ['atalhos', 'Atalhos das seções', 'Botões no topo da ficha para ir direto a cada parte, abrir ou fechar tudo.'],
     ['barras', 'Barras de PV e PM', 'Barras de vida e mana no cartão "Vida, Mana, Defesa e Outros".'],
+    ['orbes', 'Vida e Mana que balançam', 'Na ficha de jogo, o líquido dos orbes de vidro acompanha o movimento do aparelho.'],
     ['confere', 'Conferência da ficha', 'Botão que mostra o que está faltando ou sobrando (graduações, espaços, PV, campos vazios…).'],
     ['cores', 'Cores dos elementos no Grimório', 'Cada magia com a cor do seu elemento e a categoria colorida.'],
     ['atrib', 'Distribuir atributos ao criar personagem', 'Abre a compra de 27 pontos (ou o método que o mestre permitir) logo depois de criar um personagem novo.']];
@@ -336,5 +337,5 @@
   }
   const blobUrl = b => new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(b); });
   window.Prefs = { aplica: aplicaPrefs, sobe };
-  window.Config = { render, reduz, leve, calmo, aj };
+  window.Config = { render, reduz, leve, calmo, aj, blocos, desempenho: () => cfg.desempenho };
 })();

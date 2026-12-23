@@ -55,7 +55,7 @@
     const v = vals(), txt = (a, m) => (a == null ? '–' : a) + (m != null ? ' / ' + m : '');
     resumo.innerHTML = `<div class="rs-in"><span class="rs-v"><small>PV</small><b>${txt(v.pv, v.pvm)}${v.pvt ? ` <i>+${v.pvt}</i>` : ''}</b>${barra(v.pv || 0, v.pvm, v.pvt, 'pv')}</span>
       <span class="rs-v"><small>PM</small><b>${txt(v.pm, v.pmm)}${v.pmt ? ` <i>+${v.pmt}</i>` : ''}</b>${barra(v.pm || 0, v.pmm, v.pmt, 'pm')}</span>
-      <span class="rs-n"><small>CA</small><b>${esc(campo('ca') || '–')}</b></span><span class="rs-n"><small>Inic.</small><b>${esc(campo('ini') || '–')}</b></span><span class="rs-n"><small>Desl.</small><b>${esc(campo('desl') || '–')}</b></span>
+      <span class="rs-n"><small>CA</small><b>${esc(campo('ca') || '–')}</b></span><span class="rs-n"><small>Inic.</small><b>${esc(campo('ini') || fm(em('des')) || '–')}</b></span><span class="rs-n"><small>Desl.</small><b>${esc(campo('desl') || '–')}</b></span>
       ${on('atalhos') ? '<button type="button" class="rs-at" data-rsat aria-label="Seções da ficha">☰</button>' : ''}</div>`;
   }
   let rq = 0;

@@ -36,7 +36,9 @@ Referências no Google Drive do dono: livro "Almas Impuras 2e.pdf" e "Ficha Alma
 - `src/mapa.js` (`window.Mapa`): o Owlbear proíbe iframe; Android = `MapaPlugin.java` (segundo WebView, sem ponte para a ficha), Windows = segunda janela (`almasApp.mapa`), site = aba nova. Convite = `m.mapa` na mesa (vai no `estado`), `op:'mapa'` avisa de novo. Só aceita endereço do Owlbear (`Mapa.link`).
 - Modo mapa (0.25.0, só Android): botão na abertura (`Mapa.temModo`/`telaModo`), `MapaPlugin.modo()` descarrega a ficha (`about:blank`) e `ModoMapa.java` tem as ferramentas (preferências `mapa`: `qual`, `medidor`, `acesa`, `giro`, `ax`, `ay`, `ultima`). Nenhuma ponte JavaScript: o medidor usa `evaluateJavascript`. Mudou o Java, conferir o fluxo "Teste do mapa no Android" e as fotos dele.
 - Desempenho do mapa (0.23.1): com o mapa na frente, o WebView da ficha fica INVISIBLE (não desenhar atrás); "Leve" limita o devicePixelRatio na sala; Windows pausa animações com `html.mapa-frente`.
-- Faixa `.verb` (NPC, ficha de amigo): em jogo fica sobre a foto sem ocupar espaço (`--vb`) e sai com a rolagem, não fixar (pedido do dono).
+- Faixa `.verb` (só na ficha de outra pessoa; a de NPC, "Voltar ao Mestre", foi tirada a pedido do dono na 0.26.0, não recriar): em jogo fica sobre a foto sem ocupar espaço (`--vb`) e sai com a rolagem, não fixar (pedido do dono).
+- Orbes (0.26.0): `src/orbes.js`, chamado por `Orbes.monta(hero, S.id)` depois de redesenhar o `#rthero`; `data-p` = 0 a 1. O estado do líquido fica no módulo e sobrevive ao redesenho. iPhone tem a gravidade com sinal trocado: reconhecer por `CSS.supports('-webkit-touch-callout')`, nunca por `requestPermission` (o Chromium também tem). Teste `teste/orbes.py`.
+- Texto formatado fora dos campos: `Config.blocos(texto)` devolve o fragmento. `section` é aba do app (escondida por padrão): não usar a tag dentro de janelas.
 - Teste: `teste/retrato.py`. Os testes de tela usam `teste/entra.js` para passar da abertura.
 
 ## Dados reais e personagens da abertura (0.23.0)

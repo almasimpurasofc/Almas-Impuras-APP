@@ -183,7 +183,7 @@ function rl(k){const L=S.l[k]||[];
     <div class="loc" style="grid-column:span 6"><small>Local</small>${SPC.map(([c,n])=>`<button class="${lc==c?'on':''}" data-ls="${k},${i},${c}">${esc(n)}</button>`).join('')}<button class="${lc?'':'on'}" data-ls="${k},${i},">Nenhum</button></div>
     ${!VER&&!S.npc?`<button class="btn o" style="grid-column:span 6" data-transferir="${k},${i}">Enviar para jogador</button>`:''}
     ${k=='arm'?`<button class="btn rola-arma" style="grid-column:span 6" data-ra="${i}">Rolar ataque</button>`:''}<button class="btn o rm" style="grid-column:span 6" data-lr="${k},${i}">Remover</button></div>`}).join('')||`<p class="nt">Nenhum${k=='eq'?' item':k=='arm'?'a arma':'a armadura'} ainda.</p>`}
-$('#fh').innerHTML=C('Personagem',FOTO+G(F('nome','Nome')+SG('raca','Raça','r')+SG('orig','Origem','o')+F('alin','Alinhamento')+F('div','Divindade')+F('tam','Tamanho')+F('idi','Idiomas')+AU('ntl','Nível total'))
+$('#fh').innerHTML=C('Personagem',FOTO+G(F('nome','Nome')+SG('raca','Raça','r')+SG('orig','Origem','o')+F('alin','Alinhamento','readonly data-alin placeholder="Escolher" aria-haspopup="dialog"')+F('div','Divindade')+F('tam','Tamanho')+F('idi','Idiomas')+AU('ntl','Nível total'))
   +'<label style="margin-top:12px">Mana primordial</label><div class="mg" id="mg"></div>'
   +`<details style="margin-top:10px"><summary><label style="margin:0">▸ Aparência</label></summary><div style="margin-top:8px">${G(F('idade','Idade')+F('sexo','Sexo')+F('alt','Altura')+F('peso','Peso')+F('olhos','Olhos')+F('cab','Cabelo')+F('pele','Pele'))}</div></details>`+`<div class="vis" id="visx"></div>`,1)
 +C('Vida, Mana, Defesa e Outros',G(ST('pv','PV atuais')+N('pvm','PV máximos')+N('dc','Dano por contusão')+N('pvt','PV temporários')+ST('pm','PM atuais')+N('pmm','PM máximos')+N('pmt','PM temporários')+N('ca','Classe de armadura')+F('ini','Iniciativa')+F('desl','Deslocamento')+AU('pp','Percepção passiva')+AU('fp','Fluxo elemental passivo'))+'<div id="outx"></div>',1)
@@ -528,10 +528,20 @@ function rp(){const nn=v=>{const n=parseFloat(String(v??'').replace(',','.'));re
 const fx=s=>esc(s).replace(/\u0001/g,'<b>').replace(/\u0002/g,'</b>').replace(/\u0003/g,'<i>').replace(/\u0004/g,'</i>');
 const tb=(h,r,f)=>`<div class="sc"><table class="ct${f?' f':''}"><tr>${h.map(x=>`<th>${esc(x)}</th>`).join('')}</tr>${r.map(w=>`<tr>${w.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</table></div>`;
 const rb=bs=>bs.map(b=>b.k=='h'?(b.z>=11?`<h3 class="bh">${esc(b.t)}</h3>`:`<h4>${esc(b.t)}</h4>`):b.k=='a'?tb(b.h,[b.v]):b.k=='t'?tb(b.h,b.r):`<p${b.c?' class="c"':''}>${fx(b.t)}</p>`).join('');
+// alinhamento: os nove do Pathfinder 1e, na grade 3 × 3 de sempre (linhas: Bom, Neutro, Mau; colunas: Leal, Neutro, Caótico)
+const ALIN=[['Leal e Bom','LB'],['Neutro e Bom','NB'],['Caótico e Bom','CB'],['Leal e Neutro','LN'],['Neutro','N'],['Caótico e Neutro','CN'],['Leal e Mau','LM'],['Neutro e Mau','NM'],['Caótico e Mau','CM']];
 const SGL={r:SYS.r.e.map(e=>e.n),o:SYS.o.e.map(e=>e.n)},semAc=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function sug(el){const b=el.nextElementSibling,q=semAc(el.value.trim()),L=SGL[el.dataset.sg].filter(n=>!q||semAc(n).includes(q));
   b.innerHTML=L.map(n=>`<button type="button" data-sv="${esc(n)}"${n==el.value?' class="on"':''}>${esc(n)}</button>`).join('');b.hidden=!L.length||(L.length==1&&L[0]==el.value)}
 document.addEventListener('focusin',e=>{if(e.target.dataset.sg)sug(e.target)});
+// janela do alinhamento (sem abrir o teclado do celular); "Outro" aceita texto livre
+function escolherAlin(el){const v=semAc(el.value.trim()),t=ALIN.find(a=>semAc(a[0])==v||a[1].toLowerCase()==v);
+  const m=modal(`<h2 class="titulo">Alinhamento</h2><div class="alin">${ALIN.map(([n,s])=>`<button type="button" data-av="${n}"${t&&t[0]==n?' class="on" aria-pressed="true"':''}><b>${s}</b>${n}</button>`).join('')}</div>
+    <label class="alin-o">Outro<input id="alino" value="${t?'':esc(el.value)}" ${TX}></label><div class="g g2"><button class="btn o" data-av="">Deixar em branco</button><button class="btn main" id="alinok">Usar este texto</button></div>`);
+  const poe=x=>{el.value=x;S.f.alin=x;save();upd();fecharModal()};
+  m.addEventListener('click',e=>{const b=e.target.closest('[data-av]');if(b)poe(b.dataset.av);else if(e.target.id=='alinok'){const x=m.querySelector('#alino').value.trim();if(x)poe(x);else m.querySelector('#alino').focus()}})}
+document.addEventListener('click',e=>{if(e.target.dataset&&e.target.dataset.alin!=null&&!e.target.disabled)escolherAlin(e.target)});
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.dataset&&e.target.dataset.alin!=null)escolherAlin(e.target)});
 document.addEventListener('focusout',e=>{const t=e.target;if(t.dataset.sg)setTimeout(()=>{if(document.activeElement!=t)t.nextElementSibling.hidden=true},200)});
 // escolher sem tirar o foco antes do toque terminar
 document.addEventListener('pointerdown',e=>{if(e.target.closest('.sug'))e.preventDefault()});
@@ -693,7 +703,7 @@ if(window.Conta){
 function tt(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt.h);tt.h=setTimeout(()=>e.classList.remove('on'),2800)}
 const ABAS={0:'t0',1:'t1',2:'tsys',3:'tf',4:'tc',5:'tam',6:'tcfg',7:'tme'};
 function aba(n){if(n!=0&&VER)sairVer(1);aba.n=+n;document.body.dataset.aba=n;$$('main>section').forEach(s=>{if(s.classList.contains('on'))s.classList.add('vista');s.classList.toggle('on',s.id==ABAS[n])});$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==n));
-  if(n==1)lstSe();if(n==2)montarSistema();if(n==3){confirma=null;pmenu=null;rp()}if(n==4)rconta();if(n==5&&window.Amigos)Amigos.render();if(n==6&&window.Config)Config.render();if(n==7&&window.Mestre)Mestre.render();if(window.Mestre)Mestre.faixaNpc();scrollTo(0,0)}
+  if(n==1)lstSe();if(n==2)montarSistema();if(n==3){confirma=null;pmenu=null;rp()}if(n==4)rconta();if(n==5&&window.Amigos)Amigos.render();if(n==6&&window.Config)Config.render();if(n==7&&window.Mestre)Mestre.render();scrollTo(0,0)}
 aba.n=0;document.body.dataset.aba=0;
 /* Sistema montado num momento ocioso (a 1ª visita à aba não trava) */
 setTimeout(()=>{const f=()=>{try{montarSistema()}catch(e){}};window.requestIdleCallback?requestIdleCallback(f,{timeout:9000}):f()},5000);

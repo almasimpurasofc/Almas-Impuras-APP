@@ -175,14 +175,7 @@
   let assinatura = '';
   const assina = () => JSON.stringify([Object.keys(B.fichas).length, npcs().map(x => x.atualizado), jogadores().map(o => o.at), Object.values((B.diario || {}).e || {}).map(e => e.at)]);
   setInterval(() => { if (aba.n === 7 && !(window.Mesa && Mesa.aberta()) && !document.getElementById('modal') && document.activeElement?.id !== 'meq' && !document.activeElement?.closest?.('#meDia') && assina() !== assinatura) render(); }, 3000);
-  /* faixa na ficha quando a aberta é um NPC */
-  function faixaNpc() {
-    let fx = document.getElementById('npcb'); const t0 = document.getElementById('t0'); if (!t0) return;
-    if (!S || !S.npc || VER) { if (fx) fx.hidden = true; return; }
-    if (!fx) { fx = document.createElement('div'); fx.id = 'npcb'; fx.className = 'verb npcb'; t0.prepend(fx); }
-    fx.hidden = false; fx.innerHTML = `<span>NPC · <b>${esc(nomeDe(S))}</b></span><button class="btn o" data-t="7">Voltar ao Mestre</button>`;
-  }
-  window.Mestre = { render, faixaNpc, calc, cartao };
+  window.Mestre = { render, calc, cartao };
 
 
   /* ---------- Magia com um toque: gasta os PM, rola o dano/cura do texto e mostra a CD ---------- */

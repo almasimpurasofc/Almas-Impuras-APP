@@ -51,7 +51,7 @@
   const campo = k => { const e = fh.querySelector(`[data-f="${k}"]`); return String(S.f[k] ?? '').trim() || (e && e.placeholder) || ''; };
   function orbe(k, n) {
     const a = num(S.f[k]), m = num(S.f[k + 'm']), t = num(S.f[k + 't']), p = m > 0 ? Math.max(0, Math.min(1, a / m)) : (a > 0 ? 1 : 0), le = soLe() ? ' disabled' : '';
-    return `<div class="rt-orb ${k}"><button type="button" class="orbe" data-rt="${k}"${le} aria-label="${n}: ${a}${m ? ' de ' + m : ''}${t ? ', mais ' + t + ' temporários' : ''}. Tocar para dano, cura e temporários"><span class="liq"><i style="transform:scaleY(${p.toFixed(3)})"></i><b>${a}<small>${m ? 'de ' + m + ' ' : ''}${n}</small></b></span>${t ? `<em>+${t}</em>` : ''}</button>
+    return `<div class="rt-orb ${k}"><button type="button" class="orbe" data-rt="${k}" data-p="${p.toFixed(3)}"${le} aria-label="${n}: ${a}${m ? ' de ' + m : ''}${t ? ', mais ' + t + ' temporários' : ''}. Tocar para dano, cura e temporários"><span class="liq"><i style="transform:scaleY(${p.toFixed(3)})"></i><b>${a}<small>${m ? 'de ' + m + ' ' : ''}${n}</small></b></span>${t ? `<em>+${t}</em>` : ''}</button>
       <span class="mm"><button type="button" data-rt="${k}-"${le} aria-label="${n} menos 1">−</button><button type="button" data-rt="${k}+"${le} aria-label="${n} mais 1">+</button></span></div>`;
   }
   function htmlHero() {
@@ -103,10 +103,27 @@
     },
     talentos() {
       const L = (S.l.tal || []).map((x, i) => [x, i]).filter(([x]) => x && x.n);
-      return `${titulo('Talentos', editar('Talentos', L.length ? 'Editar' : 'Adicionar'))}${L.map(([x, i]) => linha('certo', x.n, x.c || '', '', `data-rttal="${i}"`)).join('') || '<p class="rt-vazio">Nenhum talento na ficha ainda.</p>'}${String(S.f.talentos || '').trim() ? titulo('Anotações') + `<p class="rt-txt">${esc(S.f.talentos)}</p>` : ''}`;
+      return `${titulo('Talentos', editar('Talentos', L.length ? 'Editar' : 'Adicionar'))}${L.map(([x, i]) => linha('certo', x.n, x.c || '', '', `data-rttal="${i}"`)).join('') || '<p class="rt-vazio">Nenhum talento na ficha ainda.</p>'}${String(S.f.talentos || '').trim() ? titulo('Anotações') + `<div class="rt-txt" data-fmt="talentos"></div>` : ''}`;
     },
     historia: () => ''
   };
+  /* talento aberto: categoria e página do livro, pré-requisito, a descrição e cada parte do texto (Benefício, Normal, Especial…) com o seu título */
+  function partesTalento(x) {
+    const r = [{ t: '', l: [] }];
+    String(x.d || '').split('\n').forEach(l => {
+      const m = l.match(/^\s*\*\*([^*]{2,40}?)\s*:?\*\*\s*:?\s*(.*)$/);
+      if (m && (m[2] || /:\s*\*\*/.test(l))) r.push({ t: m[1], l: [m[2]] }); else r[r.length - 1].l.push(l);
+    });
+    return r.map(p => ({ t: p.t, x: p.l.join('\n').trim() })).filter(p => p.x && !(x.pre && /^Pré-requisito/i.test(p.t)));
+  }
+  function abreTalento(x) {
+    const ps = partesTalento(x), pg = pagDe('t', x.n), solto = ps.length === 1 && !ps[0].t;
+    const m = modal(`<div class="tal-cab"><h2 class="titulo">${esc(x.n)}</h2><p>${x.c ? `<span>${esc(x.c)}</span>` : ''}${pgChip(pg)}</p></div>
+      ${x.pre ? `<p class="tal-pre"><b>Pré-requisito${/,| e /.test(x.pre) ? 's' : ''}</b><span>${esc(x.pre)}</span></p>` : ''}
+      <div class="tal-tx">${ps.map(p => `<div class="tal-p${p.t ? /^benef/i.test(p.t) ? ' ben' : '' : solto ? '' : ' desc'}">${p.t ? `<h3>${esc(p.t)}</h3>` : ''}<div></div></div>`).join('') || '<p class="nt c">Sem descrição.</p>'}</div>
+      <button class="btn o lg" data-fecha>Fechar</button>`);
+    m.querySelectorAll('.tal-p>div').forEach((d, i) => d.append(Config.blocos(ps[i].x)));
+  }
   /* cartão de magia com o brilho e a runa do elemento (também usado no modo sessão) */
   function cartaoMagia(s) {
     const el = ELS.find(e => String(s.e).includes(e)), pm = (String(s.p || '').match(/\d+/) || [''])[0];
@@ -115,14 +132,14 @@
 
   /* ---------- desenho: só refaz o que mudou ---------- */
   let ultimo = {};
-  const poe = (el, k, h) => { if (ultimo[k] === h) return; ultimo[k] = h; el.innerHTML = h; };
+  const poe = (el, k, h) => { if (ultimo[k] === h) return false; ultimo[k] = h; el.innerHTML = h; return true; };
   function desenha() {
     if (!S || aba.n !== 0) { ultimo.pend = 1; return; } ultimo.pend = 0;
     if (editando()) return;
-    poe(hero, 'hero', htmlHero());
+    if (poe(hero, 'hero', htmlHero()) && window.Orbes) Orbes.monta(hero, S.id);
     poe(abas, 'abas', SEC.map(([k, n]) => `<button type="button" role="tab" aria-selected="${k === sec}" class="${k === sec ? 'on' : ''}" data-rts="${k}">${n}</button>`).join(''));
     const foco = document.activeElement && document.activeElement.id === 'rtq', p = foco && document.activeElement.selectionStart;
-    poe(corpo, 'sec', H[sec]());
+    if (poe(corpo, 'sec', H[sec]())) corpo.querySelectorAll('[data-fmt]').forEach(e => e.append(Config.blocos(S.f[e.dataset.fmt] || '')));
     if (foco) { const q = document.getElementById('rtq'); if (q && q !== document.activeElement) { q.focus(); q.setSelectionRange(p, p); } }
     window.atualizarTextos?.();
   }
@@ -146,7 +163,7 @@
     const s = e.target.closest('[data-rts]'); if (s) { trocaSec(s.dataset.rts); return; }
     const c = e.target.closest('[data-rtc]'); if (c) { mostra(c.dataset.rtc, true); return; }
     const m = e.target.closest('[data-rtm]'); if (m) { if (soLe()) verMagia(m.dataset.rtm); else Magia.lancar(m.dataset.rtm); return; }
-    const ta = e.target.closest('[data-rttal]'); if (ta) { const x = S.l.tal[+ta.dataset.rttal]; if (x) modal(`<h2 class="titulo">${esc(x.n)}</h2>${x.c ? `<p class="nt c">${esc(x.c)}</p>` : ''}${x.pre ? `<p><b>Pré-requisito:</b> ${esc(x.pre)}</p>` : ''}<p class="rt-txt">${esc(x.d || 'Sem descrição.')}</p><button class="btn o lg" data-fecha>Fechar</button>`); return; }
+    const ta = e.target.closest('[data-rttal]'); if (ta) { const x = S.l.tal[+ta.dataset.rttal]; if (x) abreTalento(x); return; }
     const r = e.target.closest('[data-rr]'); if (r) { if (window.Dados3D) Dados3D.rolarCom({ pool: { d20: 1 }, mod: total(r.dataset.rr), rotulo: r.dataset.rn }); return; }
     const b = e.target.closest('[data-rt]'); if (!b) return; const a = b.dataset.rt, i = +b.dataset.i;
     if (a === 'pv' || a === 'pm') janelaVital(a);
@@ -195,7 +212,7 @@
   document.addEventListener('click', e => { const c = e.target.closest('#lp .pers'); if (c && !e.target.closest('button,a,input')) c.querySelector('.acoes button.on')?.click(); });
 
   window.Retrato = { desenha: () => { ultimo = {}; desenha(); }, modo: trocaModo, editando, mostra, secao: trocaSec, cartaoMagia, ic, ref: () => editando() ? vida : hero.querySelector('.rt-num') };
-  /* altura da faixa de NPC ou de ficha de outra pessoa: o nome do personagem fica logo abaixo dela */
+  /* altura da faixa da ficha de outra pessoa: o nome do personagem fica logo abaixo dela */
   const sec0 = document.getElementById('t0'), medeFaixa = () => { const f = sec0.querySelector('.verb:not([hidden])'), h = f ? f.offsetHeight : 0; if (f && !h) return; sec0.classList.toggle('com-verb', !!f); sec0.style.setProperty('--vb', h + 'px'); };
   const obsFaixa = new ResizeObserver(medeFaixa), olhaFaixas = () => { sec0.querySelectorAll(':scope>.verb').forEach(f => obsFaixa.observe(f)); medeFaixa(); };
   new MutationObserver(olhaFaixas).observe(sec0, { childList: true }); olhaFaixas();

@@ -15,6 +15,15 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-23 · Claude · branch `claude/affectionate-thompson-k7owh8` · Ficha 0.26.0 Alpha (no branch, falta o dono autorizar a publicação)
+
+- Pedido do dono: orbes de Vida e Mana de vidro, com o líquido balançando com o giroscópio. `src/orbes.js` (novo, `window.Orbes`): esfera em WebGL, líquido com molas (inclina, passa do ponto, assenta), ondas e bolhas, pelo evento `devicemotion`. Dorme parado; desliga o sensor fora da ficha de jogo. Sem WebGL ficam os orbes antigos. Opção em Configurações › Ajudas da ficha (`orbes`).
+- Alinhamento: janela com os nove do Pathfinder 1e e "Outro" (`escolherAlin` em `src/app.js`). O campo é `readonly` para não abrir o teclado.
+- Talento aberto na ficha de jogo (`abreTalento` em `src/retrato.js`): categoria, página do livro, pré-requisito, descrição, Benefício em destaque, Normal e Especial. As Anotações dos talentos também saem formatadas, e o PDF não mostra mais os `**`.
+- A faixa "NPC · Voltar ao Mestre" saiu (pedido do dono): volta-se pela aba Mestre. A faixa da ficha de outra pessoa continua.
+- Resumo do topo mostra a iniciativa automática (antes aparecia "–" com o campo vazio).
+- Testes: `teste/orbes.py` (novo) e os outros 16. O sensor foi simulado; confirmar num celular de verdade.
+
 ## 2026-12-23 · Claude · branch `claude/affectionate-thompson-k7owh8` · Ficha 0.25.0 Alpha (publicada, autorizada pelo dono)
 
 - Pedido do dono: "modo mapa (tablet)" no início, só o mapa com ferramentas, com o maior desempenho possível. Só no Android: o botão aparece na abertura (`src/abertura.js`) e a escolha da sala em `Mapa.telaModo` (`src/mapa.js`).
