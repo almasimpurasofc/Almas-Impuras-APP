@@ -205,6 +205,7 @@ class ModoMapa {
         TextView x = texto("✕", 18, CLARO, false); x.setGravity(Gravity.CENTER); x.setContentDescription("Fechar as ferramentas"); x.setOnClickListener(v -> fechar());
         topo.addView(x, new LinearLayout.LayoutParams(dp(48), dp(48)));
         l.addView(topo);
+        botao(l, "Voltar ao aplicativo", true, v -> p.sairDoModo());
 
         if (MapaPlugin.ajusta()) {
             int q = qualidade();
@@ -230,7 +231,6 @@ class ModoMapa {
         if (u != null && u.contains("/room/")) botao(l, "Convidar para esta sala", false, v -> { fechar(); p.tela().startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "Entre no mapa de Almas Impuras: " + u), "Convidar para o mapa")); });
         botao(l, "Recarregar o mapa", false, v -> { fechar(); p.web().reload(); });
         botao(l, "Abrir no navegador", false, v -> { fechar(); p.fora(Uri.parse(u == null ? MapaPlugin.INICIO : u)); });
-        botao(l, "Voltar ao aplicativo", true, v -> p.sairDoModo());
 
         int y = painel.getScrollY();
         painel.removeAllViews(); painel.addView(l); painel.post(() -> painel.scrollTo(0, y));
@@ -242,7 +242,7 @@ class ModoMapa {
     private void secao(LinearLayout l, String t) { TextView v = texto(t, 13, OURO, true); if (android.os.Build.VERSION.SDK_INT >= 28) v.setAccessibilityHeading(true); l.addView(v, margem(14)); }
     private void botao(LinearLayout l, String t, boolean forte, View.OnClickListener f) {
         TextView b = texto(t, 15, CLARO, forte); b.setGravity(Gravity.CENTER); b.setMinHeight(dp(48)); b.setPadding(dp(12), dp(8), dp(12), dp(8));
-        b.setBackground(forma(forte ? "#a5182f" : "#14ffffff", 12, forte ? VINHO : LINHA)); b.setOnClickListener(f); l.addView(b, margem(forte ? 18 : 8));
+        b.setBackground(forma(forte ? "#a5182f" : "#14ffffff", 12, forte ? VINHO : LINHA)); b.setOnClickListener(f); l.addView(b, margem(8));
     }
     private LinearLayout linha(LinearLayout l, String t, String d, boolean on, View.OnClickListener f) {
         LinearLayout r = new LinearLayout(c); r.setGravity(Gravity.CENTER_VERTICAL); r.setMinimumHeight(dp(48)); r.setPadding(dp(12), dp(8), dp(12), dp(8));

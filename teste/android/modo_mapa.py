@@ -58,7 +58,10 @@ print('   navegador (MB): abertura', antes, '· só o mapa', render(), flush=Tru
 toca('Ferramentas do mapa'); foto('painel')
 confere('o painel abre com as qualidades', all(acha(t, 3) for t in ('Nítido', 'Equilibrado', 'Máximo desempenho')))
 toca('Medidor de fluidez'); toca('Fechar as ferramentas'); time.sleep(4); foto('medidor')
-toca('Ferramentas do mapa'); toca('Deitada'); time.sleep(2); w, h = tam(); d = w > h; toca('Em pé'); time.sleep(3); w, h = tam(); foto('em-pe'); confere('girar a tela', d and h > w, (d, w, h)); toca('Livre'); time.sleep(3)
+toca('Ferramentas do mapa'); toca('Deitada'); time.sleep(2); w, h = tam(); d = w > h; toca('Em pé'); time.sleep(4)
+toca('Got it', 4, True)   # aviso do Android quando o aplicativo fica em pé numa tela deitada (com faixas pretas até girar o tablet)
+f = acha('Fechar as ferramentas') or ('', [0, 0, 0, 0]); m = max([b for x, b in nos() if x == 'Fechar as ferramentas'] or [f[1]], key=lambda b: (b[2] - b[0]) * (b[3] - b[1])); foto('em-pe'); confere('girar a tela', d and m[3] - m[1] > m[2] - m[0], (d, m))
+toca('Livre'); time.sleep(4); foto('livre')
 toca('Nítido'); time.sleep(6); toca('Ferramentas do mapa'); foto('nitido'); toca('Máximo desempenho'); time.sleep(6)
 toca('Ferramentas do mapa'); a = toca('Travar toques', 2)
 if not a: rola(); a = toca('Travar toques')
@@ -68,9 +71,6 @@ a = acha('Ferramentas do mapa') or ('', [0, 0, 0, 0]); x, y = (a[1][0] + a[1][2]
 confere('o botão arrasta e gruda no lado', bool(b) and b[1][2] > tam()[0] - 40 and b[1][1] < a[1][1], (a, b))
 sh('input keyevent BACK'); time.sleep(1); confere('Voltar do aparelho não sai do mapa', bool(acha('Ferramentas do mapa')))
 if not acha('Qualidade do mapa', 1): toca('Ferramentas do mapa')
-for _ in range(4):
-    if acha('Voltar ao aplicativo', 1): break
-    rola(tam()[0] - 300)
 foto('painel-fim'); sh('input keyevent HOME'); time.sleep(2); sh(f'monkey -p {APP} -c android.intent.category.LAUNCHER 1'); time.sleep(3)
 confere('sair e voltar pelo ícone mantém o mapa', bool(acha('Voltar ao aplicativo', 5)) or bool(acha('Ferramentas do mapa', 5))); foto('voltou')
 toca('Voltar ao aplicativo'); confere('volta ao aplicativo pela abertura', entra(), [t for t, _ in nos()]); foto('de-volta')
