@@ -29,7 +29,7 @@ def matte(im,tri):
     i=vp(images=Image.fromarray((im[y0:y1,x0:x1]*255).astype('uint8')),trimaps=Image.fromarray((tri[y0:y1,x0:x1]*255).astype('uint8'),'L'),return_tensors='pt')
     with torch.no_grad():a=vm(**i).alphas[0,0].numpy()[:y1-y0,:x1-x0]
     o=(tri>.6).astype(float);t=tri[y0:y1,x0:x1];s=o[y0:y1,x0:x1];s[t==.5]=a[t==.5];return o
-for c in sys.argv[1:]:
+for c in (sys.argv[1:] if __name__=='__main__' else []):
     t0=time.time();im=np.array(Image.open(c+'_o.png').convert('RGB')).astype(float)/255;M=np.load('m_'+c+'.npz');z=Z[c]
     m={n:M[n] for n in z};tot=np.zeros((H,W),bool);L=[];todos=np.logical_or.reduce([v for n,v in m.items() if n not in LIVRE.get(c,[])])
     for i,n in enumerate(z):

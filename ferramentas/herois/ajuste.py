@@ -99,3 +99,4 @@ LARGO['kanzai']={'corpo':5,'manto':4}
 SUAVE={'naim':{'capa':1,'gola':1},'kanzai':{'manto':[[(336,110),(442,110),(442,186),(336,186)]]}}   # preenchimento liso em vez do pintado
 LARGO['calliope']={'braco':2}
 APAGA['calliope']={'braco':[[(579,250),(585,250),(586,275),(581,275)],[(584,256),(590,258),(598,273),(593,275),(586,266)]]}
+COMPL['caelrion']['corpo'].append([(394,187),(378,199),(362,209),(346,222),(340,236),(395,228)])

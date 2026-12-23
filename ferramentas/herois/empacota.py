@@ -5,8 +5,8 @@ from ajuste import Z
 D=sys.argv[1];ids=sys.argv[2:] or list(Z);J=D+'/src/herois-atlas.js'
 A=json.loads(open(J).read().split('=',1)[1].rstrip(';\n')) if os.path.exists(J) else {}
 for c in ids:
-    M=np.load('c_'+c+'.npz');R=[]
-    for n in Z[c]:
+    f='h_'+c+'.npz';M=np.load(f if os.path.exists(f) else 'c_'+c+'.npz');R=[]   # h_ = com o cabelo separado (cabelo.py)
+    for n in M.files:
         a=M[n][...,3];ys,xs=np.where(a>4);y0,y1,x0,x1=max(0,ys.min()-6),min(1152,ys.max()+7),max(0,xs.min()-6),min(864,xs.max()+7);R.append([n,int(x0),int(y0),int(x1-x0),int(y1-y0)])
     best=None
     for W in(1024,1280,1536,1792,2048):

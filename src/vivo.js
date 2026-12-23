@@ -48,7 +48,7 @@ const dist2 = (x, y, a, b) => { const vx = b[0] - a[0], vy = b[1] - a[1], n = vx
 const suave = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
 /* malha de uma peça: só os quadradinhos que têm desenho; cada ponto segue os 4 ossos mais próximos */
 function malha(r, at, esq, d, im) {
-  const [, x0, y0, w, h, ax, ay] = r, P = Math.max(8, Math.min(15, Math.max(w, h) / 16)), nx = Math.max(2, Math.ceil(w / P)), ny = Math.max(2, Math.ceil(h / P));
+  const [, x0, y0, w, h, ax, ay] = r, P = d.solta ? Math.max(4, Math.min(8, Math.max(w, h) / 14)) : Math.max(8, Math.min(15, Math.max(w, h) / 16)), nx = Math.max(2, Math.ceil(w / P)), ny = Math.max(2, Math.ceil(h / P));
   const cv = document.createElement('canvas'); cv.width = nx * 2; cv.height = ny * 2; const c = cv.getContext('2d', { willReadFrequently: true }); c.imageSmoothingQuality = 'high'; c.drawImage(im, ax, ay, w, h, 0, 0, nx * 2, ny * 2); const px = c.getImageData(0, 0, nx * 2, ny * 2).data;
   const tem = (i, j) => { if (i < 0 || j < 0 || i >= nx || j >= ny) return false; for (let b = 0; b < 2; b++) for (let a = 0; a < 2; a++) if (px[((j * 2 + b) * nx * 2 + i * 2 + a) * 4 + 3] > 0) return true; return false; };
   const ids = d.o.flatMap(o => o.endsWith('*') ? esq.L.filter(b => b.id.startsWith(o.slice(0, -1)) && /^\d+$/.test(b.id.slice(o.length - 1))) : [esq.B[o]]).filter(Boolean);
@@ -57,7 +57,7 @@ function malha(r, at, esq, d, im) {
     V.push(x, y, (ax + w * i / nx) / at[0], (ay + h * j / ny) / at[1]);
     let l = ids.map(b => [b, 1 / Math.pow(dist2(x, y, b.a, b.b) + 16, d.e || 2)]).sort((a, b) => b[1] - a[1]).slice(0, 4), s = l.reduce((a, b) => a + b[1], 0);
     const puxa = (b, k) => { if (!b || k <= 0) return; l = l.filter(e => e[0] !== b || (k = k + (1 - k) * e[1] / s, 0)).slice(0, 3); const r = l.reduce((a, e) => a + e[1], 0) || 1; l = l.map(e => [e[0], e[1] / r * (1 - k)]); l.push([b, k]); s = 1; };
-    if (d.vira) { const v = d.vira, q = Math.hypot((x - v.c[0]) / v.r[0], (y - v.c[1]) / v.r[1]); puxa(esq.B.cabeca, suave((1.35 - q) / .5)); }     // o rosto é rígido: cabelo solto não o puxa
+    if (d.vira && !d.solta) { const v = d.vira, q = Math.hypot((x - v.c[0]) / v.r[0], (y - v.c[1]) / v.r[1]); puxa(esq.B.cabeca, suave((1.35 - q) / .5)); }     // o rosto é rígido: cabelo solto não o puxa
     if (d.pesc) { const c = esq.B.cabeca.a; puxa(esq.B.cabeca, .9 * suave((c[1] + d.pesc[0] - y) / (d.pesc[0] + d.pesc[1])) * suave((d.pesc[2] * 1.5 - Math.abs(x - c[0])) / (d.pesc[2] * .5))); }     // pescoço: embaixo segue os ombros, em cima segue a cabeça
     for (let q = 0; q < 4; q++) { K.push(l[q] ? esq.L.indexOf(l[q][0]) : 0); W.push(l[q] ? l[q][1] / s : 0); } return n; };
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { if (!tem(i, j) && !tem(i - 1, j) && !tem(i + 1, j) && !tem(i, j - 1) && !tem(i, j + 1)) continue; const a = ponto(i, j), b = ponto(i + 1, j), e = ponto(i, j + 1), f = ponto(i + 1, j + 1); I.push(a, b, e, b, f, e); }
