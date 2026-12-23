@@ -15,6 +15,14 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-23 · Claude · branch `claude/affectionate-thompson-k7owh8` · Ficha 0.20.2 Alpha
+
+- Pedido do dono (vídeo): não dava para ver a "Animação enquanto dura" na prévia do Criar efeito. Era um anel tracejado igual para todas as opções, em cima da moldura do token e da mesma cor.
+- A prévia usa os shaders e as medidas da mesa em WebGL: `src/efeitos-vfx.js` (`EFC_VFX`) é GERADO por `node ferramentas/vfx_efeitos.mjs` a partir da extensão (não editar à mão; rodar de novo quando os desenhos de lá mudarem). `planos()` em `efeitos.js` repete `visuais`/`planejaMod`/`planejaEfx`/`planoAura`.
+- Dois canvas (`.efc-gl`, abaixo e acima do token), só enquanto a janela está aberta; modo leve a 20 quadros/s; sem WebGL ficam os anéis em CSS (`data-css`). A câmera chega perto sem aura e se afasta para a aura caber.
+- Mudar só a duração ou a animação não toca mais o visual ao usar por cima.
+- Vai junto com a extensão 0.33.3.
+
 ## 2026-12-22 · Claude · branch `claude/affectionate-thompson-k7owh8` · Ficha 0.20.1 Alpha
 
 - Pedido do dono (print): a prévia do Criar efeito usa o token animado do personagem.

@@ -70,15 +70,88 @@
   /* prévia (só um gosto do que aparece na mesa): token, aura e o visual ao usar */
   const previa = p => `<div class="efc-prev" style="--c:${corDe(p)};--a:${p.aura ? AURAS[p.aura.e][1] : 'transparent'};--ar:${p.aura ? Math.min(4, p.aura.n) : 0}" data-k="${p.k || ''}" data-an="${p.anim !== 'off' && p.u !== 'inst' ? 1 : ''}"${p.aura && p.u !== 'inst' ? ` data-au="${p.aura.f}"` : ''}><i class="au"></i><i class="tk"></i><i class="fx"></i></div>`;
 
-  /* palco da janela: o token animado do personagem (Token.anima, o mesmo do criador de token), a aura no tamanho certo
-     (1 casa = a moldura do token) e o visual ao usar por cima. Só muda atributos: o canvas continua animando. */
+  /* palco da janela: o token animado do personagem (Token.anima, o mesmo do criador de token), a animação e a aura enquanto
+     dura, com os MESMOS shaders e medidas da mesa (EFC_VFX, gerado da extensão por ferramentas/vfx_efeitos.mjs), e o visual
+     ao usar por cima. 1 casa = a moldura do token; aura grande afasta a câmera; sem aura, ela chega perto. Sem WebGL, valem os anéis em CSS. */
   const CASA = 90;   // px de uma casa no palco (a moldura do token tem 79% da imagem)
-  const palco = () => `<div class="efc-palco"><i class="au"></i><i class="dura"></i><canvas class="tkc" width="200" height="200"></canvas><i class="fx"></i><small class="efc-pm"></small></div>`;
+  const palco = () => `<div class="efc-palco"><canvas class="efc-gl" data-gl="baixo"></canvas><i class="au"></i><canvas class="tkc" width="200" height="200"></canvas><canvas class="efc-gl cima" data-gl="cima"></canvas><i class="dura"></i><i class="fx"></i><small class="efc-pm"></small></div>`;
+  const manaDe = p => p.el || (EFC_VFX.cores[S.f.mana] ? S.f.mana : '');
+  /* o que a mesa desenha enquanto dura (visuais, planejaMod, planejaEfx e planoAura da extensão): [camada, programa, lado, uniformes] */
+  function planos(p, d) {
+    const V = EFC_VFX, r = d / 2, out = [];
+    if (p.u === 'inst') return out;
+    if (p.aura) {
+      const [estilo, c1, c2, c3] = V.auras[p.aura.e], R = r + p.aura.n * d, M = R + 0.35 * d;
+      out.push(['baixo', 'aura', 2 * M, { forma: p.aura.f === 'quadrado' ? 1 : 0, estilo, borda: R / M, cel: d / M, rin: Math.min(.95, r / M), cor1: c1, cor2: c2, cor3: c3 }]);
+    }
+    if (p.anim === 'off') return out;
+    const el = manaDe(p), cont = p.anim.startsWith('efx:'), k = cont ? p.anim.slice(4) : p.anim, cor = V.cores[el || 'Neutro'];
+    if (!cont && el) out.push(['cima', el, r * 3.12, { tipo: { escudo: 0, forca: 1, fraco: 2, invoca: 3, transf: 4, cura: 5 }[k], fase: 0, densidade: 14 }]);
+    else { const R = cont ? V.raio : 1.46; out.push(['cima', 'efx', 2 * r * R, { k: V.tipos[k], ca: cor[0], cb: cor[1], prog: -1, rin: (cont ? V.fora : 1) / R, opac: .88 }]); }
+    if (!cont && (k === 'cura' || k === 'escudo')) out.push(['cima', 'interior', 2 * r, { cura: k === 'cura' ? 1 : 0, barreira: k === 'escudo' ? 1 : 0, reflexo: cor[1] }]);
+    return out;
+  }
+  function camada(cv) {
+    const gl = window.EFC_VFX && cv.getContext('webgl', { premultipliedAlpha: true, antialias: false });
+    if (!gl) return null;
+    const progs = {}, V = EFC_VFX;
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    const prog = n => {
+      if (progs[n]) return progs[n];
+      const corpo = V.sk[n] || V.molde.replace('@G', () => V.mat[n][0]).replace('@M', () => V.mat[n][1]), pg = gl.createProgram();
+      const sh = (t, f) => { const x = gl.createShader(t); gl.shaderSource(x, f); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS) && !gl.isContextLost()) throw Error(n + ': ' + gl.getShaderInfoLog(x)); gl.attachShader(pg, x); };
+      sh(gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}');
+      sh(gl.FRAGMENT_SHADER, 'precision highp float;\nuniform vec2 origem;\nfloat ss(float a,float b,float x){float t=clamp((x-a)/(b-a),0.,1.);return t*t*(3.-2.*t);}\n' + corpo
+        + '\nvoid main(){vec2 c=gl_FragCoord.xy-origem;gl_FragColor=pinta(vec2(c.x,size.y-c.y));}');
+      gl.bindAttribLocation(pg, 0, 'p'); gl.linkProgram(pg);
+      return progs[n] = { pg, u: {} };
+    };
+    return {
+      pinta(lista, t) {
+        const q = Math.min(2, window.devicePixelRatio || 1), W = Math.round(cv.clientWidth * q), H = Math.round(cv.clientHeight * q);
+        if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+        gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+        for (const [, n, lado, uni] of lista) {
+          const w = Math.round(lado * q), x = Math.round((W - w) / 2), y = Math.round((H - w) / 2), P = prog(n);
+          gl.useProgram(P.pg); gl.viewport(x, y, w, w);
+          for (const [k, v] of Object.entries({ ...uni, time: t, size: [w, w], origem: [x, y] })) {
+            const l = k in P.u ? P.u[k] : (P.u[k] = gl.getUniformLocation(P.pg, k));
+            if (l) Array.isArray(v) ? gl['uniform' + v.length + 'fv'](l, v) : gl.uniform1f(l, v);
+          }
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        }
+      },
+      solta() { const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); }
+    };
+  }
+  /* liga o palco: anima enquanto a janela está aberta (mais devagar no modo leve) */
+  function animaPalco(el) {
+    const cams = {};
+    try { for (const cv of el.querySelectorAll(".efc-gl")) if (!(cams[cv.dataset.gl] = camada(cv))) throw Error('sem WebGL'); }
+    catch (e) { el.dataset.css = '1'; return; }
+    const passo = document.documentElement.classList.contains('leve') ? 50 : 0, solta = () => Object.values(cams).forEach(c => c.solta());
+    let ultimo = -1e9, vazio = false;
+    const laco = t => {
+      if (!el.isConnected) return solta();
+      requestAnimationFrame(laco);
+      const l = el._planos || [];
+      if (t - ultimo < passo || (vazio && !l.length)) return;
+      ultimo = t; vazio = !l.length;
+      try { for (const k in cams) cams[k].pinta(l.filter(x => x[0] === k), t / 1000); }
+      catch (e) { console.warn('[Efeitos] prévia', e); el.dataset.css = '1'; el._planos = []; }
+    };
+    requestAnimationFrame(laco);
+  }
   function atualizaPalco(el, p) {
     const dura = p.u !== 'inst', a = dura && p.aura;
-    el.style.setProperty('--c', corDe(p));
+    const z = a ? Math.max(.3, Math.min(1, 280 / (CASA * (1 + 2 * a.n)))) : 1.6, d = CASA * z;
+    el.style.setProperty('--c', corDe(p)); el.style.setProperty('--z', z);
     el.dataset.k = p.k || ''; el.dataset.an = dura && p.anim !== 'off' ? '1' : '';
-    if (a) { el.dataset.au = a.f; el.style.setProperty('--a', AURAS[a.e][1]); el.style.setProperty('--ad', (CASA + 2 * a.n * CASA) + 'px'); } else delete el.dataset.au;
+    if (a) { el.dataset.au = a.f; el.style.setProperty('--a', AURAS[a.e][1]); el.style.setProperty('--ad', d * (1 + 2 * a.n) + 'px'); } else delete el.dataset.au;
+    el._planos = el.dataset.css || !window.EFC_VFX ? [] : planos(p, d);
     el.querySelector('.efc-pm').textContent = a ? String(a.n * 1.5).replace('.', ',') + ' m' : '';
   }
   function tocaPalco(el) { const fx = el.querySelector('.fx'); fx.classList.remove('toca'); void fx.offsetWidth; fx.classList.add('toca'); }
@@ -143,7 +216,7 @@
       $('#efauo').hidden = !$('#efau').value;
       $('#efg').hidden = $('#efgs').value !== '*';
       $('#efgq').disabled = !$('#efgs').value;
-      const p = ler(), pal = $('#efcp .efc-palco'), sig = [p.k, p.el, p.u, p.anim, p.aura && p.aura.e].join('|');
+      const p = ler(), pal = $('#efcp .efc-palco'), sig = p.k + '|' + p.el;   // mudar só a duração não toca o visual por cima da animação
       atualizaPalco(pal, p);
       if (sig !== pal.dataset.sig) { pal.dataset.sig = sig; tocaPalco(pal); }
     };
@@ -161,9 +234,9 @@
       const l = lista(); if (i == null) l.push(p); else l[i] = p;
       fecharModal(); save(); desenha(); tt('Efeito salvo: ' + p.n);
     };
-    ajusta();
+    animaPalco($('#efcp .efc-palco')); ajusta();
     const cv = $('#efcp .tkc');
-    if (window.Token && Token.anima) Token.anima(cv, 200).catch(() => { });
+    if (window.Token && Token.anima) Token.anima(cv, 320).catch(() => { });
     if (i == null) $('#efn').focus();
   }
 
