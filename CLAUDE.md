@@ -34,6 +34,7 @@ Referências no Google Drive do dono: livro "Almas Impuras 2e.pdf" e "Ficha Alma
 - A arte do livro só aparece na abertura (`src/vivo.js`, `heroi/`): na ficha, só a foto do jogador (pedido do dono).
 - `src/combate.js` (`window.Combate`, `window.Iniciativa`): mesma tela no Mestre, na ficha (`#combx`) e na sessão, com três fontes nesta ordem: mapa (`Conta.combate`, documentos `users/{uid}/fichaWall/combate` e `combateCmd`, escritos e lidos pela extensão em `src/iniciativa-app.js`), mesa do mestre (`e.ini`; o jogador manda `op:'ini'`) e lista local. Nada é sorteado. Mudou o formato aqui, mudar lá.
 - `src/mapa.js` (`window.Mapa`): o Owlbear proíbe iframe; Android = `MapaPlugin.java` (segundo WebView, sem ponte para a ficha), Windows = segunda janela (`almasApp.mapa`), site = aba nova. Convite = `m.mapa` na mesa (vai no `estado`), `op:'mapa'` avisa de novo. Só aceita endereço do Owlbear (`Mapa.link`).
+- Desempenho do mapa (0.23.1): com o mapa na frente, o WebView da ficha fica INVISIBLE (não desenhar atrás); "Leve" limita o devicePixelRatio na sala; Windows pausa animações com `html.mapa-frente`.
 - Faixa `.verb` (NPC, ficha de amigo): em jogo fica sobre a foto sem ocupar espaço (`--vb`) e sai com a rolagem, não fixar (pedido do dono).
 - Teste: `teste/retrato.py`. Os testes de tela usam `teste/entra.js` para passar da abertura.
 

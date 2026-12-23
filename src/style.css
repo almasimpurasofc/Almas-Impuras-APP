@@ -1323,3 +1323,5 @@ html.leve .efc-prev *{animation:none!important}
 #efcp .nt.c{text-align:center;margin-top:0}
 @keyframes efcGira{to{transform:rotate(360deg)}}
 html.leve .efc-palco *{animation:none!important}
+/* mapa do Owlbear em uso no Windows (mapa.js) */
+html.mapa-frente :is(*,*::before,*::after){animation-play-state:paused!important}

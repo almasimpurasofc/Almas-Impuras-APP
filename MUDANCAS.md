@@ -15,8 +15,10 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
-## 2026-12-23 · Claude · branch `claude/affectionate-thompson-k7owh8` · Ficha 0.23.0.1 Alpha
+## 2026-12-23 · Claude · branch `claude/affectionate-thompson-k7owh8` · Ficha 0.23.1 Alpha (NO BRANCH, esperando o dono autorizar publicar)
 
+- Mapa do Owlbear no app, desempenho: Android esconde o WebView da ficha enquanto o mapa está na frente (para de desenhar; os dois dividem o processo), pausa o mapa com o app em segundo plano e ganhou "Leve" (devicePixelRatio até 1,5 só em `/room/`, desligado por padrão). Windows: `force_high_performance_gpu` e animações da ficha pausadas sem foco (`html.mapa-frente`).
+  Não medido em sala real: o Owlbear barra acesso automático. Confirmar com o dono se Leve melhora e se o login continua entrando com ele ligado. Qualidade gráfica da extensão não foi mudada (é escolha do jogador).
 - Bug avisado pelo dono: a faixa "NPC · Voltar ao Mestre" cobria nome e nível, e empurrava a foto para baixo (cortada no topo). Em jogo, `.verb` agora fica sobre a foto sem ocupar espaço, e o nome desce pela altura dela (`--vb`, `retrato.js`). Não acompanha mais a rolagem (pedido do dono). Vale também para a ficha de amigo/jogador.
 - Descanso não enche PV nem PM (regra do dono): só usos das habilidades (e runas/produção de munições). Ficha e Modo sessão usam o mesmo `mudaVital('', 'descanso')`. A extensão já era assim.
 - Títulos dentro de `.livro` saíam na cor clara do tema Retrato sobre o pergaminho: as regras de h2/h3/h4 do tema agora não valem dentro de `.livro`. `teste/livro_tema.py` confere o contraste em todos os temas.

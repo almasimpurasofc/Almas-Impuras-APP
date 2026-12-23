@@ -18,8 +18,12 @@
   const chave = u => { try { const p = new URL(u).pathname.split('/').filter(Boolean); return p[0] === 'room' ? p[1] : p.join('/'); } catch (e) { return u; } };
   const ultimas = () => { try { return (JSON.parse(localStorage.getItem('ficha:mapas')) || []).filter(x => link(x.u)); } catch (e) { return []; } };
   function lembra(u, n) { const l = link(u); if (!l) return; const a = ultimas(), velho = a.find(x => chave(x.u) === chave(l)); try { localStorage.setItem('ficha:mapas', JSON.stringify([{ u: l, n: n || (velho && velho.n) || nomeSala(l), t: Date.now() }, ...a.filter(x => x !== velho)].slice(0, 6))); } catch (e) { /* sem espaço */ } }
-  function recebe(e) { est = e || est; if (est.url && /\/room\//.test(est.url)) lembra(est.url); document.body.classList.toggle('com-mapa', !!est.ligado); }
+  function recebe(e) { est = e || est; if (est.url && /\/room\//.test(est.url)) lembra(est.url); document.body.classList.toggle('com-mapa', !!est.ligado); pausa(); }
   if (P()) { P().addListener('mudou', recebe); P().estado().then(recebe).catch(() => {}); } else if (PC()) almasApp.aoMapa(recebe);
+
+  /* Windows: com o mapa em uso, a janela da ficha (sem foco) para as animações do tema e deixa a placa de vídeo para ele */
+  const pausa = () => document.documentElement.classList.toggle('mapa-frente', !!(PC() && est.visivel && !document.hasFocus()));
+  addEventListener('blur', pausa); addEventListener('focus', pausa);
 
   /* ---------- entrar ---------- */
   function entra(u, n) {
@@ -45,7 +49,7 @@
       ${L.map((x, i) => `<div class="mp-l"><button type="button" class="rt-l" data-mpe="${i}"><i class="rt-ic">${Retrato.ic('mapa')}</i><span><b>${esc(x.n)}</b><small>${esc(x.s)}</small></span></button><button type="button" class="mp-c" data-mpc="${i}" aria-label="Convidar para ${esc(x.n)}">Convidar</button></div>`).join('') || '<p class="nt c">Cole o convite que o mestre mandou, ou abra o Owlbear para criar a sua sala.</p>'}
       <label for="mpu">Convite ou link da sala</label><div class="mp-n"><input id="mpu" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="owlbear.rodeo/room/…"><button class="btn main" id="mpok">Entrar</button></div>
       <button class="btn o lg" id="mpsite">Abrir o Owlbear (criar ou ver salas)</button>
-      <p class="nt">${P() ? 'O mapa abre aqui dentro e continua ligado quando você volta à ficha. Se o login do Google não funcionar aqui, entre com e-mail ou use ↗ para abrir no navegador. Quem só joga pode entrar sem conta.' : PC() ? 'O mapa abre em uma janela do aplicativo. Se o login do Google não funcionar nela, entre com e-mail. Quem só joga pode entrar sem conta.' : 'No site, o mapa abre em outra aba. No aplicativo de Android ou Windows ele abre dentro do app. Quem só joga pode entrar sem conta.'}</p>
+      <p class="nt">${P() ? 'O mapa abre aqui dentro e continua ligado quando você volta à ficha. Se o login do Google não funcionar aqui, entre com e-mail ou use ↗ para abrir no navegador. Se o mapa travar, toque em Leve na barra dele: fica menos nítido e mais fluido. Quem só joga pode entrar sem conta.' : PC() ? 'O mapa abre em uma janela do aplicativo. Se o login do Google não funcionar nela, entre com e-mail. Quem só joga pode entrar sem conta.' : 'No site, o mapa abre em outra aba. No aplicativo de Android ou Windows ele abre dentro do app. Quem só joga pode entrar sem conta.'}</p>
       <button class="btn o lg" data-fecha>Fechar</button>`);
     const cx = document.getElementById('modal'), campo = document.getElementById('mpu');
     const vai = () => { const u = link(campo.value); if (!u) { tt('Cole o link de uma sala do Owlbear.'); campo.focus(); return; } fecharModal(); entra(u); };

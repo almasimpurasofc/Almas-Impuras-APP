@@ -27,6 +27,9 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.webkit.ScriptHandler;
+import androidx.webkit.WebViewCompat;
+import androidx.webkit.WebViewFeature;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -35,6 +38,8 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 
 /* Mapa do Owlbear dentro do aplicativo (0.22.0): um segundo navegador (WebView) por cima da ficha, com uma barra pequena.
    Voltar para a ficha só esconde o mapa: a sala continua carregada e conectada. "Fechar" descarrega.
+   Desempenho (0.23.1): com o mapa na frente, a ficha fica invisível e o navegador dela para de desenhar (os dois dividem o mesmo processo);
+   dados e avisos continuam chegando. "Leve" na barra = mapa com menos pontos por centímetro (guardado no aparelho, desligado por padrão).
    O site do Owlbear não tem acesso nenhum à ficha (nenhuma ponte JavaScript é criada neste navegador).
    Do lado da ficha: src/mapa.js (Capacitor.Plugins.MapaOwlbear). */
 @CapacitorPlugin(name = "MapaOwlbear")
@@ -44,6 +49,8 @@ public class MapaPlugin extends Plugin {
     private WebView web;
     private TextView titulo;
     private OnBackPressedCallback voltar;
+    private TextView bLeve;
+    private ScriptHandler menor;
     private ValueCallback<Uri[]> arquivos;
     private ActivityResultLauncher<Intent> escolher;
 
@@ -132,6 +139,11 @@ public class MapaPlugin extends Plugin {
         titulo.setTextColor(Color.parseColor("#c3aa9c")); titulo.setTextSize(13); titulo.setSingleLine(true);
         titulo.setEllipsize(android.text.TextUtils.TruncateAt.END); titulo.setGravity(Gravity.CENTER);
         barra.addView(titulo, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+            bLeve = botao("Leve", "", v -> { guardado().edit().putBoolean("leve", !leve()).apply(); aplicaLeve(); web.reload();
+                android.widget.Toast.makeText(getContext(), leve() ? "Mapa leve: menos nítido, mais fluido." : "Mapa na nitidez normal.", android.widget.Toast.LENGTH_SHORT).show(); });
+            barra.addView(bLeve);
+        }
         barra.addView(botao("⟳", "Recarregar o mapa", v -> web.reload()));
         barra.addView(botao("↗", "Abrir no navegador", v -> fora(Uri.parse(web.getUrl() == null ? "https://www.owlbear.rodeo/" : web.getUrl()))));
         barra.addView(botao("✕", "Fechar o mapa", v -> descarregar()));
@@ -151,6 +163,7 @@ public class MapaPlugin extends Plugin {
         s.setUseWideViewPort(true); s.setLoadWithOverviewMode(true); s.setTextZoom(100);
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, true); // as extensões da sala abrem dentro da página
+        aplicaLeve();
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 String e = r.getUrl().getScheme();
@@ -200,6 +213,19 @@ public class MapaPlugin extends Plugin {
         getActivity().getOnBackPressedDispatcher().addCallback(voltar);
     }
 
+    /* mapa leve: dentro da sala, a página enxerga uma tela de no máximo 1,5 ponto por pixel e desenha bem menos (celulares têm de 2,5 a 3,5) */
+    private android.content.SharedPreferences guardado() { return getContext().getSharedPreferences("mapa", android.content.Context.MODE_PRIVATE); }
+    private boolean leve() { return guardado().getBoolean("leve", false); }
+    private void aplicaLeve() {
+        if (bLeve == null || web == null) return;
+        if (menor != null) { menor.remove(); menor = null; }
+        if (leve()) menor = WebViewCompat.addDocumentStartJavaScript(web,
+            "(()=>{const d=Object.getOwnPropertyDescriptor(window,'devicePixelRatio');if(!d||!d.get)return;const g=d.get;Object.defineProperty(window,'devicePixelRatio',{configurable:true,enumerable:true,get(){const r=g.call(window);return location.pathname.startsWith('/room/')?Math.min(r,1.5):r}})})()",
+            new java.util.HashSet<>(java.util.Arrays.asList("https://www.owlbear.rodeo", "https://owlbear.rodeo")));
+        bLeve.setTextColor(Color.parseColor(leve() ? "#e9c27a" : "#8f7c72"));
+        bLeve.setContentDescription(leve() ? "Mapa leve ligado" : "Mapa leve desligado");
+    }
+
     /* barra de status, recorte da câmera e teclado */
     private void margens() {
         if (caixa == null) return;
@@ -223,6 +249,7 @@ public class MapaPlugin extends Plugin {
         if (caixa == null) return;
         caixa.setVisibility(sim ? View.VISIBLE : View.GONE);
         voltar.setEnabled(sim);
+        bridge.getWebView().setVisibility(sim ? View.INVISIBLE : View.VISIBLE); // a ficha não gasta desenho atrás do mapa
         if (sim) { caixa.bringToFront(); caixa.requestApplyInsets(); web.requestFocus(); }
         else {
             android.view.inputmethod.InputMethodManager t = (android.view.inputmethod.InputMethodManager) getContext().getSystemService(android.content.Context.INPUT_METHOD_SERVICE);
@@ -238,6 +265,8 @@ public class MapaPlugin extends Plugin {
         if (caixa.getParent() instanceof ViewGroup) ((ViewGroup) caixa.getParent()).removeView(caixa);
         corpo.removeAllViews();
         web.destroy();
+        if (bridge.getWebView() != null) bridge.getWebView().setVisibility(View.VISIBLE);
+        bLeve = null; menor = null;
         web = null; caixa = null; corpo = null; titulo = null; voltar = null;
         CookieManager.getInstance().flush();
         avisa();
@@ -251,5 +280,7 @@ public class MapaPlugin extends Plugin {
     @Override
     protected void handleOnDestroy() { if (web != null) descarregar(); }
     @Override
-    protected void handleOnPause() { CookieManager.getInstance().flush(); }
+    protected void handleOnPause() { CookieManager.getInstance().flush(); if (web != null) web.onPause(); }
+    @Override
+    protected void handleOnResume() { if (web != null) web.onResume(); }
 }

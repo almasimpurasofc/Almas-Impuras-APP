@@ -9,6 +9,7 @@ const { pathToFileURL } = require('url');
 
 const PASTA = app.isPackaged ? path.join(process.resourcesPath, 'site') : path.join(__dirname, '..', 'android', 'www');
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } }]);
+app.commandLine.appendSwitch('force_high_performance_gpu');   // notebook com duas placas de vídeo: o mapa usa a mais forte
 if (!app.requestSingleInstanceLock()) app.quit();
 
 /* tamanho e posição da janela guardados entre aberturas */
