@@ -109,7 +109,7 @@
     </div>`;
     const sc2 = box.querySelector('.ss-rolo'); if (sc2) sc2.scrollTop = y;
     const iniEl = box.querySelector('#ssIni'), oi = o.ini || (o.ini = { lista: [], rod: 1, vez: 0 });
-    if (window.Iniciativa && iniEl) Iniciativa.render(iniEl, oi, { grava: () => save(), eu: { n: nomeDe(S), mod: num(v('ini')) || 0 }, aoRodada: passaRodada });
+    if (window.Combate && iniEl) Combate.render(iniEl, { st: oi, grava: () => save(), eu: { n: nomeDe(S), mod: num(v('ini')) || 0 }, aoRodada: passaRodada });
     const dp = box.querySelector('.ss-pers'); if (dp) dp.addEventListener('toggle', () => { perAberta = dp.open; });
   }
   function abrir() {
@@ -119,14 +119,14 @@
     if (box.animate && !(window.Config && Config.calmo())) box.animate([{ opacity: 0, transform: 'scale(.985) translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.2,.8,.3,1)' });
   }
   function fechar() { if (!aberto()) return false; box.hidden = true; document.documentElement.classList.remove('em-sessao'); preencher(); return true; }
-  const grava = () => { save(); render(); };
+  const grava = () => { save(); render(); if (window.Retrato && !aberto()) Retrato.desenha(); };
   const setF = (k, val) => { S.f[k] = String(val); const e = document.querySelector(`#fh [data-f="${k}"]`); if (e) e.value = S.f[k]; };
   /* dano/gasto: os temporários absorvem primeiro; PV a 0 = Morrendo */
   function tira(k, q, a) {
     const o = ss(), tk = k + 't', t = num(v(tk)), usaT = Math.min(t, q); if (usaT) setF(tk, t - usaT);
     setF(k, Math.max(0, num(v(k)) - (q - usaT)));
     if (k === 'pv' && num(v('pv')) === 0 && !o.cond.some(c => c.n === 'Morrendo')) o.cond.push({ n: 'Morrendo', d: COND_CITADAS.find(c => c[0] === 'Morrendo')[1], r: 0 });
-    grava(); tt((a === 'dano' ? 'Dano: ' : 'Gastou ') + q + (usaT ? ` (${usaT} dos temporários)` : '') + '.');
+    grava(); if (a !== 'quieto') tt((a === 'dano' ? 'Dano: ' : 'Gastou ') + q + (usaT ? ` (${usaT} dos temporários)` : '') + '.');
   }
   const qtd = k => { const e = document.getElementById('ssq_' + k); const n = Math.abs(num(e && e.value)); return n || 0; };
 
@@ -178,7 +178,7 @@
     if (a === 'sair') fechar();
     else if (a === 'dados') Dados3D.abrir();
     else if (a === 'token') { if (window.Token) Token.abrir(); }
-    else if (a === 'ini') rola('Iniciativa', num(v('ini')));
+    else if (a === 'ini') { const c = document.getElementById('ssIni'); if (c) c.scrollIntoView({ block: 'center', behavior: 'smooth' }); }   // nada de rolar: o total é digitado no combate
     else if (a === 'menos' || a === 'mais') {
       const k = b.dataset.k, q = qtd(k) || 1, max = num(v(k + 'm')) || Infinity, m = MODO[k], sobe = a === 'mais';
       if (!m) { setF(k, Math.min(max, Math.max(0, num(v(k)) + (sobe ? q : -q)))); grava(); return; }
@@ -221,5 +221,19 @@
     bt.addEventListener('click', abrir); fh.parentNode.insertBefore(bt, fh);
   }
   botaoEntrada();
-  window.Sessao = { abrir, fechar, aberto, render };
+  /* a mesma lógica para a ficha de jogo (retrato.js): k 'pv'|'pm'; a 'menos'|'mais'|'temp'|'descanso' */
+  function vital(k, a, q, quieto) {
+    const o = ss();
+    if (a === 'descanso') { Flechas.descansar(); setF('pv', v('pvm') || v('pv')); setF('pm', v('pmm') || v('pm')); o.cond = o.cond.filter(c => c.n !== 'Morrendo'); if (window.Usos) Usos.descanso(); grava(); tt('Descansou: PV, PM e usos das habilidades de volta.'); return; }
+    if (a === 'menos') { tira(k, q, quieto ? 'quieto' : k === 'pv' ? 'dano' : 'gasta'); return; }
+    if (a === 'temp') { setF(k + 't', q); grava(); tt(q + ' temporários.'); return; }
+    const max = num(v(k + 'm')) || Infinity; setF(k, Math.min(max, num(v(k)) + q)); if (k === 'pv' && num(v('pv')) > 0) o.cond = o.cond.filter(c => c.n !== 'Morrendo'); grava();
+  }
+  function efeito(op, tipo, i) {
+    const o = ss(), x = o[tipo][i]; if (!x) return;
+    if (op === 'tira') { o[tipo].splice(i, 1); grava(); return; }
+    if (tipo === 'cond') { mostra(x.n, x.d, x.r); return; }
+    const s = magTodas().find(y => y.n === x.n); mostra(x.n, s ? [s.e, s.c, s.p, s.t, s.a, s.d].filter(y => typeof y === 'string' && y).join(' · ') : '', x.r);
+  }
+  window.Sessao = { abrir, fechar, aberto, render, vital, efeito, condicao: janelaCond, passaRodada };
 })();

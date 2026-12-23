@@ -135,7 +135,7 @@ if(window.Conta){Conta.subscribe(()=>setTimeout(liga,0));setTimeout(liga,2500)}
 
 /* ---------- tela ---------- */
 const av=n=>`<span class="av">${esc((n||'?').trim().charAt(0).toUpperCase()||'?')}</span>`;
-function badge(){const n=amigos().filter(a=>a.estado=='recebido').length+Object.values(NL).reduce((s,v)=>s+v,0),b=$('#amb');if(b){b.hidden=!n;b.textContent=n>9?'9+':n}}
+function badge(){const n=amigos().filter(a=>a.estado=='recebido').length+Object.values(NL).reduce((s,v)=>s+v,0);["#amb","#amb2"].forEach(q=>{const b=$(q);if(b){b.hidden=!n;b.textContent=n>9?"9+":n}})}
 function fichasDe(cod){return Object.entries(So().fichas[cod]||{}).filter(([,v])=>v&&v.f).map(([fid,v])=>({fid,...v}))}
 function lista_(){const s=So(),L=amigos(),rec=L.filter(a=>a.estado=='recebido'),env=L.filter(a=>a.estado=='enviado'),am=L.filter(a=>a.estado=='amigo').sort((a,b)=>(a.nome||'').localeCompare(b.nome||'','pt'));
   return `<div class="caixa"><div class="meucod"><div><label>Seu código de amigo</label><b>${esc(s.cod||'…')}</b></div><button class="btn o" id="amcp"${s.cod?'':' disabled'}>Copiar</button></div>

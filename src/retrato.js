@@ -1,0 +1,199 @@
+/* Interface "Retrato vivo" (0.22.0, aprovada pelo dono): a ficha durante o jogo.
+   - #rt, antes dos cartões: foto do jogador (S.foto; nunca a arte do livro), orbes de PV e PM, CA/iniciativa/deslocamento/percepção,
+     seções (Combate, Perícias, Magias, Itens, Talentos, História) e o que se usa na mesa em cada uma (#rtsec).
+   - Os cartões de sempre (#fh) continuam os mesmos: cada seção mostra os seus (GRUPO); os outros ganham .rt-fora. Nada foi tirado.
+   - O lápis do cabeçalho (#rtlapis) troca para a ficha completa: body[data-modo=editar], todos os cartões na ordem do dono, com atalhos e
+     conferência. O modo fica no aparelho (ficha:modo) e personagem novo já abre em editar.
+   - Navegação: Início, Ficha, Magias, Mestre e Mais (Sistema, Amigos, Mapa, Configurações, Conta).
+   Nada é rolado sozinho: só quando a pessoa toca em um total, como na ficha completa. */
+(function () {
+  'use strict';
+  const fh = document.getElementById('fh'), t0 = document.getElementById('t0'); if (!fh || !t0) return;
+  const CARDS = [...fh.querySelectorAll('details.card')], nomeCard = d => { if (d.dataset.nome) return d.dataset.nome; const h = d.querySelector(':scope > summary h2'); return h ? h.textContent.trim() : ''; };
+  const num = v => { const n = parseFloat(String(v ?? '').replace('−', '-').replace(',', '.')); return isNaN(n) ? 0 : n; };
+  const soLe = () => VER && !VER.ed;
+  const P = {
+    espada: 'M20.5 3.5l-1 5L10 18l-4-4 9.500-9.500zM4 12l8 8M7 17l-4 4', arco: 'M6 3c10 3 12 12 12 18M6 3l12 18M4 14L14 4', escudo: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z', lua: 'M19 14A8 8 0 1110 4a7 7 0 009 10z',
+    token: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 8a2.500 2.500 0 100 5 2.500 2.500 0 000-5zM7 18c1-2.500 2.700-3.500 5-3.500s4 1 5 3.500', efeito: 'M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 3v4M17 5h4', cond: 'M12 4v9M12 17v.5M3 20L12 3l9 17z',
+    dado: 'M12 2l9 5v10l-9 5-9-5V7zM12 2L7.500 9.500h9zM3 7l4.500 2.500L12 22l4.500-12.500L21 7', livro: 'M4 5c3-1.500 6-1 8 1 2-2 5-2.500 8-1v14c-3-1-6-.8-8 1-2-1.800-5-2-8-1zM12 6v14', sobe: 'M12 20V5M5 12l7-7 7 7', mapa: 'M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14',
+    pena: 'M20 4C11 4 7 10 6 18l-2 3M6 18c7 1 12-3 14-14M9 14h6', certo: 'M4 12l5 5L20 6', espadas: 'M4 4l12 12M20 4L8 16M5 15l4 4M19 15l-4 4', punho: 'M7 11V7a2 2 0 014 0v3M11 9V6a2 2 0 014 0v4M15 9a2 2 0 014 0v5a6 6 0 01-6 6h-1a6 6 0 01-6-6v-2a2 2 0 014 0v2', magia: 'M13 3L5 14h6l-1 7 8-11h-6z'
+  };
+  const ic = k => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${P[k]}"/></svg>`;
+
+  /* ---------- seções e os cartões de cada uma ---------- */
+  const SEC = [['combate', 'Combate'], ['pericias', 'Perícias'], ['magias', 'Magias'], ['itens', 'Itens'], ['talentos', 'Talentos'], ['historia', 'História']];
+  const GRUPO = { combate: ['Vida, Mana, Defesa e Outros', 'Habilidades e recursos', 'Efeitos e modificadores'], pericias: [], magias: ['Foco Elemental'], itens: ['Equipamentos', 'Armas', 'Armaduras e itens de proteção', 'Itens mágicos'],
+    talentos: ['Habilidades especiais', 'Informações raciais', 'Origem', 'Informações da classe'], historia: ['Personagem', 'História', 'Informações adicionais', 'Notas', 'Regras importantes'] };
+  const secDe = n => (Object.entries(GRUPO).find(([, l]) => l.includes(n)) || [])[0];
+  let sec = 'combate', modo = 'jogo', busca = '';
+  try { if (localStorage.getItem('ficha:modo') === 'editar') modo = 'editar'; } catch (e) { /* padrão */ }
+  const vida = CARDS.find(d => nomeCard(d) === 'Vida, Mana, Defesa e Outros'), tituloVida = vida && vida.querySelector('h2');
+  const editando = () => modo === 'editar';
+
+  /* ---------- montagem ---------- */
+  const rt = document.createElement('div'); rt.id = 'rt';
+  rt.innerHTML = '<div id="rthero"></div><div id="rtab" role="tablist" aria-label="Seções da ficha"></div><div id="rtsec"></div>';
+  t0.insertBefore(rt, document.getElementById('ajbar') || fh);
+  const lapis = document.getElementById('rtlapis'), hero = rt.querySelector('#rthero'), abas = rt.querySelector('#rtab'), corpo = rt.querySelector('#rtsec');
+
+  function aplicaModo() {
+    document.body.dataset.modo = modo;
+    CARDS.forEach(d => d.classList.toggle('rt-fora', !editando() && !GRUPO[sec].includes(nomeCard(d))));
+    if (tituloVida) tituloVida.textContent = editando() ? 'Vida, Mana, Defesa e Outros' : 'Barras e contadores';
+    lapis.innerHTML = ic(editando() ? 'certo' : 'pena'); lapis.title = editando() ? 'Pronto: voltar à ficha de jogo' : 'Editar a ficha completa'; lapis.setAttribute('aria-label', lapis.title);
+    if (window.Ajudas) Ajudas.colunas();
+  }
+  function trocaModo(m, quieto) { modo = m; try { localStorage.setItem('ficha:modo', m); } catch (e) { /* sem espaço */ } aplicaModo(); ultimo = {}; desenha(); if (!quieto) scrollTo(0, 0); }
+  function trocaSec(s) { sec = s; busca = ''; aplicaModo(); delete ultimo.sec; desenha(); abas.querySelector('.on')?.scrollIntoView({ inline: 'center', block: 'nearest' }); if (hero.getBoundingClientRect().bottom < 60) scrollTo(0, Math.max(0, abas.getBoundingClientRect().top + scrollY - 64)); }
+  lapis.addEventListener('click', () => trocaModo(editando() ? 'jogo' : 'editar'));
+
+  /* ---------- foto, orbes e números ---------- */
+  const campo = k => { const e = fh.querySelector(`[data-f="${k}"]`); return String(S.f[k] ?? '').trim() || (e && e.placeholder) || ''; };
+  function orbe(k, n) {
+    const a = num(S.f[k]), m = num(S.f[k + 'm']), t = num(S.f[k + 't']), p = m > 0 ? Math.max(0, Math.min(1, a / m)) : (a > 0 ? 1 : 0), le = soLe() ? ' disabled' : '';
+    return `<div class="rt-orb ${k}"><button type="button" class="orbe" data-rt="${k}"${le} aria-label="${n}: ${a}${m ? ' de ' + m : ''}${t ? ', mais ' + t + ' temporários' : ''}. Tocar para dano, cura e temporários"><span class="liq"><i style="transform:scaleY(${p.toFixed(3)})"></i><b>${a}<small>${m ? 'de ' + m + ' ' : ''}${n}</small></b></span>${t ? `<em>+${t}</em>` : ''}</button>
+      <span class="mm"><button type="button" data-rt="${k}-"${le} aria-label="${n} menos 1">−</button><button type="button" data-rt="${k}+"${le} aria-label="${n} mais 1">+</button></span></div>`;
+  }
+  function htmlHero() {
+    const nome = nomeDe(S), det = [S.f.raca, (S.cls || []).filter(c => c.n).map(c => (c.n === 'Outra' ? c.o || 'Outra' : c.n) + (Math.floor(nu(c.l)) ? ' ' + Math.floor(nu(c.l)) : '')).join(' / ')].filter(Boolean).join(' · ');
+    const el = S.f.mana && typeof ECOR !== 'undefined' && ECOR[S.f.mana];
+    const ini = S.f.ini ? S.f.ini : fm(em('des')), nn = (v, l) => `<div><b>${esc(v || '–')}</b><small>${l}</small></div>`;
+    return `<div class="rt-foto${S.foto ? '' : ' sem'}"${el ? ` style="--ec:${el}"` : ''}>${S.foto ? `<img class="fundo" src="${S.foto}" alt=""><img class="frente" src="${S.foto}" alt="Retrato de ${esc(nome)}">` : `<span aria-hidden="true">${esc((nome || '?')[0])}</span>${soLe() ? '' : '<button type="button" class="rt-add" data-rt="foto">Colocar a foto do personagem</button>'}`}</div>
+      <div class="rt-nome"><button type="button" data-t="3" aria-label="Trocar de personagem"><h1>${esc(nome)}</h1><small>${esc(det || 'Toque no lápis para preencher a ficha')}</small></button></div>
+      <div class="rt-num">${orbe('pv', 'PV')}<div class="rt-n">${nn(campo('ca'), 'CA')}${nn(ini, 'Inic.')}${nn(campo('desl'), 'Desl.')}${nn(String(10 + sk(ix('Percepção'))), 'Perc.')}</div>${orbe('pm', 'PM')}</div>`;
+  }
+
+  /* ---------- o que aparece em cada seção ---------- */
+  const linha = (i, n, s, v, at) => `<button type="button" class="rt-l" ${at || ''}><i class="rt-ic">${ic(i)}</i><span><b>${esc(n)}</b>${s ? `<small>${esc(s)}</small>` : ''}</span>${v !== '' && v != null ? `<em>${esc(v)}</em>` : ''}</button>`;
+  const editar = (card, txt) => soLe() ? '' : `<button type="button" class="rt-ed" data-rtc="${esc(card)}">${txt}</button>`;
+  const titulo = (t, extra) => `<div class="rt-h"><h3>${t}</h3>${extra || ''}</div>`;
+  const H = {
+    combate() {
+      const o = S.ss || {}, cond = o.cond || [], mag = o.mag || [], le = soLe(), chip = (x, i, k) => `<span class="rt-chip ${k}"><button type="button" data-rt="ver-${k}" data-i="${i}">${esc(x.n)}${x.r ? ` <i>${x.r} rod.</i>` : ''}</button>${le ? '' : `<button type="button" data-rt="tira-${k}" data-i="${i}" aria-label="Tirar ${esc(x.n)}">×</button>`}</span>`;
+      const arm = (S.l.arm || []).map((w, i) => [w, i]).filter(([w]) => w && (w.n || w.d));
+      const b = bs('bc', 0), ex = ataques(b).split(' / ').length;
+      return `${cond.length || mag.length ? `<div class="rt-chips">${cond.map((c, i) => chip(c, i, 'cond')).join('')}${mag.map((c, i) => chip(c, i, 'mag')).join('')}</div>` : ''}
+        ${titulo('Armas', editar('Armas', arm.length ? 'Editar' : 'Adicionar'))}
+        ${arm.map(([w, i]) => { const d = semAc((w.p || '') + ' ' + (w.a || '')); return linha(/alcance \d|municao|arco|besta/.test(d + semAc(w.n || '')) ? 'arco' : 'espada', w.n || 'Arma', [w.d, w.c && 'crítico ' + w.c, w.a].filter(Boolean).join(' · '), String(w.b ?? '').trim() !== '' ? w.b : fm(ataqueAuto(w)), `data-ra="${i}"${le ? ' disabled' : ''} title="Tocar para rolar o ataque"`); }).join('') || '<p class="rt-vazio">Nenhuma arma na ficha ainda.</p>'}
+        ${ex > 1 ? `<p class="rt-nota">Ataques por turno pelo BBA: ${ataques(b)}</p>` : ''}
+        ${titulo('Ataques e salvaguardas')}
+        <div class="rt-g3">${BB.map(([n, , p]) => `<button type="button" data-rr="${p}_t" data-rn="Ataque ${n.toLowerCase()}"${le ? ' disabled' : ''}><b>${fm(bbT(p))}</b><small>${n}</small></button>`).join('')}${SV.map(([n, a, p], i) => `<button type="button" data-rr="${p}_t" data-rn="Salvaguarda de ${n}"${le ? ' disabled' : ''}><b>${fm(bs(p, i + 1) + em(a) + nu(S.f[p + '_m']) + nu(S.f[p + '_o']))}</b><small>${n}</small></button>`).join('')}</div>
+        ${titulo('Durante o jogo')}
+        <div class="rt-ac">${[['descanso', 'lua', 'Descanso'], ['cond', 'cond', 'Condição'], ['token', 'token', 'Token'], ['efeito', 'efeito', 'Efeitos'], ['sessao', 'livro', 'Modo sessão'], ['combate', 'espadas', 'Iniciativa'], ['mapa', 'mapa', 'Mapa'], ['nivel', 'sobe', 'Subir nível']]
+          .filter(([k]) => !VER || k === 'token' || k === 'efeito').map(([k, i, n]) => `<button type="button" data-rt="${k}">${ic(i)}<span>${n}</span></button>`).join('')}</div>`;
+    },
+    pericias() {
+      const q = semAc(busca.trim()), le = soLe(), L = SK.map(([n, a], i) => ({ i, n: n.endsWith('|') ? n.slice(0, -1) + (S.f['sn' + i] ? ' (' + S.f['sn' + i] + ')' : '') : n, a, g: nu(S.f['sg' + i]), c: !!S.pr['sk_' + i], v: sk(i), x: n.endsWith('|') && !S.f['sn' + i] })).filter(x => !(x.x && !x.g) && (!q || semAc(x.n).includes(q)));
+      const T = L.filter(x => x.g >= 1), O = L.filter(x => x.g < 1), li = x => `<button type="button" class="rt-p${x.g >= 1 ? ' on' : ''}" data-rr="s_${x.i}" data-rn="${esc(x.n)}"${le ? ' disabled' : ''}><span>${esc(x.n)}<small>${AT.find(([k]) => k === x.a)[1].slice(0, 3)}${x.c ? ' · de classe' : ''}</small></span><b>${fm(x.v)}</b></button>`;
+      return `${titulo('Atributos', editar('Atributos', 'Editar'))}<div class="rt-at">${AT.map(([k, n]) => `<button type="button" data-rr="m_${k}" data-rn="Teste de ${n}"${le ? ' disabled' : ''}><small>${n.slice(0, 3)}</small><b>${fm(em(k))}</b><i>${esc(S.f[k + '_t'] || S.f[k] || '10')}</i></button>`).join('')}</div>
+        <input type="search" id="rtq" placeholder="Buscar perícia…" value="${esc(busca)}" aria-label="Buscar perícia">
+        ${titulo('Treinadas', editar('Perícias', 'Distribuir graduações'))}${T.length ? `<div class="rt-per">${T.map(li).join('')}</div>` : '<p class="rt-vazio">Nenhuma perícia com graduação.</p>'}
+        ${O.length ? titulo('Outras') + `<div class="rt-per">${O.map(li).join('')}</div>` : ''}`;
+    },
+    magias() {
+      const kn = magTodas().filter(s => (S.known || []).includes(s.n) || (nvEl() && (S.foco || []).includes(s.n))).sort((a, b) => a.n.localeCompare(b.n, 'pt'));
+      return `<div class="rt-g3 rt-cd"><div><b>${cdBase()}</b><small>CD base</small></div><div><b>${conjA() ? fm(em(conjA())) : '–'}</b><small>Conjuração</small></div><div><b>${kn.length}</b><small>Conhecidas</small></div></div>
+        ${titulo('Magias conhecidas', editar('Magias', 'Conjuração'))}
+        ${kn.map(s => cartaoMagia(s)).join('') || '<p class="rt-vazio">Marque com ★ as magias que o personagem conhece.</p>'}
+        <button type="button" class="btn o rt-lg" data-t="1">Abrir o Grimório</button>`;
+    },
+    itens() {
+      const m = [['mo_pp', 'Platina'], ['mo_po', 'Ouro'], ['mo_pa', 'Prata'], ['mo_pc', 'Cobre']];
+      return `<div class="rt-g4">${m.map(([k, n]) => `<div><b>${esc(S.f[k] || '0')}</b><small>${n}</small></div>`).join('')}</div>`;
+    },
+    talentos() {
+      const L = (S.l.tal || []).map((x, i) => [x, i]).filter(([x]) => x && x.n);
+      return `${titulo('Talentos', editar('Talentos', L.length ? 'Editar' : 'Adicionar'))}${L.map(([x, i]) => linha('certo', x.n, x.c || '', '', `data-rttal="${i}"`)).join('') || '<p class="rt-vazio">Nenhum talento na ficha ainda.</p>'}${String(S.f.talentos || '').trim() ? titulo('Anotações') + `<p class="rt-txt">${esc(S.f.talentos)}</p>` : ''}`;
+    },
+    historia: () => ''
+  };
+  /* cartão de magia com o brilho e a runa do elemento (também usado no modo sessão) */
+  function cartaoMagia(s) {
+    const el = ELS.find(e => String(s.e).includes(e)), pm = (String(s.p || '').match(/\d+/) || [''])[0];
+    return `<button type="button" class="rt-mg" data-rtm="${esc(s.n)}" style="--ec:${(el && ECOR[el]) || '#8a6a5a'}">${pm ? `<span class="pm">${pm} PM</span>` : ''}<b>${esc(s.n)}</b><small>${esc([s.t, s.r].filter(Boolean).join(' · '))}</small><i class="ru">${el ? gi(el) : ''}</i></button>`;
+  }
+
+  /* ---------- desenho: só refaz o que mudou ---------- */
+  let ultimo = {};
+  const poe = (el, k, h) => { if (ultimo[k] === h) return; ultimo[k] = h; el.innerHTML = h; };
+  function desenha() {
+    if (!S || aba.n !== 0) { ultimo.pend = 1; return; } ultimo.pend = 0;
+    if (editando()) return;
+    poe(hero, 'hero', htmlHero());
+    poe(abas, 'abas', SEC.map(([k, n]) => `<button type="button" role="tab" aria-selected="${k === sec}" class="${k === sec ? 'on' : ''}" data-rts="${k}">${n}</button>`).join(''));
+    const foco = document.activeElement && document.activeElement.id === 'rtq', p = foco && document.activeElement.selectionStart;
+    poe(corpo, 'sec', H[sec]());
+    if (foco) { const q = document.getElementById('rtq'); if (q && q !== document.activeElement) { q.focus(); q.setSelectionRange(p, p); } }
+    window.atualizarTextos?.();
+  }
+  const upd0 = upd; upd = function () { const r = upd0.apply(this, arguments); try { desenha(); } catch (e) { console.error(e); } return r; };
+
+  /* ---------- PV e PM ---------- */
+  function janelaVital(k) {
+    const n = k === 'pv' ? 'Pontos de Vida' : 'Pontos de Mana', a = num(S.f[k]), m = num(S.f[k + 'm']), t = num(S.f[k + 't']);
+    modal(`<h2 class="titulo">${n}</h2><p class="nt c">Agora: <b>${a}${m ? ' de ' + m : ''}</b>${t ? ` e <b>${t}</b> temporários` : ''}</p>
+      <input id="rtv" type="number" inputmode="numeric" min="0" placeholder="Quanto?" aria-label="Quantidade" class="rt-qt">
+      <div class="g g3 rt-vb"><button class="btn main" data-rtv="menos">${k === 'pv' ? 'Dano' : 'Gastar'}</button><button class="btn" data-rtv="mais">${k === 'pv' ? 'Cura' : 'Recuperar'}</button><button class="btn" data-rtv="temp">Temporários</button></div>
+      <p class="nt">O dano e o gasto tiram primeiro dos temporários.</p><button class="btn o lg" data-fecha>Fechar</button>`);
+    const q = document.getElementById('rtv'); setTimeout(() => q && q.focus(), 60);
+    document.querySelector('.rt-vb').onclick = e => { const b = e.target.closest('[data-rtv]'); if (!b) return; const v = Math.abs(Math.round(num(q.value))); if (!v && b.dataset.rtv !== 'temp') { tt('Digite o valor.'); q.focus(); return; } fecharModal(); Sessao.vital(k, b.dataset.rtv, v); upd(); };
+  }
+
+  /* ---------- toques ---------- */
+  rt.addEventListener('input', e => { if (e.target.id === 'rtq') { busca = e.target.value; desenha(); } });
+  const total = id => { const e = document.getElementById(id); return num(e && e.textContent); };
+  rt.addEventListener('click', e => {
+    const s = e.target.closest('[data-rts]'); if (s) { trocaSec(s.dataset.rts); return; }
+    const c = e.target.closest('[data-rtc]'); if (c) { mostra(c.dataset.rtc, true); return; }
+    const m = e.target.closest('[data-rtm]'); if (m) { if (soLe()) verMagia(m.dataset.rtm); else Magia.lancar(m.dataset.rtm); return; }
+    const ta = e.target.closest('[data-rttal]'); if (ta) { const x = S.l.tal[+ta.dataset.rttal]; if (x) modal(`<h2 class="titulo">${esc(x.n)}</h2>${x.c ? `<p class="nt c">${esc(x.c)}</p>` : ''}${x.pre ? `<p><b>Pré-requisito:</b> ${esc(x.pre)}</p>` : ''}<p class="rt-txt">${esc(x.d || 'Sem descrição.')}</p><button class="btn o lg" data-fecha>Fechar</button>`); return; }
+    const r = e.target.closest('[data-rr]'); if (r) { if (window.Dados3D) Dados3D.rolarCom({ pool: { d20: 1 }, mod: total(r.dataset.rr), rotulo: r.dataset.rn }); return; }
+    const b = e.target.closest('[data-rt]'); if (!b) return; const a = b.dataset.rt, i = +b.dataset.i;
+    if (a === 'pv' || a === 'pm') janelaVital(a);
+    else if (/^p[vm][+-]$/.test(a)) { const k = a.slice(0, 2); if (a[2] === '-' && num(S.f[k]) <= 0 && num(S.f[k + 't']) <= 0) return; Sessao.vital(k, a[2] === '+' ? 'mais' : 'menos', 1, true); upd(); }
+    else if (a === 'foto') document.getElementById('fotof').click();
+    else if (a === 'descanso') { if (confirm('Descansar? PV, PM e os usos das habilidades voltam ao máximo.')) { Sessao.vital('', 'descanso'); upd(); } }
+    else if (a === 'cond') Sessao.condicao();
+    else if (a === 'token') Token.abrir();
+    else if (a === 'efeito') mostra('Efeitos e modificadores');
+    else if (a === 'sessao') Sessao.abrir();
+    else if (a === 'combate') Combate.abrir();
+    else if (a === 'mapa') Mapa.abrir();
+    else if (a === 'nivel') { const n = document.getElementById('nvbtn'); if (n) n.click(); }
+    else if (a.startsWith('ver-') || a.startsWith('tira-')) { Sessao.efeito(a.startsWith('ver-') ? 'ver' : 'tira', a.endsWith('cond') ? 'cond' : 'mag', i); upd(); }
+  });
+  function verMagia(n) { aba(1); const q = document.getElementById('q'); q.value = n; lst(); }
+
+  /* leva a um cartão: na ficha completa (editar) ou na seção dele; usado pela conferência e por outros arquivos */
+  function mostra(nome, edita) {
+    const d = CARDS.find(x => nomeCard(x) === nome || (x === vida && nome === 'Vida, Mana, Defesa e Outros')); if (!d) return;
+    const s = secDe(nome);
+    if (edita || !s) { if (!editando()) trocaModo('editar', true); } else if (!editando() && sec !== s) trocaSec(s);
+    d.open = true; if (window.Ajudas) Ajudas.colunas();
+    setTimeout(() => { const y = d.getBoundingClientRect().top + scrollY - document.querySelector('header').getBoundingClientRect().height - 10; scrollTo({ top: Math.max(0, y), behavior: window.Config && Config.calmo() ? 'auto' : 'smooth' }); }, 40);
+  }
+
+  /* ---------- cabeçalho: transparente sobre a foto, sólido depois que ela sai; título das outras telas ---------- */
+  const header = document.querySelector('header'), tit = document.getElementById('htit');
+  const TITULO = { 1: 'Magias', 2: 'Sistema', 3: 'Personagens', 4: 'Conta', 5: 'Amigos', 6: 'Configurações', 7: 'Mestre' };
+  const solido = () => header.classList.toggle('sol', aba.n !== 0 || editando() || scrollY > 120);
+  addEventListener('scroll', solido, { passive: true });
+  new MutationObserver(() => {
+    const n = +document.body.dataset.aba; solido(); fechaMais();
+    tit.textContent = TITULO[n] || (editando() ? 'Ficha completa' : ''); if (n === 0 && (ultimo.pend || !hero.firstChild)) desenha();
+    document.querySelector('#nmais').classList.toggle('on', ![0, 1, 3, 7].includes(n));
+  }).observe(document.body, { attributes: true, attributeFilter: ['data-aba', 'data-modo'] });
+
+  /* ---------- menu Mais ---------- */
+  const nav = document.querySelector('nav'), bm = document.getElementById('nmais');
+  function fechaMais() { nav.classList.remove('aberto'); bm.setAttribute('aria-expanded', 'false'); }
+  bm.addEventListener('click', e => { e.stopPropagation(); const a = nav.classList.toggle('aberto'); bm.setAttribute('aria-expanded', String(a)); });
+  document.addEventListener('click', e => { if (nav.classList.contains('aberto') && !e.target.closest('nav')) fechaMais(); });
+  nav.addEventListener('click', e => { const b = e.target.closest('#nmapa'); if (b) { fechaMais(); Mapa.abrir(); } else if (e.target.closest('.nx button')) fechaMais(); });
+
+  /* Personagens: tocar no cartão (fora dos botões) abre o personagem */
+  document.addEventListener('click', e => { const c = e.target.closest('#lp .pers'); if (c && !e.target.closest('button,a,input')) c.querySelector('.acoes button.on')?.click(); });
+
+  window.Retrato = { desenha: () => { ultimo = {}; desenha(); }, modo: trocaModo, editando, mostra, secao: trocaSec, cartaoMagia, ic, ref: () => editando() ? vida : hero.querySelector('.rt-num') };
+  aplicaModo(); desenha(); solido();
+})();

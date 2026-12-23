@@ -43,6 +43,7 @@
         if (u) { try { localStorage.removeItem('ficha:convidado'); } catch (e) { /* sem armazenamento */ } } // entrou: a abertura volta a pedir login se sair da conta
         emit();
         if (docOff) { docOff(); docOff = null; }
+        ouveCombate(u);
         if (u) { try { await pull(); } catch (e) { error = 'Entrou, mas não consegui sincronizar: ' + (MSG[e && e.code] || e.message || e); emit(); } ouveDoc(); }
       });
       return true;
@@ -69,6 +70,7 @@
     const atual = user;
     docOff = ref().onSnapshot({includeMetadataChanges:true}, s => {
       if (user !== atual || s.metadata.hasPendingWrites || s.metadata.fromCache) return;
+      if (s.exists && s.data().combate) chegaCombate(s.data().combate);
       const d = s.exists && s.data().ficha;
       if (!d || d === ultimoEnvio || timer) return;
       try { receber(d); } catch (e) { /* dado ilegível */ }
@@ -200,7 +202,21 @@
     async salvar(dataUrl) { if (!user || !db) return; await db.collection('users').doc(user.uid).collection('fichaWall').doc('img').set({ d: dataUrl || '', at: Date.now() }); },
     async ler() { if (!user || !db) return null; const s = await db.collection('users').doc(user.uid).collection('fichaWall').doc('img').get(); return s.exists ? s.data().d || null : null; }
   };
+  /* iniciativa do mapa (0.22.0): a extensão do Owlbear grava em users/{uid}/fichaWall/combate {d, at} e lê os pedidos em
+     users/{uid}/fichaWall/combateCmd {l:[pedidos]}. Documentos pequenos, para não baixar as fichas a cada turno. Se as regras não
+     deixarem, os dois lados usam os campos `combate` e `combateCmd` do documento principal. */
+  let combCb = null, combOff = null, combUlt = '';
+  const chegaCombate = d => { if (d === combUlt) return; combUlt = d; if (combCb) combCb(d); };
+  const sala = n => ref().collection('fichaWall').doc(n);
+  function ouveCombate(u) { if (combOff) { combOff(); combOff = null; } combUlt = ''; if (!u) return; combOff = sala('combate').onSnapshot(s => { if (s.exists && s.data().d) chegaCombate(s.data().d); }, () => { combOff = null; }); }
+  async function mandaCombate(cmd) {
+    if (!user || !db || navigator.onLine === false) throw new Error('sem conta');
+    const c = { cid: Math.random().toString(36).slice(2, 10), ...cmd, at: Date.now() }, junta = l => [...(Array.isArray(l) ? l : []).filter(x => c.at - x.at < 90000), c].slice(-40);
+    try { await db.runTransaction(async tx => { const d = sala('combateCmd'), s = await tx.get(d); tx.set(d, { l: junta(s.exists && s.data().l) }); }); }
+    catch (e) { if (e.code !== 'permission-denied') throw e; await db.runTransaction(async tx => { const s = await tx.get(ref()); tx.set(ref(), { combateCmd: junta(s.exists && s.data().combateCmd) }, { merge: true }); }); }
+  }
   window.Conta = {
+    combate: { ouve: f => { combCb = f; }, manda: mandaCombate },
     wall,
     cfg: { apiKey: FIREBASE.apiKey, projectId: FIREBASE.projectId },
     social,

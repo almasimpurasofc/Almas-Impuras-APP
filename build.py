@@ -3,16 +3,16 @@
 import hashlib, json, os, re, shutil
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
-VERSAO = '0.21.0'
-REVISAO = 2        # correção publicada sem mudar o número (volta a 0 quando VERSAO sobe); vira 0.2.5.1 para o app avisar
+VERSAO = '0.22.0'
+REVISAO = 0        # correção publicada sem mudar o número (volta a 0 quando VERSAO sobe); vira 0.2.5.1 para o app avisar
 FASE = 'Alpha'
 NUMERO = VERSAO + (f'.{REVISAO}' if REVISAO else '')
 NOME = f'{VERSAO} {FASE}' + (f' · revisão {REVISAO}' if REVISAO else '')
 
 src = lambda n: open('src/' + n, encoding='utf-8').read()
 REL = 'https://github.com/almasimpurasofc/Almas-Impuras-APP/releases/latest/download/'
-js = '\n'.join([src('dados.js'), src('paginas.js'), src('equip.js'), src('inventario.js'), src('flechas.js'), src('entrega.js'), src('conta.js'), src('app.js'), src('compartilhar.js'), src('amigos.js'), src('config.js'), src('dados3d.js'), src('rolagens.js'), src('mestre.js'), src('mesa.js'), src('ferramentas.js'), src('sessao.js'), src('usos.js'), src('efeitos-vfx.js'), src('efeitos.js'), src('ajudas.js'), src('pastas.js'), src('atributos.js'), src('npcgen.js'), src('token.js'), src('pdf.js'), src('abertura.js')])
-html = src('index.html').replace('/*CSS*/', src('style.css')).replace('/*VERSAO*/', NOME).replace('/*JS*/', js.replace('</script', '<\\/script'))
+js = '\n'.join([src('dados.js'), src('paginas.js'), src('equip.js'), src('inventario.js'), src('flechas.js'), src('entrega.js'), src('conta.js'), src('app.js'), src('compartilhar.js'), src('amigos.js'), src('config.js'), src('dados3d.js'), src('rolagens.js'), src('mestre.js'), src('combate.js'), src('mapa.js'), src('mesa.js'), src('ferramentas.js'), src('sessao.js'), src('usos.js'), src('efeitos-vfx.js'), src('efeitos.js'), src('ajudas.js'), src('pastas.js'), src('atributos.js'), src('npcgen.js'), src('token.js'), src('pdf.js'), src('retrato.js'), src('vivo.js'), src('abertura.js')])
+html = src('index.html').replace('/*CSS*/', src('style.css') + '\n' + src('retrato.css')).replace('/*VERSAO*/', NOME).replace('/*JS*/', js.replace('</script', '<\\/script'))
 # BUILD: impressão digital do conteúdo; a tela de abertura compara com o versao.json do site
 BUILD = hashlib.sha1(html.encode()).hexdigest()[:8]
 html = html.replace('/*BUILD*/', "const BUILD='%s',VERSAO=%s;" % (BUILD, json.dumps({'numero': NUMERO, 'fase': FASE, 'nome': NOME}, ensure_ascii=False)))
@@ -24,7 +24,7 @@ open('sw.js', 'w', encoding='utf-8').write(re.sub(r"const V='[^']*'", f"const V=
 json.dump({'numero': NUMERO, 'fase': FASE, 'nome': NOME, 'build': BUILD, 'apk': REL + 'Almas-Impuras-Ficha.apk', 'exe': REL + 'Almas-Impuras-Ficha-Setup.exe'}, open('versao.json', 'w'), ensure_ascii=False)
 
 # arquivos do site que vão dentro do aplicativo
-WEB = ['index.html', 'manifest.webmanifest', 'sw.js', 'versao.json', 'three.module.min.js', 'jspdf.umd.min.js', 'logo.webp', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'fontes', 'livro']
+WEB = ['index.html', 'manifest.webmanifest', 'sw.js', 'versao.json', 'three.module.min.js', 'jspdf.umd.min.js', 'logo.webp', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'fontes', 'livro', 'heroi']
 www = 'app/android/www'
 shutil.rmtree(www, ignore_errors=True); os.makedirs(www)
 for f in WEB:

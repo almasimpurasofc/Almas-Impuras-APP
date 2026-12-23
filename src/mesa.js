@@ -37,13 +37,13 @@
 
   /* ---------- parte pública da mesa (o que os jogadores recebem) ---------- */
   function publico(m) {
-    const ini = m.iniOn && B.mestre && B.mestre.ini ? { lista: (B.mestre.ini.lista || []).map(it => ({ n: it.n, v: it.v, ref: it.ref || '' })), rod: B.mestre.ini.rod || 1, vez: B.mestre.ini.vez || 0 } : null;
+    const ini = m.iniOn ? Combate.publica() : null;   // a do mapa, se a extensão está conectada (combate.js)
     return {
       nome: m.nome, desc: m.desc || '', mestre: { cod: eu(), nome: euNome() },
       jog: Object.entries(m.jog || {}).filter(([, j]) => j.estado === 'jogador').map(([cod, j]) => ({ cod, nome: j.nome, pres: j.pres && j.pres.ses === m.sessao ? j.pres.s : '' })),
       itens: m.itens || [], magias: m.magias || [], hab: m.hab || [], avisos: (m.avisos || []).slice(-30), sessao: m.sessao || '', local: m.local || '',
       cena: { t: (m.cena || {}).t || '', txt: (m.cena || {}).txt || '', img: !!(m.cena || {}).img, at: (m.cena || {}).at || 0 },
-      npcs: (m.npcs || []).filter(id => B.fichas[id]), ini, log: (m.log || []).slice(-50)
+      mapa: m.mapa || '', npcs: (m.npcs || []).filter(id => B.fichas[id]), ini, log: (m.log || []).slice(-50)
     };
   }
   const jogadoresDe = m => Object.entries(m.jog || {}).filter(([, j]) => j.estado === 'jogador').map(([c]) => c);
@@ -106,12 +106,13 @@
       gravar(); if (window.Conta) Conta.touch();
       if (S === x && !VER) preencher();
       A().avisa(`${nome} (mestre de “${J.nome}”) mexeu na ficha de ${nomeDe(x)}.`, de, 'mesa');
-    } else if (J && J.mestre === de && ['estado', 'npc', 'npcoff', 'img', 'presente', 'tirar', 'teste'].includes(op)) {
+    } else if (J && J.mestre === de && ['estado', 'npc', 'npcoff', 'img', 'presente', 'tirar', 'teste', 'mapa'].includes(op)) {
+      if (op === 'mapa') A().avisa(`🗺️ ${J.nome}: ${J.mnome} está chamando para o mapa. Toque em “Entrar no mapa” na mesa.`, '', 'conv');
       if (op === 'teste') { const x = { id: String(d.tid || '').slice(0, 30), tipo: String(d.tipo || 'livre').slice(0, 12), nome: String(d.tn || '').slice(0, 40), cd: +d.cd || 0, sec: !!d.sec, t: Date.now() }; if (!x.id) return;
         (J.testes = (J.testes || []).filter(y => y.id !== x.id)).push(x); J.testes = J.testes.slice(-10); A().avisa(`🎲 ${J.nome}: ${J.mnome} pede um teste de ${x.nome || nomeTipo(x.tipo)}${x.cd && !x.sec ? ' (CD ' + x.cd + ')' : ''}${x.sec ? ' (secreto)' : ''}.`, '', 'mesa'); }
       if (op === 'estado') {
         let e; try { e = JSON.parse(d.e); } catch (x) { return; } if (!e || typeof e !== 'object') return;
-        const avAntes = new Set(((J.e || {}).avisos || []).map(a => a.id)), cenaAntes = (J.e || {}).cena || {}, sesAntes = (J.e || {}).sessao, vezAntes = J.e && J.e.ini ? (J.e.ini.lista[J.e.ini.vez] || {}).ref : '';
+        const mapaAntes = (J.e || {}).mapa, avAntes = new Set(((J.e || {}).avisos || []).map(a => a.id)), cenaAntes = (J.e || {}).cena || {}, sesAntes = (J.e || {}).sessao, vezAntes = J.e && J.e.ini ? (J.e.ini.lista[J.e.ini.vez] || {}).ref : '';
         J.e = e; J.nome = e.nome || J.nome; J.mnome = (e.mestre || {}).nome || J.mnome; J.estado = 'jogador'; J.log = juntaLog(J.log || [], e.log || []); J.at = Date.now();
         Object.keys(J.npcs || {}).forEach(k => { if (!(e.npcs || []).includes(k)) delete J.npcs[k]; });
         if (!vendo(mid)) {
@@ -120,6 +121,7 @@
           else if ((e.cena || {}).at && (e.cena || {}).at !== cenaAntes.at && e.cena.t) A().avisa(`🎭 ${J.nome}: nova cena — ${e.cena.t}`, '', 'mural');
           if (novo || ((e.cena || {}).at && (e.cena || {}).at !== cenaAntes.at && e.cena.t)) {} else if (e.sessao && e.sessao !== sesAntes) A().avisa(`📅 ${J.nome}: próxima sessão ${quando(e.sessao)}.`, '', 'mural');
         }
+        if (e.mapa && e.mapa !== mapaAntes && Mapa.link(e.mapa) && !vendo(mid)) A().avisa(`🗺️ ${J.nome}: ${J.mnome} convidou você para o mapa. Toque em “Entrar no mapa” na mesa.`, '', 'conv');
         if (e.sessao !== sesAntes) setTimeout(lembretes, 100);
         const vez = e.ini ? (e.ini.lista[e.ini.vez] || {}).ref : '';
         if (vez && vez !== vezAntes && String(vez).startsWith('j:' + eu() + ':')) A().avisa(`⚔️ ${J.nome}: é a sua vez!`, '', 'vez');
@@ -131,8 +133,9 @@
         (J.pres = J.pres || []).push(p); A().avisa(`🎁 ${J.mnome} mandou um presente na mesa “${J.nome}”${p.po ? ': ' + p.po + ' PO' : ''}${p.item ? (p.po ? ' e ' : ': ') + p.item.n : ''}.`, '', 'pres'); }
       if (op === 'tirar') { const n = J.nome; delete MJ()[mid]; MX()[mid] = Date.now(); if (aberta && aberta.id === mid) aberta = null; A().avisa(d.fim ? `A mesa “${n}” foi encerrada pelo mestre.` : `Você saiu da mesa “${n}”.`, '', 'mural'); tiraDasFichas(mid); }
       if (MJ()[mid]) MJ()[mid].at = Date.now();
-    } else if (m && m.jog && m.jog[de] && m.jog[de].estado === 'jogador' && ['resultado', 'presenca'].includes(op)) {
+    } else if (m && m.jog && m.jog[de] && m.jog[de].estado === 'jogador' && ['resultado', 'presenca', 'ini'].includes(op)) {
       const j = m.jog[de]; j.nome = nome;
+      if (op === 'ini') { if (m.iniOn && d.fid) Combate.daMesa(de, String(d.fid).slice(0, 40), String(d.pn || nome).slice(0, 40), d.v === '' || d.v == null ? '' : Math.max(-99, Math.min(999, +d.v || 0)), Math.max(-50, Math.min(99, +d.b || 0))); return; }
       if (op === 'resultado') { const tt_ = (m.testes || []).find(x => x.id === d.tid); if (!tt_) return; tt_.res = tt_.res || {}; tt_.res[de] = { nome, pers: String(d.pers || '').slice(0, 40), total: +d.total || 0, d20: +d.d20 || 0, t: Date.now() };
         if (!vendo(mid)) A().avisa(`🎲 ${m.nome}: ${nome} rolou ${tt_.nome}: ${tt_.res[de].total}${tt_.cd ? (tt_.res[de].total >= tt_.cd ? ' (passou)' : ' (falhou)') : ''}.`, '', 'mesa'); }
       if (op === 'presenca' && PRES[d.s]) { j.pres = { s: d.s, ses: String(d.ses || ''), t: Date.now() }; if (j.pres.ses === m.sessao) { sis(m, `${nome}: ${PRES[d.s][1].toLowerCase()} na sessão.`); A().avisa(`📅 ${m.nome}: ${nome} — ${PRES[d.s][1]}.`, '', 'mesa'); } }
@@ -255,6 +258,7 @@
     if (sub === 'mesa') h += `<div class="card mz-sec"><h3>Mesa</h3><label>Nome</label><input data-mzi="nome" value="${esc(m.nome)}" maxlength="60"><label>Descrição</label><input data-mzi="desc" value="${esc(m.desc || '')}" maxlength="300" placeholder="Campanha, tom, horário de sempre…">
         <div class="g g2"><div><label>Próxima sessão</label><input type="datetime-local" data-mzi="sessao" value="${esc(m.sessao || '')}"></div><div><label>Onde</label><input data-mzi="local" value="${esc(m.local || '')}" placeholder="Discord, casa do Fulano…"></div></div>
         <button class="btn o" data-mz="avsessao" style="margin-top:8px">Avisar a mesa da sessão</button>${presMestre(m)}</div>
+      ${Mapa.cartaoMesa(m, true)}
       <div class="card mz-sec"><h3>Cena</h3><p class="nt">O que os jogadores veem agora: título, texto e uma imagem (mapa, retrato, pista).</p><input data-mzi="cena.t" value="${esc(cz.t || '')}" placeholder="Título (ex.: A taverna do Corvo)"><textarea data-mzi="cena.txt" rows="4" placeholder="Descreva a cena…" ${TX}>${esc(cz.txt || '')}</textarea>
         ${cz.img ? `<img class="mz-thumb" src="${cz.img}" alt="">` : ''}<div class="g g3" style="margin-top:6px"><button class="btn o" data-mz="img">${cz.img ? 'Trocar imagem' : 'Imagem'}</button>${cz.img ? '<button class="btn o" data-mz="semimg">Tirar imagem</button>' : '<span></span>'}<button class="btn main" data-mz="revela">Revelar cena</button></div></div>
       <div class="card mz-sec"><h3>Mural de avisos</h3><div class="amadd"><textarea id="mzAv" rows="1" maxlength="400" placeholder="Aviso para todos (ex.: tragam a ficha atualizada!)" ${TX}></textarea><button class="btn main" data-mz="aviso">Publicar</button></div>
@@ -280,14 +284,14 @@
           <div class="g g2"><input id="mzHn" placeholder="Nome (ex.: Bênção do Corvo)"><input id="mzHc" placeholder="Tipo (ex.: Talento, Dádiva, Maldição)"></div><input id="mzHp" placeholder="Pré-requisito (opcional)"><textarea id="mzHd" rows="2" placeholder="O que faz…" ${TX}></textarea><button class="btn main" data-mz="addhab">Compartilhar habilidade</button></div>`;
     }
     if (sub === 'chat') h += testesMestre(m) + `<div class="card mz-sec"><label class="vis mz-rolo"><input type="checkbox" data-mz="rolar" ${m.rolar ? 'checked' : ''}><span><b>Mostrar minhas rolagens na mesa</b><small>Os dados que você rolar no app aparecem aqui para todos.</small></span></label>${logHtml(m.log || [], eu())}</div>`;
-    if (sub === 'combate') h += `<div class="card mz-sec"><label class="vis mz-rolo"><input type="checkbox" data-mz="inion" ${m.iniOn ? 'checked' : ''}><span><b>Mostrar o combate aos jogadores</b><small>A ordem de iniciativa da aba Mestre (Combate) aparece para a mesa; quem é jogador recebe “é a sua vez”.</small></span></label>${iniHtml(publico(m).ini || (B.mestre || {}).ini)}<p class="nt">Para mexer no combate, use o cartão Combate da aba Mestre (os jogadores entram pelo botão Iniciativa dos cartões em Jogadores).</p></div>`;
+    if (sub === 'combate') h += `<div class="card mz-sec"><label class="vis mz-rolo"><input type="checkbox" data-mz="inion" ${m.iniOn ? 'checked' : ''}><span><b>Mostrar o combate aos jogadores</b><small>A ordem de iniciativa da aba Mestre (Combate) aparece para a mesa; quem é jogador recebe “é a sua vez”.</small></span></label>${iniHtml(Combate.publica())}<p class="nt">Para mexer no combate, use o cartão Combate da aba Mestre (os jogadores entram pelo botão Iniciativa dos cartões em Jogadores).</p></div>`;
     return h;
   }
   function telaJogador(J) {
     const e = J.e || {}, nps = Object.entries(J.npcs || {});
     let h = `<button class="linkbtn voltar" data-mz="fecha">‹ Mestre</button><div class="caixa mz-cab"><span class="mz-sel">Mesa de ${esc(J.mnome || '—')}</span><h2>${esc(J.nome)}</h2><small>${e.sessao ? esc(quando(e.sessao)) + ' (' + esc(falta(e.sessao)) + ')' + (e.local ? ' · ' + esc(e.local) : '') : 'sem sessão marcada'}</small></div>${abas(SUB_J)}`;
     if (!J.e) h += '<p class="nt">Esperando o mestre mandar a mesa (chega quando ele abrir o app).</p>';
-    if (sub === 'mesa') h += `${e.desc ? `<p class="nt">${esc(e.desc)}</p>` : ''}${testesJog(J)}${presJog(J)}<div class="card mz-sec"><h3>Cena</h3>${cenaHtml(e.cena, J.img)}</div>
+    if (sub === 'mesa') h += `${e.desc ? `<p class="nt">${esc(e.desc)}</p>` : ''}${testesJog(J)}${presJog(J)}${Mapa.cartaoMesa(J)}<div class="card mz-sec"><h3>Cena</h3>${cenaHtml(e.cena, J.img)}</div>
       <div class="card mz-sec"><h3>Mural de avisos</h3>${(e.avisos || []).slice().reverse().map(a => `<div class="mz-aviso"><p>${esc(a.txt)}</p><small>${hora(a.t)}</small></div>`).join('') || '<p class="nt">Nenhum aviso.</p>'}</div>
       ${(J.pres || []).length ? `<div class="card mz-sec"><h3>🎁 Presentes do mestre</h3>${J.pres.map(p => `<div class="mz-coisa"><div><b>${[p.po ? p.po + ' PO' : '', p.item ? p.item.n : ''].filter(Boolean).join(' + ')}</b>${p.txt ? `<p>${esc(p.txt)}</p>` : ''}</div><div class="mz-bts"><button class="btn main" data-mz="receber" data-id="${esc(p.id)}">Guardar em ${esc(nomeDe(S))}</button></div></div>`).join('')}</div>` : ''}
       <button class="btn o me-x" data-mz="sair" style="width:100%">${confirma === 'sair' ? 'Toque de novo para sair da mesa' : 'Sair da mesa'}</button>`;
@@ -422,7 +426,7 @@
   document.addEventListener('keydown', e => { if (e.target.id === 'mzTxt' && e.key === 'Enter' && !e.shiftKey && !matchMedia('(pointer: coarse)').matches) { e.preventDefault(); const b = document.querySelector('#me [data-mz="fala"]'); if (b) b.click(); } });
   /* combate compartilhado: quando o mestre mexe na iniciativa, a mesa recebe */
   let iniAss = '';
-  setInterval(() => { const a = JSON.stringify((B.mestre || {}).ini || {}); if (a === iniAss) return; iniAss = a; Object.values(MS()).forEach(m => { if (m.iniOn && jogadoresDe(m).length) difunde(m.id); }); }, 2500);
+  setInterval(() => { const a = JSON.stringify(Combate.publica() || {}); if (a === iniAss) return; iniAss = a; Object.values(MS()).forEach(m => { if (m.iniOn && jogadoresDe(m).length) difunde(m.id); }); }, 2500);
   setInterval(() => { if (aberta && aba.n === 7 && sub === 'mesa' && !document.getElementById('modal')) { const s = document.querySelector('.mz-cab small'); if (s) { const x = aberta.k === 'm' ? MS()[aberta.id] : MJ()[aberta.id], ses = x && (aberta.k === 'm' ? x.sessao : (x.e || {}).sessao); if (ses) s.textContent = s.textContent.replace(/\((faltam[^)]*|acontecendo agora|já passou)\)/, '(' + falta(ses) + ')'); } } }, 30000);
 
   const timersL = [];
@@ -440,5 +444,5 @@
   setTimeout(lembretes, 3000);
   function badge() { const b = document.getElementById('meb'); if (!b) return; const n = Object.values(MJ()).filter(j => j.estado === 'convite').length + Object.values(MJ()).reduce((s, j) => s + ((j.pres || []).length) + ((j.testes || []).length), 0); b.hidden = !n; b.textContent = n > 9 ? '9+' : n; }
   setInterval(badge, 2000); setTimeout(badge, 500);
-  window.Mesa = { recebe, lembretes, render, nomeAmigo, meuNomeMudou, aberta: () => !!aberta, tela, lista: cartaoLista, convites: () => Object.values(MJ()).filter(j => j.estado === 'convite').length };
+  window.Mesa = { recebe, difunde: mid => { MS()[mid].at = Date.now(); guarda(); difunde(mid); }, lembretes, render, nomeAmigo, meuNomeMudou, aberta: () => !!aberta, tela, lista: cartaoLista, convites: () => Object.values(MJ()).filter(j => j.estado === 'convite').length };
 })();

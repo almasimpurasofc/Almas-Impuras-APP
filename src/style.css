@@ -231,33 +231,49 @@ details.sp{margin:0 0 10px;padding:10px 14px}
 .sug button:last-child{border-bottom:0}
 .sug button:active,.sug button.on{background:linear-gradient(180deg,#5c1622,#33080f);color:var(--ouro2)}
 
-/* ---- abertura: "Verificando atualizações" ---- */
-#abertura{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:24px;text-align:center;
-  background:radial-gradient(90% 60% at 50% 40%,#4a1020,#14040a 75%),#14040a;transition:opacity .5s}
+/* ---- abertura (0.22.0): a personagem do livro viva ao fundo, "Verificando atualizações", "Fazendo login" e "Continuar a aventura" ---- */
+#abertura{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;color:#f3e6d6;color-scheme:dark;
+  padding:24px 22px calc(18px + var(--sb));background:#0d0608;transition:opacity .5s;touch-action:none;overscroll-behavior:none}
 #abertura[hidden]{display:none}
 /* abertura na frente: nada rola atrás dela (nem aparece a barra de rolagem) */
 html.abrindo,html.abrindo body{overflow:hidden;overscroll-behavior:none}
-#abertura{touch-action:none;overscroll-behavior:none}
 #abertura.saindo{opacity:0;pointer-events:none}
-.ab-in{width:min(420px,100%);padding:34px 22px 22px;border:1px solid #a87a3c;border-radius:8px;
-  background-image:var(--o-tl),var(--o-tr),var(--o-bl),var(--o-br),radial-gradient(120% 80% at 50% 0%,rgba(160,28,44,.35),transparent 65%);
-  background-repeat:no-repeat;background-position:left 4px top 4px,right 4px top 4px,left 4px bottom 4px,right 4px bottom 4px,0 0;background-size:34px 34px,34px 34px,34px 34px,34px 34px,auto;
-  box-shadow:inset 0 0 0 3px #12040899,inset 0 0 0 4px #d3a85c38,0 10px 40px #000c;animation:abEntra .7s ease-out both}
-.ab-in img{width:min(300px,78%);height:auto;filter:drop-shadow(0 4px 10px #000)}
-.ab-sub{margin:10px 0 0;padding-bottom:14px;font:400 15px var(--display);color:var(--ouro2);text-transform:uppercase;letter-spacing:.22em;background:var(--divisor) center bottom/min(220px,70%) 10px no-repeat}
-.ab-runas{display:flex;justify-content:center;gap:10px;margin:22px 0 14px}
-.ab-runas span{color:var(--ouro);opacity:.25;animation:abRuna 2s ease-in-out infinite;animation-delay:calc(var(--i) * .2s)}
-.ab-runas .gl{width:22px;height:22px;margin:0}
-#abertura.pronta .ab-runas span{animation:none;opacity:1;color:var(--ouro2);filter:drop-shadow(0 0 4px #d3a85c)}
-.ab-status{min-height:1.5em;margin:0;font:600 13px var(--body);color:var(--ink);letter-spacing:.04em}
+.ab-arte,.ab-veu{position:fixed;inset:0;pointer-events:none}
+.ab-arte img,.ab-arte canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ab-arte img{object-fit:cover;object-position:51% 4%}
+.ab-arte canvas{opacity:0;transition:opacity .6s}.ab-arte canvas.on{opacity:1}
+.ab-veu{background:linear-gradient(#0d060800 34%,#0d0608d9 70%,#0d0608 86%);transition:background .4s}
+#abertura.login .ab-veu{background:linear-gradient(#0d060833 0,#0d0608e6 46%,#0d0608 70%)}
+.ab-in{position:relative;width:min(420px,100%);animation:abEntra .7s ease-out both}
+.ab-logo{display:block;width:min(230px,64%);height:auto;margin:0 auto 6px;filter:drop-shadow(0 4px 14px #000)}
+.ab-status{min-height:1.5em;margin:0;font:500 15px/1.5 'Montserrat',sans-serif;color:#e2cdbd;text-shadow:0 1px 6px #000}
 .ab-status i{font-style:normal;animation:abPonto 1.2s infinite}.ab-status i:nth-child(2){animation-delay:.2s}.ab-status i:nth-child(3){animation-delay:.4s}
-.ab-botoes{display:flex;flex-direction:column;gap:8px;margin-top:12px}
-.ab-botoes:empty{display:none}
-.ab-botoes small{color:var(--mut);font-size:12px}
-.ab-ver{display:block;margin-top:14px;font:600 10px var(--body);letter-spacing:.2em;text-transform:uppercase;color:var(--ouro)}
+.ab-botoes{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+.ab-botoes:empty{display:block;height:26px;margin:0}
+.ab-botoes small{color:#d8c3b4;font-size:12.5px;line-height:1.45}
+.ab-ver{display:block;margin-top:14px;font:600 10.5px 'Montserrat',sans-serif;letter-spacing:.12em;color:#b89c86}
+html[data-tema] #abertura .btn{display:flex;align-items:center;justify-content:center;min-height:54px;padding:8px 14px;border:0;border-radius:14px;font:700 16px 'Montserrat',sans-serif;letter-spacing:0;text-transform:none;text-shadow:none;color:#fff;
+  background:#ffffff14;box-shadow:inset 0 0 0 1px #ffffff2e}
+html[data-tema] #abertura .btn.main{background:linear-gradient(#c2203a,#8a0f24);box-shadow:0 6px 22px #c2203a55,inset 0 1px #ff9aa855}
+html[data-tema] #abertura .btn:active{transform:scale(.985)}
+html[data-tema] #abertura .btn:focus-visible{outline:2px solid #e9c27a;outline-offset:2px}
+html[data-tema] #abertura input:not([type=checkbox]){min-height:50px;border-radius:12px;border:1px solid #ffffff3a;background:#160b0fd9;color:#f3e6d6;font:500 16px 'Montserrat',sans-serif;box-shadow:none}
+html[data-tema] #abertura input::placeholder{color:#b9a497}
+html[data-tema] #abertura .linkbtn{color:#e9c27a}
+html[data-tema] #abertura .ab-l2 .btn{min-height:50px;font-size:15px}
+html[data-tema] #abertura .ab-chk{color:#d8c3b4;font:500 12.5px 'Montserrat',sans-serif;font-variant:normal;letter-spacing:0;text-transform:none}
+html[data-tema] #abertura .ab-chk input{width:20px;height:20px;border-color:#e9c27a;background-color:#160b0f}
+html[data-tema] #abertura .ab-botoes small{color:#d8c3b4;font-family:'Montserrat',sans-serif}html[data-tema] #abertura .ab-ver{color:#b89c86}
+.login .ab-logo{width:150px}
+@media (max-height:760px){.login .ab-logo{display:none}}@media (max-height:560px){.ab-logo{width:150px}}
+@media (min-width:900px) and (min-height:560px){#abertura{align-items:flex-end;padding:40px 6vw}#abertura.login .ab-in{margin:auto 0}.ab-arte{right:34vw}
+  .ab-veu,#abertura.login .ab-veu{background:linear-gradient(90deg,#0d060800 34%,#0d0608 65.6%),linear-gradient(#0d060800 60%,#0d0608b0)}}
+@keyframes abPonto{0%,100%{opacity:.2}50%{opacity:1}}
+@keyframes abEntra{from{opacity:0;transform:translateY(10px)}}
+@media (prefers-reduced-motion:reduce){.ab-in,.ab-status i{animation:none!important;opacity:1}}
 /* login da abertura (0.6.0) */
-#abertura.login{touch-action:auto;overflow-y:auto;align-items:start}
-#abertura.login .ab-in{margin:auto 0}
+#abertura.login{touch-action:auto;overflow-y:auto;justify-content:flex-start}
+#abertura.login .ab-in{margin-top:auto}
 .ab-login{display:flex;flex-direction:column;gap:8px;text-align:left}
 .ab-login input{width:100%}
 .ab-l2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -268,10 +284,6 @@ html.abrindo,html.abrindo body{overflow:hidden;overscroll-behavior:none}
 .ab-ou::before,.ab-ou::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--tA,#d3a85c),transparent);opacity:.5}
 .ab-chk{display:flex;align-items:center;justify-content:center;gap:8px;margin:0;font:400 12px var(--body);text-transform:none;letter-spacing:0;color:var(--mut)}
 .ab-chk input[type=checkbox]{flex:none;margin:0}
-@keyframes abRuna{0%,100%{opacity:.25}40%{opacity:1;color:var(--ouro2);filter:drop-shadow(0 0 6px #d3a85c)}}
-@keyframes abPonto{0%,100%{opacity:.2}50%{opacity:1}}
-@keyframes abEntra{from{opacity:0;transform:translateY(10px) scale(.98)}}
-@media (prefers-reduced-motion:reduce){.ab-runas span,.ab-in,.ab-status i{animation:none!important;opacity:1}}
 
 /* ---- janelas ---- */
 #modal{position:fixed;inset:0;z-index:15;display:grid;place-items:center;padding:calc(var(--st) + 16px) 14px calc(var(--sb) + 16px);background:#000b;animation:abEntra .2s ease-out both}
@@ -1172,41 +1184,6 @@ details.pasta[open]>summary .pasta-ic{border-top-color:transparent}
 .fmt-r.livro h3{margin-top:0;font-size:18px}
 @media(max-width:420px){.fmt-l{grid-template-columns:1fr}}
 html[data-tema=Livro] .fmt-o code{background:#fbf6e8;color:#2a1d14;border-color:#c4a46c}
-/* ---- abertura (0.16.0): a ficha sendo preenchida enquanto verifica e entra na conta ---- */
-.ab-ficha{display:block;width:min(260px,82%);margin:18px auto 4px;overflow:visible;filter:drop-shadow(0 4px 8px #0008)}
-.af-papel{fill:#f1e7cf;stroke:#b08850;stroke-width:1}
-.af-faixa{fill:#7a1a1a}
-.af-tit{fill:#f3dc9a;font:600 7.5px 'Cinzel',serif;letter-spacing:.12em;text-anchor:middle}
-.af-lb{fill:#7a1a1a;font:700 8px 'Crimson Pro',serif;font-variant:small-caps;letter-spacing:.04em}
-.af-linha{stroke:#b89a6a;stroke-width:.8}
-.af-esc{fill:none;stroke:#2a1d14;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:240;stroke-dashoffset:240;animation:afEscreve 7s ease-in-out infinite;animation-delay:calc(var(--i) * .1s)}
-.af-esc[style*="--i:1"]{animation-name:afEscreve1}.af-esc[style*="--i:2"]{animation-name:afEscreve2}
-.af-foto{fill:#e6d7b5;stroke:#b08850}.af-foto-p{fill:none;stroke:#8a6a4a;stroke-width:1.4;opacity:.7}
-.af-at{fill:#f8f1df;stroke:#a8804a}
-.af-atn{fill:#7a1a1a;font:700 6.5px 'Crimson Pro',serif;text-anchor:middle;letter-spacing:.06em}
-.af-atv{fill:#2a1d14;font:600 13px 'Crimson Pro',serif;text-anchor:middle;opacity:0;animation:afNum 7s ease-out infinite;animation-delay:calc(var(--i) * .22s)}
-.af-pena{fill:#f6eedb;stroke:#5a1010;stroke-width:1;animation:afPena 7s ease-in-out infinite}
-.af-pena-l{stroke:#5a1010;fill:none}
-@keyframes afEscreve{0%,4%{stroke-dashoffset:240}20%{stroke-dashoffset:0}88%{stroke-dashoffset:0;opacity:1}96%,100%{stroke-dashoffset:0;opacity:0}}
-@keyframes afEscreve1{0%,21%{stroke-dashoffset:240}34%{stroke-dashoffset:0}88%{stroke-dashoffset:0;opacity:1}96%,100%{stroke-dashoffset:0;opacity:0}}
-@keyframes afEscreve2{0%,35%{stroke-dashoffset:240}50%{stroke-dashoffset:0}88%{stroke-dashoffset:0;opacity:1}96%,100%{stroke-dashoffset:0;opacity:0}}
-@keyframes afNum{0%,52%{opacity:0;transform:translateY(4px)}58%{opacity:1;transform:none}88%{opacity:1}96%,100%{opacity:0}}
-/* a pena acompanha a escrita: três linhas e depois os atributos */
-@keyframes afPena{0%{transform:translate(60px,42px)}4%{transform:translate(62px,41px)}20%{transform:translate(152px,40px)}21%{transform:translate(62px,61px)}34%{transform:translate(126px,60px)}35%{transform:translate(62px,81px)}50%{transform:translate(140px,80px)}
-  54%{transform:translate(34px,126px)}60%{transform:translate(104px,126px)}66%{transform:translate(196px,126px)}80%{transform:translate(206px,96px)}100%{transform:translate(60px,42px)}}
-#abertura.pronta .af-esc{animation:none;stroke-dashoffset:0}#abertura.pronta .af-atv{animation:none;opacity:1}#abertura.pronta .af-pena{animation:none;transform:translate(206px,96px)}
-@media (prefers-reduced-motion:reduce){.af-esc{animation:none;stroke-dashoffset:0}.af-atv{animation:none;opacity:1}.af-pena{animation:none;transform:translate(206px,96px)}}
-html.leve .af-pena{animation-duration:7s}
-/* abertura no tema Livro: a capa de couro do livro ao fundo e a página de pergaminho */
-html[data-tema=Livro] #abertura{background:#3a0a0a url(livro/capa.webp) center/cover}
-html[data-tema=Livro] #abertura::before{content:"";position:absolute;inset:0;background:radial-gradient(70% 55% at 50% 45%,transparent,#1a0404aa)}
-html[data-tema=Livro] .ab-in{position:relative;background-color:#f1e7cf;background-image:var(--o-tl),var(--o-tr),var(--o-bl),var(--o-br),url(livro/pagina.webp);background-size:34px 34px,34px 34px,34px 34px,34px 34px,cover;border-color:#c9964a;box-shadow:inset 0 0 0 3px #fff6,0 10px 40px #000c}
-html[data-tema=Livro] .ab-in img{filter:drop-shadow(0 2px 4px #0006)}
-html[data-tema=Livro] .ab-sub{color:#7a1a1a;font-family:'Cinzel',serif}
-html[data-tema=Livro] .ab-status{color:#2a1d14;font:600 16px 'Crimson Pro',serif}
-html[data-tema=Livro] .ab-ver{color:#8a5a1a}
-html[data-tema=Livro] .ab-runas span{color:#7a1a1a}
-html[data-tema=Livro] .ab-ficha{filter:drop-shadow(0 2px 5px #5a3a1a55)}
 /* ---- páginas do livro e capitulares (0.16.1) ---- */
 /* "p. N" no resumo de cada verbete do Sistema e do Grimório */
 .pg{flex:none;align-self:center;margin-left:auto;padding:1px 7px;border-radius:99px;font:700 11px 'Cinzel',serif;letter-spacing:.04em;color:var(--ouro2);border:1px solid var(--tBorda);white-space:nowrap}

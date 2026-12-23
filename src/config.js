@@ -4,16 +4,18 @@
    Animações: só transform/opacity, em camadas fixas e isoladas (#fxt com contain:strict), para o navegador não redesenhar a página. */
 (function () {
   'use strict';
-  const TEMAS = [['Livro', 'Páginas do livro oficial'], ['Padrão', 'Carmesim do grimório'], ['Fogo', 'Brasas e calor'], ['Água', 'Bolhas e ondas de luz'], ['Terra', 'Poeira e pedras flutuando'], ['Ar', 'Correntes de vento'],
+  const TEMAS = [['Retrato', 'Escuro, com a foto em destaque'], ['Livro', 'Páginas do livro oficial'], ['Padrão', 'Carmesim do grimório'], ['Fogo', 'Brasas e calor'], ['Água', 'Bolhas e ondas de luz'], ['Terra', 'Poeira e pedras flutuando'], ['Ar', 'Correntes de vento'],
     ['Eletricidade', 'Faíscas e relâmpagos'], ['Luz', 'Raios e partículas de luz'], ['Trevas', 'Névoa escura e orbes'], ['Criação', 'Estrelas e nebulosa']];
-  const COR_BARRA = { Livro: '#5a1414', Padrão: '#2a0810', Fogo: '#331006', Água: '#072433', Terra: '#2a1f0e', Ar: '#16292c', Eletricidade: '#18163e', Luz: '#352a12', Trevas: '#1a0e2a', Criação: '#241d32' };
-  let cfg = { tema: 'Livro', escurece: 0.55, desempenho: 'auto', wx: 50, wy: 50, wz: 1 };
+  const COR_BARRA = { Retrato: '#0d0608', Livro: '#5a1414', Padrão: '#2a0810', Fogo: '#331006', Água: '#072433', Terra: '#2a1f0e', Ar: '#16292c', Eletricidade: '#18163e', Luz: '#352a12', Trevas: '#1a0e2a', Criação: '#241d32' };
+  let cfg = { tema: 'Retrato', escurece: 0.55, desempenho: 'auto', wx: 50, wy: 50, wz: 1 };
   try { Object.assign(cfg, JSON.parse(localStorage.getItem('ficha:cfg') || '{}')); } catch (e) { /* padrão */ }
   /* 0.16.0: o Livro Oficial é o tema padrão. Uma vez só: quem estava no padrão antigo (Carmesim) passa ao Livro;
      quem escolheu outra mana continua nela; quem voltar ao Carmesim depois não é trocado de novo (cfg.livro1). */
-  function migraLivro() { if (cfg.livro1) return false; cfg.livro1 = true; if (!cfg.tema || cfg.tema === 'Padrão') { cfg.tema = 'Livro'; return true; } return false; }
+  /* 0.22.0: o Retrato vivo é o tema padrão. Uma vez só (cfg.retrato1): quem estava no Livro (o padrão até aqui) ou sem tema passa a ele;
+     quem escolheu uma mana ou voltou ao Carmesim continua, e quem voltar ao Livro depois não é trocado de novo. */
+  function migraLivro() { if (cfg.retrato1) return false; const t = cfg.tema; if (!t || t === 'Livro' || (t === 'Padrão' && !cfg.livro1)) cfg.tema = 'Retrato'; cfg.livro1 = cfg.retrato1 = true; return cfg.tema !== t; }
   const novoLivro = migraLivro();
-  if (!TEMAS.some(t => t[0] === cfg.tema)) cfg.tema = 'Livro';
+  if (!TEMAS.some(t => t[0] === cfg.tema)) cfg.tema = 'Retrato';
   const guarda = () => { try { localStorage.setItem('ficha:cfg', JSON.stringify(cfg)); } catch (e) { /* sem espaço */ } sobe(); };
   /* preferências na conta: vão dentro do banco das fichas (B.prefs, o mais novo vence); a imagem do papel de parede vai à parte */
   function sobe() {
@@ -312,7 +314,7 @@
   });
 
   aplicar(); atualizarTextos();
-  if (novoLivro) { try { localStorage.setItem('ficha:cfg', JSON.stringify(cfg)); } catch (e) { } setTimeout(() => { try { tt('Novo tema: Livro Oficial. Dá para trocar em Configurações.'); } catch (e) { } }, 9000); }
+  if (novoLivro) { try { localStorage.setItem('ficha:cfg', JSON.stringify(cfg)); } catch (e) { } setTimeout(() => { try { tt('Visual novo: Retrato vivo. O tema do livro e os das manas continuam em Configurações.'); } catch (e) { } }, 9000); }
   /* preferências que vieram da conta (outro aparelho mexeu depois) */
   async function aplicaPrefs(p) {
     if (!p) return;

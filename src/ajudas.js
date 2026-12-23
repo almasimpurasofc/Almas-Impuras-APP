@@ -11,10 +11,10 @@
   const fh = document.getElementById('fh'); if (!fh) return;
   const header = document.querySelector('header');
   const numero = v => { const n = parseFloat(String(v == null ? '' : v).replace(',', '.')); return isFinite(n) ? n : null; };
-  const nomeCard = d => { const h = d.querySelector(':scope > summary h2'); return h ? h.textContent.trim() : ''; };
+  const nomeCard = d => { if (d.dataset.nome) return d.dataset.nome; const h = d.querySelector(':scope > summary h2'); return h ? h.textContent.trim() : ''; };
   // ordem original dos cartões (as colunas mudam a ordem no DOM)
   const CARDS = [...fh.querySelectorAll(':scope > details.card')];
-  CARDS.forEach((d, i) => { d.dataset.i = i; });
+  CARDS.forEach((d, i) => { d.dataset.i = i; d.dataset.nome = nomeCard(d); });   // o nome fica guardado: na ficha de jogo o título do cartão de vida muda
   const vida = CARDS.find(d => nomeCard(d) === 'Vida, Mana, Defesa e Outros');
 
   /* ---------- 1. dado some ao rolar ---------- */
@@ -62,7 +62,8 @@
   function pedeResumo() { if (rq) return; rq = requestAnimationFrame(() => { rq = 0; posResumo(); }); }
   function posResumo() {
     const hb = header ? header.getBoundingClientRect().bottom : 0;
-    const mostra = on('resumo') && vida && document.body.dataset.aba === '0' && !document.documentElement.classList.contains('em-sessao') && vida.getBoundingClientRect().bottom < hb + 4;
+    const ref = window.Retrato ? Retrato.ref() : vida;   // na ficha de jogo, os orbes
+    const mostra = on('resumo') && ref && document.body.dataset.aba === '0' && !document.documentElement.classList.contains('em-sessao') && ref.getBoundingClientRect().bottom < hb + 4;
     resumo.style.top = Math.round(hb) + 'px';
     if (mostra && resumo.hidden) desenhaResumo();
     resumo.hidden = !mostra;
@@ -70,6 +71,7 @@
   }
   resumo.addEventListener('click', e => {
     if (e.target.closest('[data-rsat]')) { menu.hidden ? abreMenu() : fechaMenu(); return; }
+    if (window.Retrato && !Retrato.editando()) { scrollTo({ top: 0, behavior: 'smooth' }); return; }
     if (vida) { vida.open = true; vai(vida); }
   });
   const menu = document.createElement('div'); menu.id = 'rsmenu'; menu.hidden = true; document.body.appendChild(menu);
@@ -94,7 +96,7 @@
   }
   const altTopo = () => (header ? header.getBoundingClientRect().bottom : 0) + (on('resumo') ? 52 : 0) + 6;
   function vai(d) { const y = d.getBoundingClientRect().top + scrollY - altTopo(); scrollTo({ top: Math.max(0, y), behavior: Config && Config.calmo && Config.calmo() ? 'auto' : 'smooth' }); }
-  function irPara(i) { const d = CARDS[i]; if (!d) return; d.open = true; setTimeout(() => vai(d), 30); }
+  function irPara(i) { const d = CARDS[i]; if (!d) return; if (window.Retrato && !Retrato.editando()) Retrato.modo('editar', true); d.open = true; setTimeout(() => vai(d), 30); }
   ajbar.addEventListener('click', e => {
     const c = e.target.closest('[data-aji]'); if (c) { irPara(+c.dataset.aji); return; }
     const b = e.target.closest('[data-ajx]'); if (!b) return;

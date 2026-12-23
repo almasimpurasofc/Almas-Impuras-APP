@@ -2,7 +2,7 @@
    ajuste rápido, CA, iniciativa, deslocamento, percepção passiva, atributos, salvaguardas e condições. "Ficha completa" abre a NPC
    como uma ficha comum (editável); a dos jogadores abre só para ler. NPCs são fichas com npc:true em B.fichas (vão para a nuvem
    como as outras e não aparecem em Personagens). Combate (iniciativa) do mestre em B.mestre.ini.
-   Também aqui: Iniciativa (o componente de combate usado no Mestre e no modo sessão) e Magia.lancar (magia com um toque). */
+   O combate fica em combate.js (0.22.0). Também aqui: Magia.lancar (magia com um toque). */
 (function () {
   'use strict';
   const num = v => { const n = parseFloat(String(v ?? '').replace(',', '.')); return isNaN(n) ? 0 : n; };
@@ -91,15 +91,15 @@
     const q = semAc(busca.trim()), passa = x => !q || semAc(nomeDe(x) + ' ' + (x.f.raca || '') + ' ' + classesDe(x)).includes(q);
     const PS = window.Pastas, camp = x => !PS || PS.passa(x, 'npc');
     const N = npcs().filter(x => passa(x) && camp(x)), J = jogadores().filter(o => passa(o.f) && camp(o.f));
-    box.innerHTML = `<div class="me-topo"><button class="btn main" id="meNovo">＋ Novo NPC</button><button class="btn o" id="meAle">🎲 NPC aleatório</button><button class="btn o" id="meCopia">Copiar um personagem</button></div>
+    box.innerHTML = `<div id="meIni" class="me-comb"></div>
+      <div class="me-topo"><button class="btn main" id="meNovo">＋ Novo NPC</button><button class="btn o" id="meAle">🎲 NPC aleatório</button><button class="btn o" id="meCopia">Copiar um personagem</button></div>
       <div class="me-filtro"><input type="search" id="meq" placeholder="Buscar NPC ou jogador…" value="${esc(busca)}"><div class="ch">${[['', 'Todos'], ['n', 'NPCs'], ['j', 'Jogadores']].map(([k, n]) => `<button data-mf="${k}" class="${filtro === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>
       <details class="card me-mesas" open><summary><h2>Mesas</h2></summary><div id="meMesa">${window.Mesa ? Mesa.lista() : ''}</div></details>
-      <details class="card me-comb" ${M().ini.lista.length ? 'open' : ''}><summary><h2>Combate</h2></summary><div id="meIni"></div></details>
       <details class="card me-dia" ${diarioAberto ? 'open' : ''}><summary><h2>Diário da campanha</h2></summary><div id="meDia">${diario()}</div></details>
       ${PS ? PS.barra('npc') : ''}
       ${filtro !== 'j' ? `<h3 class="me-h">NPCs <small>${N.length}</small></h3><div class="me-grade">${(PS ? PS.agrupa(N, x => cartao(x), 'npc') : N.map(x => cartao(x)).join('')) || (PS && npcs().length ? '<p class="nt">Nenhum NPC nesta campanha.</p>' : '') || '<p class="nt">Nenhum NPC ainda. Crie um com "＋ Novo NPC": só o essencial (PV, PM, CA, atributos), e abra a ficha completa quando precisar.</p>'}</div>` : ''}
       ${filtro !== 'n' ? `<h3 class="me-h">Jogadores <small>${J.length}</small></h3><div class="me-grade">${J.map(o => cartao(o.f, o.de)).join('') || '<p class="nt">As fichas que seus amigos marcarem como visíveis aparecem aqui, atualizadas enquanto eles jogam.</p>'}</div>` : ''}`;
-    Iniciativa.render(document.getElementById('meIni'), M().ini, { grava: () => gravar(), mestre: true });
+    Combate.render(document.getElementById('meIni'), { st: M().ini, grava: () => gravar(), mestre: true, npcs });
     const qi = document.getElementById('meq'); qi.oninput = () => { busca = qi.value; const p = qi.selectionStart; render(); const n = document.getElementById('meq'); n.focus(); n.setSelectionRange(p, p); };
     assinatura = assina();
   }
@@ -168,8 +168,8 @@
     if (a === 'dup' && x) { const c = JSON.parse(JSON.stringify(x)); c.id = uid(); c.criada = c.atualizado = Date.now(); const m = nomeDe(x).match(/^(.*?)(\s+(\d+))?$/); c.f.nome = m[1] + ' ' + ((+m[3] || 1) + 1); c.ordem = (x.ordem ?? x.criada) + .5; delete c.ss; B.fichas[c.id] = c; gravar(); if (window.Conta) Conta.touch(); render(); return; }
     if (a === 'apaga' && x) { if (confirmaApaga !== id) { confirmaApaga = id; b.textContent = 'Toque de novo'; setTimeout(() => { confirmaApaga = ''; }, 3000); return; }
       delete B.fichas[id]; B.apagadas[id] = Date.now(); if (B.atual === id) { const o = lista().find(y => !y.npc); if (o) { B.atual = o.id; S = o; preencher(); } } gravar(); if (window.Conta) Conta.touch(); render(); return; }
-    if (a === 'ini' || a === 'addini') { const fx = x || (jog && jog.f); if (!fx) return; const mod = num(calc(fx).ini); Iniciativa.entra(M().ini, { n: nomeDe(fx), ref: id }, mod); gravar();
-      const det = document.querySelector('#me .me-comb'); if (det) det.open = true; render(); tt(`${nomeDe(fx)} entrou no combate (bônus ${fm(mod)}). Digite o total rolado.`); }
+    if (a === 'ini' || a === 'addini') { const fx = x || (jog && jog.f); if (!fx) return; const mod = num(calc(fx).ini); const onde = Combate.entraFicha(fx, id, M().ini); gravar();
+      render(); tt(`${nomeDe(fx)} ${onde === 'mapa' ? 'vai para a iniciativa do mapa' : 'entrou no combate'} (bônus ${fm(mod)}). Digite o total rolado.`); }
   });
   /* atualiza sozinho quando chegam fichas novas dos jogadores (e quando a nuvem traz NPCs de outro aparelho) */
   let assinatura = '';
@@ -184,36 +184,6 @@
   }
   window.Mestre = { render, faixaNpc, calc, cartao };
 
-  /* ---------- Iniciativa: ordem do combate, rodada e vez ----------
-     Nada é rolado aqui (pedido do dono, 0.21.0.2): cada um digita o total; v '' = ainda sem valor. on = o combate já andou
-     (até lá, a vez fica com o maior valor).
-     store = {lista:[{id,n,v,ref,txt}], rod, vez, on}; opc = {grava, mestre, aoRodada, eu:{n, mod}} */
-  const Iniciativa = {
-    entra(st, it, mod) { const o = (st.lista || []).find(y => y.ref === it.ref); if (!o) Iniciativa.adiciona(st, { ...it, v: '', txt: 'bônus ' + fm(mod) }); },
-    adiciona(st, it) { st.lista = st.lista || []; const o = st.lista.find(y => y.ref && y.ref === it.ref); if (o) Object.assign(o, it); else st.lista.push(Object.assign({ id: Math.random().toString(36).slice(2, 9) }, it)); ordena(st); },
-    render(el, st, opc) {
-      if (!el) return; st.lista = st.lista || []; st.rod = st.rod || 1; st.vez = st.vez || 0; ordena(st);
-      const L = st.lista;
-      el.innerHTML = `<div class="ini-topo"><b>Rodada ${st.rod}</b>${L.length ? `<span>Vez de <b>${esc((L[st.vez] || {}).n || '—')}</b></span>` : ''}</div>
-        <ol class="ini-lista">${L.map((it, i) => `<li class="${i === st.vez ? 'vez' : ''}" data-ii="${it.id}"><input type="number" inputmode="numeric" value="${esc(it.v)}" placeholder="—" title="Digite o total rolado" data-iv aria-label="Iniciativa de ${esc(it.n)}"><span>${esc(it.n)}${it.txt ? `<small>${esc(it.txt)}</small>` : ''}</span><button data-ia="tira" aria-label="Tirar">×</button></li>`).join('') || '<p class="nt">Ninguém no combate. Toque em "Inic." num cartão, entre com o seu personagem ou adicione alguém.</p>'}</ol>
-        <div class="ini-add"><input data-in placeholder="Nome (inimigo, aliado…)"><input data-iv2 type="number" inputmode="numeric" placeholder="Inic."><button class="btn o" data-ia="add">Adicionar</button></div>
-        <div class="ini-acoes">${opc.eu ? `<button class="btn o" data-ia="eu">Entrar no combate</button>` : ''}${opc.mestre ? `<button class="btn o" data-ia="npcs">Todos os NPCs</button>` : ''}<button class="btn main" data-ia="prox">Próximo ›</button><button class="btn o" data-ia="fim">Encerrar</button></div>`;
-      el.onchange = e => { const li = e.target.closest('[data-ii]'); if (li && e.target.matches('[data-iv]')) { const it = L.find(y => y.id === li.dataset.ii); if (it) { const atual = L[st.vez]; it.v = e.target.value.trim() === '' ? '' : num(e.target.value); ordena(st, atual); opc.grava(); Iniciativa.render(el, st, opc); } } };
-      el.onclick = e => {
-        const b = e.target.closest('[data-ia]'); if (!b) return; const a = b.dataset.ia;
-        if (a === 'tira') { const li = b.closest('[data-ii]'), i = L.findIndex(y => y.id === li.dataset.ii); if (i >= 0) { L.splice(i, 1); if (st.vez > i || st.vez >= L.length) st.vez = Math.max(0, st.vez - (st.vez > i ? 1 : 0)) % Math.max(1, L.length); } }
-        if (a === 'add') { const n = el.querySelector('[data-in]').value.trim(); if (!n) { tt('Escreva o nome.'); return; } const v2 = el.querySelector('[data-iv2]').value.trim(); Iniciativa.adiciona(st, { n, v: v2 === '' ? '' : num(v2), txt: '' }); }
-        if (a === 'eu' && opc.eu) { Iniciativa.entra(st, { n: opc.eu.n, ref: 'eu' }, opc.eu.mod); tt(`Você entrou no combate (bônus ${fm(opc.eu.mod)}). Digite o total rolado.`); }
-        if (a === 'npcs') npcs().forEach(x => Iniciativa.entra(st, { n: nomeDe(x), ref: x.id }, num(calc(x).ini)));
-        if (a === 'prox' && L.length) { st.on = true; st.vez++; if (st.vez >= L.length) { st.vez = 0; st.rod++; if (opc.aoRodada) opc.aoRodada(); tt('Rodada ' + st.rod + '.'); } }
-        if (a === 'fim') { st.lista = []; st.rod = 1; st.vez = 0; delete st.on; }
-        opc.grava(); Iniciativa.render(el, st, opc);
-      };
-    }
-  };
-  const valIni = it => it.v === '' || it.v == null ? -1e9 : Number(it.v) || 0;
-  function ordena(st, manter) { const andou = st.on || st.rod > 1 || st.vez > 0, atual = andou ? manter || st.lista[st.vez] : null; st.lista.sort((a, b) => valIni(b) - valIni(a) || a.n.localeCompare(b.n, 'pt')); const i = atual ? st.lista.indexOf(atual) : 0; st.vez = i >= 0 ? i : 0; }
-  window.Iniciativa = Iniciativa;
 
   /* ---------- Magia com um toque: gasta os PM, rola o dano/cura do texto e mostra a CD ---------- */
   const textoMagia = s => (s.d || []).map(b => b.t || '').join(' ').replace(/[\u0000-\u001f]/g, ' ');

@@ -1,6 +1,6 @@
 /* Rolar direto da ficha, desfazer e assistente de subida de nível (0.2.13).
    - Tocar no total de uma perícia, ataque (BBA), salvaguarda ou modificador de atributo rola 1d20 + esse total nos dados 3D, com o nome
-     do teste. Iniciativa ganha um botão ao lado do campo. Cada arma tem "Rolar ataque"; o resultado oferece "Rolar dano" com o dano dela.
+     do teste. A iniciativa não é rolada (pedido do dono): o total é digitado no combate. Cada arma tem "Rolar ataque"; o resultado oferece "Rolar dano" com o dano dela.
    - Desfazer: cada grupo de edições (pausa de 0,7 s) vira um passo; o botão ↶ no cabeçalho volta o último (Ctrl+Z fora de um campo).
    - Assistente de nível: opcional (botão em Classes e níveis). Mostra o que muda (BBA, salvaguardas, graduações, características da
      classe no nível novo, dado de vida) e só aplica se você confirmar. */
@@ -18,12 +18,6 @@
   const porId = new Map(ROLAVEIS);
   function marca() {
     porId.forEach((_, id) => { const e = document.getElementById(id); if (e && !e.classList.contains('rolavel')) { e.classList.add('rolavel'); e.setAttribute('role', 'button'); e.title = 'Tocar para rolar'; } });
-    const ini = document.querySelector('#fh [data-f=ini]');
-    if (ini && !document.getElementById('rolaIni')) {
-      const b = document.createElement('button'); b.type = 'button'; b.id = 'rolaIni'; b.className = 'rola-mini'; b.title = 'Rolar iniciativa'; b.setAttribute('aria-label', 'Rolar iniciativa');
-      b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 2 21 7v10l-9 5-9-5V7z"/><path d="M12 2 7.5 9.5h9zM3 7l4.5 2.5L12 22l4.5-12.5L21 7"/></svg>';
-      ini.parentNode.classList.add('com-rola'); ini.after(b);
-    }
   }
   /* dano: "1d8", "2d6+1", "1d4 + 1d6 Pf" → dados e modificador */
   function dano(txt) {
@@ -33,10 +27,9 @@
     return achou ? { pool, mod } : null;
   }
   document.addEventListener('click', e => {
-    if (document.body.classList.contains('ver') && !e.target.closest('.rolavel,#rolaIni')) return;
+    if (document.body.classList.contains('ver') && !e.target.closest('.rolavel')) return;
     const r = e.target.closest && e.target.closest('.rolavel');
     if (r && porId.has(r.id)) { rola(porId.get(r.id)(), num(r.textContent)); return; }
-    if (e.target.closest && e.target.closest('#rolaIni')) { rola('Iniciativa', num(S.f.ini)); return; }
     const a = e.target.closest && e.target.closest('[data-ra]');
     if (a) {
       const w = (S.l.arm || [])[+a.dataset.ra]; if (!w) return;

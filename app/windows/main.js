@@ -37,8 +37,30 @@ function criar() {
     else if (i.control && i.shift && i.key.toLowerCase() === 'i') win.webContents.toggleDevTools();
   });
   const guarda = () => { if (!win.isMaximized() && !win.isFullScreen()) [cfg.largura, cfg.altura] = win.getSize(); cfg.max = win.isMaximized(); salvar(); };
+  win.on('closed', () => app.quit());   // fechar a ficha fecha o mapa junto
   win.on('resized', guarda); win.on('maximize', guarda); win.on('unmaximize', guarda);
 }
+
+/* mapa do Owlbear (0.22.0): segunda janela do aplicativo. Sem preload: o site não enxerga a ficha. Fica viva mesmo minimizada
+   (a iniciativa do mapa continua chegando à ficha). Links que não são do Owlbear e abrem janela nova vão para o navegador. */
+let mapa = null;
+const ehOwl = u => { try { const x = new URL(u); return x.protocol === 'https:' && /(^|\.)owlbear\.(rodeo|app)$/.test(x.hostname); } catch (e) { return false; } };
+const avisaMapa = () => { if (win && !win.isDestroyed()) win.webContents.send('mapa', { ligado: !!mapa, visivel: !!mapa && mapa.isVisible() && !mapa.isMinimized(), url: mapa ? mapa.webContents.getURL() : '' }); };
+const salaDe = u => { try { const p = new URL(u).pathname.split('/').filter(Boolean); return p[0] === 'room' ? p[1] : p.join('/'); } catch (e) { return ''; } };
+ipcMain.on('mapa', (_e, url) => {
+  const u = url && ehOwl(url) ? url : '';
+  if (mapa) { if (u && salaDe(u) !== salaDe(mapa.webContents.getURL())) mapa.loadURL(u); if (mapa.isMinimized()) mapa.restore(); mapa.show(); mapa.focus(); return; }
+  mapa = new BrowserWindow({ width: 1200, height: 820, minWidth: 380, minHeight: 500, backgroundColor: '#0d0608', title: 'Mapa · Owlbear Rodeo', icon: path.join(__dirname, 'build', 'icon.png'), autoHideMenuBar: true,
+    webPreferences: { partition: 'persist:mapa', contextIsolation: true, sandbox: true, backgroundThrottling: false } });
+  const w = mapa.webContents;
+  w.session.setPermissionRequestHandler((_w, p, ok) => ok(['fullscreen', 'clipboard-sanitized-write', 'pointerLock'].includes(p)));
+  w.setWindowOpenHandler(({ url: x }) => { if (ehOwl(x)) w.loadURL(x); else if (/^https?:/.test(x)) shell.openExternal(x); return { action: 'deny' }; });
+  w.on('will-navigate', (ev, x) => { if (!/^https:/.test(x)) ev.preventDefault(); });
+  w.on('before-input-event', (ev, i) => { if (i.type !== 'keyDown') return; if (i.key === 'F11') { mapa.setFullScreen(!mapa.isFullScreen()); ev.preventDefault(); } else if (i.key === 'F5') { w.reload(); ev.preventDefault(); } });
+  w.on('did-navigate', avisaMapa); w.on('did-navigate-in-page', avisaMapa);
+  mapa.on('closed', () => { mapa = null; avisaMapa(); });
+  mapa.loadURL(u || 'https://www.owlbear.rodeo/');
+});
 
 ipcMain.on('abrir', (_e, url) => { if (/^https:\/\//.test(url)) shell.openExternal(url); });
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });

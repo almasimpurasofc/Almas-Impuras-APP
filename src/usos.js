@@ -212,6 +212,10 @@
       <p class="nt">Aparecem também no modo sessão e no token do Owlbear quando a ficha está vinculada (barra = arco no token, contador = selo).</p>`;
   }
 
+  const descanso = () => muda(l=>{
+    Flechas.descansar();
+    for(const k of l)if(k.hab)k.v=k.hab==='resil'?Math.max(nu(k.v),Math.floor(nu(k.max)/2)):nu(k.max);
+  });
   function muda(fn) { if (soLe()) return; fn(lista()); save(); desenha(); if (window.Sessao && Sessao.aberto && Sessao.aberto()) Sessao.render(); }
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-uso],[data-udv],[data-umd],#usog'); if (!t || !t.closest('#usox,#outx') || soLe()) return;
@@ -228,10 +232,7 @@
     if (a === 'deus') { const n = $('#usoD').value.trim().slice(0, 40); if (!n) return tt('Escreva o nome da divindade.'); const o = dv(); if (!o.d.includes(n)) o.d.push(n); save(); desenha(); return; }
     if (a === 'nbarra') return muda(l => l.push({ n: 'Recurso', v: 3, max: 3, cor: CORES[l.length % CORES.length] }));
     if (a === 'ncont') return muda(l => l.push({ n: 'Contador', v: 0, max: 0, cor: CORES[l.length % CORES.length] }));
-    if (a === 'descanso') return muda(l=>{
-      Flechas.descansar();
-      for(const k of l)if(k.hab)k.v=k.hab==='resil'?Math.max(nu(k.v),Math.floor(nu(k.max)/2)):nu(k.max);
-    });
+    if (a === 'descanso') return descanso();
     if (a === 'menos' || a === 'mais') return muda(l => { const k = l[i]; k.v = Math.max(0, nu(k.v) + (a === 'mais' ? 1 : -1)); if (k.max) k.v = Math.min(k.max, k.v); });
     if (a === 'atingido') return muda(l => { const k = l[i]; k.v = Math.min(nu(k.max), nu(k.v) + passo()); });
     if (a === 'tira') return muda(l => l.splice(i, 1));
@@ -253,6 +254,6 @@
     else { const mesma = magTodas().filter(s => s.c === c && o.m.includes(s.n)).map(s => s.n); o.m = o.m.filter(x => !mesma.includes(x)); o.m.push(n); }
     sync(); save(); desenha(); return i < 0;
   }
-  window.Usos = { nivelCacador:()=>nvDe('Caçador'), aprendidas, marciais, r() { if (sync()) { S.atualizado = Date.now(); gravar(); if (window.Conta) Conta.touch(); } desenha(); }, podeMd, marcaMd, temMd: n => !!(S && S.dv && (S.dv.m || []).includes(n)) };
+  window.Usos = { descanso, nivelCacador:()=>nvDe('Caçador'), aprendidas, marciais, r() { if (sync()) { S.atualizado = Date.now(); gravar(); if (window.Conta) Conta.touch(); } desenha(); }, podeMd, marcaMd, temMd: n => !!(S && S.dv && (S.dv.m || []).includes(n)) };
   if (S) Usos.r();   // o app.js já desenhou a ficha antes deste arquivo carregar
 })();
