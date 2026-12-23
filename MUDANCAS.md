@@ -15,6 +15,15 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+## 2026-12-24 · Claude · branch `claude/affectionate-thompson-k7owh8` · Ficha 0.27.0 Alpha (não publicada; espera o dono)
+
+- Decisão do dono: o mapa próprio (`mapa/`) continua só em teste; o app segue com o Owlbear. Ao publicar, não levar `mapa/` para o main (o Pages serve a raiz).
+- Medidas do dono no Redmi Pad 2 (Owlbear no app): Máximo 90 parado / 40–45 movendo; Equilibrado 62 / 33–37; Nítido 25 / 22. Leitura: parado cai com a resolução, logo algo redesenha o mapa sem parar (placa de vídeo). Movendo há uns 19 ms por quadro que não dependem da resolução.
+- Extensão 0.35.1: barra de PV/PM que não pulsa deixou de pedir o relógio (`time`). Ver o MUDANCAS dela.
+- Modo mapa: "Testar o desempenho" (`res/raw/teste_mapa.js`, `testar()` em `ModoMapa.java`): 5 s parado, 8 s arrastando; quadros, redesenhos, código da página, desenhos por quadro, travadas, tela e janelas de extensões. Não lê nada da sala e desfaz tudo no fim. Testes `teste/desempenho_mapa.py` e `teste/android/modo_mapa.py`.
+- Não testado aqui: a sala real do Owlbear (o site recusa acesso automático). Pendente: resultado do teste no tablet, na sala da sessão e numa cena só com o mapa.
+- Aviso ao dono: o blog do Owlbear (02/12/2026) proíbe extensões feitas por IA na loja e nos canais oficiais.
+
 ## 2026-12-23 · Claude · branch `claude/affectionate-thompson-k7owh8` · Mapa próprio, etapa 1 (teste, não publicado no app)
 
 - Pedido do dono: um mapa próprio, o mais parecido possível com o Owlbear Rodeo 2.0 e mais leve. O código do Owlbear 2.0 é fechado: funções e jeito de usar são refeitos do zero, com código, ícones e arte nossos. Nada foi copiado, nem do Owlbear 1.0 (licença não comercial).

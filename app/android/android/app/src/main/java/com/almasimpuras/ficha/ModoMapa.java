@@ -88,6 +88,7 @@ class ModoMapa {
     }
 
     void sair() {
+        testando = false; raiz.removeCallbacks(passoTeste);
         raiz.removeCallbacks(medir);
         Window w = p.tela().getWindow();
         w.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -120,12 +121,13 @@ class ModoMapa {
 
     /* fora do Owlbear (login com o Google, por exemplo), mostra de qual site é a página */
     void site(String host, boolean owlbear) {
-        if (aviso == null) return;
+        if (aviso == null || testando) return;
         aviso.setText(host == null ? "" : host); aviso.setVisibility(host == null || owlbear ? View.GONE : View.VISIBLE);
     }
 
     /* botão Voltar do aparelho: fecha as ferramentas ou volta uma página fora da sala; na sala, abre as ferramentas (não sai do mapa sem querer) */
     void voltar() {
+        if (testando) return;
         if (painel.getVisibility() == View.VISIBLE) { fechar(); return; }
         if (travado) { Toast.makeText(c, "Toques travados: segure o cadeado para destravar.", Toast.LENGTH_SHORT).show(); return; }
         String u = p.web() == null ? null : p.web().getUrl();
@@ -187,6 +189,56 @@ class ModoMapa {
         raiz.postDelayed(medir, 1000);
     }
 
+    /* ---------- teste de desempenho (0.27.0) ----------
+       res/raw/teste_mapa.js mede 5 s parado e 8 s arrastando e devolve o resultado pronto para mostrar. */
+    private boolean testando;
+    private final Runnable passoTeste = this::acompanha;
+    private void testar() {
+        String js;
+        try (java.io.InputStream e = c.getResources().openRawResource(R.raw.teste_mapa)) {
+            java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream(); byte[] b = new byte[8192]; int n;
+            while ((n = e.read(b)) > 0) o.write(b, 0, n);
+            js = o.toString("UTF-8");
+        } catch (java.io.IOException x) { return; }
+        fechar(); testando = true; alca.setVisibility(View.GONE);
+        p.web().evaluateJavascript(js, null);
+        raiz.postDelayed(passoTeste, 300);
+    }
+    private void acompanha() {
+        if (!testando || p.web() == null) return;
+        p.web().evaluateJavascript("window.__ait&&__ait.le?__ait.le():null", r -> {
+            if (!testando) return;
+            JSONObject o; try { o = new JSONObject(r); } catch (Exception e) { o = null; }
+            if (o == null) { fimTeste(); Toast.makeText(c, "A página recarregou e o teste parou.", Toast.LENGTH_SHORT).show(); return; }
+            String f = o.optString("fase"); int s = o.optInt("resta");
+            if (f.equals("fim")) { fimTeste(); mostrarTeste(o); return; }
+            aviso.setText(f.equals("espera") ? "Agora arraste o mapa sem parar" : f.equals("mover") ? "Continue arrastando: " + s : "Teste: não toque na tela… " + (f.equals("parado") ? s : ""));
+            aviso.setVisibility(View.VISIBLE);
+            raiz.postDelayed(passoTeste, 300);
+        });
+    }
+    private void fimTeste() { testando = false; raiz.removeCallbacks(passoTeste); aviso.setVisibility(View.GONE); alca.setVisibility(View.VISIBLE); }
+    private void mostrarTeste(JSONObject o) {
+        abrir();
+        LinearLayout l = new LinearLayout(c);
+        l.setOrientation(LinearLayout.VERTICAL); l.setPadding(dp(16), dp(14), dp(16), dp(16));
+        l.addView(texto("Resultado do teste", 18, CLARO, true));
+        l.addView(texto(o.optString("resumo"), 14, SUAVE, false), margem(6));
+        StringBuilder t = new StringBuilder("Teste do mapa · " + QUAL[qualidade()] + " · " + android.os.Build.MODEL + "\n" + o.optString("resumo"));
+        org.json.JSONArray a = o.optJSONArray("linhas");
+        linhaTeste(l, "Qualidade", QUAL[qualidade()]);
+        for (int i = 0; a != null && i < a.length(); i++) { org.json.JSONArray x = a.optJSONArray(i); linhaTeste(l, x.optString(0), x.optString(1)); t.append("\n").append(x.optString(0)).append(": ").append(x.optString(1)); }
+        botao(l, "Copiar o resultado", true, v -> { ((android.content.ClipboardManager) c.getSystemService(Context.CLIPBOARD_SERVICE)).setPrimaryClip(android.content.ClipData.newPlainText("Teste do mapa", t)); Toast.makeText(c, "Resultado copiado.", Toast.LENGTH_SHORT).show(); });
+        botao(l, "Repetir o teste", false, v -> testar());
+        botao(l, "Fechar o resultado", false, v -> fechar());
+        painel.removeAllViews(); painel.addView(l); painel.scrollTo(0, 0);
+    }
+    private void linhaTeste(LinearLayout l, String n, String v) {
+        LinearLayout r = new LinearLayout(c); r.setPadding(0, dp(5), 0, dp(5));
+        r.addView(texto(n, 14, SUAVE, false), new LinearLayout.LayoutParams(0, -2, 1));
+        TextView x = texto(v, 14, CLARO, true); x.setGravity(Gravity.END); r.addView(x, new LinearLayout.LayoutParams(0, -2, .8f)); l.addView(r);
+    }
+
     /* ---------- painel ---------- */
     private void abrir() {
         montarPainel();
@@ -212,6 +264,7 @@ class ModoMapa {
             secao(l, "Qualidade do mapa");
             for (int i = 0; i < 3; i++) { final int n = i; opcao(l, QUAL[i], QUALD[i], q == i, v -> { fechar(); if (qualidade() == n) return; g().edit().putInt("qual", n).apply(); aplica(); p.aplicaLeve(); p.web().reload(); }); }
         }
+        botao(l, "Testar o desempenho (20 segundos)", false, v -> testar());
         secao(l, "Tela");
         chave(l, "Medidor de fluidez", "Quadros por segundo no botão redondo. Mexa no mapa para medir.", "medidor", false, () -> { raiz.removeCallbacks(medir); if (g().getBoolean("medidor", false)) raiz.post(medir); else { p.web().evaluateJavascript("if(window.__aiq){__aiq.on=0;delete window.__aiq}", null); rosto(-1); } });
         chave(l, "Tela sempre acesa", null, "acesa", true, this::aplica);
