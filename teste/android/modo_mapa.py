@@ -8,7 +8,7 @@ def adb(*a, b=False):
 def sh(c): return adb('shell', c)
 def foto(n):
     global num; num += 1; open(f'fotos/{num:02d}-{n}.png', 'wb').write(adb('exec-out', 'screencap', '-p', b=True))
-def nos():
+def nos(de_novo=True):
     sh('uiautomator dump /sdcard/u.xml'); x = sh('cat /sdcard/u.xml'); r = []
     try: raiz = ET.fromstring(x[x.index('<?xml'):])
     except Exception: return r
@@ -16,6 +16,10 @@ def nos():
         m = list(map(int, re.findall(r'-?\d+', n.get('bounds', '')))); 
         for t in {(n.get('text') or '').strip(), (n.get('content-desc') or '').strip()} - {''}:   # com o medidor ligado o botão redondo mostra o número
             if len(m) == 4: r.append((t, m))
+    # a tela inicial do emulador às vezes trava e o aviso do Android cobre o app: "Wait" só nesse caso (travamento do nosso app continua aparecendo)
+    if de_novo and any('Pixel Launcher' in t for t, _ in r):
+        e = [m for t, m in r if t == 'Wait']
+        if e: sh(f'input tap {(e[0][0] + e[0][2]) // 2} {(e[0][1] + e[0][3]) // 2}'); time.sleep(1); return nos(False)
     return r
 def acha(t, seg=20, exato=False):
     fim = time.time() + seg
@@ -50,7 +54,8 @@ sh('settings put secure immersive_mode_confirmations confirmed')   # aviso do An
 sh(f'am start -n {APP}/.MainActivity')
 confere('a abertura mostra Modo mapa', entra(), [t for t, _ in nos()]); foto('abertura'); antes = render()
 toca('Modo mapa (tablet)'); foto('salas'); confere('a escolha de sala abre', bool(acha('Abrir o Owlbear')))
-toca('Abrir o Owlbear'); time.sleep(12); foto('mapa')
+sh('svc wifi disable'); sh('svc data disable'); time.sleep(3)   # sem rede: testa as nossas ferramentas sem visitar o site do Owlbear, que não aceita acesso automático
+toca('Abrir o Owlbear'); time.sleep(8); foto('mapa')
 a = acha('Ferramentas do mapa'); confere('o mapa abre com o botão redondo', bool(a), nos())
 confere('as barras do sistema somem', not re.search(r'type=(statusBars|navigationBars).*visible=true', '\n'.join(l for l in sh(f'dumpsys window').splitlines() if 'InsetsSource ' in l and 'mRequested' in l)))
 confere('a tela fica acesa', 'KEEP_SCREEN_ON' in sh('dumpsys window windows'))
@@ -71,6 +76,12 @@ time.sleep(1); foto('travado'); confere('travar toques', a and bool(acha('Toques
 toca('Toques travados. Segure', ms=1200); confere('segurar destrava', bool(acha('Ferramentas do mapa', 5)))
 a = acha('Ferramentas do mapa') or ('', [0, 0, 0, 0]); x, y = (a[1][0] + a[1][2]) // 2, (a[1][1] + a[1][3]) // 2; sh(f'input swipe {x} {y} {tam()[0]*3//4} {y//2} 500'); time.sleep(1); b = acha('Ferramentas do mapa'); foto('arrastado')
 confere('o botão arrasta e gruda no lado', bool(b) and b[1][2] > tam()[0] - 40 and b[1][1] < a[1][1], (a, b))
+if not acha('Testar o desempenho', 1): toca('Ferramentas do mapa')
+if not toca('Testar o desempenho', 2): rola(); toca('Testar o desempenho')
+ok = bool(acha('Agora arraste', 25)); foto('teste')
+for k in range(9): sh('input swipe 1300 600 900 900 900')
+ok = ok and bool(acha('Resultado do teste', 30)); foto('resultado'); confere('o teste de desempenho termina e mostra o resultado', ok and bool(acha('Movendo: quadros por segundo', 2)))
+if not toca('Fechar o resultado', 2): rola(tam()[0] - 300); toca('Fechar o resultado')
 sh('input keyevent BACK'); time.sleep(1); confere('Voltar do aparelho não sai do mapa', bool(acha('Ferramentas do mapa')))
 if not acha('Qualidade do mapa', 1): toca('Ferramentas do mapa')
 foto('painel-fim'); sh('input keyevent HOME'); time.sleep(2); sh(f'monkey -p {APP} -c android.intent.category.LAUNCHER 1'); time.sleep(3)

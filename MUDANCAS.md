@@ -15,6 +15,39 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+> O dono pediu: o mapa próprio ainda não entra no app. `mapa/` e os testes dele ficam só no branch `claude/affectionate-thompson-k7owh8`; nunca levar ao main sem ele pedir.
+
+## 2026-12-24 · Claude · branch `claude/affectionate-thompson-k7owh8` · Mapa próprio: a extensão roda dentro dele (teste, não publicado no app)
+
+- Etapa 1 do `mapa/PROMPT.md` (prova dos efeitos): `mapa/src/sksl.js` traduz os efeitos da extensão (SkSL) para WebGL. 301 programas comparados com o Skia, o motor original: nenhum erro de tradução; o pior difere em 0,1% dos pontos. Três saíram vazios nos dois lados com os valores do teste (Névoa Congelante, Kata Falcão, Kata Tigre). Ferramentas: `mapa/ferramentas/programas.mjs` e `teste/efeitos_mapa.mjs`.
+- Etapa 2 (camada compatível): o código da extensão não muda, só troca o kit na montagem. `mapa/src/obr-sdk.js` (lado das páginas dela), `obr.js` (anfitrião), `extensao.js` (itens do mapa para itens dela e volta, botões, menu, janelas, ferramentas), `kit.js` (desenho de efeito, traço, texto e imagem por endereço).
+- Montar: `python3 mapa/build.py` e `node mapa/ferramentas/extensao.mjs ../almas-impuras-owlbear` (gera `mapa/ext/`, fora do git). Sem `mapa/ext/`, o mapa funciona como antes.
+- Funciona: ficha no token com barras, painel no menu, magia com mira e gasto de PM, áreas, auras, iniciativa, régua, papel de jogador, desfazer, gravação. Testes: os 315 da própria extensão (`e2e.cjs`) e `transicao.cjs` passam sobre a nossa camada (`extensao.mjs <pasta> --teste <saída>`); `teste/mapa_extensao.py` (28) e `teste/mapa_proprio.py`.
+- Defeito antigo corrigido: ao abrir, o mapa gravava uma cena vazia e depois podia abrir a cena errada. Agora abre a última usada.
+- "Cena pesada" ganhou 40 tokens com ficha e barras e 6 auras animadas, para comparar com o Owlbear no tablet.
+- Teste do Android: a última rodada falhou porque a tela inicial do emulador travou e cobriu o app; o teste agora dispensa só essa janela.
+- Falta: medir no Redmi Pad 2; conta do app dentro do mapa não testada; uma pessoa só (sala online é a etapa 5, perguntar custo antes); etapa 3 espera as gravações do dono.
+
+## 2026-12-24 · Claude · branch `claude/affectionate-thompson-k7owh8` · Ficha 0.27.0 Alpha (publicada com a autorização do dono em 24/12, sem `mapa/`)
+
+- Decisão do dono: o mapa próprio (`mapa/`) continua só em teste; o app segue com o Owlbear. Ao publicar, não levar `mapa/` para o main (o Pages serve a raiz).
+- Medidas do dono no Redmi Pad 2 (Owlbear no app): Máximo 90 parado / 40–45 movendo; Equilibrado 62 / 33–37; Nítido 25 / 22. Leitura: parado cai com a resolução, logo algo redesenha o mapa sem parar (placa de vídeo). Movendo há uns 19 ms por quadro que não dependem da resolução.
+- Extensão 0.35.1: barra de PV/PM que não pulsa deixou de pedir o relógio (`time`). Ver o MUDANCAS dela.
+- Modo mapa: "Testar o desempenho" (`res/raw/teste_mapa.js`, `testar()` em `ModoMapa.java`): 5 s parado, 8 s arrastando; quadros, redesenhos, código da página, desenhos por quadro, travadas, tela e janelas de extensões. Não lê nada da sala e desfaz tudo no fim. Testes `teste/desempenho_mapa.py` e `teste/android/modo_mapa.py`.
+- Não testado aqui: a sala real do Owlbear (o site recusa acesso automático). Pendente: resultado do teste no tablet, na sala da sessão e numa cena só com o mapa.
+- O teste do Android virtual roda sem rede no mapa: o Owlbear barra acesso automático ("Verify you are human") e isso não se contorna. O resultado do teste de desempenho não fecha com um toque fora.
+- Pedido do dono: `mapa/PROMPT.md`, o plano para a VTT ter as funções do Owlbear e rodar a nossa extensão por uma camada compatível. Espera as gravações do dono e o "pode começar".
+- Aviso ao dono: o blog do Owlbear (02/12/2026) proíbe extensões feitas por IA na loja e nos canais oficiais.
+
+## 2026-12-23 · Claude · branch `claude/affectionate-thompson-k7owh8` · Mapa próprio, etapa 1 (teste, não publicado no app)
+
+- Pedido do dono: um mapa próprio, o mais parecido possível com o Owlbear Rodeo 2.0 e mais leve. O código do Owlbear 2.0 é fechado: funções e jeito de usar são refeitos do zero, com código, ícones e arte nossos. Nada foi copiado, nem do Owlbear 1.0 (licença não comercial).
+- `mapa/src/` → `python3 mapa/build.py` → `mapa/index.html` (página única). Fora do `WEB` do build: não vai para o app. Roda num aparelho só; ainda não há sala online.
+- Tem: camadas, tokens, grade quadrada e hexagonal, encaixe, régua, desenho, névoa, texto, ponteiro, auras, montaria e acessório, etiqueta, esconder/travar, desfazer, cenas gravadas no aparelho, envio de imagens, visão do jogador, qualidade automática, medidor, teste de 12 segundos e cena pesada.
+- Marca a bater, medida pelo dono no Redmi Pad 2 com o Owlbear no app: Máximo 90 parado e 40–45 em movimento; Equilibrado 62 e 33–37; Nítido 25 e 22.
+- Backup antes do teste: Release `ficha-v0.26.0-alpha` (mesmo código do main) e extensão 0.35.0 no main dela.
+- Teste: `teste/mapa_proprio.py`. Desempenho real só no aparelho (aqui não há placa de vídeo). Pendente: resultado do dono; depois sala online, efeitos da extensão e crédito das artes.
+
 ## 2026-12-23 · Claude · branch `claude/affectionate-thompson-k7owh8` · Ficha 0.26.0 Alpha (publicada, autorizada pelo dono)
 
 - Pedido do dono: orbes de Vida e Mana de vidro, com o líquido balançando com o giroscópio. `src/orbes.js` (novo, `window.Orbes`): esfera em WebGL, líquido com molas (inclina, passa do ponto, assenta), ondas e bolhas, pelo evento `devicemotion`. Dorme parado; desliga o sensor fora da ficha de jogo. Sem WebGL ficam os orbes antigos. Opção em Configurações › Ajudas da ficha (`orbes`).
