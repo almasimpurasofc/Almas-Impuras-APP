@@ -137,7 +137,7 @@ function escolheColecao(depois) {
     if (m) { const c = AC.cols.find(c => c.id === m.dataset.cole); pedeNome('Editar coleção', c.nome, c.cor, (nome, cor) => { Object.assign(c, { nome, cor }); salvaAc(); depois(); }, () => { AC.cols = AC.cols.filter(x => x !== c); for (const e of E.imagens.values()) if (e.col === c.id) { e.col = 'meu'; registraImagem(e, true); } AC.col = 'todas'; salvaAc(); depois(); avisa('As imagens foram para Minhas imagens'); }); }
   }));
 }
-$('#janela').addEventListener('input', e => { if (e.target.id !== 'gq') return; AC.ger.q = e.target.value; const p = e.target.selectionStart; gerente(); const i = $('#gq'); i.focus(); try { i.setSelectionRange(p, p); } catch (x) { /* campo de busca */ } });
+$('#janela').addEventListener('input', e => { if (e.target.id !== 'gq' || !AC.ger) return; AC.ger.q = e.target.value; const p = e.target.selectionStart; gerente(); const i = $('#gq'); i.focus(); try { i.setSelectionRange(p, p); } catch (x) { /* campo de busca */ } });
 $('#janela').addEventListener('click', e => {
   const g = AC.ger; if (!g || !e.target.closest('.gerente')) return; const b = e.target.closest('button'); if (!b) return; const d = b.dataset, S = [...g.sel].map(id => E.imagens.get(id)).filter(Boolean), guarda = () => S.forEach(x => { if (!x.fixa) registraImagem(x, true); }); if (d.gr !== 'apaga') g.certeza = false;
   if (d.gaba) { g.aba = d.gaba; g.pasta = ''; g.sel.clear(); } else if (d.gpasta !== undefined) { g.pasta = d.gpasta; g.sel.clear(); } else if (d.gim) g.sel.has(d.gim) ? g.sel.delete(d.gim) : g.sel.add(d.gim);

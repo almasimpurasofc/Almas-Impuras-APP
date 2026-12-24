@@ -19,7 +19,7 @@ with sync_playwright() as pw:
     p.goto(f'http://127.0.0.1:{srv.server_port}/index.html'); p.wait_for_function('window.pronto', timeout=40000); esp(400)
     # criação: Almas já vem marcada; Outros sistemas mostra Novo e a diagonal
     p.tap('[data-i=nova]'); confere('Almas Impuras vem marcada', p.get_attribute('[data-sis=almas]', 'aria-pressed') == 'true' and p.locator('#soutro').is_hidden()); p.fill('#snome', 'Mesa genérica'); p.tap('[data-sis=outro]')
-    confere('Novo é a única opção, com a diagonal alternativa marcada', p.locator('[data-sis2]').count() == 1 and p.get_attribute('[data-sdiag=alt]', 'aria-pressed') == 'true'); esp(450); foto('criar'); p.tap('[data-sdiag=tab]'); p.tap('#sok'); p.wait_for_function('U.ext&&Hs.catalogo'); esp(600)
+    confere('Novo vem marcado, com a diagonal alternativa', p.locator('[data-sis2]').count() == 2 and p.get_attribute('[data-sis2=novo]', 'aria-pressed') == 'true' and p.get_attribute('[data-sdiag=alt]', 'aria-pressed') == 'true'); esp(450); foto('criar'); p.tap('[data-sdiag=tab]'); p.tap('#sok'); p.wait_for_function('U.ext&&Hs.catalogo'); esp(600)
     confere('a sala guarda sistema e diagonal', js('[E.sala.sistema,E.sala.diag,diagAtual(),textoDist(casasEntre([0,0],[300,300]))]') == ['novo', 'tab', 'tab', '4,5 m'], js('[E.sala.sistema,E.sala.diag,diagAtual(),textoDist(casasEntre([0,0],[300,300]))]'))
     confere('nada de Almas Impuras na tela', not js("/Tokens do APP|Almas|Caelrion|Amalia/i.test($('#doca').innerText)") and p.locator('#topo [data-x], [data-a=conta]').count() == 0 and js("ACOES.length") == 1)
     # ferramentas

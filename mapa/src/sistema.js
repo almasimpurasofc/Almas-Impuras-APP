@@ -1,5 +1,5 @@
 /* Mapa próprio · outros sistemas. sala.sistema: sem nada ou 'almas' = Almas Impuras (extensão inteira); 'novo' = mesa sem regra nenhuma, em que o
-   mestre cria barras, contadores e efeitos. Sistema novo (Pathfinder…) entra em SISTEMAS e usa a mesma ficha do token:
+   mestre cria barras, contadores e efeitos; 'pf' = Pathfinder 1e (pathfinder.js, em SISTEMAS.pf). Sistema novo entra em SISTEMAS e usa a mesma ficha do token:
      i.meta['mapa/ficha'] = { ver, b: [{id,n,v,m,cor,lado}], c: [{id,n,v,cor,ver}], e: [efeitos criados], a: [em curso] }
      e = {id,n,d,cor, k visual ao usar, alvo 'eu'|'outro'|'area', raio (casas), dur 0 na hora | n rodadas | -1 até encerrar, anim, aura {e,n}, gasta (id de barra ou contador), gq}
      a = {id, de (id do efeito), n, cor, anim, aura, r (rodadas que faltam, -1 = sem fim), area}
@@ -10,10 +10,10 @@ const SISTEMAS = { almas: ['Almas Impuras', 'Fichas, magias, condições e os to
 const FG = 'mapa/ficha', ORDEM = 'mapa/ordem', geral = () => !!E.sala && !!E.sala.sistema && E.sala.sistema !== 'almas';
 const DIAG = [['alt', 'Diagonal Alternativa', 'AIMP 2e e D&D 3.5e'], ['tab', 'Tabuleiro', 'D&D 5e']], diagAtual = () => E.cena.grade.diag || (E.sala && E.sala.diag) || 'alt';
 const temFichaG = i => i.t === 'img' && ['personagem', 'montaria', 'objeto'].includes(i.camada);
-const fichaG = i => { const f = (i.meta || {})[FG] || {}, l = k => Array.isArray(f[k]) ? f[k] : []; return { ver: f.ver || 'tudo', b: l('b'), c: l('c'), e: l('e'), a: l('a') }; };
+const fichaG = i => { const f = (i.meta || {})[FG] || {}, l = k => Array.isArray(f[k]) ? f[k] : []; return { ver: f.ver || 'tudo', b: l('b'), c: l('c'), e: l('e'), a: l('a'), ...(f.pf ? { pf: f.pf } : {}) }; };
 const mudaG = (ids, fn) => muda([].concat(ids), i => { const f = structuredClone(fichaG(i)); return fn(f, i) === false ? null : { meta: { ...i.meta, [FG]: f } }; });
 const acharG = (f, id) => f.b.find(x => x.id === id) || f.c.find(x => x.id === id), numG = (t, d = 0) => { const n = parseInt(String(t).replace(/[−–]/g, '-').replace(/[^\d-]/g, ''), 10); return Number.isFinite(n) ? lim(n, -9999, 9999) : d; };
-const limpaModelo = f => ({ ver: f.ver, b: f.b.map(b => ({ ...b, v: b.m })), c: f.c.map(c => ({ ...c })), e: f.e.map(e => ({ ...e })) });
+const limpaModelo = f0 => { const f = structuredClone(f0); if (f.pf) descansaPf(f); return { ver: f.ver, b: f.b.map(b => ({ ...b, v: b.m })), c: f.c.map(c => ({ ...c })), e: f.e.map(e => ({ ...e })), ...(f.pf ? { pf: f.pf } : {}) }; };
 const metaModelo = () => geral() && E.sala.modelo ? { [FG]: structuredClone(E.sala.modelo) } : undefined;
 
 /* ---------- liga: no lugar das páginas da extensão, uma só, de desenho ---------- */
@@ -29,7 +29,7 @@ function painelG(L) {
   let d = $('#ms-g'); const cx = $('#ms-x'), u = L[0], ver = U.lado && U.painel && L.length === 1 && temFichaG(u); cx.hidden = !ver; if (!ver) return; cx.classList.remove('espera'); if (!d) { d = document.createElement('div'); d.id = 'ms-g'; cx.append(d); }
   const f = fichaG(u), M = E.papel === 'mestre', bz = (a, i, t, x = '') => `<button type="button" data-g1="${a}" title="${t}" aria-label="${t}" ${x}>${ic(i)}</button>`, vazio = !f.b.length && !f.c.length && !f.e.length && !f.a.length;
   const val = (x, max) => `<label><button type="button" class="gn" data-g1="ed" data-k="${x.id}" ${M ? '' : 'disabled'} title="Editar ${esc(x.n)}">${esc(x.n)}</button><span><input type="text" inputmode="text" data-gv="${x.id}" value="${menosT(x.v)}" aria-label="${esc(x.n)}">${max === undefined ? '' : `<small>/ ${max}</small>`}</span></label>`;
-  const h = (vazio ? `<p class="gp">Este token está em branco. Crie o que a sua mesa usa.</p>${M && E.sala.modelo ? '<button type="button" class="bt cheio gm" data-g1="modelo">Usar o modelo da sala</button>' : ''}` : '')
+  const h = (ehPf() ? resumoPf(f) : '') + (vazio ? `<p class="gp">Este token está em branco. Crie o que a sua mesa usa.</p>${M && E.sala.modelo ? '<button type="button" class="bt cheio gm" data-g1="modelo">Usar o modelo da sala</button>' : ''}` : '')
     + f.b.map(b => `<div class="gb" style="--k:${esc(b.cor)};--f:${lim(b.v / b.m, 0, 1) * 100}%">${bz('menos', 'menos', 'Tirar 1 de ' + esc(b.n), `data-k="${b.id}"`)}${val(b, b.m)}${bz('mais', 'mais', 'Somar 1 em ' + esc(b.n), `data-k="${b.id}"`)}</div>`).join('')
     + (f.c.length ? `<div class="gc">${f.c.map(c => `<div class="gb" style="--k:${esc(c.cor)}">${bz('menos', 'menos', 'Tirar 1 de ' + esc(c.n), `data-k="${c.id}"`)}${val(c)}${bz('mais', 'mais', 'Somar 1 em ' + esc(c.n), `data-k="${c.id}"`)}</div>`).join('')}</div>` : '')
     + (f.a.length ? `<h4>Em curso</h4>${f.a.map(a => `<div class="ge on" style="--k:${esc(a.cor)}"><i></i><span><b>${esc(a.n)}</b><small>${rodadas(a.r)}</small></span>${a.r > 0 ? bz('passa', 'relogio', 'Passar 1 rodada', `data-k="${a.id}"`) : ''}${bz('fim', 'fecha', 'Encerrar', `data-k="${a.id}"`)}</div>`).join('')}` : '')
@@ -38,9 +38,9 @@ function painelG(L) {
   if (d.dataset.h !== h) { d.dataset.h = h; d.innerHTML = h; }
 }
 const alvoG = () => { const u = itens().get([...E.sel][0]); return u && temFichaG(u) ? u : null; };
-const poeValor = (id, k, v) => mudaG(id, f => { const x = acharG(f, k); if (!x) return false; const n = 'm' in x ? Math.min(v, x.m) : v; if (n === x.v) return false; x.v = n; });
+const poeValor = (id, k, v) => mudaG(id, f => { const x = acharG(f, k); if (!x) return false; let n = 'm' in x ? Math.min(v, x.m) : v; if (n === x.v) return false; if (f.pf && k === PV) n = pvPf(f, x, n); x.v = n; });
 $('#ms-x').addEventListener('click', e => {
-  const b = e.target.closest('[data-g1]'), u = b && alvoG(); if (!u) return; const a = b.dataset.g1, k = b.dataset.k, f = fichaG(u), x = acharG(f, k);
+  const b = e.target.closest('[data-g1]'), u = b && alvoG(); if (!u) return; const a = b.dataset.g1, k = b.dataset.k, f = fichaG(u), x = acharG(f, k); if (a.startsWith('pf')) return cliquePf(a, k, u.id);
   if (a === 'menos' || a === 'mais') { if (x) poeValor(u.id, k, x.v + (a === 'mais' ? 1 : -1)); } else if (a === 'novo') ({ b: barraJan, c: contJan, e: efeitoJan })[k](u.id); else if (a === 'ed') (f.b.some(y => y.id === k) ? barraJan : f.c.some(y => y.id === k) ? contJan : efeitoJan)(u.id, k);
   else if (a === 'usa') usaG(u.id, f.e.find(y => y.id === k)); else if (a === 'fim') mudaG(u.id, f => { f.a = f.a.filter(y => y.id !== k); }); else if (a === 'passa') { const s = []; mudaG(u.id, (f, i) => passaG(f, i, s, k)); acabou(s); }
   else if (a === 'modelo') { mudaG(u.id, f => { Object.assign(f, structuredClone(E.sala.modelo)); }); avisa('Modelo da sala em ' + quem([u])); } else if (a === 'guarda') { E.sala.modelo = limpaModelo(f); gravaSala(E.sala); menuSel(); avisa('Modelo guardado: os próximos tokens já entram assim'); } else if (a === 'semmodelo') { delete E.sala.modelo; gravaSala(E.sala); menuSel(); avisa('Os próximos tokens entram em branco'); }
@@ -108,11 +108,11 @@ $('#mira button').onclick = () => MIRA.sai();
 /* ---------- iniciativa ---------- */
 const ordemG = () => { const o = (E.cena.meta || {})[ORDEM] || {}; return { l: (o.l || []).filter(x => !x.tok || itens().has(x.tok)), vez: o.vez || 0, rod: o.rod || 1, on: !!o.on }; };
 const poeOrdem = o => { Hs.poeCena({ [ORDEM]: o.l.length ? { ...o, vez: lim(o.vez, 0, o.l.length - 1) } : undefined }, o.l.length ? [] : [ORDEM]); desenhaUi(); const p = $('#popup'); if (!p.hidden && p.dataset.ch === 'ordem') $('.pc', p).innerHTML = ordemHtml(); };
-const ordenaG = o => { const da = o.on && o.l[o.vez]; o.l = o.l.map((x, n) => [x, n]).sort((a, b) => (b[0].v ?? -1e4) - (a[0].v ?? -1e4) || a[1] - b[1]).map(x => x[0]); if (da) o.vez = o.l.indexOf(da); return o; };
+const ordenaG = o => { const da = o.on && o.l[o.vez]; o.l = o.l.map((x, n) => [x, n]).sort((a, b) => (b[0].v ?? -1e4) - (a[0].v ?? -1e4) || (ehPf() ? (iniPf(b[0].tok) ?? 0) - (iniPf(a[0].tok) ?? 0) : 0) || a[1] - b[1]).map(x => x[0]); if (da) o.vez = o.l.indexOf(da); return o; };
 function entraOrdem(L) { const o = ordemG(), dentro = L.every(i => o.l.some(x => x.tok === i.id)), da = o.on && o.l[o.vez]; if (dentro) o.l = o.l.filter(x => !L.some(i => i.id === x.tok)); else for (const i of L) if (!o.l.some(x => x.tok === i.id)) o.l.push({ id: novoId(), tok: i.id, n: i.nome || i.etq || 'Token', v: null }); if (da) o.vez = Math.max(0, o.l.indexOf(da)); poeOrdem(o); avisa(`${quem(L)}: ${dentro ? 'fora da' : 'na'} iniciativa`); }
 function ordemHtml() {
   const o = ordemG(), M = E.papel === 'mestre', bz = (a, i, t) => `<button type="button" class="ico" data-od="${a}" title="${t}" aria-label="${t}">${ic(i)}</button>`;
-  const l = o.l.map((x, n) => { const i = itens().get(x.tok), e = i && E.imagens.get(i.im); return !M && i && !i.vis ? '' : `<div class="go${o.on && n === o.vez ? ' on' : ''}"><i${e && e.mini ? ` style="background-image:url(${e.mini})"` : ''}></i><b>${esc(x.n)}</b>${M ? `<input type="text" inputmode="numeric" data-ov="${x.id}" value="${x.v ?? ''}" placeholder="—" aria-label="Iniciativa de ${esc(x.n)}"><button type="button" class="ico" data-ox="${x.id}" title="Tirar" aria-label="Tirar ${esc(x.n)}">${ic('fecha')}</button>` : `<strong>${x.v ?? '—'}</strong>`}</div>`; }).join('');
+  const l = o.l.map((x, n) => { const i = itens().get(x.tok), e = i && E.imagens.get(i.im); return !M && i && !i.vis ? '' : `<div class="go${o.on && n === o.vez ? ' on' : ''}"><i${e && e.mini ? ` style="background-image:url(${e.mini})"` : ''}></i><b>${esc(x.n)}${ehPf() && M && iniPf(x.tok) !== null ? `<small>Inic. ${sinalPf(iniPf(x.tok))}</small>` : ''}</b>${M ? `<input type="text" inputmode="numeric" data-ov="${x.id}" value="${x.v ?? ''}" placeholder="—" aria-label="Iniciativa de ${esc(x.n)}"><button type="button" class="ico" data-ox="${x.id}" title="Tirar" aria-label="Tirar ${esc(x.n)}">${ic('fecha')}</button>` : `<strong>${x.v ?? '—'}</strong>`}</div>`; }).join('');
   return (l || '<p class="gp">Ninguém na ordem. Toque num token e em Mais (⋮), ou coloque todos.</p>') + (M ? `<div class="gop">${o.l.length ? bz('volta', 'volta', 'Voltar a vez') + `<button type="button" class="bt cheio" data-od="prox">${o.on ? `Próximo<small>Rodada ${o.rod}</small>` : 'Começar'}</button>` + bz('ordena', 'cima', 'Ordenar') + bz('fim', 'fecha', 'Encerrar') : '<button type="button" class="bt cheio" data-od="todos">Colocar todos os personagens</button>'}</div>${l ? '<p class="gp">Role os seus dados e digite o total. Nada é sorteado.</p>' : ''}` : l ? `<p class="gp">Rodada ${o.rod}</p>` : '');
 }
 const ordemPop = b => popup(b, ordemHtml(), 'Iniciativa');

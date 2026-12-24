@@ -9,7 +9,7 @@ TITULO = "@font-face{font-family:Cinzel;font-weight:700;src:url(data:font/woff2;
 fonte = TITULO + "@font-face{font-family:Montserrat;font-weight:100 900;src:url(data:font/woff2;base64," + b64('../fontes/montserrat-latin.woff2') + ") format('woff2')}"
 ARTES = re.findall(r"'(\w+)'", re.search(r'ARTES = \[(.*?)\]', le('inicio.js'))[1])   # artes do início (heroi/), com o crédito de herois.js
 dono = open('../src/herois.js', encoding='utf-8').read(); cred = {a: c[1] for a in ARTES if (c := re.search(r"f\('" + a + r"'.*?credito: '([^']+)'", dono.replace('\n', ' ').split("f('" + a + "'")[1].split(" f('")[0].join(["f('" + a + "'", '']) if "f('" + a + "'" in dono else ''))}
-js = "'use strict';\n" + '\n'.join([herois, 'window.CREDITOS=' + json.dumps(cred, ensure_ascii=False) + ';'] + [le(n) for n in ('obr.js', 'sksl.js', 'nucleo.js', 'luz.js', 'desenho.js', 'kit.js', 'ferramentas.js', 'icones.js', 'ui.js', 'acervo.js', 'animado.js', 'alinha.js', 'extensao.js', 'app.js', 'dados.js', 'inicio.js', 'sistema.js', 'demo.js')])
+js = "'use strict';\n" + '\n'.join([herois, 'window.CREDITOS=' + json.dumps(cred, ensure_ascii=False) + ';'] + [le(n) for n in ('obr.js', 'sksl.js', 'nucleo.js', 'luz.js', 'desenho.js', 'kit.js', 'ferramentas.js', 'icones.js', 'ui.js', 'acervo.js', 'animado.js', 'alinha.js', 'extensao.js', 'app.js', 'dados.js', 'inicio.js', 'sistema.js', 'pathfinder-dados.js', 'pathfinder.js', 'demo.js')])
 html = le('molde.html').replace('/*CSS*/', fonte + le('estilo.css')).replace('/*JS*/', js.replace('</script', '<\\/script'))
 open('index.html', 'w', encoding='utf-8').write(html); print('mapa/index.html', len(html) // 1024, 'KB')
 

@@ -17,6 +17,18 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O dono pediu: o mapa próprio ainda não entra no app. `mapa/` e os testes dele ficam só no branch `claude/affectionate-thompson-k7owh8`; nunca levar ao main sem ele pedir.
 
+## 2026-12-24 · Mapa próprio: Pathfinder 1e e volta animada ao início (branch `claude/affectionate-thompson-k7owh8`)
+Conta: almasimpurasofc. Só o mapa (`mapa/`), que continua fora do aplicativo. Pedidos do dono.
+- Voltar pela casinha (ou pelo menu, ou pelo voltar do aparelho): a mesa encolhe até o cartão da sala, e o início entra em seguida. Com "menos movimento" no aparelho, só esmaece.
+- Outros sistemas › Pathfinder 1e, com a Diagonal Alternativa marcada. O token ganha uma ficha em janela própria: Combate, Magias, Perícias, Dados e Notas.
+- 21 classes (Livro Básico, Guia Avançado do Jogador, Combate e Magia): dado de vida, bônus base de ataque, resistências, perícias de classe e magias por dia vieram dos livros do dono, só números. Raças Avançadas ainda não chegou.
+- Espaços de magia por dia com bônus de atributo, domínio ou escola e espaços a mais; magias preparadas e conhecidas; usos por dia; descanso de 8 horas; 27 condições que mudam os números e têm visual no token.
+- "O mapa calcula" ou "eu digito os totais". Monstros entram colando o quadro do Bestiário (a leitura aguenta letras trocadas do PDF e diz o que não achou).
+- Nada rola sozinho: tocar num bônus separa o dado, e o jogador toca em Rolar. Sem a regra 25/−5, que é só de Almas Impuras.
+- Correção: buscar no gerenciador e fechá-lo logo em seguida podia dar erro.
+- Arquivos: `mapa/src/pathfinder.js`, `pathfinder-dados.js`, `sistema.js`, `inicio.js`, `ui.js`, `acervo.js`, `estilo.css`, `mapa/build.py`; teste novo `teste/mapa_pathfinder.py`. O teste da luz mede o peso em três séries, com o mesmo limite.
+- Pendente: livro de Raças Avançadas; raças e lista de magias dos livros ainda não entram na ficha (nomes digitados à mão); não foi testado no celular nem no tablet do dono.
+
 ## 2026-12-24 · Mapa próprio: janelas menores e que andam (branch `claude/affectionate-thompson-k7owh8`)
 Conta: almasimpurasofc. Só o mapa. Pedido do dono, com fotos do Owlbear e da nossa VTT no celular.
 - Almas, Iniciativa, Auras e Ficha abrem no tamanho que têm no Owlbear, em vez da largura toda do celular. Em telas estreitas a janela inteira diminui, sem espremer o conteúdo.
