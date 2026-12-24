@@ -17,6 +17,15 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
+## 2026-12-24 · Ficha 0.31.0: os dados de um caem na tela de todos (branch `claude/affectionate-thompson-k7owh8`; falta o OK do dono para o `main`)
+Conta: almasimpurasofc. Pedido do dono.
+- Sala online: ao tocar em Rolar sai o recado `lance` (valores já sorteados + saco de dados); cada tela joga os mesmos valores na própria mesa, com anel e nome na cor da pessoa. O recado `rol` (cartão) espera os dados pararem.
+- Quem rola junto cai no mesmo lance; se eu rolo com dados dos outros no ar, eles caem junto com os meus. Muita gente ao mesmo tempo: os que não cabem mostram só o resultado.
+- Rolagem só para o mestre continua só para ele. Opção "Ver os dados dos outros caindo" em Quem está na sala. Os dados 3D só carregam no primeiro lance.
+- O lance dos outros não sacode o mapa nem vibra. Dados não param mais embaixo do zoom nem da barra da direita.
+- `mapa/src/dados.js` (`LANCES`), `dados-mesa.js` (`de`, `assina`), `olhos.js` (`contaLance`, `chegaLance`), `rede.js`; `src/dados3d.js` (`com`, `meuSaco`, `sacoBom`). Teste novo `teste/mapa_rede_dados.py`.
+- Quem estiver na versão antiga continua vendo só o cartão.
+
 ## 2026-12-24 · Ficha 0.30.0: saco de dados, críticos por elemento, token que se ergue e categorias (branch `claude/affectionate-thompson-k7owh8`; publicada no `main` com o OK do dono, junto com a extensão 0.41.1)
 Conta: almasimpurasofc. Pedido do dono.
 - **Dados** (ficha e mapa). `src/dados-pele.js` = 16 desenhos feitos por shader (8 elementos com a runa e 8 extras). `src/dados-fx.js` = 15 efeitos de acerto e de falha no 20/1 do d20 e no máximo/mínimo dos outros, funções puras do tempo. Os clarões antigos do mapa (sol e rachadura) saíram, trocados por estes.

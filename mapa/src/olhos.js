@@ -3,7 +3,7 @@
    Vai umas 20 vezes por segundo, só enquanto há movimento, pelo canal que pode perder; a seleção e o "parou" vão pelo canal garantido.
    Recado: {k:'olho', c: cena, n: ordem, p: [x, y] ou nada, t: 1 = dedo, a: [[id, x, y, r?, s?]], g: régua, l: pontos do ponteiro} e {k:'sel', l: ids}.
    MV = itens que estão deslizando na tela (vivo() lê daqui); VZ = o que cada pessoa mostra. Cursor e nomes são HTML por cima do mapa (#outros), sem toques. */
-const OLHAR = { meu: guardado('mapa:olho', true), ver: guardado('mapa:olhar', true), rol: guardado('mapa:rolver', true), p: null, toque: false, t: 0, ult: 0, n: 0, foi: '', laser: [] }, VZ = new Map(), MV = new Map();
+const OLHAR = { meu: guardado('mapa:olho', true), ver: guardado('mapa:olhar', true), rol: guardado('mapa:rolver', true), dad: guardado('mapa:dadosver', true), p: null, toque: false, t: 0, ult: 0, n: 0, foi: '', laser: [] }, VZ = new Map(), MV = new Map();
 const movido = id => { const a = E.arrasto && E.arrasto.get(id); if (a) return a; const m = MV.get(id); return m && m.v; };
 
 /* ---------- o que eu faço ---------- */
@@ -94,9 +94,19 @@ function pintaOlhos(agora) {
 }
 
 /* ---------- rolagens dos outros ---------- */
-function contaRol(r) { if (!conversa()) return; const m = { k: 'rol', r: { T: r.T, mod: r.mod, G: r.G, total: r.total, t: r.t }, de: RD.eu }; if (visita()) { if (!OLHAR.rol) m.so = 1; fala(mestreQ(), m); } else if (OLHAR.rol) todos(m); }
-function chegaRol(m) {
-  const r = m.r, n = x => numero(x); if (!r || m.de === RD.eu || !n(r.total) || !n(r.mod) || !Array.isArray(r.G) || !Array.isArray(r.T) || r.G.length > 12 || !r.G.every(g => (g.s === 1 || g.s === -1) && Array.isArray(g.v) && g.v.length <= 80 && g.v.every(d => Array.isArray(d) && d.slice(0, 5).every(n)))) return;
-  const T = r.T.slice(0, 12).filter(t => t && n(t.n) && n(t.l)); if (T.length !== r.T.length) return; const p = RD.gente.find(p => p.con === m.de); ROL.unshift({ id: novoId(), at: Date.now(), t: String(r.t || '').slice(0, 80), T, mod: r.mod, G: r.G, total: r.total, n: p ? p.nome : 'Alguém', cor: p && corBoa(p.cor, ''), so: !!m.so }); ROL.length = Math.min(ROL.length, 40); guardar('mapa:rolagens', ROL); DZ.ab = true; cartasUi(true);
+function mandaRol(m) { if (!conversa()) return; m.de = RD.eu; if (visita()) { if (!OLHAR.rol) m.so = 1; fala(mestreQ(), m); } else if (OLHAR.rol) todos(m); }
+/* o lance começou: os outros veem os mesmos dados caindo, com o saco de quem rolou */
+const contaLance = (id, G, saco) => mandaRol({ k: 'lance', id, G: G.map(g => ({ s: g.s, v: g.v.map(d => [d.l, d.val, d.c, d.fora ? 1 : 0, d.ex ? 1 : 0]) })), p: saco });
+const gruposBons = G => Array.isArray(G) && G.length <= 12 && G.every(g => g && (g.s === 1 || g.s === -1) && Array.isArray(g.v) && g.v.length <= 80 && g.v.every(d => Array.isArray(d) && d.length >= 3 && d.slice(0, 5).every(x => numero(x)))), chaveL = (de, id) => de + '|' + String(id).slice(0, 24);
+function chegaLance(m) {
+  if (m.de === RD.eu || !OLHAR.dad || !E.sala || document.hidden || V.pausa || !m.id || LANCES.has(chaveL(m.de, m.id)) || !gruposBons(m.G) || !m.G.every(g => g.v.every(d => Number.isInteger(d[0]) && Number.isInteger(d[1]) && d[1] >= 1 && d[1] <= d[0]))) return;
+  const p = RD.gente.find(p => p.con === m.de); poeLance(chaveL(m.de, m.id), m.G, { id: m.de, nome: p ? p.nome : 'Alguém', cor: corBoa(p && p.cor, '#e9c27a'), saco: m.p });
 }
-$('#popup').addEventListener('change', e => { const d = e.target.dataset; if (d.gm !== undefined) { OLHAR.meu = e.target.checked; guardar('mapa:olho', OLHAR.meu); OLHAR.foi = ''; contaSel(true); contaOlho(); } if (d.gv !== undefined) { OLHAR.ver = e.target.checked; guardar('mapa:olhar', OLHAR.ver); suja(); poeOlhos(); } if (d.gr !== undefined) { OLHAR.rol = e.target.checked; guardar('mapa:rolver', OLHAR.rol); } });
+function contaRol(r) { mandaRol({ k: 'rol', r: { id: r.id, T: r.T, mod: r.mod, G: r.G, total: r.total, t: r.t } }); }
+function chegaRol(m) {
+  const r = m.r, n = x => numero(x); if (!r || m.de === RD.eu || !n(r.total) || !n(r.mod) || !Array.isArray(r.T) || !gruposBons(r.G)) return;
+  const T = r.T.slice(0, 12).filter(t => t && n(t.n) && n(t.l)); if (T.length !== r.T.length) return; const p = RD.gente.find(p => p.con === m.de), l = r.id && LANCES.get(chaveL(m.de, r.id));
+  const poe = () => { if (!E.sala) return; ROL.unshift({ lz: l && l.lz, id: novoId(), at: Date.now(), t: String(r.t || '').slice(0, 80), T, mod: r.mod, G: r.G, total: r.total, n: p ? p.nome : 'Alguém', cor: p && corBoa(p.cor, ''), so: !!m.so }); ROL.length = Math.min(ROL.length, 40); guardar('mapa:rolagens', ROL); DZ.ab = true; cartasUi(true); };
+  if (l && l.est !== 'fim') l.carta = poe; else poe();   // os dados ainda estão caindo: o resultado espera
+}
+$('#popup').addEventListener('change', e => { const d = e.target.dataset; if (d.gm !== undefined) { OLHAR.meu = e.target.checked; guardar('mapa:olho', OLHAR.meu); OLHAR.foi = ''; contaSel(true); contaOlho(); } if (d.gv !== undefined) { OLHAR.ver = e.target.checked; guardar('mapa:olhar', OLHAR.ver); suja(); poeOlhos(); } if (d.gl !== undefined) { OLHAR.dad = e.target.checked; guardar('mapa:dadosver', OLHAR.dad); } if (d.gr !== undefined) { OLHAR.rol = e.target.checked; guardar('mapa:rolver', OLHAR.rol); } });

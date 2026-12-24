@@ -31,13 +31,19 @@
   const TINTA = /tinta|vinho|azul|sol/;
   const NOMES_NUM = { ouro: 'Ouro', prata: 'Prata', cobre: 'Cobre', marfim: 'Marfim', tinta: 'Nanquim', vinho: 'Vinho', fogo: 'Fogo', raio: 'Raio', azul: 'Azul', sol: 'Bronze', lilas: 'Lilás', verde: 'Verde' };
   /* saco de dados do jogador (0.30.0): {por: {d20: design}, num, bom, ruim, salvos: [{n, d, por, num, bom, ruim}], at}; o design geral continua em 'ficha:dado' */
-  const saco = () => { try { return JSON.parse(localStorage.getItem('ficha:saco')) || {}; } catch (e) { return {}; } };
+  // alheio = saco de outra pessoa da sala do mapa, só enquanto o dado dela é montado (com())
+  let alheio = null; const com = (s, f) => { const a = alheio; alheio = s || null; try { return f(); } finally { alheio = a; } };
+  const saco = () => { if (alheio) return alheio; try { return JSON.parse(localStorage.getItem('ficha:saco')) || {}; } catch (e) { return {}; } };
   const poeSaco = s => { s.at = Date.now(); try { localStorage.setItem('ficha:saco', JSON.stringify(s)); } catch (e) { /* sem espaço */ } if (window.Prefs) Prefs.sobe(); };
-  const prefEstilo = () => { try { return localStorage.getItem('ficha:dado') || 'auto'; } catch (e) { return 'auto'; } };
+  const prefEstilo = () => { if (alheio) return alheio.d; try { return localStorage.getItem('ficha:dado') || 'auto'; } catch (e) { return 'auto'; } };
   const nomeEstilo = () => { const p = prefEstilo(); return p !== 'auto' && ESTILOS[p] ? p : (ESTILOS[document.documentElement.dataset.tema] ? document.documentElement.dataset.tema : 'Padrão'); };
   // design, cor dos números e animações de um tipo de dado
   const doDado = t => { const s = saco(), d = s.por && ESTILOS[s.por[t]] ? s.por[t] : nomeEstilo(), E = ESTILOS[d]; return { d, E, num: NUM[s.num] ? s.num : E.num }; };
   const efeito = (t, modo) => { const v = saco()[modo], E = doDado(t).E; return v === 'nada' || DadosFx.TIPOS[v] ? v : E.fx || (DadosFx.TIPOS[Object.keys(ESTILOS).find(k => ESTILOS[k] === E)] ? Object.keys(ESTILOS).find(k => ESTILOS[k] === E) : 'Clássica'); };
+  // o que vai para os outros da sala e o que é aceito deles: só nomes que existem aqui
+  const TEM = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
+  const meuSaco = () => { const s = saco(); return { d: nomeEstilo(), por: s.por || {}, num: s.num || '', bom: s.bom || '', ruim: s.ruim || '' }; };
+  const sacoBom = p => { p = p && typeof p === 'object' ? p : {}; const fx = v => v === 'nada' || TEM(DadosFx.TIPOS, v) ? v : '', por = {}; for (const t of TIPOS) if (p.por && TEM(ESTILOS, p.por[t])) por[t] = p.por[t]; return { d: TEM(ESTILOS, p.d) ? p.d : 'Padrão', por, num: TEM(NUM, p.num) ? p.num : '', bom: fx(p.bom), ruim: fx(p.ruim) }; };
   // muda quando qualquer coisa do saco muda: os dados da mesa se refazem
   const marcaSaco = () => { const s = saco(); return JSON.stringify([nomeEstilo(), s.por || 0, s.num || 0]); };
   const amostra = e => `background:radial-gradient(circle at 34% 30%,#fffc 0 6%,transparent 22%),radial-gradient(circle at 60% 64%,${e.nucleo === 'folha' ? (e.folha === 'holo' ? '#ff7ad8,#7ad8ff 30%,#ffe07a 55%' : e.folha[0] + ',' + e.folha[1] + ' 40%') : e.cores[0] + ',' + e.cores[1] + ' 45%'},transparent 75%),${e.casca}`;
@@ -181,7 +187,7 @@
         toca('mesa', { g: g / cheio, v: b.tipo === 'borda' ? v * .9 : v, em, x }); if (g > .3 || b.tipo === 'borda') toca('baque', { g: g * .55 / cheio, v, em, x }); }
     }
     const para = () => { for (const s of vivos) { try { s.stop(); } catch (e) { /* já parou */ } } vivos.clear(); };
-    return { ligado, busca, prepara, toca, lance, para, relogio: () => A && buf ? { agora: A.currentTime, atraso: Math.min(.25, A.outputLatency || A.baseLatency || 0) } : null };
+    return { vivo: () => !!A && A.state === 'running', ligado, busca, prepara, toca, lance, para, relogio: () => A && buf ? { agora: A.currentTime, atraso: Math.min(.25, A.outputLatency || A.baseLatency || 0) } : null };
   })();
 
   /* ---------- Three.js ---------- */

@@ -31,7 +31,7 @@ function dadosUi() {
     <div class="dr"><button type="button" class="cheio" data-dz="rolar" ${DZ.ocupado ? 'disabled' : ''}><b>${DZ.ocupado ? 'Rolando' : 'Rolar'}</b><small>${esc(textoTermos(T, DZ.mod))}</small></button>${bz('limpar', 'fecha', 'Limpar')}</div>` : ''}`; if (rola) c.querySelector('.dc').scrollTop = rola;
 }
 function dados() { DZ.on = !DZ.on; dadosUi(); if (DZ.on) motorDados().catch(() => avisa('Não consegui abrir os dados 3D')); else if (Mz()) Mz().limpa(); }
-function fechaDados() { DZ.on = false; DZ.p = {}; DZ.mod = 0; DZ.modo = ''; DZ.x = false; dadosUi(); if (Mz()) Mz().para(); $('#dadoscartas').hidden = true; }
+function fechaDados() { LANCES.clear(); DZ.on = false; DZ.p = {}; DZ.mod = 0; DZ.modo = ''; DZ.x = false; dadosUi(); if (Mz()) Mz().para(); $('#dadoscartas').hidden = true; }
 const limpaDados = () => { DZ.p = {}; DZ.mod = 0; DZ.modo = ''; DZ.x = false; };
 $('#dadoscol').addEventListener('click', e => {
   const b = e.target.closest('[data-dz]'), k = b && b.dataset.dz; if (!b || k === 'mod') return;
@@ -47,7 +47,7 @@ $('#dadoscol').addEventListener('keydown', e => { e.stopPropagation(); if (e.key
 /* ---------- o lance ---------- */
 /* área livre entre as barras, em pixels: é onde os dados param */
 /* no celular, o lance para acima do cartão do resultado, que fica por cima da doca */
-function areaDados() { const c = $('#dadoscol').getBoundingClientRect(), d = $('#doca').getBoundingClientRect(), fino = innerWidth <= 760, x = Math.max(12, c.width ? (fino ? 66 : c.right + 14) : 12), y = fino ? 136 : 84, x2 = innerWidth - 70, y2 = Math.max(y + 200, (d.top > innerHeight * .4 ? d.top : innerHeight) - (fino ? 186 : 16)); return { x, y, w: Math.max(180, x2 - x), h: y2 - y }; }
+function areaDados() { const col = $('#dadoscol').getBoundingClientRect(), zoom = $('#canto').getBoundingClientRect(), c = !col.width && zoom.width && zoom.right < 100 && zoom.top < innerHeight * .5 ? zoom : col, d = $('#doca').getBoundingClientRect(), fino = innerWidth <= 760, x = Math.max(12, c.width ? (fino ? 66 : c.right + 14) : 12), y = fino ? 136 : 84, x2 = innerWidth - (fino ? 74 : 88), y2 = Math.max(y + 200, (d.top > innerHeight * .4 ? d.top : innerHeight) - (fino ? 186 : 16)); return { x, y, w: Math.max(180, x2 - x), h: y2 - y }; }
 async function rolaTermos(T, mod, daColuna) {
   if (DZ.ocupado || !T.length) return; DZ.ocupado = true; dadosUi(); fechaPopups(); const M = () => Mz();
   try { await motorDados(); } catch (e) { DZ.ocupado = false; dadosUi(); return avisa('Não consegui abrir os dados 3D'); }
@@ -55,9 +55,31 @@ async function rolaTermos(T, mod, daColuna) {
     v.forEach(d => { d.c = M().conta(d.l, d.val); }); if (t.f) { const o = v.filter(d => !d.ex).sort((a, b) => t.f[0] === 'h' ? b.c - a.c : a.c - b.c); o.slice(t.f[1]).forEach(d => { d.fora = true; }); } return { s: t.s, v }; });
   const total = G.reduce((a, g) => a + g.s * g.v.reduce((x, d) => x + (d.fora ? 0 : d.c), 0), 0) + mod, sala = E.sala && E.sala.id;
   if (daColuna) { limpaDados(); dadosUi(); } $('#dadoscartas').classList.add('rolando');
-  let foi = true; try { foi = await M().rola(G.flatMap(g => g.v), areaDados()); } catch (e) { console.error(e); } finally { DZ.ocupado = false; $('#dadoscartas').classList.remove('rolando'); dadosUi(); }
-  if (!E.sala || E.sala.id !== sala) return;
-  ROL.unshift({ id: novoId(), at: Date.now(), t: textoTermos(T, mod), T, mod, G: G.map(g => ({ s: g.s, v: g.v.map(d => [d.l, d.val, d.c, d.fora ? 1 : 0, d.ex ? 1 : 0]) })), total }); contaRol(ROL[0]); ROL.length = Math.min(ROL.length, 40); DZ.visto = ROL[0].id; guardar('mapa:rolagens', ROL); DZ.ab = true; cartasUi(foi);
+  // os dados dos outros que ainda não pararam, ou que esperavam, caem junto com os meus: ninguém perde o lance
+  const id = novoId(), leva = tomaLances(G.reduce((a, g) => a + g.v.reduce((x, d) => x + (d.l === 100 ? 2 : 1), 0), 0)); contaLance(id, G, M().meuSaco()); const lz = DZ.lz = novoId(); leva.forEach(i => { i.lz = lz; });
+  let foi = true; try { foi = await M().rola([...G.flatMap(g => g.v), ...leva.flatMap(i => i.v)], areaDados()); } catch (e) { console.error(e); } finally { DZ.ocupado = false; $('#dadoscartas').classList.remove('rolando'); dadosUi(); }
+  if (!E.sala || E.sala.id !== sala) return; leva.forEach(soltaLance); DZ.livre = performance.now() + 1500; setTimeout(andaLances, 1500);
+  ROL.unshift({ lz, id, at: Date.now(), t: textoTermos(T, mod), T, mod, G: G.map(g => ({ s: g.s, v: g.v.map(d => [d.l, d.val, d.c, d.fora ? 1 : 0, d.ex ? 1 : 0]) })), total }); contaRol(ROL[0]); ROL.length = Math.min(ROL.length, 40); guardar('mapa:rolagens', ROL); DZ.ab = true; cartasUi(foi);
+}
+
+/* ---------- lances dos outros (sala online, pedido do dono) ----------
+   O recado 'lance' sai quando a pessoa toca em Rolar, com os valores já sorteados e o saco de dados dela; o 'rol' (cartão) sai quando os dados param.
+   Aqui os mesmos valores caem nesta tela, com o nome dela; o cartão espera os dados pararem. Quem rola junto cai junto; quem chega no meio espera a vez.
+   LANCES: chave → {ch, v dados, est: 'fila' | 'mesa' | 'fim', carta(), lz}. Nada é sorteado aqui. */
+const LANCES = new Map(), naFila = () => [...LANCES.values()].filter(i => i.est === 'fila'); let lancando = false;
+const pesoL = i => i.v.reduce((a, d) => a + (d.l === 100 ? 2 : 1), 0);
+function tomaLances(n) { const l = []; for (const i of [...LANCES.values()].filter(i => i.est === 'mesa').concat(naFila())) { const p = pesoL(i); if (l.length && n + p > 20 || n >= 20) { if (i.est === 'mesa') soltaLance(i); continue; } i.est = 'mesa'; if (!i.pronto) { i.pronto = true; i.de.saco = Mz().sacoBom(i.de.saco); } n += p; l.push(i); } return l; }
+function soltaLance(i) { if (i.est === 'fim') return; i.est = 'fim'; const c = i.carta; i.carta = null; if (c) c(); setTimeout(() => { if (LANCES.get(i.ch) === i) LANCES.delete(i.ch); }, 15000); }
+function poeLance(ch, G, de) {
+  const v = G.flatMap(g => g.v).map(([l, val, , fora]) => ({ l, val, fora: !!fora, de })).filter(d => Mz() ? Mz().FIS[d.l] : [3, 4, 6, 8, 10, 12, 20, 100].includes(d.l)); if (!v.length || naFila().length > 6) return;
+  const i = { ch, v, de, est: 'fila', carta: null }; LANCES.set(ch, i); setTimeout(() => soltaLance(i), 12000); andaLances();   // se algo falhar, o cartão aparece assim mesmo
+}
+async function andaLances() {
+  if (lancando || DZ.ocupado || !naFila().length) return; const falta = (DZ.livre || 0) - performance.now(); if (falta > 0) return void setTimeout(andaLances, falta + 20);
+  lancando = true; let L = []; const sala = E.sala && E.sala.id;
+  try { await motorDados(); if (!DZ.ocupado && E.sala && E.sala.id === sala) { Mz().regra(!geral(), reacao); L = tomaLances(0); const lz = DZ.lz = novoId(); L.forEach(i => { i.lz = lz; }); if (L.length && await Mz().rola(L.flatMap(i => i.v), areaDados())) { DZ.livre = performance.now() + 1500; L.forEach(soltaLance); } } }
+  catch (e) { console.error(e); L.concat(naFila()).forEach(soltaLance); }
+  lancando = false; if (naFila().length) setTimeout(andaLances, 60);
 }
 
 /* ---------- cartões de resultado ---------- */
@@ -83,7 +105,7 @@ new ResizeObserver(posCartas).observe($('#doca')); addEventListener('resize', po
 $('#dadoscartas').addEventListener('click', e => {
   const b = e.target.closest('[data-dc]'); if (!b) return; const k = b.dataset.dc, r = b.dataset.id ? ROL.find(o => o.id === b.dataset.id) : ROL[0];
   if (k === 'repete') { DZ.todas = false; return rolaTermos(r.T, r.mod); }
-  if (k === 'rever') { if (DZ.ocupado) return; if (!Mz() || r.id !== DZ.visto) return avisa('Este lance já saiu da memória. Role de novo para ver os dados.'); DZ.ocupado = true; dadosUi(); return void Mz().rever(areaDados()).finally(() => { DZ.ocupado = false; dadosUi(); }); }
+  if (k === 'rever') { if (DZ.ocupado) return; if (!Mz() || !r.lz || r.lz !== DZ.lz) return avisa('Este lance já saiu da memória. Role de novo para ver os dados.'); DZ.ocupado = true; dadosUi(); return void Mz().rever(areaDados()).finally(() => { DZ.ocupado = false; dadosUi(); }); }
   if (k === 'fecha') { clearTimeout(cartaT); $('#dadoscartas').hidden = true; DZ.todas = false; if (Mz()) Mz().limpa(); return; }
   if (k === 'recolhe') { DZ.ab = DZ.todas = false; } if (k === 'abre') DZ.ab = true; if (k === 'todas') DZ.todas = !DZ.todas; if (k === 'limpa') { ROL.length = 0; DZ.todas = false; guardar('mapa:rolagens', ROL); } cartasUi();
 });
