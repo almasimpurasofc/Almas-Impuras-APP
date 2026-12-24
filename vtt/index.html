@@ -271,6 +271,12 @@ body.em-casa .xjan,body.em-casa #dadosnomes{visibility:hidden}.sala em{display:b
 #popup:not(.folha){animation:surge .15s ease-out}#ms-p{animation:surge .16s ease-out}.pergunta{animation:clareia .15s ease-out}.pergunta>.cx,.xjan.acao{animation:surge .18s ease-out}#dadoscol{animation:dalado .16s ease-out}#aviso{transform:translateY(10px);transition:opacity .2s,transform .2s}#aviso.on{transform:none}
 @keyframes surge{from{transform:translateY(10px);opacity:0}}@keyframes clareia{from{opacity:0}}@keyframes dalado{from{transform:translateX(-18px);opacity:0}}
 .sem-gestos :is(#popup,#ms-p,#ms-b,#dadoscol,.pergunta,.pergunta>.cx,.xjan.acao){animation:none}.sem-gestos :is(.pilula button svg,.pilula button .xic,.ico svg,#doca .it i,.g-im>button i,.g-pasta,#aviso){transition:none;transform:none}
+/* notas e Mostrar aos jogadores */
+.nota-t{padding:4px 10px 10px;font-size:15px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}.nota-v{margin:2px 10px 8px;font-size:12.5px;line-height:1.4;color:var(--m)}.nota-e{min-height:170px}#popup .col{flex-direction:column;align-items:stretch;gap:6px}#popup input[type=text]{width:100%;height:44px;padding:0 12px;border:1px solid var(--l);border-radius:12px;background:#0a0506;color:var(--t);font:500 16px Montserrat,sans-serif}#popup .largo{width:100%;margin-top:8px}.mo-q{display:flex;align-items:center;gap:9px}.mo-q::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:var(--c)}
+#visor{position:fixed;z-index:5;width:min(520px,calc(100vw - 36px));max-height:min(72dvh,720px);display:flex;flex-direction:column;background:#160d0ffa;border:1px solid var(--l);border-radius:20px;box-shadow:0 18px 50px #000c;overflow:hidden}#visor[hidden]{display:none}
+#visor header{display:flex;align-items:center;justify-content:space-between;flex:none;height:48px;padding:0 4px 0 16px;border-bottom:1px solid var(--l2);touch-action:none;cursor:var(--m-aberta,grab);user-select:none;-webkit-user-select:none}#visor header b{min-width:0;font:700 17px var(--tit);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#visor header .ico{width:42px;height:42px;color:var(--m)}
+.vi-c{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;scrollbar-width:thin}.vi-c .nota-t{padding:14px 18px 20px;font-size:16px}.vi-i{flex:0 1 auto;min-height:120px;display:flex;justify-content:center;background:#0a0506}.vi-i>*{display:block;width:auto;height:auto;max-width:100%;max-height:min(58dvh,600px);object-fit:contain}.vi-i:only-child{flex:1 1 auto}.vi-i.falta>*{filter:blur(6px);width:100%}#visor.medida .vi-i{min-height:0}#visor.medida .vi-i:only-child>*{width:100%;height:100%;max-height:none}#visor footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none;padding:8px 26px 10px 14px;border-top:1px solid var(--l2)}#visor footer small{min-width:0;color:var(--m);font-size:12.5px}#visor footer .bt{flex:none}
+#popup .col input{max-width:none;align-self:stretch;flex:none}.cx label:not(.bt) small{display:block;color:var(--m);font-size:12px;line-height:1.3}#barra{max-height:calc(100dvh - 16px);overflow-y:auto;scrollbar-width:none}@media(min-width:761px) and (max-height:760px){#barra button{height:38px}#barra .rec-bt{height:22px}}
 </style>
 </head>
 <body>
@@ -431,7 +437,7 @@ function paraMundo(i, x, y) { const c = Math.cos(i.r), s = Math.sin(i.r); return
 const CX = new WeakMap();   // caixa local dos pontos, guardada por lista de pontos
 function caixaLocal(i) {
   if (i.t === 'img') return [-i.w / 2, -i.h / 2, i.w / 2, i.h / 2];
-  if (i.t === 'kit') return caixaKit(i.k); if (i.t === 'luz') return [-26, -26, 26, 26];
+  if (i.t === 'kit') return caixaKit(i.k); if (i.t === 'nota') return caixaNota(); if (i.t === 'luz') return [-26, -26, 26, 26];
   if (i.t === 'txt') { const d = medeTexto(i); return [-d.w / 2, -d.h / 2, d.w / 2, d.h / 2]; }
   let c = CX.get(i.pts); if (!c) { c = [1e9, 1e9, -1e9, -1e9]; for (const [x, y] of i.pts) { if (x < c[0]) c[0] = x; if (y < c[1]) c[1] = y; if (x > c[2]) c[2] = x; if (y > c[3]) c[3] = y; } CX.set(i.pts, c); }
   const e = (i.esp || 0) / 2; return [c[0] - e, c[1] - e, c[2] + e, c[3] + e];
@@ -443,7 +449,7 @@ function noPoligono(p, x, y) { let d = false; for (let i = 0, j = p.length - 1; 
 function dentro(i, x, y, folga = 0) {
   const [lx, ly] = paraLocal(i, x, y), c = caixaLocal(i), f = folga / i.s;
   if (lx < c[0] - f || ly < c[1] - f || lx > c[2] + f || ly > c[3] + f) return false;
-  if (i.t === 'img' || i.t === 'txt' || i.t === 'luz') return true;
+  if (i.t === 'img' || i.t === 'txt' || i.t === 'luz' || i.t === 'nota') return true;
   if (i.t === 'kit') { if (i.k.type !== 'PATH') return true; const { subs } = contornos(i.k.commands), e = (i.k.style.strokeWidth || 0) / 2 + f; let d = false; for (const { p } of subs) if (noPoligono(p, lx, ly)) d = !d; return (d && i.k.style.fillOpacity > 0) || subs.some(({ p, f: fe }) => p.some((a, k) => (fe || k < p.length - 1) && distSeg(lx, ly, a, p[(k + 1) % p.length]) <= e)); }
   const fechado = i.t === 'nev' ? !i.esp : i.fechado; if (fechado && (i.t === 'nev' || i.preen > 0) && noPoligono(i.pts, lx, ly)) return true;
   const e = (i.esp || 0) / 2 + f; for (let k = 0; k < i.pts.length - (i.fechado ? 0 : 1); k++) if (distSeg(lx, ly, i.pts[k], i.pts[(k + 1) % i.pts.length]) <= e) return true;
@@ -912,7 +918,7 @@ function pinta(agora) {
     const i = vivo(i0), b = caixaLocal(i), R = Math.hypot(Math.max(-b[0], b[2]), Math.max(-b[1], b[3])) * i.s; if (i.x + R < x0 || i.x - R > x1 || i.y + R * 1.4 < y0 || i.y - R > y1) continue; n++;
     const alfa = (i.vis ? 1 : .42) * (i.camada === 'teto' ? telhado(i) : 1);
     if (i.t === 'img') { const t = textura(i.im); if (t) { const g = GE.size ? gesto(i.id, i, agora) : null, ar = LEV.size || MV.size || E.arrasto ? noAr(i, agora) : null, k = (g ? g.k : 1) * (ar ? ar.k : 1), gr = ar ? ar.g : 0; if (g) { anim = true; ondaDe(g, i); } if (ar) { if (ar.vive) anim = true; sombraDe(ar, i); } usa(P.img); gl.bindTexture(gl.TEXTURE_2D, t); matriz(P.img, i.x, i.y, i.r + gr, i.w * i.s * k, i.h * i.s * k); gl.uniform1f(P.img.k, g ? alfa * g.a : alfa); gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); } }
-    else if (i.t === 'des') pintaForma(i, alfa); else if (i.t === 'txt') pintaTexto(i.txt, i.cor, i.x, i.y, i.tam * i.s, i.r, '#1a0c0acc', alfa);
+    else if (i.t === 'des') pintaForma(i, alfa); else if (i.t === 'txt') pintaTexto(i.txt, i.cor, i.x, i.y, i.tam * i.s, i.r, '#1a0c0acc', alfa); else if (i.t === 'nota') pintaNota(i, i.vis ? 1 : .72);
     else if (i.t === 'kit' && pintaKit(i.k, i.x, i.y, i.r, i.s, i.s, alfa, agora)) anim = true;
   }
   if (!gradeFeita) { locaisAte(.5, 1e99); pintaGrade(x0, y0, x1, y1); }
@@ -939,7 +945,7 @@ function disco(x, y, r, c, a) { const o = []; for (let k = 0; k < 20; k++) { con
 function pintaPorCima() {
   const u = 1 / cam().z, L = [...E.sel].map(id => itens().get(id)).filter(Boolean).map(vivo);
   for (const i of L) { if (i.t === 'par') continue; const q = cantos(i); fita(q, 3.6 * u, i.x, i.y, '#1a0c0a', .7, true); fita(q, 1.8 * u, i.x, i.y, i.trav ? '#b9a28c' : '#e9c27a', 1, true); }
-  if (L.length === 1 && !L[0].trav && !E.arrastando && Ferr.nome === 'mover' && mexeEm(L[0])) { const a = alcas(L[0]); fita([a.meio, a.gira], 1.8 * u, L[0].x, L[0].y, '#e9c27a', 1); for (const p of [...a.cantos, a.gira]) { disco(p[0], p[1], 7.5 * u, '#1a0c0a', .8); disco(p[0], p[1], 5.6 * u, '#fbeed3', 1); } }
+  if (L.length === 1 && !L[0].trav && !E.arrastando && Ferr.nome === 'mover' && L[0].t !== 'nota' && mexeEm(L[0])) { const a = alcas(L[0]); fita([a.meio, a.gira], 1.8 * u, L[0].x, L[0].y, '#e9c27a', 1); for (const p of [...a.cantos, a.gira]) { disco(p[0], p[1], 7.5 * u, '#1a0c0a', .8); disco(p[0], p[1], 5.6 * u, '#fbeed3', 1); } }
   const f = L.length === 1 && alcaLuz(L[0]); if (f) { const c = L[0].luz.cor || '#ffd9a0'; fita([f.de, f.p], 5 * u, L[0].x, L[0].y, '#1a0c0a', .7); fita([f.de, f.p], 2 * u, L[0].x, L[0].y, c, 1); sinal('luz', f.p[0], f.p[1], '#ffd98a'); }
   const r = Ferr.regua; if (r) { const p = r.pts; fita(p, 7 * u, p[0][0], p[0][1], '#1a0c0a', .65); fita(p, 3.4 * u, p[0][0], p[0][1], '#ffffff', 1); for (const q of p) { disco(q[0], q[1], 7 * u, '#1a0c0a', .65); disco(q[0], q[1], 4.6 * u, '#ffffff', 1); } const f = p[p.length - 1]; pintaTexto(r.txt, '#ffffff', f[0], f[1] - 34 * u, 20 * u, 0, '#1a0c0a'); }
   const s = Ferr.area; if (s) { const q = [[s[0], s[1]], [s[2], s[1]], [s[2], s[3]], [s[0], s[3]]]; soltos(preenche(q.map(p => [p[0] - s[0], p[1] - s[1]])), s[0], s[1], 1, '#e9c27a', .14); fita(q, 1.6 * u, s[0], s[1], '#e9c27a', 1, true); }
@@ -1093,13 +1099,13 @@ const MODOS = {
   desenho: [['livre', 'Pincel', 'pincel'], ['linha', 'Linha', 'linha'], ['ret', 'Retângulo', 'ret'], ['circ', 'Círculo', 'circ'], ['tri', 'Triângulo', 'tri'], ['hex', 'Hexágono', 'hex'], ['pol', 'Polígono', 'pol'], ['apagar', 'Borracha', 'borracha']],
   nevoa: [['ret', 'Retângulo', 'ret'], ['circ', 'Círculo', 'circ'], ['pol', 'Polígono', 'pol'], ['livre', 'Pincel', 'pincel'], ['selecionar', 'Mover formas', 'mover', 'Mover'], ['apagar', 'Borracha', 'borracha']],
   parede: [['parede', 'Parede', 'pol'], ['sala', 'Sala', 'ret'], ['porta', 'Porta', 'porta'], ['janela', 'Janela', 'janela'], ['cortina', 'Cortina: tapa a vista, deixa passar', 'cortina', 'Cortina'], ['luz', 'Luz', 'tocha'], ['selecionar', 'Editar paredes e luzes', 'mover', 'Editar'], ['apagar', 'Borracha', 'borracha']],
-  texto: [['texto', 'Texto', 'texto']], ponteiro: [['laser', 'Ponteiro', 'ponteiro']],
+  texto: [['texto', 'Texto', 'texto']], nota: [['nota', 'Nota', 'nota']], ponteiro: [['laser', 'Ponteiro', 'ponteiro']],
 };
-const Ferr = { nome: 'mover', modo: { mover: 'selecionar', area: 'area', desenho: 'livre', nevoa: 'ret', parede: 'parede', texto: 'texto', ponteiro: 'laser' }, cor: '#e14b4b', esp: 8, preen: .25, corte: true, espNev: 100, previa: null, traco: null, regua: null, area: null, laser: [], pol: null };
+const Ferr = { nome: 'mover', modo: { mover: 'selecionar', area: 'area', desenho: 'livre', nevoa: 'ret', parede: 'parede', texto: 'texto', nota: 'nota', ponteiro: 'laser' }, cor: '#e14b4b', esp: 8, preen: .25, corte: true, espNev: 100, previa: null, traco: null, regua: null, area: null, laser: [], pol: null };
 const modoAtual = () => Ferr.modo[Ferr.nome];
 /* a régua é uma só, a da extensão: nada de régua própria aqui */
 const REGUA = 'br.almasimpuras/regua';
-function ferramenta(n) { if (n === 'medir') { if (Hs.ferramentas[REGUA]) { fimPoligono(); E.sel.clear(); Hs.ativa(REGUA); mudou(); } return; } if (E.papel !== 'mestre' && (n === 'nevoa' || n === 'parede')) return; fimPoligono(); Ferr.nome = n; Ferr.regua = null; E.sel = new Set([...E.sel].filter(id => (n === 'mover' || n === 'area' || n === 'parede' || n === 'nevoa') && pegavel(itens().get(id)))); Hs.ativa('mapa:' + n); mudou(); }
+function ferramenta(n) { if (n === 'medir') { if (Hs.ferramentas[REGUA]) { fimPoligono(); E.sel.clear(); Hs.ativa(REGUA); mudou(); } return; } if (E.papel !== 'mestre' && (n === 'nevoa' || n === 'parede' || n === 'nota')) return; fimPoligono(); Ferr.nome = n; Ferr.regua = null; E.sel = new Set([...E.sel].filter(id => (n === 'mover' || n === 'area' || n === 'parede' || n === 'nevoa') && pegavel(itens().get(id)))); Hs.ativa('mapa:' + n); mudou(); }
 const nevoaSel = () => Ferr.nome === 'nevoa' && modoAtual() === 'selecionar';
 const paredeSel = () => Ferr.nome === 'parede' && modoAtual() === 'selecionar';
 const pegavel = i => !!i && (nevoaSel() ? i.t === 'nev' : paredeSel() ? daParede(i) : i.t !== 'nev' && !daParede(i)) && (mexeEm(i) || i.camada === 'personagem' || i.camada === 'montaria' || i.camada === 'acessorio');
@@ -1122,7 +1128,7 @@ function sobreParede(w, e) { const p = pontaPerto(w, e), S = paredes().lista.fil
    longe dos dois, fica onde foi solto. Mapas e paredes encaixam sempre. Ctrl/Alt inverte. pode(x, y) = o caminho até ali está livre */
 const IMA = .25;
 function encaixado(i, dx, dy, solto, pode) {
-  if (solto) return [dx, dy]; let a, q;
+  if (solto || i.t === 'nota') return [dx, dy]; let a, q;
   if (daParede(i)) { a = i.t === 'luz' ? [i.x, i.y] : paraMundo(i, ...i.pts[0]); q = encaixaPonto(a[0] + dx, a[1] + dy); }
   else if (i.t === 'img' && i.camada !== 'mapa') {
     const x = i.x + dx, y = i.y + dy, d = p => Math.hypot(p[0] - x, p[1] - y), l = [encaixa(x, y, ...casasDe(i)), encaixa(x, y, 1), ...(/^hex/.test(E.cena.grade.tipo) ? [] : [encaixa(x, y, 2)])].filter(p => d(p) <= IMA * G && (!pode || pode(p))).sort((a, b) => d(a) - d(b)); return l.length ? [l[0][0] - i.x, l[0][1] - i.y] : [dx, dy];
@@ -1165,11 +1171,11 @@ function comeca(e, p, w) {
   if (paredeSel() && E.sel.size === 1) { const i = itens().get([...E.sel][0]); if (i && i.t === 'par' && !i.trav) { const k = i.pts.findIndex(q => { const a = paraMundo(i, q[0], q[1]); return Math.hypot(a[0] - w[0], a[1] - w[1]) < (e.pointerType === 'touch' ? 22 : 11) / cam().z; }); if (k >= 0) { acao = { t: 'ponta', i, k }; return; } } }
   const al = E.sel.size === 1 && alcaLuz(itens().get([...E.sel][0])); if (al && Math.hypot(al.p[0] - w[0], al.p[1] - w[1]) < (e.pointerType === 'touch' ? 24 : 15) / cam().z) { acao = { t: 'facho', i: itens().get([...E.sel][0]) }; return; }
   if (f === 'mover' || f === 'area' || nevoaSel() || paredeSel()) {
-    if (E.sel.size === 1 && !paredeSel()) { const i = itens().get([...E.sel][0]); if (i && !i.trav && mexeEm(i)) { const a = alcas(i), perto = q => Math.hypot(q[0] - w[0], q[1] - w[1]) < (e.pointerType === 'touch' ? 24 : 12) / cam().z; if (perto(a.gira)) { acao = { t: 'gira', i, a0: Math.atan2(w[1] - i.y, w[0] - i.x) }; return; } if (a.cantos.some(perto)) { acao = { t: 'escala', i, d0: Math.hypot(w[0] - i.x, w[1] - i.y) }; return; } } }
+    if (E.sel.size === 1 && !paredeSel()) { const i = itens().get([...E.sel][0]); if (i && !i.trav && i.t !== 'nota' && mexeEm(i)) { const a = alcas(i), perto = q => Math.hypot(q[0] - w[0], q[1] - w[1]) < (e.pointerType === 'touch' ? 24 : 12) / cam().z; if (perto(a.gira)) { acao = { t: 'gira', i, a0: Math.atan2(w[1] - i.y, w[0] - i.x) }; return; } if (a.cantos.some(perto)) { acao = { t: 'escala', i, d0: Math.hypot(w[0] - i.x, w[1] - i.y) }; return; } } }
     if (m === 'area' && !E.sel.has((acha(w[0], w[1], folga, i => !i.trav && pegavel(i)) || {}).id)) { acao = { t: 'area', w }; Ferr.area = [...w, ...w]; return; }
     const i = acha(w[0], w[1], folga, i => !i.trav && pegavel(i)), soma = e.shiftKey || e.ctrlKey || e.metaKey;
-    acao = { t: 'toque', p, w, i, soma, pan: p, porta: f === 'mover' && !i ? portaA(w[0], w[1], folga) : null };
-    clearTimeout(segura); if (acao.porta && E.papel === 'mestre') segura = setTimeout(() => { if (acao && acao.t === 'toque' && !acao.moveu) { portaPop(acao.porta); acao = { t: 'nada' }; } }, 480);
+    acao = { t: 'toque', p, w, i, soma, pan: p, porta: f === 'mover' && !i ? portaA(w[0], w[1], folga) : null, nota: f === 'mover' && !soma ? acha(w[0], w[1], folga / 2, i => i.t === 'nota') : null };
+    if (acao.nota && i && i !== acao.nota) acao.nota = null; clearTimeout(segura); if (acao.porta && E.papel === 'mestre') segura = setTimeout(() => { if (acao && acao.t === 'toque' && !acao.moveu) { portaPop(acao.porta); acao = { t: 'nada' }; } }, 480);
     if (i && e.shiftKey && e.pointerType === 'mouse') acao.pan = null; return;
   }
   if (f === 'parede' && m !== 'apagar') {
@@ -1179,7 +1185,7 @@ function comeca(e, p, w) {
   }
   const s = encaixeLivre(e) ? w : encaixaPonto(w[0], w[1]);
   if (f === 'ponteiro') { Ferr.laser.push([w[0], w[1], performance.now(), true]); OLHAR.laser.push([w[0], w[1], 0, true]); acao = { t: 'laser' }; suja(1); return; }
-  if (f === 'texto') { acao = { t: 'texto', p, w }; return; }
+  if (f === 'texto' || f === 'nota') { acao = { t: f, p, w }; return; }
   if (m === 'apagar') { acao = { t: 'apaga', ids: new Set() }; apaga(w, folga); return; }
   if (m === 'pol') { const l = Ferr.pol || (Ferr.pol = []); if (l.length > 2 && Math.hypot(l[0][0] - s[0], l[0][1] - s[1]) < 18 / cam().z) return fimPoligono(true); l.push(s); poligono(s); acao = { t: 'pol' }; avisoPol(); return; }
   if (m === 'livre') { acao = { t: 'livre', pts: [w] }; Ferr.previa = base([w], 'livre'); suja(1); return; }
@@ -1193,7 +1199,7 @@ const cursorDeNovo = () => { if (ratoU && !dedos.size && !Ferr.nome.startsWith('
 const PEGA = { pan: 1, arrasta: 1, gira: 1, facho: 1, ponta: 1 };
 function cursorSobre(e, w) {
   if (e.pointerType !== 'mouse') return; ratoU = w; const f = Ferr.nome, folga = 5 / cam().z, seleciona = f === 'mover' || f === 'area' || nevoaSel() || paredeSel(); let c = '';
-  if (espaco) c = 'grab'; else if (MIRA.f) c = 'crosshair'; else if (!seleciona) c = f === 'texto' ? 'text' : 'crosshair'; else {
+  if (espaco) c = 'grab'; else if (MIRA.f) c = 'crosshair'; else if (!seleciona) c = f === 'nota' ? 'pointer' : f === 'texto' ? 'text' : 'crosshair'; else {
     const i = E.sel.size === 1 && itens().get([...E.sel][0]), perto = (q, r) => Math.hypot(q[0] - w[0], q[1] - w[1]) < r / cam().z, al = i && alcaLuz(i);
     if (al && perto(al.p, 15)) c = 'grab'; else if (i && !i.trav && mexeEm(i) && !paredeSel()) { const a = alcas(i), k = a.cantos.findIndex(q => perto(q, 12)); if (perto(a.gira, 12)) c = 'grab'; else if (k >= 0) { const q = a.cantos[k]; c = (q[0] - i.x) * (q[1] - i.y) > 0 ? 'nwse-resize' : 'nesw-resize'; } }
     if (!c && acha(w[0], w[1], folga, i => !i.trav && pegavel(i)) || !c && f === 'mover' && portaA(w[0], w[1], folga)) c = 'pointer'; if (!c && f === 'area') c = 'crosshair';
@@ -1249,7 +1255,7 @@ function solta(e) {
     case 'ext': Toque.sobe(e, a, daTela(...pos(e))); break;
     case 'pan': if (!a.clique) solto(); if (a.clique && Math.hypot(a.p[0] - a.ini[0], a.p[1] - a.ini[1]) < 4) { const po = Ferr.nome === 'mover' && portaA(a.clique[0], a.clique[1], 4 / cam().z); if (po && E.papel === 'mestre') { portaPop(po); break; } const q = acha(a.clique[0], a.clique[1], 4 / cam().z, pegavel); E.sel.clear(); U.calado = false; if (q) E.sel.add(q.id); mudou(); } break;
     case 'toque': {
-      if (MIRA.f) { MIRA.toca(a.i, a.w); break; } if (!a.i) tocouVazio();
+      if (MIRA.f) { MIRA.toca(a.i, a.w); break; } if (!a.i) tocouVazio(); if (a.nota) { abreNota(a.nota); break; }
       if (a.porta) { tocaPorta(a.porta); break; } U.calado = false; const agora = performance.now(), duplo = !a.i && ultToque && agora - ultToque[0] < 360 && Math.hypot(a.p[0] - ultToque[1][0], a.p[1] - ultToque[1][1]) < 26; ultToque = a.i || duplo ? null : [agora, a.p];
       if (duplo) { const q = acha(a.w[0], a.w[1], 6 / cam().z, pegavel); E.sel.clear(); if (q) E.sel.add(q.id); mudou(); break; }   // travado (mapa): toque duplo
       if (a.i) { if (a.soma) E.sel.has(a.i.id) ? E.sel.delete(a.i.id) : E.sel.add(a.i.id); else { E.sel.clear(); E.sel.add(a.i.id); } } else if (!a.soma) E.sel.clear(); mudou(); break; }
@@ -1259,7 +1265,7 @@ function solta(e) {
     case 'parede': if (a.moveu && a.b && Ferr.pol) { const l = Ferr.pol, j = q => Math.hypot(q[0] - a.b[0], q[1] - a.b[1]) < 1; if (l.length > 2 && j(l[0])) fimPoligono(true, true); else { if (!j(l[l.length - 1])) l.push(a.b); tracoPar(); } } break;
     case 'vao': Ferr.traco = null; if (a.b && Math.hypot(a.b[0] - a.a[0], a.b[1] - a.a[1]) > 8 / cam().z) { if (a.m !== 'sala') poePar(novaPar([a.a, a.b], a.m)); else if (a.a[0] !== a.b[0] && a.a[1] !== a.b[1]) poePar(novaPar(forma('ret', a.a, a.b), 'parede', true)); } suja(); break;
     case 'ponta': Ferr.traco = null; if (a.pts) { const c = comCentro({ pts: a.pts }); muda([a.i.id], () => ({ pts: c.pts, x: c.x, y: c.y, r: 0, s: 1 })); } suja(); break;
-    case 'texto': pedeTexto(a.w); break;
+    case 'texto': pedeTexto(a.w); break; case 'nota': notaJan(a.w); break;
     case 'livre': { const l = simplifica(a.pts, .8 / cam().z); Ferr.previa = null; poe(comCentro(base(l, 'livre'))); break; }
     case 'forma': Ferr.previa = null; if (a.b && Math.hypot(a.b[0] - a.a[0], a.b[1] - a.a[1]) > 6 / cam().z && (a.m !== 'ret' || (a.b[0] !== a.a[0] && a.b[1] !== a.a[1]))) poe(comCentro(base(forma(a.m, a.a, a.b), a.m))); else suja(); break;
   }
@@ -1290,7 +1296,7 @@ addEventListener('keydown', e => {
   else if (/^arrow/.test(k) && s.length) { const p = E.cena.grade.encaixe && !e.shiftKey ? G : 10, d = { arrowleft: [-p, 0], arrowright: [p, 0], arrowup: [0, -p], arrowdown: [0, p] }[k]; if (M || s.every(id => { const i = itens().get(id); return livre([i.x, i.y], [i.x + d[0], i.y + d[1]]); })) muda(comPresos(s.filter(id => !itens().get(id).trav), true), i => ({ x: i.x + d[0], y: i.y + d[1] })); }
   else if (k === 'h' && M) FAZ.oculta(); else if (k === 'l' && D) FAZ.trava();
   else if (k === '+' || k === '=') zoomEm(V.w / 2, V.h / 2, 1.25); else if (k === '-') zoomEm(V.w / 2, V.h / 2, .8); else if (k === '0') enquadra(caixaMundo([...itens().values()]));
-  else { const t = { v: 'mover', s: 'area', m: 'medir', d: 'desenho', f: 'nevoa', p: 'parede', t: 'texto', q: 'ponteiro' }[k]; if (t) ferramenta(t); else ok = false; }
+  else { const t = { v: 'mover', s: 'area', m: 'medir', d: 'desenho', f: 'nevoa', p: 'parede', t: 'texto', n: 'nota', q: 'ponteiro' }[k]; if (t) ferramenta(t); else ok = false; }
   if (ok) e.preventDefault();
 });
 addEventListener('keyup', e => { if (e.key === ' ') { espaco = false; if (!acao) tela.style.cursor = cursAgora = ''; } });
@@ -1355,7 +1361,7 @@ const bt = (a, n, t, x = '', txt = '') => `<button type="button" data-a="${a}" t
 /* só o desenho (pedido do dono); o nome, que diz como está agora, aparece ao segurar o dedo ou parar o mouse. "on" = ligado */
 const btr = (a, n, rot, t, on, cl = '') => bt(a, n, t, `data-n="${rot}" class="rt${on ? ' on' : ''}${cl ? ' ' + cl : ''}"${on === undefined ? '' : ` aria-pressed="${!!on}"`}`);
 const CORES = ['#e14b4b', '#ee8c35', '#f1cf5b', '#6cc06a', '#3aa6a0', '#4b8ee6', '#8f63dd', '#e07ab8', '#ffffff', '#a99a8c', '#5b4a40', '#1a1210'];
-const FERR = [['mover', 'Mover (V)', 'Mover'], ['area', 'Selecionar área (S)', 'Selecionar'], ['medir', 'Régua (M)', 'Régua'], ['desenho', 'Desenho (D)', 'Desenho'], ['nevoa', 'Névoa (F)', 'Névoa'], ['parede', 'Paredes e luz (P)', 'Paredes'], ['texto', 'Texto (T)', 'Texto'], ['ponteiro', 'Ponteiro (Q)', 'Apontar']];
+const FERR = [['mover', 'Mover (V)', 'Mover'], ['area', 'Selecionar área (S)', 'Selecionar'], ['medir', 'Régua (M)', 'Régua'], ['desenho', 'Desenho (D)', 'Desenho'], ['nevoa', 'Névoa (F)', 'Névoa'], ['parede', 'Paredes e luz (P)', 'Paredes'], ['texto', 'Texto (T)', 'Texto'], ['nota', 'Nota no mapa (N)', 'Nota'], ['ponteiro', 'Ponteiro (Q)', 'Apontar']];
 const U = { aba: 'personagem', doca: innerWidth > 760, medidor: false, calado: false, rec: { e: false, d: false }, painel: true, lado: false };
 let avT = 0; const avisa = (t, bot, f) => { const a = $('#aviso'); a.textContent = t; a.classList.toggle('com', !!bot); if (bot) { const b = document.createElement('button'); b.textContent = bot; b.onclick = () => { a.classList.remove('on'); f(); }; a.append(b); } queueMicrotask(() => { a.style.bottom = innerWidth > 760 && E.sala ? 24 + ($('#menusel').hidden ? $('#doca') : $('#menusel')).offsetHeight + 'px' : ''; }); a.classList.add('on'); clearTimeout(avT); avT = setTimeout(() => a.classList.remove('on'), bot ? 7000 : 2600); };
 
@@ -1367,19 +1373,20 @@ function desenhaUi() {
   const M = E.papel === 'mestre', f = Ferr.nome, m = modoAtual(); document.body.classList.toggle('jogador', !M); document.body.classList.toggle('poe', visita() && podePor());
   const re = U.rec.e, rd = U.rec.d; $('#topo-e').classList.toggle('rec', re); $('#barra').classList.toggle('rec', rd);
   $('#topo-e').innerHTML = `${NO_APP ? btr('ficha', 'livro', 'Ficha', 'Voltar à ficha') : ''}${btr('casa', 'casa', 'Início', 'Voltar à tela inicial')}<button type="button" data-a="cenas" class="nome" title="Cenas desta sala">${esc(E.cena.nome)}</button>${re ? '' : botaoGente() + (visita() ? '' : btr('papel', M ? 'coroa' : 'conta', M ? 'Mestre' : 'Jogador', M ? 'Você está como mestre. Ver como jogador' : 'Você está vendo como jogador. Voltar a mestre', !M)) + (geral() ? '<hr class="xsep">' + btr('ordem', 'espadas', 'Iniciativa', 'Iniciativa').replace('</button>', ordemG().l.length ? `<b class="selo">${ordemG().l.length}</b></button>` : '</button>') : U.ext ? '<hr class="xsep">' + botoesAcoes() : '') + btr('dados', 'dado', 'Dados', 'Dados', DZ.on)}${bt('rec-e', re ? 'vai' : 'volta', re ? 'Abrir a barra' : 'Recolher a barra', 'class="rec-bt"')}`;
-  $('#barra').innerHTML = bt('rec-d', rd ? 'seta' : 'cima', rd ? 'Abrir as ferramentas' : 'Recolher as ferramentas', 'class="rec-bt"') + (rd ? f.startsWith('ext:') && f !== 'ext:' + REGUA ? botaoFerr(Hs.ferramentas[f.slice(4)]) : '' : '') + (rd ? FERR.filter(([k]) => k === f || (k === 'medir' && f === 'ext:' + REGUA)) : FERR).map(([k, t, r]) => k === 'medir' ? (U.ext ? botaoFerr(Hs.ferramentas[REGUA]) : '') : btr('f-' + k, k, r, t, k === f, k === 'nevoa' || k === 'parede' ? 'so-mestre' : '')).join('') + (rd ? '' : (U.ext ? '<hr>' + botoesFerr() : '') + '<hr>' + bt('desfaz', 'desfaz', 'Desfazer (Ctrl+Z)', E.feito.length ? '' : 'disabled') + bt('refaz', 'refaz', 'Refazer (Ctrl+Y)', E.refeito.length ? '' : 'disabled'));
+  $('#barra').innerHTML = bt('rec-d', rd ? 'seta' : 'cima', rd ? 'Abrir as ferramentas' : 'Recolher as ferramentas', 'class="rec-bt"') + (rd ? f.startsWith('ext:') && f !== 'ext:' + REGUA ? botaoFerr(Hs.ferramentas[f.slice(4)]) : '' : '') + (rd ? FERR.filter(([k]) => k === f || (k === 'medir' && f === 'ext:' + REGUA)) : FERR).map(([k, t, r]) => k === 'medir' ? (U.ext ? botaoFerr(Hs.ferramentas[REGUA]) : '') : btr('f-' + k, k, r, t, k === f, k === 'nevoa' || k === 'parede' || k === 'nota' ? 'so-mestre' : '')).join('') + (rd ? '' : (U.ext ? '<hr>' + botoesFerr() : '') + '<hr>' + bt('desfaz', 'desfaz', 'Desfazer (Ctrl+Z)', E.feito.length ? '' : 'disabled') + bt('refaz', 'refaz', 'Refazer (Ctrl+Y)', E.refeito.length ? '' : 'disabled'));
   let h = !MODOS[f] ? botoesModos() : MODOS[f].length > 1 ? MODOS[f].map(([k, t, i, r]) => btr('m-' + k, i, r || t, t, k === m)).join('') : '';
   if (f === 'desenho' && m !== 'apagar') h += `<hr><button type="button" data-a="tinta" title="Cor e traço" aria-label="Cor e traço" class="rt"><i class="amostra" style="background:${Ferr.cor}"></i></button>`;
   if (f === 'nevoa') { if (m !== 'apagar' && m !== 'selecionar') h += '<hr>' + btr('corte', Ferr.corte ? 'revela' : 'nevoa', Ferr.corte ? 'Revelar' : 'Cobrir', Ferr.corte ? 'Desenhando para revelar. Trocar para cobrir' : 'Desenhando para cobrir. Trocar para revelar', Ferr.corte); h += '<hr>' + btr('cheia', 'cheio', 'Cobrir tudo', 'Cobrir o mapa inteiro com névoa', E.cena.nevoaCheia); }
   if (f === 'parede') h += '<hr>' + btr('luzcena', 'visao', 'Visão', 'Visão dinâmica, claridade e explorado', luzLigada());
   if (f === 'texto') h += `<button type="button" data-a="tinta" title="Cor do texto" aria-label="Cor do texto"><i class="amostra" style="background:${Ferr.cor}"></i>${ic('seta')}</button><span style="padding:0 12px 0 4px">Toque no mapa para escrever</span>`;
+  if (f === 'nota') h = '<span style="padding:10px 14px">Toque no mapa para pôr a nota</span>';
   if (f === 'ponteiro') h += '<span style="padding:10px 14px">Arraste para apontar</span>';
   const mo = $('#modos'), outra = mo.dataset.f !== undefined && mo.dataset.f !== f; mo.dataset.f = f; mo.innerHTML = h; posModos(); if (outra) chegam(mo.children, 0, -10); cursorDeNovo();
   $('#canto').innerHTML = bt('menos', 'menos', 'Afastar') + bt('mais', 'mais', 'Aproximar') + bt('caber', 'mapa', 'Ver o mapa inteiro (0)') + bt('tela', 'caber', 'Tela cheia');
-  menuSel();
+  menuSel(); notaSe();
 }
 /* ---------- seleção: a barra dela toma o lugar da doca, e o ⋮ abre a lista na lateral ---------- */
-const TIPOS_NOME = { txt: 'Texto', des: 'Desenho', par: 'Parede', luz: 'Luz', nev: 'Névoa', kit: 'Área', img: 'Imagem' };
+const TIPOS_NOME = { txt: 'Texto', des: 'Desenho', par: 'Parede', luz: 'Luz', nev: 'Névoa', kit: 'Área', nota: 'Nota', img: 'Imagem' };
 const quem = L => L.length === 1 ? L[0].etq || L[0].nome || TIPOS_NOME[L[0].t] || 'Item' : L.length + ' itens', escolhidos = () => [...E.sel].map(id => itens().get(id)).filter(Boolean);
 /* linha da lista: desenho, nome e, à direita, como está agora */
 const ln = (attr, desenho, rot, est, on) => `<button type="button" class="ln${on ? ' on' : ''}" ${attr}${on === undefined ? '' : ` aria-pressed="${!!on}"`}>${desenho}<span>${rot}</span>${est ? `<small>${est}</small>` : ''}</button>`;
@@ -1406,6 +1413,7 @@ function menuSel() {
       if (um && u.t === 'img' && u.camada !== 'mapa' && u.camada !== 'teto') p += ln('data-a="visao"', ic('tocha'), 'Visão e luz', [u.visao && 'Enxerga', u.luz && 'Luz acesa'].filter(Boolean).join(' · '), !!(u.luz || u.visao));
       if (geral() && L.every(i => i.t === 'img' && (i.camada === 'personagem' || i.camada === 'montaria'))) { const na = L.every(i => ordemG().l.some(x => x.tok === i.id)); p = ln('data-a="naordem"', ic('espadas'), 'Iniciativa', na ? 'Na ordem' : '', na) + p; }
       if ((!U.ext || geral()) && L.every(i => i.t === 'img' && i.camada !== 'mapa')) p += ln('data-a="aura"', ic('aura'), 'Aura', u.aura ? 'Ligada' : '', !!u.aura); if (im && gente && mestre) p += ln('data-a="lembrar"', ic(u.lembra ? 'lembrado' : 'lembra'), 'Guardar para outras cenas', u.lembra ? 'Guardado' : '', !!u.lembra);
+      if (im && mestre && RD.papel) p += ln('data-a="mostrar"', ic('olho'), 'Mostrar na tela dos jogadores');
       if (im && !mapa && u.camada !== 'teto') p += linhaImagens(u);
     }
     if (um && ehPf() && podePf(u) && fichaG(u).pf) b = btr('fichapf', 'ficha', 'Ficha', 'Abrir a ficha') + b; const mais = p || tem; if (mais) b += btr('lado', 'maisv', 'Mais', U.lado ? 'Fechar a lista' : 'Iniciativa, luz, estatísticas e o resto', U.lado); else U.lado = false;
@@ -1445,7 +1453,7 @@ const cabeTam = (w, h) => [Math.round(lim(w, 190, innerWidth - 8)), Math.round(l
 function poeTam(el, t) { el.classList.toggle('medida', !!t); if (t) { el.style.setProperty('--lw', t[0] + 'px'); el.style.setProperty('--la', t[1] + 'px'); } }
 function jeitoDe(p) {
   const x = p.closest('.xjan'); if (x) { const j = [...JAN.values()].find(j => j.f === x); return j && { el: j.cx || x, n: chaveJan(j), poe: t => { j.tam = t; medeJan(j); }, fim: q => moveu(j, q) }; }
-  const el = p.closest('#popup,#ms-p,#fpf'), k = el && el.id; return el && { el, n: k === 'popup' ? 'pop:' + el.getAttribute('aria-label') : k === 'fpf' ? 'pf' : 'lado', poe: t => poeTam(el, t), fim: q => { if (k === 'ms-p') { ladoEm = q; guardar('mapa:jan:lado', q); } else if (k === 'fpf') { FP.em = q; guardar('mapa:jan:pf', q); } else if (innerWidth <= 760) popEm = q; } };
+  const el = p.closest('#popup,#ms-p,#fpf,#visor'), k = el && el.id; return el && { el, n: k === 'popup' ? 'pop:' + el.getAttribute('aria-label') : k === 'visor' ? k : k === 'fpf' ? 'pf' : 'lado', poe: t => poeTam(el, t), fim: q => { if (k === 'ms-p') { ladoEm = q; guardar('mapa:jan:lado', q); } else if (k === 'visor') guardar('mapa:jan:visor', q); else if (k === 'fpf') { FP.em = q; guardar('mapa:jan:pf', q); } else if (innerWidth <= 760) popEm = q; } };
 }
 let pegaT = 0, pegaEm = null;
 document.addEventListener('pointerdown', e => {
@@ -1468,7 +1476,7 @@ function popup(de, html, tit, onde) {
   if (U.ext && !fixaJan()) fechaJan('acao'); const rola = igual && $('.pc', p) ? $('.pc', p).scrollTop : 0, folha = innerWidth <= 760, canto = de ? de.getBoundingClientRect() : { left: onde[0], width: 0, bottom: onde[1], top: onde[1] };
   $('#aviso').classList.remove('on'); popDe = de || p; popSel = !de || de.closest('#menusel') ? [...E.sel].join() : null; p.dataset.ch = ch; p.setAttribute('aria-label', tit); p.innerHTML = `<header><b>${tit}</b><button type="button" class="ico" data-pfecha title="Fechar" aria-label="Fechar">${ic('fecha')}</button></header><div class="pc">${html}</div>${PEGAS}`; poeTam(p, tamDe('pop:' + tit)); p.hidden = false; $('#veu').hidden = !folha; p.classList.toggle('folha', folha); clearTimeout(popT); document.body.classList.add('com-pop');
   if (folha) { const w = p.offsetWidth, h = p.offsetHeight, q = popEm || [(innerWidth - w) / 2, innerHeight - h - 84]; poeEm(p, ...q); } else if (!igual) { const w = p.offsetWidth, h = p.offsetHeight; let y = canto.bottom + 8; if (y + h > innerHeight - 10) y = Math.max(10, canto.top - h - 8); p.style.left = lim(canto.left + canto.width / 2 - w / 2, 10, innerWidth - w - 10) + 'px'; p.style.top = y + 'px'; } else p.style.top = lim(p.offsetTop, 10, Math.max(10, innerHeight - p.offsetHeight - 10)) + 'px';
-  $('.pc', p).scrollTop = rola;
+  $('.pc', p).scrollTop = rola; if (!de) for (const x of [p, $('#veu')]) { x.style.pointerEvents = 'none'; setTimeout(() => { x.style.pointerEvents = ''; }, 380); }   // aberta por um toque no mapa: o clique que o celular manda depois não pode cair nela
 }
 function fechaPopups() { $('#popup').hidden = $('#veu').hidden = true; popDe = popSel = null; clearTimeout(popT); popT = setTimeout(() => document.body.classList.remove('com-pop'), 400); } // o painel só volta a aceitar toques depois: o toque que fecha não pode apertar nada nele
 $('#veu').addEventListener('click', fechaPopups); $('#veu').addEventListener('pointerup', () => setTimeout(() => { if (!$('#veu').hidden) fechaPopups(); }, 60)); /* logo depois de um arraste, o navegador pode não mandar o clique */ $('#popup').addEventListener('click', e => { if (e.target.closest('[data-pfecha]')) fechaPopups(); });
@@ -1535,9 +1543,9 @@ document.addEventListener('click', e => {
   const u = itens().get(s[0]);
   ({
     desfaz, refaz, cenas: () => { if (!visita()) cenasJan(); }, gente: () => gentePop(b), grade: () => gradePop(b), dados, ordem: () => ordemPop(b), naordem: () => entraOrdem(escolhidos()),
-    papel: () => { E.papel = E.papel === 'mestre' ? 'jogador' : 'mestre'; E.sel.clear(); if (Ferr.nome === 'nevoa' || Ferr.nome === 'parede') { fimPoligono(); Ferr.nome = 'mover'; } mudou(); avisa(E.papel === 'mestre' ? 'Visão do mestre' : 'Visão do jogador'); },
+    papel: () => { E.papel = E.papel === 'mestre' ? 'jogador' : 'mestre'; E.sel.clear(); if (Ferr.nome === 'nevoa' || Ferr.nome === 'parede' || Ferr.nome === 'nota') { fimPoligono(); Ferr.nome = 'mover'; } mudou(); avisa(E.papel === 'mestre' ? 'Visão do mestre' : 'Visão do jogador'); },
     qualidade: () => qualPop(b), 'mais-menu': () => maisPop(b), 'rec-e': () => { U.rec.e = !U.rec.e; desenhaUi(); chegam($('#topo-e').children, -14, 0); }, 'rec-d': () => { U.rec.d = !U.rec.d; desenhaUi(); chegam($('#barra').children, 0, -14); }, buscar: abreBusca, gerente: () => { AC.busca = null; gerente(); }, colecao: () => escolheColecao(docaUi),
-    acervo: () => { if (AC.busca !== null) { AC.busca = null; U.doca = true; } else U.doca = !U.doca; docaUi(); }, alinhar: () => editaImagem(E.imagens.get(u.im), u), lembrar: () => lembraPop(b, u), painel: () => { U.painel = !U.painel; try { localStorage.setItem('mapa:painel', JSON.stringify(U.painel)); } catch (x) { /* sem espaço */ } menuSel(); }, casa: () => saiSala(), ficha: voltaFicha, fichapf: () => FP.id === u.id && !FP.el.hidden ? fechaPf() : abrePf(u.id), lado: () => { U.lado = !U.lado; menuSel(); },
+    acervo: () => { if (AC.busca !== null) { AC.busca = null; U.doca = true; } else U.doca = !U.doca; docaUi(); }, alinhar: () => editaImagem(E.imagens.get(u.im), u), lembrar: () => lembraPop(b, u), mostrar: () => mostraPop({ im: u.im }), painel: () => { U.painel = !U.painel; try { localStorage.setItem('mapa:painel', JSON.stringify(U.painel)); } catch (x) { /* sem espaço */ } menuSel(); }, casa: () => saiSala(), ficha: voltaFicha, fichapf: () => FP.id === u.id && !FP.el.hidden ? fechaPf() : abrePf(u.id), lado: () => { U.lado = !U.lado; menuSel(); },
     tinta: () => popup(b, cores('tcor', Ferr.cor) + (Ferr.nome === 'desenho' ? `<label>Traço<input type="range" min="2" max="60" value="${Ferr.esp}" data-t="esp"></label><label>Preenchimento<input type="range" min="0" max="1" step="0.05" value="${Ferr.preen}" data-t="preen"></label>` : ''), 'Cor e traço'),
     corte: () => { Ferr.corte = !Ferr.corte; mudou(); }, cheia: () => { E.cena.nevoaCheia = !E.cena.nevoaCheia; mudou(); avisa(E.cena.nevoaCheia ? 'Mapa coberto. Desenhe para revelar.' : 'Névoa geral retirada'); },
     mais: () => zoomEm(V.w / 2, V.h / 2, 1.3), menos: () => zoomEm(V.w / 2, V.h / 2, 1 / 1.3), caber: () => enquadra(caixaMundo([...itens().values()].filter(i => i.t !== 'nev'))), tela: () => { const r = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); if (r && r.catch) r.catch(() => avisa('Este navegador não permitiu a tela cheia')); },
@@ -1710,7 +1718,7 @@ function gerente(aba) {
     <label class="g-busca">${ic('buscar')}<input type="search" id="gq" placeholder="Buscar por nome ou etiqueta" value="${esc(g.q)}" autocomplete="off"></label>
     ${g.rec ? '' : `<nav>${ABAS.slice(1).map(([k, n]) => `<button data-gaba="${k}" class="${k === g.aba ? 'on' : ''}">${n}</button>`).join('')}</nav>`}
     <div class="g-lista">${ab ? `<button class="g-volta" data-gpasta="">${ic('volta')}<b>${esc(ab.nome)}</b></button>` : ''}<div class="g-cartoes">${P.map(p => `<button class="g-pasta" data-gpasta="${p.id}" style="--pc:${p.cor}">${ic('pasta')}<b>${esc(p.nome)}</b><small>${visiveis().filter(e => e.pasta === p.id).length}</small></button>`).join('')}${M.map(e => `<div class="g-im ${e.camada}${g.sel.has(e.id) ? ' sel' : ''}"><button data-gim="${esc(e.id)}" aria-pressed="${g.sel.has(e.id)}" aria-label="${esc(e.nome)}"><i style="background-image:url(${e.mini})"></i>${e.fav ? ic('coracao') : ''}</button><p><b>${esc(e.nome)}</b><small>${e.camada === 'mapa' ? casasTxt(e) + ' casas' : e.app ? esc(catsDe(e).length > 1 ? catsDe(e).map(k => NOMEABA[k]).join(', ') : e.app.det || 'Da conta') : casasTxt(e) + (e.casas === 1 ? ' casa' : ' casas')}</small></p>${e.app ? `<button class="ico" data-gcat="${esc(e.id)}" aria-label="Categorias de ${esc(e.nome)}" title="Categorias">${ic('lapis')}</button>` : e.modelo ? '' : `<button class="ico" data-gedita="${esc(e.id)}" aria-label="Editar ${esc(e.nome)}">${ic('lapis')}</button>`}</div>`).join('')}</div>${M.length || P.length ? '' : `<div class="vazio">${ORN}<p>${q ? 'Nada com esse nome.' : AC.col === 'app' ? 'Conecte a conta do aplicativo para ver os seus personagens aqui.' : `Nenhum ${DOABA[g.aba]} nesta coleção.`}</p></div>`}</div>
-    ${S.length ? `<footer><span>${S.length}</span><button data-gr="poe">${ic('mapa')}Pôr no mapa</button><button data-gr="fav">${ic('coracao')}Favorito</button><button data-gr="move">${ic('pasta')}Pasta</button><button data-gr="etq">${ic('nome')}Etiquetas</button>${S.every(id => E.imagens.get(id).app) ? `<button data-gr="cats">${ic('camada')}Categorias</button>` : ''}${so ? '' : `<button data-gr="apaga">${ic('apaga')}${g.certeza ? 'Apagar mesmo?' : 'Apagar'}</button>`}</footer>` : ''}</div>`; void um; const l = $('.g-lista', j); if (l) l.scrollTop = rol; if (abre) abreSuave($('.gerente', j));
+    ${S.length ? `<footer><span>${S.length}</span><button data-gr="poe">${ic('mapa')}Pôr no mapa</button>${S.length === 1 && hospeda() ? `<button data-gr="mostra">${ic('olho')}Mostrar</button>` : ''}<button data-gr="fav">${ic('coracao')}Favorito</button><button data-gr="move">${ic('pasta')}Pasta</button><button data-gr="etq">${ic('nome')}Etiquetas</button>${S.every(id => E.imagens.get(id).app) ? `<button data-gr="cats">${ic('camada')}Categorias</button>` : ''}${so ? '' : `<button data-gr="apaga">${ic('apaga')}${g.certeza ? 'Apagar mesmo?' : 'Apagar'}</button>`}</footer>` : ''}</div>`; void um; const l = $('.g-lista', j); if (l) l.scrollTop = rol; if (abre) abreSuave($('.gerente', j));
 }
 function fechaGer() { AC.ger = null; const j = $('#janela'); delete j.dataset.preso; fechaJanela(); docaUi(); }
 /* pequena pergunta por cima da janela aberta */
@@ -1739,6 +1747,7 @@ $('#janela').addEventListener('click', e => {
   else if (d.gcat) return void categorias([E.imagens.get(d.gcat)]);
   else if (d.gedita) { const x = E.imagens.get(d.gedita); return void editaImagem(x, null, () => gerente()); }
   else switch (d.gr) {
+    case 'mostra': fechaGer(); return mostraPop({ im: S[0].id });
     case 'fecha': return fechaGer(); case 'rec': g.rec = !g.rec; break; case 'envia': return $('#arq').click(); case 'col': return escolheColecao(gerente);
     case 'pasta': return novaPasta(g.aba, () => gerente()); case 'poe': fechaGer(); S.forEach(x => noCentro(x, g.rec ? '' : g.aba)); return; case 'cats': return categorias(S);
     case 'fav': { const v = !S.every(x => x.fav); S.forEach(x => { x.fav = v; }); guarda(); break; }
@@ -2108,7 +2117,7 @@ let avisaIt = false, listaKit = { o: null, l: [] };
 const Hs = window.__obr = criaObr({
   dpi: G, eu: guardado('mapa:eu', null) || (() => { const n = novoId(); guardar('mapa:eu', n); return n; })(), salaId: 'mapa', sala: {}, jogadores: [], ferrAtiva: 'mapa:mover',
   get papel() { return E.papel === 'mestre' ? 'GM' : 'PLAYER'; }, get nome() { return RD.papel ? RD.nome : E.papel === 'mestre' ? 'Mestre' : 'Jogador'; }, get cena() { return E.cena.meta || {}; }, get sel() { return [...E.sel]; },
-  get itens() { const o = ordenados(); if (listaKit.o !== o) listaKit = { o, l: o.filter(i => !daParede(i) && i.camada !== 'teto').map(kitDe) }; return listaKit.l; },
+  get itens() { const o = ordenados(); if (listaKit.o !== o) listaKit = { o, l: o.filter(i => !daParede(i) && i.t !== 'nota' && i.camada !== 'teto').map(kitDe) }; return listaKit.l; },
   get escala() { const g = E.cena.grade; return { raw: g.escala + g.un, parsed: { multiplier: g.escala, unit: g.un, digits: (String(g.escala).split('.')[1] || '').length } }; },
   grava(pares) {
     const antes = [], depois = [], vai = new Set(pares.map(p => p[0]));
@@ -2246,7 +2255,7 @@ document.addEventListener('click', e => {
 });
 
 /* ---------- toque nas ferramentas da extensão ---------- */
-const evento = (e, w) => { const i = acha(w[0], w[1], 2 / cam().z, i => i.t !== 'nev' && !daParede(i) && i.camada !== 'teto'); return { pointerPosition: { x: w[0], y: w[1] }, target: i ? kitDe(i) : undefined, altKey: !!e.altKey, shiftKey: !!e.shiftKey, ctrlKey: !!e.ctrlKey, metaKey: !!e.metaKey, transformer: false }; };
+const evento = (e, w) => { const i = acha(w[0], w[1], 2 / cam().z, i => i.t !== 'nev' && i.t !== 'nota' && !daParede(i) && i.camada !== 'teto'); return { pointerPosition: { x: w[0], y: w[1] }, target: i ? kitDe(i) : undefined, altKey: !!e.altKey, shiftKey: !!e.shiftKey, ctrlKey: !!e.ctrlKey, metaKey: !!e.metaKey, transformer: false }; };
 const Toque = {
   desce(e, p, w) { Hs.chama('onToolDown', evento(e, w)); return { t: 'ext', p, w, e0: evento(e, w) }; },
   move(e, a, p, w) { if (!a.moveu && Math.hypot(p[0] - a.p[0], p[1] - a.p[1]) < (e.pointerType === 'touch' ? 9 : 4)) return; if (!a.moveu) { a.moveu = true; Hs.chama('onToolDragStart', { ...a.e0 }); } a.u = w; Hs.chama('onToolDragMove', evento(e, w)); suja(1); },
@@ -2480,7 +2489,7 @@ function voltaFicha() { gravaJa(); try { Capacitor.Plugins.TelaMapa.desliga().ca
 /* o que o Voltar do aparelho fecha, do mais de cima para o de baixo; false = não havia nada, quem chamou decide */
 function voltaUm() {
   if ($('#entra') && !visita()) { fechaRede(); inicioSe(); return true; }
-  if (!$('#janela').hidden) { fechaJanela(); return true; } if (!$('#popup').hidden) { fechaPopups(); return true; } if (typeof FP !== 'undefined' && FP.el && !FP.el.hidden) { fechaPf(); return true; }
+  if (!$('#janela').hidden) { fechaJanela(); return true; } if (!$('#popup').hidden) { fechaPopups(); return true; } if (typeof FP !== 'undefined' && FP.el && !FP.el.hidden) { fechaPf(); return true; } if (VI.m) { fechaVisor(); return true; }
   const j = [...JAN.keys()].pop(); if (j !== undefined) { fechaJan(j); return true; } if (AC.busca !== null) { abreBusca(); return true; } if (E.sel.size) { E.sel.clear(); mudou(); return true; } if (!noInicio()) { saiSala(); return true; } return false;
 }
 window.Vtt = {
@@ -2577,7 +2586,7 @@ function limpo(o) { if (typeof o === 'string') return /[<>"`]/.test(o) ? o.repla
 const limpoMeta = m => { if (!m || typeof m !== 'object' || Array.isArray(m)) return {}; let n = null; for (const k in m) if (k.startsWith('mapa/')) { const v = limpo(m[k]); if (v !== m[k]) { n = n || { ...m }; n[k] = v; } } return n || m; };
 const limpoTopo = o => { let n = null; for (const k in o) if (!TEXTOS[k]) { const v = k === 'meta' ? o.meta === undefined ? undefined : limpoMeta(o.meta) : limpo(o[k]); if (v !== o[k]) { n = n || { ...o }; n[k] = v; } } return n || o; };
 const numero = v => typeof v === 'number' && isFinite(v);
-function itemBom(v, id) { if (!v || typeof v !== 'object' || v.id !== id || !NIVEL.hasOwnProperty(v.camada) || !['img', 'des', 'nev', 'txt', 'par', 'luz', 'kit'].includes(v.t) || !['x', 'y', 'r', 's', 'z'].every(k => v[k] === undefined || numero(v[k]))) return undefined; if (['des', 'nev', 'par'].includes(v.t) && !(Array.isArray(v.pts) && v.pts.length && v.pts.every(p => numero(p[0]) && numero(p[1])))) return undefined; if (v.t === 'kit' && !(v.k && v.k.type)) return undefined; return { r: 0, s: 1, z: 0, x: 0, y: 0, vis: true, ...limpoTopo(v) }; }
+function itemBom(v, id) { if (!v || typeof v !== 'object' || v.id !== id || !NIVEL.hasOwnProperty(v.camada) || !['img', 'des', 'nev', 'txt', 'par', 'luz', 'kit', 'nota'].includes(v.t) || !['x', 'y', 'r', 's', 'z'].every(k => v[k] === undefined || numero(v[k]))) return undefined; if (['des', 'nev', 'par'].includes(v.t) && !(Array.isArray(v.pts) && v.pts.length && v.pts.every(p => numero(p[0]) && numero(p[1])))) return undefined; if (v.t === 'kit' && !(v.k && v.k.type)) return undefined; if (v.t === 'nota' && ![v.nome, v.txt].every(t => t === undefined || typeof t === 'string')) return undefined; return { r: 0, s: 1, z: 0, x: 0, y: 0, vis: true, ...limpoTopo(v) }; }
 /* o que um jogador pode mudar: andar e girar tokens, a ficha e os efeitos deles, abrir porta sem tranca, e criar ou apagar o que é seu */
 const GENTE_C = ['personagem', 'montaria', 'acessorio'], LIVRES = ['x', 'y', 'r', 'z', 'preso', 'lm', 'lmq', 'im', 'w', 'h', 'ims', 'nome'], NOMES = { nome: 1, etq: 1 };
 /* num token, o que o jogador não pode mudar é deixado de lado e o resto vale: uma ficha ligada não se perde por causa de um campo a mais */
@@ -2606,7 +2615,7 @@ function pedeOps(q, l) {
 const FORA_CAB = { itens: 1, cam: 1, mini: 1, sala: 1, cenas: 1 }, cabDe = c => { const o = {}; for (const k in c) if (!FORA_CAB[k]) o[k] = c[k]; return o; };
 function redeCab() { if (!hospeda()) return; agendaNuvem(); if (!RD.q.size) return; const c = cabDe(E.cena); if (RD.cab && RD.cab.id === c.id) { const o = difere(RD.cab, c); if (!nada(o)) todos({ k: 'cab', o }); } RD.cab = c; }
 function chegaCab(o) { o = { x: Array.isArray(o.x) ? o.x : [], d: limpoTopo(o.d || {}), m: o.m && { d: limpoMeta(o.m.d), x: Array.isArray(o.m.x) ? o.m.x : [] } }; const a = cabDe(E.cena), n = juntaDif(a, o); for (const k in a) if (!(k in n)) delete E.cena[k]; const antes = naIni(E.cena.meta); Object.assign(E.cena, n); mudou(); if (o.m) { contaIni(antes, naIni(n.meta)); Hs.emite('cena', Hs.cena); const p = $('#popup'); if (!p.hidden && p.dataset.ch === 'ordem') $('.pc', p).innerHTML = ordemHtml(); } }
-const cenaPara = () => { const c = { ...cabDe(E.cena), itens: [...itens().values()].filter(daVer) }; return { k: 'cena', c, ims: imsDe(c.itens) }; };
+const cenaPara = () => { const c = { ...cabDe(E.cena), itens: [...itens().values()].filter(daVer) }; return { k: 'cena', c, ims: imsDe(c.itens.concat(mostraIm())) }; };
 function redeCena() { if (hospeda()) { agendaNuvem(); RD.cab = cabDe(E.cena); for (const q of RD.q.values()) if (q.dentro) { q.tem = new Set(); fala(q, cenaPara()); } } }
 function chegaCena(m) {
   const c = limpoTopo(m.c || {}), nova = E.cena.id !== c.id, cam0 = E.cena.cam, cop = !m.copia && !RD.temCena && RD.copia && RD.copia.c.id === c.id ? RD.copia : null, meus = cop ? (cop.solto || []).map(([id, a]) => [id, a, cop.c.itens.find(i => i.id === id) || null]) : m.copia || nova ? [] : [...RD.solto].map(([id, a]) => [id, a, itens().get(id) || null]); if (cop) { RD.metas = cop.metas || []; RD.pares = cop.pares || []; } if (!m.copia) RD.copia = null; if (!m.copia) RD.solto.clear(); RD.temCena = true; if (!m.copia) { RD.ate = Date.now(); RD.cartas = []; const me = RD.metas.splice(0); for (const o of me) fala(mestreQ(), o); } RD.pend.clear(); VZ.clear(); anotaImagens(m.ims); const I = new Map(); for (const i of c.itens || []) { const v = itemBom(i, i && i.id); if (v) I.set(v.id, v); } const n = { ...cenaVazia(c.nome || 'Cena'), ...c, itens: I, cam: nova ? { x: 0, y: 0, z: 1 } : cam0 };
@@ -2635,14 +2644,14 @@ async function leve(e) {
 }
 async function enviaImagens(q, l) {
   q.fila.push(...l.slice(0, 400)); if (q.manda) return; q.manda = true; const mole = () => new Promise(ok => { if (q.i.bufferedAmount < 262144) return ok(); q.i.addEventListener('bufferedamountlow', ok, { once: true }); setTimeout(ok, 4000); });
-  try { while (q.fila.length && q.viva) { const id = q.fila.shift(), e = E.imagens.get(id); if (!e || ![...itens().values()].some(i => daVer(i) && (i.im === id || (i.ims || []).some(x => (x.im || x) === id)))) continue; for (const a of [0, 1]) { const b = a ? e.anim : await leve(e); if (!b) continue; const d = new Uint8Array(await b.arrayBuffer()); if (!q.viva) return; q.i.send(JSON.stringify({ id, a, n: d.length, tipo: b.type, fim: a || !e.anim ? 1 : 0 })); for (let p = 0; p < d.length && q.viva; p += 32768) { await mole(); if (q.i.readyState === 'open') q.i.send(d.subarray(p, p + 32768)); } } } } catch (e) { console.warn('imagem', e); } finally { q.manda = false; }
+  try { while (q.fila.length && q.viva) { const id = q.fila.shift(), e = E.imagens.get(id); if (!e || !(hospeda() && RD.mostra && RD.mostra.im === id && mostraPara(RD.mostra, q)) && ![...itens().values()].some(i => daVer(i) && (i.im === id || (i.ims || []).some(x => (x.im || x) === id)))) continue; for (const a of [0, 1]) { const b = a ? e.anim : await leve(e); if (!b) continue; const d = new Uint8Array(await b.arrayBuffer()); if (!q.viva) return; q.i.send(JSON.stringify({ id, a, n: d.length, tipo: b.type, fim: a || !e.anim ? 1 : 0 })); for (let p = 0; p < d.length && q.viva; p += 32768) { await mole(); if (q.i.readyState === 'open') q.i.send(d.subarray(p, p + 32768)); } } } } catch (e) { console.warn('imagem', e); } finally { q.manda = false; }
 }
 function chegaImagem(q, d) {
   if (typeof d === 'string') { const o = JSON.parse(d); if (!RD.partes.has(o.id) || (!visita() && RD.partes.get(o.id).de !== q) || !(o.n > 0 && o.n < (visita() ? 2e8 : 3e7))) { q.rec = { pula: o.n, tem: 0 }; return; } q.rec = { ...o, tem: 0, l: [] }; return; }
   const r = q.rec; if (!r) return; r.tem += d.byteLength; if (r.pula !== undefined) { if (r.tem >= r.pula) q.rec = null; return; } r.l.push(d); const p = RD.partes.get(r.id); if (p) p.tem = (p.tem || 0) + d.byteLength; andaCarga(); if (r.tem < r.n) return; q.rec = null; if (!p) return;
   const b = new Blob(r.l, { type: tipoIm(r.tipo) }); if (r.a) p.anim = b; else p.blob = b; if (r.fim) poeChegou(r.id, p, p.blob, p.anim, p.m.t + '/' + p.m.a);
 }
-function poeChegou(id, p, blob, anim, rede) { const e = E.imagens.get(id); RD.partes.delete(id); registraImagem({ ...(e || {}), id, nome: e ? e.nome : 'Imagem', w: p.m.w, h: p.m.h, blob, anim, fora: true, rede: visita() ? rede : undefined, ...(visita() ? {} : { jog: 1 }), visto: Date.now() }, true); const t = TX.get(id); if (t) { TX.delete(id); if (t.t) gl.deleteTexture(t.t); } soltaAnim(id); suja(); andaCarga(); if (hospeda()) { for (const q of RD.q.values()) mandaImagens(q); agendaNuvem(); } }
+function poeChegou(id, p, blob, anim, rede) { const e = E.imagens.get(id); RD.partes.delete(id); registraImagem({ ...(e || {}), id, nome: e ? e.nome : 'Imagem', w: p.m.w, h: p.m.h, blob, anim, fora: true, rede: visita() ? rede : undefined, ...(visita() ? {} : { jog: 1 }), visto: Date.now() }, true); const t = TX.get(id); if (t) { TX.delete(id); if (t.t) gl.deleteTexture(t.t); } soltaAnim(id); suja(); andaCarga(); visorIm(id); if (hospeda()) { for (const q of RD.q.values()) mandaImagens(q); agendaNuvem(); } }
 function andaCarga() { const l = [...RD.partes.values()], T = l.reduce((a, p) => a + p.m.t + p.m.a, 0), q = $('#carga'); if (!visita() || !l.length) { if (q) q.remove(); return; } const d = q || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'carga' })); d.textContent = `Recebendo ${l.length === 1 ? 'uma imagem' : l.length + ' imagens'}${T ? ` · ${(l.reduce((a, p) => a + Math.max(0, p.m.t + p.m.a - (p.tem || 0)), 0) / 1048576).toFixed(1).replace('.', ',')} MB` : ''}`; }
 /* imagens que vieram de salas de outras pessoas e não são vistas há um mês saem do aparelho */
 function varreRede() { pede('copias', 'readonly', l => l.getAll()).then(l => { for (const c of (l || []).sort((a, b) => b.at - a.at).filter((c, k) => k > 9 || Date.now() - c.at > 30 * 864e5)) esqueceCopia(c.id); }); for (const e of [...E.imagens.values()]) if (!RD.partes.has(e.id) && Date.now() - (e.visto || 0) > 30 * 864e5 && (e.rede || (e.jog && !E.cenas.some(c => [...c.itens.values()].some(i => i.im === e.id || (i.ims || []).includes(e.id)))))) apagaImagem(e.id); }
@@ -2666,7 +2675,7 @@ function noJogador(q, m) {
   switch (m.k) {
     case 'ola': return entrou(m); case 'cena': return chegaCena(m); case 'op': return chegaOps(m.l); case 'eco': return chegaEco(m.l); case 'cab': return chegaCab(m.o); case 'ims': anotaImagens(m.o); return faltam(); case 'quero': return void enviaImagens(q, Array.isArray(m.l) ? m.l : []);
     case 'sala': { const s = { ...Hs.sala, ...m.u }; for (const k of m.x) delete s[k]; Hs.sala = s; return Hs.emite('sala', s); } case 'regras': Object.assign(E.sala, regrasDe(m.s)); mudou(); return docaUi();
-    case 'msg': return Hs.emite('msg:' + m.c, { data: m.d, connectionId: m.de }); case 'gente': return poeGente(m.l); case 'sel': case 'olho': return chegaOlho(m); case 'rol': return chegaRol(m); case 'lance': return chegaLance(m);
+    case 'msg': return Hs.emite('msg:' + m.c, { data: m.d, connectionId: m.de }); case 'gente': return poeGente(m.l); case 'sel': case 'olho': return chegaOlho(m); case 'rol': return chegaRol(m); case 'lance': return chegaLance(m); case 'mostra': return chegaMostra(m);
     case 'vem': if (m.c === E.cena.id) { const c = cam(), k = Math.min(V.w / m.w, V.h / m.h); c.x = m.x; c.y = m.y; c.z = lim(m.z * k, .02, 8); suja(1); avisa(`${nomePes(m.de || 'mestre')} mostrou este lugar`); } return; case 'fim': RD.fim = m.t || 'O mestre fechou a sala.'; return q.fecha('fim');
   }
 }
@@ -2695,7 +2704,7 @@ async function aceita(p) {
   const s = E.sala; if (!hospeda() || !s) return; RD.pedidos = RD.pedidos.filter(x => x.de !== p.de); pedidosUi(); if (!(s.deixa || []).includes(p.de)) { s.deixa = [...(s.deixa || []), p.de].slice(-60); gravaSala(s); } if ((s.barra || []).length) { const S = await acheSinal(), u = await uidDe(S, p.de).catch(() => ''), l = []; for (const c of s.barra) if (c !== p.de && (!u || await uidDe(S, c).catch(() => '') !== u)) l.push(c); s.barra = l; gravaSala(s); } agendaNuvem(); const velho = RD.q.get(p.de); if (velho) velho.fecha('troca');
   const q = linha(noMestre, saiuGente); Object.assign(q, { con: p.de, id: p.id, nome: p.nome, sk: p.sk, cor: corDaPes(p.cor) }); RD.q.set(p.de, q); const morre = setTimeout(() => { if (!q.viva) q.fecha('rede'); }, 40000);
   await q.pc.setRemoteDescription({ type: 'offer', sdp: p.of }); await q.pc.setLocalDescription(await q.pc.createAnswer()); await enderecos(q.pc); await (await acheSinal()).manda(p.de, { t: 'mapa', n: String(p.n || ''), re: q.pc.localDescription.sdp }); await q.pronta; clearTimeout(morre); if (!hospeda() || RD.q.get(p.de) !== q) return q.fecha();
-  q.dentro = true; q.tem = new Set(); fala(q, { k: 'ola', con: q.con, cor: q.cor, sala: { nome: s.nome, id: Hs.salaId, ...regrasDe(s) }, meta: Hs.sala }); const c = cenaPara(); for (const id in c.ims) q.tem.add(id + '|' + c.ims[id].t); fala(q, c); contaGente(); contaSel(true); for (const [de, v] of VZ) if (v.sel.length && de !== q.con) fala(q, { k: 'sel', l: v.sel, de }); avisa(`${q.nome} entrou`);
+  q.dentro = true; q.tem = new Set(); fala(q, { k: 'ola', con: q.con, cor: q.cor, sala: { nome: s.nome, id: Hs.salaId, ...regrasDe(s) }, meta: Hs.sala }); const c = cenaPara(); for (const id in c.ims) q.tem.add(id + '|' + c.ims[id].t); fala(q, c); if (RD.mostra && mostraPara(RD.mostra, q)) fala(q, recadoMostra(RD.mostra)); contaGente(); contaSel(true); for (const [de, v] of VZ) if (v.sel.length && de !== q.con) fala(q, { k: 'sel', l: v.sel, de }); avisa(`${q.nome} entrou`);
 }
 const corDaPes = c => { const u = new Set([RD.cor, ...[...RD.q.values()].map(q => q.cor)]); return corBoa(c, '') && !u.has(c) ? c : CORES_G.find(x => !u.has(x)) || CORES_G[RD.q.size % CORES_G.length]; };
 function saiuGente(q, m) { if (RD.q.get(q.con) !== q) return; RD.q.delete(q.con); if (hospeda()) { if (!q.dentro && m === 'rede') avisa(`Os aparelhos não conseguiram se ligar: ${q.nome}`); if (q.dentro && m !== 'troca') avisa(`${q.nome} ${m === 'tirado' ? 'foi retirado' : 'saiu'}`); contaGente(); } }
@@ -2827,7 +2836,7 @@ const daMesa = s => (((SL.mesas || {}).m || []).find(m => m.id === s.mesa) || {}
 /* ---------- mestre: guardar ---------- */
 function agendaNuvem(ja) { if (!hospeda()) return; const a = Date.now(); if (!NV.desde) NV.desde = a; if (NV.estado === 'sem' && !ja) return; clearTimeout(NV.t); NV.t = setTimeout(sobeNuvem, ja ? 0 : Math.max(200, Math.min(2500, NV.desde + 10000 - a))); }
 /* o retrato da sala neste instante. lidas = as mudanças dos jogadores que já estão nele e podem sair da nuvem */
-function retrato(n, s) { const { c, ims } = cenaPara(), im = (s.nuvem || {}).im || {}; for (const id in ims) { const i = im[id]; if (i && !i.pend && i.v === ims[id].t + '/' + ims[id].a) { i.at = Date.now(); for (const c of n.imC.get(id) || []) n.lidas.add(c); n.imC.delete(id); ims[id].nv = { k: i.k, l: i.l, ...(i.sa ? { sa: 1 } : {}) }; } } return { t: JSON.stringify({ v: 1, sala: { nome: s.nome, id: Hs.salaId, ...regrasDe(s) }, meta: Hs.sala, c, ims }), lidas: [...n.lidas], livre: livreDe(s), nome: s.nome }; }
+function retrato(n, s) { const { c, ims } = cenaPara(), im = (s.nuvem || {}).im || {}; for (const id in ims) { const i = im[id]; if (i && !i.pend && i.v === ims[id].t + '/' + ims[id].a) { i.at = Date.now(); for (const c of n.imC.get(id) || []) n.lidas.add(c); n.imC.delete(id); ims[id].nv = { k: i.k, l: i.l, ...(i.sa ? { sa: 1 } : {}) }; } } return { t: JSON.stringify({ v: 1, sala: { nome: s.nome, id: Hs.salaId, ...regrasDe(s) }, meta: Hs.sala, c, ims, mostra: mostraIm().length || (mostraVale(RD.mostra) && !RD.mostra.para) ? { id: RD.mostra.id, at: RD.mostra.at, tit: RD.mostra.tit, txt: RD.mostra.txt, im: RD.mostra.im } : undefined }), lidas: [...n.lidas], livre: livreDe(s), nome: s.nome }; }
 async function guardaRetrato(n, s, r) {
   const quem = JSON.stringify([n.g, n.b, r.livre]); if (n.ult !== r.t + quem) { const [u, z] = await comprime(r.t); if (n.fim) return; const h = { at: Date.now(), nome: String(r.nome).slice(0, 60), gente: n.g, barra: n.b || [], livre: r.livre, z }, x = s.nuvem, velho = x.p || []; if (u.length < 7e5) { await n.N.poe(h, u); x.p = []; } else { const k = novoId(), l = pedacos(u).map((b, i) => ['c' + k + '_' + i, b]); h.p = l.map(p => p[0]); for (const [id, b] of l.slice(0, -4)) await n.N.sobe(id, b); await n.N.poe(h, null, l.slice(-4)); x.p = h.p; } n.ult = r.t + quem; delete x.fech; if (velho.length) await n.N.tira(velho); if (n.fim) await n.N.fecha(); }
   if (r.lidas.length) { await n.N.tiraCartas(r.lidas); for (const c of r.lidas) n.lidas.delete(c); }
@@ -2872,8 +2881,9 @@ async function entraSem() {
 }
 function entraNuvem(h, d) {
   const n = NV, c = RD.copia, off = RD.off, tent = RD.tent, S = d.sala || {}; RD.off = null; entrou({ con: RD.meu, cor: corBoa(guardado('mapa:cor', ''), CORES_G[1 + parseInt(RD.meu.slice(-2), 36) % (CORES_G.length - 1)]), meta: limpoMeta(d.meta), sala: S }); RD.off = off; RD.tent = tent; n.at = h.at; n.d = d; n.pri = false; n.tudo = true; RD.ate = h.at;
-  const meus = c && c.c.id === d.c.id ? (c.solto || []).map(([id, a]) => [id, a, c.c.itens.find(i => i.id === id) || null]) : []; if (meus.length || (c && c.c.id === d.c.id)) RD.metas = c.metas || []; chegaCena({ c: d.c, ims: d.ims, copia: 1 }); if (meus.length) devolve(meus); euSo(); foraUi(true); agendaCarta();
+  const meus = c && c.c.id === d.c.id ? (c.solto || []).map(([id, a]) => [id, a, c.c.itens.find(i => i.id === id) || null]) : []; if (meus.length || (c && c.c.id === d.c.id)) RD.metas = c.metas || []; chegaCena({ c: d.c, ims: d.ims, copia: 1 }); if (meus.length) devolve(meus); mostraNuvem(d); euSo(); foraUi(true); agendaCarta();
 }
+const mostraNuvem = d => chegaMostra(d.mostra ? { ...d.mostra, ims: d.ims } : null);
 function ouveNuvem() {
   const n = NV; if (!n.N || n.off || !visita()) return; n.off = n.N.ouve(h => { if (n === NV) chegaNuvem(n, h).catch(e => console.warn('nuvem', e)); }, (t, d) => {
     if (n !== NV) return; if (t === 'removed') { n.vivas.delete(d.n); return poeNuvem(); } let l = []; try { l = JSON.parse(d.l).map(o => o[1]); } catch (e) { /* sem itens */ } n.vivas.set(d.n, { l, me: d.me && d.me !== '[]' }); if (t === 'added') chegaCarta({ ...d, nv: 1 });
@@ -2882,7 +2892,7 @@ function ouveNuvem() {
 const calaNuvem = () => { if (NV.off) NV.off(); NV.off = null; NV.vivas.clear(); NV.pri = true; NV.tudo = false; NV.d = null; };
 async function chegaNuvem(n, h) {
   if (!h) { if (n.h && solitario()) acabaSala('O mestre fechou a sala.'); return; } n.h = h; if (h.at === n.at) return; const pri = n.pri; n.pri = false; if (pri && h.at <= RD.ate) { n.at = h.at; return; }
-  const d = await abreNuvem(n, h); if (n !== NV || !solitario() || h.at < n.at) return; n.at = h.at; n.d = d; poeNuvem(); chamaJa(pri);
+  const d = await abreNuvem(n, h); if (n !== NV || !solitario() || h.at < n.at) return; n.at = h.at; n.d = d; poeNuvem(); mostraNuvem(d); chamaJa(pri);
 }
 /* a nuvem mudou: o mestre está no mapa. Em vez de esperar a próxima tentativa, chama agora */
 function chamaJa(pri) { const q = mestreQ(); if (pri || RD.semLinha || (q && (q.re || q.viva || Date.now() - q.em < 6000))) return; if (q) { RD.vez++; q.fecha(); } tenta(); }
@@ -3031,6 +3041,77 @@ function chegaRol(m) {
 }
 $('#popup').addEventListener('change', e => { const d = e.target.dataset; if (d.gx !== undefined && hospeda()) { E.sala.livre = e.target.checked; gravaSala(E.sala); agendaNuvem(); } if (d.gp !== undefined && hospeda()) { E.sala.por = e.target.checked; gravaSala(E.sala); todos({ k: 'regras', s: regrasDe(E.sala) }); agendaNuvem(); avisa(E.sala.por ? 'Os jogadores podem pôr mapas e tokens' : 'Só você põe mapas e tokens'); } if (d.gm !== undefined) { OLHAR.meu = e.target.checked; guardar('mapa:olho', OLHAR.meu); OLHAR.foi = ''; contaSel(true); contaOlho(); } if (d.gv !== undefined) { OLHAR.ver = e.target.checked; guardar('mapa:olhar', OLHAR.ver); suja(); poeOlhos(); } if (d.gl !== undefined) { OLHAR.dad = e.target.checked; guardar('mapa:dadosver', OLHAR.dad); } if (d.gr !== undefined) { OLHAR.rol = e.target.checked; guardar('mapa:rolver', OLHAR.rol); } });
 
+/* Mapa próprio · notas (alfinetes) e Mostrar aos jogadores (pedido do dono).
+   Nota = item {t:'nota', camada:'texto', nome, txt, cor, x, y, vis}. Nasce escondida (vis:false): só o mestre a tem, nem em dados ela sai do aparelho dele
+   (daVer, em rede.js). Revelar é vis:true, um toque. Tocar no alfinete abre a janelinha; arrastar muda de lugar, sem ímã.
+   Mostrar: uma imagem ou um texto abre na tela de todos, ou só de quem o mestre escolher. Recado {k:'mostra', id, tit, txt, im, ims}; id 0 = tirar.
+   RD.mostra = o que está sendo mostrado. Para todos, vai também no retrato da nuvem; para alguns, só pela linha direta deles. */
+const NOTA_COR = '#c2273f', raioNota = () => Math.max(24, 13 / cam().z), notaVe = i => !!i && i.t === 'nota' && (i.vis || E.papel === 'mestre');
+const caixaNota = () => { const r = raioNota(); return [-r, -r * 2.5, r, 0]; };
+const GOTA = Array.from({ length: 23 }, (_, k) => { const a = (145 + k * 250 / 22) * Math.PI / 180; return [Math.cos(a), Math.sin(a) - 1.5]; }).concat([[0, 0]]);
+function pintaNota(i, alfa) {
+  const r = raioNota(), g = (k, c, a) => soltos(preenche(GOTA.map(p => [p[0] * k, (p[1] + 1.5) * k - 1.5])), i.x, i.y, r, c, a * alfa);
+  g(1.16, '#140a0a', .75); g(1, '#e9c27a', 1); g(.8, '#241013', 1); const q = .5 * r; soltos([0, -q, q, 0, 0, q, 0, -q, 0, q, -q, 0], i.x, i.y - 1.5 * r, 1, corBoa(i.cor, NOTA_COR), alfa);
+}
+const TIT_MAX = 80, TXT_MAX = 6000, textoNota = i => (i.txt ? `<div class="nota-t">${esc(i.txt)}</div>` : '');
+let NOTAB = null;
+function abreNota(i) {
+  if (!notaVe(i)) return; const M = E.papel === 'mestre', r = tela.getBoundingClientRect(), [x, y] = naTela(i.x, i.y - raioNota() * 2.5), b = (a, n, t) => `<button type="button" class="op" data-no="${a}">${ic(n)}<span><b>${t}</b></span></button>`;
+  E.sel.clear(); mudou(); popup(null, (textoNota(i) || (M ? '' : '<p class="nota-v">Sem texto.</p>')) + (M ? `<p class="nota-v">${i.vis ? 'Os jogadores veem este alfinete e podem ler.' : 'Só você vê.'}</p>${b('ve', i.vis ? 'olhono' : 'olho', i.vis ? 'Esconder dos jogadores' : 'Revelar aos jogadores')}${b('mostra', 'gente', 'Mostrar na tela deles')}<div class="duas">${b('edita', 'lapis', 'Editar')}${b('apaga', 'apaga', 'Apagar')}</div>` : ''), esc(i.nome || 'Nota'), [r.left + x, r.top + y]);
+  $('#popup').dataset.ch = 'nota'; NOTAB = i.id;
+}
+/* a nota aberta mudou, sumiu ou foi escondida enquanto eu lia */
+function notaSe() { const p = $('#popup'); if (!NOTAB) return; if (p.hidden || p.dataset.ch !== 'nota') { NOTAB = null; if (p.hidden && p.dataset.ch === 'nota') p.innerHTML = ''; return; } const i = itens().get(NOTAB); if (!notaVe(i)) { NOTAB = null; fechaPopups(); p.innerHTML = ''; } }
+$('#popup').addEventListener('click', e => {
+  const b = e.target.closest('[data-no]'), i = b && itens().get(NOTAB); if (!i) return; const a = b.dataset.no; fechaPopups(); NOTAB = null;
+  if (a === 've') { muda([i.id], () => ({ vis: !i.vis })); avisa(i.vis ? 'Nota escondida dos jogadores' : 'Nota revelada aos jogadores'); } else if (a === 'edita') notaJan([i.x, i.y], i); else if (a === 'apaga') { tira([i.id]); avisa('Nota apagada', 'Desfazer', desfaz); } else mostraPop({ tit: i.nome, txt: i.txt });
+});
+function notaJan(w, i) {
+  let c = corBoa(i && i.cor, NOTA_COR); janela(`<h2>${i ? 'Editar a nota' : 'Nova nota'}</h2><input type="text" class="largo" id="ntit" maxlength="${TIT_MAX}" placeholder="Título" autocomplete="off" value="${i ? esc(i.nome || '') : ''}"><textarea id="ntxt" class="nota-e" maxlength="${TXT_MAX}" placeholder="O que há aqui, segredos, o que os jogadores vão ler…">${i ? esc(i.txt || '') : ''}</textarea>${cores('ncor', c)}<label><span>Os jogadores podem ver<small>Desligado, só você vê o alfinete</small></span><input type="checkbox" id="nvis"${i && i.vis ? ' checked' : ''}></label><div class="pes"><button class="bt" data-fecha>Cancelar</button><button class="bt cheio" id="nok">Pronto</button></div>`, j => {
+    $('.cores', j).insertAdjacentHTML('afterbegin', `<button type="button" data-ncor="${NOTA_COR}" class="${c === NOTA_COR ? 'on' : ''}" style="background:${NOTA_COR}" aria-label="Carmim"></button>`); $('.cores', j).onclick = e => { const b = e.target.closest('[data-ncor]'); if (b) { c = b.dataset.ncor; $$('[data-ncor]', j).forEach(x => x.classList.toggle('on', x === b)); } };
+    $('#nok', j).onclick = () => { const nome = $('#ntit').value.trim(), txt = $('#ntxt').value.trim(), vis = $('#nvis').checked; if (!nome && !txt) return $('#ntit').focus(); fechaJanela(); Ferr.nome = 'mover'; if (i) muda([i.id], () => ({ nome, txt, cor: c, vis })); else { poe({ t: 'nota', camada: 'texto', nome, txt, cor: c, x: w[0], y: w[1], vis }); avisa(vis ? 'Nota criada. Os jogadores já veem' : 'Nota criada. Só você vê'); } mudou(); };
+  });
+}
+
+/* ---------- mostrar aos jogadores ---------- */
+const MOSTRA_T = 15 * 6e4, mostraVale = m => !!m && Date.now() - m.at < MOSTRA_T, mostraPara = (m, q) => mostraVale(m) && (!m.para || m.para.includes(q.con));
+/* imagem que vai para todos junto do retrato e da entrada */
+const mostraIm = () => { const m = RD.mostra; return hospeda() && mostraVale(m) && !m.para && m.im ? [{ im: m.im }] : []; };
+let MO = null;
+function mostraPop(o) {
+  if (!hospeda()) return avisa('Abra a sala para os jogadores primeiro, em Jogar online'); MO = o; const L = RD.gente.filter(p => p.con !== RD.eu);
+  popup(null, `<label class="col">Título<input type="text" id="motit" maxlength="${TIT_MAX}" placeholder="Os jogadores leem" autocomplete="off" value="${esc(o.tit || '')}"></label><h3>Para quem</h3><label>Todos<input type="checkbox" id="motodos" checked></label>${L.map(p => `<label><span class="mo-q" style="--c:${corBoa(p.cor, '#e9c27a')}">${esc(p.nome)}</span><input type="checkbox" data-mo="${esc(p.con)}" checked disabled></label>`).join('') || '<p class="nota-v">Quem está ligado aparece aqui, para escolher.</p>'}<button type="button" class="bt cheio largo" data-mook>${ic('olho')}Mostrar</button>`, 'Mostrar aos jogadores', [innerWidth / 2, innerHeight / 3]); $('#popup').dataset.ch = 'mostra';
+}
+$('#popup').addEventListener('change', e => { if (e.target.id === 'motodos') $$('[data-mo]', $('#popup')).forEach(x => { x.disabled = e.target.checked; if (e.target.checked) x.checked = true; }); });
+$('#popup').addEventListener('click', e => { if (!e.target.closest('[data-mook]') || !MO) return; const para = $('#motodos').checked ? null : $$('[data-mo]', $('#popup')).filter(x => x.checked).map(x => x.dataset.mo), tit = $('#motit').value.trim(); if (para && !para.length) return avisa('Escolha ao menos uma pessoa'); fechaPopups(); mostra({ ...MO, tit }, para); });
+const recadoMostra = m => ({ k: 'mostra', id: m.id, at: m.at, tit: m.tit, txt: m.txt, im: m.im, ims: m.im ? imsDe([{ im: m.im }]) : undefined });
+function mostra(o, para) {
+  if (!hospeda()) return; tiraMostra(true); const m = RD.mostra = { id: novoId(), at: Date.now(), tit: String(o.tit || '').slice(0, TIT_MAX), txt: String(o.txt || '').slice(0, TXT_MAX), im: o.im, para }; for (const q of RD.q.values()) if (q.dentro && mostraPara(m, q)) fala(q, recadoMostra(m)); if (!para) agendaNuvem(); visor(m, true);
+}
+function tiraMostra(calado) { const m = RD.mostra; RD.mostra = null; if (!m || !hospeda()) return; for (const q of RD.q.values()) if (q.dentro) fala(q, { k: 'mostra', id: 0, de: m.id }); if (!m.para) agendaNuvem(); if (!calado) { fechaVisor(); avisa('Saiu da tela dos jogadores'); } }
+/* jogador: chegou algo para ver. O mesmo não abre duas vezes */
+const VISTO = new Set();
+function chegaMostra(m) {
+  if (!m || !m.id) { if (VI.m && !VI.meu && (!m || !m.de || m.de === VI.m.id)) fechaVisor(); return; } if (!visita() || VISTO.has(m.id) || !mostraVale({ at: +m.at || 0 })) return; VISTO.add(m.id); const im = typeof m.im === 'string' && /^[\w:. À-ÿ-]{1,140}$/.test(m.im) ? m.im : '';
+  if (im && m.ims) { anotaImagens({ [im]: m.ims[im] }); faltam(); } visor({ id: m.id, tit: String(m.tit || '').slice(0, TIT_MAX), txt: String(m.txt || '').slice(0, TXT_MAX), im });
+}
+const VI = { m: null, meu: false, u: '' };
+const elVisor = () => $('#visor') || (() => { const d = document.createElement('div'); d.id = 'visor'; d.hidden = true; d.setAttribute('role', 'dialog'); document.body.append(d); d.addEventListener('click', e => { if (e.target.closest('[data-vf]')) fechaVisor(); else if (e.target.closest('[data-vt]')) tiraMostra(); }); d.addEventListener('pointerdown', e => { const h = e.target.closest('header'); if (h && !e.target.closest('button')) leva(d, e, h, naPagina, q => guardar('mapa:jan:visor', q)); }); return d; })();
+function visor(m, meu) {
+  VI.m = m; VI.meu = !!meu; const d = elVisor(), nova = d.hidden; d.setAttribute('aria-label', m.tit || 'Do mestre'); d.innerHTML = `<header><b>${esc(m.tit || (meu ? 'Mostrando' : 'Do mestre'))}</b><button type="button" class="ico" data-vf title="Fechar" aria-label="Fechar">${ic('fecha')}</button></header><div class="vi-c">${m.im ? '<div class="vi-i"></div>' : ''}${textoNota(m)}</div>${meu ? `<footer><small>${m.para ? 'Na tela de ' + esc(m.para.map(nomePes).join(', ')) : 'Na tela de todos'}</small><button type="button" class="bt" data-vt>Tirar da tela deles</button></footer>` : ''}${PEGAS}`;
+  d.hidden = false; poeTam(d, tamDe('visor')); if (m.im) visorIm(m.im); lugarVisor(); if (nova) abreSuave(d);
+}
+/* onde foi deixada, ou no meio */
+function lugarVisor() { const d = $('#visor'); if (d && !d.hidden) poeEm(d, ...(guardado('mapa:jan:visor', null) || [(innerWidth - d.offsetWidth) / 2, (innerHeight - d.offsetHeight) / 2])); }
+function soltaU() { if (VI.u) URL.revokeObjectURL(VI.u); VI.u = ''; }
+/* a imagem entra quando chega; até lá, a miniatura */
+function visorIm(id) {
+  const m = VI.m, d = $('#visor'); if (!m || m.im !== id || !d || d.hidden) return; const c = $('.vi-i', d), e = E.imagens.get(id); if (!c || !e) return; soltaU(); const b = animaOn && e.anim || e.blob, el = document.createElement(b && /^video\//.test(b.type) ? 'video' : 'img'), src = b ? VI.u = URL.createObjectURL(b) : e.tela ? e.tela.toDataURL() : e.url || e.mini || '';
+  if (el.tagName === 'VIDEO') Object.assign(el, { muted: true, loop: true, autoplay: true, playsInline: true }); else el.alt = m.tit || 'Imagem do mestre'; if (e.w && e.h) { el.width = e.w; el.height = e.h; } el.onload = el.onloadedmetadata = lugarVisor; el.src = src; c.classList.toggle('falta', !b && !e.tela && !e.url); c.replaceChildren(el); lugarVisor();
+}
+function fechaVisor() { const d = $('#visor'); VI.m = null; soltaU(); if (d) { d.hidden = true; d.innerHTML = ''; } }
+addEventListener('resize', () => { const d = $('#visor'); if (d && !d.hidden) { poeTam(d, tamDe('visor')); lugarVisor(); } });
+
 /* Mapa próprio · início: salas em que a pessoa mestra (deste aparelho) e mesas em que ela joga (da conta do aplicativo).
    sala = {id, nome, capa (imagem enviada), auto (foto da última cena), cena (id da última aberta), mesa (id da mesa do aplicativo), criada, uso}, na loja 'salas'.
    Cada cena tem sala:<id>. A sala aberta é E.sala; no início ela é null, a extensão fica desligada e o mapa não desenha.
@@ -3046,7 +3127,7 @@ const novaSala = (nome, x) => { const s = { id: novoId(), nome, criada: Date.now
 /* no início: sem sala, ou com a do mestre aberta por trás (E.casa), que continua valendo para os jogadores */
 const noInicio = () => !E.sala || !!E.casa, poeCasa = sim => { E.casa = sim; document.body.classList.toggle('em-casa', sim); };
 function vaiCasa() {
-  const s = E.sala; if (E.casa) return; const foto = fotoTela(); fechaDados(); fechaPf(); MIRA.sai(); cancela(); fotoDaCena(); s.auto = tiraFoto(780, 340) || s.auto; s.cena = E.cena.id; s.uso = Date.now(); gravaSala(s); gravaJa(); fechaPopups(); fechaJanela(); $('#aviso').classList.remove('on'); fimPoligono(); E.sel.clear(); mudou(); poeCasa(true); endereco(''); inicio(); tiraSai(); chegaInicio(s, foto);
+  const s = E.sala; if (E.casa) return; const foto = fotoTela(); fechaDados(); fechaPf(); fechaVisor(); MIRA.sai(); cancela(); fotoDaCena(); s.auto = tiraFoto(780, 340) || s.auto; s.cena = E.cena.id; s.uso = Date.now(); gravaSala(s); gravaJa(); fechaPopups(); fechaJanela(); $('#aviso').classList.remove('on'); fimPoligono(); E.sel.clear(); mudou(); poeCasa(true); endereco(''); inicio(); tiraSai(); chegaInicio(s, foto);
 }
 function voltaSala(semEndereco) { tiraSai(); poeCasa(false); if (!semEndereco) endereco('#sala=' + E.sala.id, true); $('#inicio').hidden = true; desligaViva(); fechaJanela(); mede(); docaUi(); desenhaUi(); }
 function entraSala(s, semEndereco) {
@@ -3065,7 +3146,7 @@ function chegaInicio(s, c) {
   const r = b && b.getBoundingClientRect(), al = r && r.width && r.top < H && r.bottom > 0 ? r : { left: W * .2, top: H * .3, width: W * .6, height: H * .4 }, k = Math.max(al.width / W, al.height / H), cx = (W - al.width / k) / 2, cy = (H - al.height / k) / 2, fim = `translate(${al.left - cx * k}px,${al.top - cy * k}px) scale(${k})`;
   c.animate([{ transform: 'none', clipPath: 'inset(0px round 0px)' }, { transform: fim, clipPath: `inset(${cy}px ${cx}px round ${16 / k}px)` }], { duration: 660, easing: 'cubic-bezier(.62,.02,.18,1)', fill: 'forwards' }); c.animate([{ opacity: 1 }, { opacity: 1, offset: .72 }, { opacity: 0 }], { duration: 880, fill: 'forwards' }).onfinish = some; if (b) b.classList.add('brilha');
 }
-function saiSala(troca) { if (!troca && hospeda()) return vaiCasa(); poeCasa(false); fechaDados(); fechaPf();
+function saiSala(troca) { if (!troca && hospeda()) return vaiCasa(); poeCasa(false); fechaDados(); fechaPf(); fechaVisor(); RD.mostra = null;
   const s = E.sala; if (!s) return; const foto = troca ? null : fotoTela(); if (RD.papel) fechaRede(hospeda()); MIRA.sai(); fotoDaCena(); s.auto = tiraFoto(780, 340) || s.auto; s.cena = E.cena.id; s.uso = Date.now(); gravaSala(s); gravaJa(); fechaPopups(); fechaJanela(); $('#aviso').classList.remove('on'); fimPoligono(); desligaExtensao(); if ($('#ms-g')) $('#ms-g').remove();
   E.sala = null; E.papel = 'mestre'; E.sel.clear(); E.feito = []; E.refeito = []; E.arrasto = null; E.cena = cenaVazia(''); limpaAnim(); menuSel(); if (!troca) { endereco(''); inicio(); tiraSai(); chegaInicio(s, foto); }
 }

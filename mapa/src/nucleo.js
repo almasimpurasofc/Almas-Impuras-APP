@@ -55,7 +55,7 @@ function paraMundo(i, x, y) { const c = Math.cos(i.r), s = Math.sin(i.r); return
 const CX = new WeakMap();   // caixa local dos pontos, guardada por lista de pontos
 function caixaLocal(i) {
   if (i.t === 'img') return [-i.w / 2, -i.h / 2, i.w / 2, i.h / 2];
-  if (i.t === 'kit') return caixaKit(i.k); if (i.t === 'luz') return [-26, -26, 26, 26];
+  if (i.t === 'kit') return caixaKit(i.k); if (i.t === 'nota') return caixaNota(); if (i.t === 'luz') return [-26, -26, 26, 26];
   if (i.t === 'txt') { const d = medeTexto(i); return [-d.w / 2, -d.h / 2, d.w / 2, d.h / 2]; }
   let c = CX.get(i.pts); if (!c) { c = [1e9, 1e9, -1e9, -1e9]; for (const [x, y] of i.pts) { if (x < c[0]) c[0] = x; if (y < c[1]) c[1] = y; if (x > c[2]) c[2] = x; if (y > c[3]) c[3] = y; } CX.set(i.pts, c); }
   const e = (i.esp || 0) / 2; return [c[0] - e, c[1] - e, c[2] + e, c[3] + e];
@@ -67,7 +67,7 @@ function noPoligono(p, x, y) { let d = false; for (let i = 0, j = p.length - 1; 
 function dentro(i, x, y, folga = 0) {
   const [lx, ly] = paraLocal(i, x, y), c = caixaLocal(i), f = folga / i.s;
   if (lx < c[0] - f || ly < c[1] - f || lx > c[2] + f || ly > c[3] + f) return false;
-  if (i.t === 'img' || i.t === 'txt' || i.t === 'luz') return true;
+  if (i.t === 'img' || i.t === 'txt' || i.t === 'luz' || i.t === 'nota') return true;
   if (i.t === 'kit') { if (i.k.type !== 'PATH') return true; const { subs } = contornos(i.k.commands), e = (i.k.style.strokeWidth || 0) / 2 + f; let d = false; for (const { p } of subs) if (noPoligono(p, lx, ly)) d = !d; return (d && i.k.style.fillOpacity > 0) || subs.some(({ p, f: fe }) => p.some((a, k) => (fe || k < p.length - 1) && distSeg(lx, ly, a, p[(k + 1) % p.length]) <= e)); }
   const fechado = i.t === 'nev' ? !i.esp : i.fechado; if (fechado && (i.t === 'nev' || i.preen > 0) && noPoligono(i.pts, lx, ly)) return true;
   const e = (i.esp || 0) / 2 + f; for (let k = 0; k < i.pts.length - (i.fechado ? 0 : 1); k++) if (distSeg(lx, ly, i.pts[k], i.pts[(k + 1) % i.pts.length]) <= e) return true;

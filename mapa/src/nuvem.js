@@ -19,7 +19,7 @@ const daMesa = s => (((SL.mesas || {}).m || []).find(m => m.id === s.mesa) || {}
 /* ---------- mestre: guardar ---------- */
 function agendaNuvem(ja) { if (!hospeda()) return; const a = Date.now(); if (!NV.desde) NV.desde = a; if (NV.estado === 'sem' && !ja) return; clearTimeout(NV.t); NV.t = setTimeout(sobeNuvem, ja ? 0 : Math.max(200, Math.min(2500, NV.desde + 10000 - a))); }
 /* o retrato da sala neste instante. lidas = as mudanças dos jogadores que já estão nele e podem sair da nuvem */
-function retrato(n, s) { const { c, ims } = cenaPara(), im = (s.nuvem || {}).im || {}; for (const id in ims) { const i = im[id]; if (i && !i.pend && i.v === ims[id].t + '/' + ims[id].a) { i.at = Date.now(); for (const c of n.imC.get(id) || []) n.lidas.add(c); n.imC.delete(id); ims[id].nv = { k: i.k, l: i.l, ...(i.sa ? { sa: 1 } : {}) }; } } return { t: JSON.stringify({ v: 1, sala: { nome: s.nome, id: Hs.salaId, ...regrasDe(s) }, meta: Hs.sala, c, ims }), lidas: [...n.lidas], livre: livreDe(s), nome: s.nome }; }
+function retrato(n, s) { const { c, ims } = cenaPara(), im = (s.nuvem || {}).im || {}; for (const id in ims) { const i = im[id]; if (i && !i.pend && i.v === ims[id].t + '/' + ims[id].a) { i.at = Date.now(); for (const c of n.imC.get(id) || []) n.lidas.add(c); n.imC.delete(id); ims[id].nv = { k: i.k, l: i.l, ...(i.sa ? { sa: 1 } : {}) }; } } return { t: JSON.stringify({ v: 1, sala: { nome: s.nome, id: Hs.salaId, ...regrasDe(s) }, meta: Hs.sala, c, ims, mostra: mostraIm().length || (mostraVale(RD.mostra) && !RD.mostra.para) ? { id: RD.mostra.id, at: RD.mostra.at, tit: RD.mostra.tit, txt: RD.mostra.txt, im: RD.mostra.im } : undefined }), lidas: [...n.lidas], livre: livreDe(s), nome: s.nome }; }
 async function guardaRetrato(n, s, r) {
   const quem = JSON.stringify([n.g, n.b, r.livre]); if (n.ult !== r.t + quem) { const [u, z] = await comprime(r.t); if (n.fim) return; const h = { at: Date.now(), nome: String(r.nome).slice(0, 60), gente: n.g, barra: n.b || [], livre: r.livre, z }, x = s.nuvem, velho = x.p || []; if (u.length < 7e5) { await n.N.poe(h, u); x.p = []; } else { const k = novoId(), l = pedacos(u).map((b, i) => ['c' + k + '_' + i, b]); h.p = l.map(p => p[0]); for (const [id, b] of l.slice(0, -4)) await n.N.sobe(id, b); await n.N.poe(h, null, l.slice(-4)); x.p = h.p; } n.ult = r.t + quem; delete x.fech; if (velho.length) await n.N.tira(velho); if (n.fim) await n.N.fecha(); }
   if (r.lidas.length) { await n.N.tiraCartas(r.lidas); for (const c of r.lidas) n.lidas.delete(c); }
@@ -64,8 +64,9 @@ async function entraSem() {
 }
 function entraNuvem(h, d) {
   const n = NV, c = RD.copia, off = RD.off, tent = RD.tent, S = d.sala || {}; RD.off = null; entrou({ con: RD.meu, cor: corBoa(guardado('mapa:cor', ''), CORES_G[1 + parseInt(RD.meu.slice(-2), 36) % (CORES_G.length - 1)]), meta: limpoMeta(d.meta), sala: S }); RD.off = off; RD.tent = tent; n.at = h.at; n.d = d; n.pri = false; n.tudo = true; RD.ate = h.at;
-  const meus = c && c.c.id === d.c.id ? (c.solto || []).map(([id, a]) => [id, a, c.c.itens.find(i => i.id === id) || null]) : []; if (meus.length || (c && c.c.id === d.c.id)) RD.metas = c.metas || []; chegaCena({ c: d.c, ims: d.ims, copia: 1 }); if (meus.length) devolve(meus); euSo(); foraUi(true); agendaCarta();
+  const meus = c && c.c.id === d.c.id ? (c.solto || []).map(([id, a]) => [id, a, c.c.itens.find(i => i.id === id) || null]) : []; if (meus.length || (c && c.c.id === d.c.id)) RD.metas = c.metas || []; chegaCena({ c: d.c, ims: d.ims, copia: 1 }); if (meus.length) devolve(meus); mostraNuvem(d); euSo(); foraUi(true); agendaCarta();
 }
+const mostraNuvem = d => chegaMostra(d.mostra ? { ...d.mostra, ims: d.ims } : null);
 function ouveNuvem() {
   const n = NV; if (!n.N || n.off || !visita()) return; n.off = n.N.ouve(h => { if (n === NV) chegaNuvem(n, h).catch(e => console.warn('nuvem', e)); }, (t, d) => {
     if (n !== NV) return; if (t === 'removed') { n.vivas.delete(d.n); return poeNuvem(); } let l = []; try { l = JSON.parse(d.l).map(o => o[1]); } catch (e) { /* sem itens */ } n.vivas.set(d.n, { l, me: d.me && d.me !== '[]' }); if (t === 'added') chegaCarta({ ...d, nv: 1 });
@@ -74,7 +75,7 @@ function ouveNuvem() {
 const calaNuvem = () => { if (NV.off) NV.off(); NV.off = null; NV.vivas.clear(); NV.pri = true; NV.tudo = false; NV.d = null; };
 async function chegaNuvem(n, h) {
   if (!h) { if (n.h && solitario()) acabaSala('O mestre fechou a sala.'); return; } n.h = h; if (h.at === n.at) return; const pri = n.pri; n.pri = false; if (pri && h.at <= RD.ate) { n.at = h.at; return; }
-  const d = await abreNuvem(n, h); if (n !== NV || !solitario() || h.at < n.at) return; n.at = h.at; n.d = d; poeNuvem(); chamaJa(pri);
+  const d = await abreNuvem(n, h); if (n !== NV || !solitario() || h.at < n.at) return; n.at = h.at; n.d = d; poeNuvem(); mostraNuvem(d); chamaJa(pri);
 }
 /* a nuvem mudou: o mestre está no mapa. Em vez de esperar a próxima tentativa, chama agora */
 function chamaJa(pri) { const q = mestreQ(); if (pri || RD.semLinha || (q && (q.re || q.viva || Date.now() - q.em < 6000))) return; if (q) { RD.vez++; q.fecha(); } tenta(); }

@@ -6,7 +6,7 @@ function voltaFicha() { gravaJa(); try { Capacitor.Plugins.TelaMapa.desliga().ca
 /* o que o Voltar do aparelho fecha, do mais de cima para o de baixo; false = não havia nada, quem chamou decide */
 function voltaUm() {
   if ($('#entra') && !visita()) { fechaRede(); inicioSe(); return true; }
-  if (!$('#janela').hidden) { fechaJanela(); return true; } if (!$('#popup').hidden) { fechaPopups(); return true; } if (typeof FP !== 'undefined' && FP.el && !FP.el.hidden) { fechaPf(); return true; }
+  if (!$('#janela').hidden) { fechaJanela(); return true; } if (!$('#popup').hidden) { fechaPopups(); return true; } if (typeof FP !== 'undefined' && FP.el && !FP.el.hidden) { fechaPf(); return true; } if (VI.m) { fechaVisor(); return true; }
   const j = [...JAN.keys()].pop(); if (j !== undefined) { fechaJan(j); return true; } if (AC.busca !== null) { abreBusca(); return true; } if (E.sel.size) { E.sel.clear(); mudou(); return true; } if (!noInicio()) { saiSala(); return true; } return false;
 }
 window.Vtt = {

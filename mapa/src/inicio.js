@@ -13,7 +13,7 @@ const novaSala = (nome, x) => { const s = { id: novoId(), nome, criada: Date.now
 /* no início: sem sala, ou com a do mestre aberta por trás (E.casa), que continua valendo para os jogadores */
 const noInicio = () => !E.sala || !!E.casa, poeCasa = sim => { E.casa = sim; document.body.classList.toggle('em-casa', sim); };
 function vaiCasa() {
-  const s = E.sala; if (E.casa) return; const foto = fotoTela(); fechaDados(); fechaPf(); MIRA.sai(); cancela(); fotoDaCena(); s.auto = tiraFoto(780, 340) || s.auto; s.cena = E.cena.id; s.uso = Date.now(); gravaSala(s); gravaJa(); fechaPopups(); fechaJanela(); $('#aviso').classList.remove('on'); fimPoligono(); E.sel.clear(); mudou(); poeCasa(true); endereco(''); inicio(); tiraSai(); chegaInicio(s, foto);
+  const s = E.sala; if (E.casa) return; const foto = fotoTela(); fechaDados(); fechaPf(); fechaVisor(); MIRA.sai(); cancela(); fotoDaCena(); s.auto = tiraFoto(780, 340) || s.auto; s.cena = E.cena.id; s.uso = Date.now(); gravaSala(s); gravaJa(); fechaPopups(); fechaJanela(); $('#aviso').classList.remove('on'); fimPoligono(); E.sel.clear(); mudou(); poeCasa(true); endereco(''); inicio(); tiraSai(); chegaInicio(s, foto);
 }
 function voltaSala(semEndereco) { tiraSai(); poeCasa(false); if (!semEndereco) endereco('#sala=' + E.sala.id, true); $('#inicio').hidden = true; desligaViva(); fechaJanela(); mede(); docaUi(); desenhaUi(); }
 function entraSala(s, semEndereco) {
@@ -32,7 +32,7 @@ function chegaInicio(s, c) {
   const r = b && b.getBoundingClientRect(), al = r && r.width && r.top < H && r.bottom > 0 ? r : { left: W * .2, top: H * .3, width: W * .6, height: H * .4 }, k = Math.max(al.width / W, al.height / H), cx = (W - al.width / k) / 2, cy = (H - al.height / k) / 2, fim = `translate(${al.left - cx * k}px,${al.top - cy * k}px) scale(${k})`;
   c.animate([{ transform: 'none', clipPath: 'inset(0px round 0px)' }, { transform: fim, clipPath: `inset(${cy}px ${cx}px round ${16 / k}px)` }], { duration: 660, easing: 'cubic-bezier(.62,.02,.18,1)', fill: 'forwards' }); c.animate([{ opacity: 1 }, { opacity: 1, offset: .72 }, { opacity: 0 }], { duration: 880, fill: 'forwards' }).onfinish = some; if (b) b.classList.add('brilha');
 }
-function saiSala(troca) { if (!troca && hospeda()) return vaiCasa(); poeCasa(false); fechaDados(); fechaPf();
+function saiSala(troca) { if (!troca && hospeda()) return vaiCasa(); poeCasa(false); fechaDados(); fechaPf(); fechaVisor(); RD.mostra = null;
   const s = E.sala; if (!s) return; const foto = troca ? null : fotoTela(); if (RD.papel) fechaRede(hospeda()); MIRA.sai(); fotoDaCena(); s.auto = tiraFoto(780, 340) || s.auto; s.cena = E.cena.id; s.uso = Date.now(); gravaSala(s); gravaJa(); fechaPopups(); fechaJanela(); $('#aviso').classList.remove('on'); fimPoligono(); desligaExtensao(); if ($('#ms-g')) $('#ms-g').remove();
   E.sala = null; E.papel = 'mestre'; E.sel.clear(); E.feito = []; E.refeito = []; E.arrasto = null; E.cena = cenaVazia(''); limpaAnim(); menuSel(); if (!troca) { endereco(''); inicio(); tiraSai(); chegaInicio(s, foto); }
 }
