@@ -39,16 +39,16 @@ Fonte: **A** ajuda oficial, **B** blog, **K** kit, **N** nosso código. "Gravar"
 | Função | Comportamento conhecido | Fonte | Na VTT hoje |
 |---|---|---|---|
 | Tela | ferramentas à direita; modos e ações no alto, ao centro; doca embaixo; menu flutuante na seleção | A, B | existe; conferir medidas · Gravar |
-| Doca | abas Cenas, Mapas, Objetos, Montarias, Personagens, Acessórios, Notas; busca em todos os tipos, com o tipo na miniatura; no celular, barra fina que abre puxando | A, B | sem Cenas, Notas, busca e gesto |
-| Pôr imagem | arrastar da doca para a cena; arrastar uma cena troca de cena | A, B | imagens sim, cena não · Gravar |
+| Doca | abas Cenas, Mapas, Objetos, Montarias, Personagens, Acessórios, Notas; busca em todos os tipos, com o tipo na miniatura; no celular, barra fina que abre puxando | A, B | feito em `acervo.js` (falta Notas) |
+| Pôr imagem | arrastar da doca para a cena; arrastar uma cena troca de cena | A, B | feito; cena troca no toque |
 | Arquivo solto na tela | roda de escolha do tipo; Shift trava a posição | B | usa a aba aberta |
-| Gerenciador | coleções, etiquetas, enviar vários, texto padrão dos novos tokens | B | falta |
-| Pôr e alinhar mapa | "49x28" no nome do arquivo define a grade; senão, número de casas ou réguas arrastadas; eixos travados ou livres; a grade se destaca ao alinhar | A, B | só nome e largura |
-| Mapa travado | nasce travado; toque duplo seleciona | A | toque longo ou botão direito; **trocar para toque duplo** |
-| Mover token | encaixe na grade, régua durante o arraste, acessórios e montaria juntos, posição ao vivo para os outros | A, K | sem outros jogadores · Gravar |
+| Gerenciador | coleções, etiquetas, enviar vários, texto padrão dos novos tokens | B | feito: coleções, pastas, etiquetas, favoritos, vários de uma vez |
+| Pôr e alinhar mapa | "49x28" no nome do arquivo define a grade; senão, número de casas ou réguas arrastadas; eixos travados ou livres; a grade se destaca ao alinhar | A, B | feito em `alinha.js`: acha a grade sozinho, editor com lupa |
+| Mapa travado | nasce travado; toque duplo seleciona | A | feito: toque duplo ou botão direito |
+| Mover token | encaixe na grade, régua durante o arraste, acessórios e montaria juntos, posição ao vivo para os outros | A, K | livre até soltar, encaixe suave, sem menu depois; falta sala online |
 | Girar e redimensionar | alças na caixa; Alt e Shift mudam o jeito | B | só cantos · Gravar |
-| Navegar | pinça, roda, arrastar, inércia ao soltar, sincronizar a visão com os outros | B, K | sem inércia nem sincronia · Gravar |
-| Grade | quadrada, hexagonal nos dois sentidos, dimétrica, isométrica; linha cheia, tracejada, pontilhada; escala com unidade | K, B | sem isométrica, dimétrica e tipos de linha |
+| Navegar | pinça, roda, arrastar, inércia ao soltar, sincronizar a visão com os outros | B, K | inércia feita; falta sincronia |
+| Grade | quadrada, hexagonal nos dois sentidos, dimétrica, isométrica; linha cheia, tracejada, pontilhada; escala com unidade | K, B | feito, com isométrica e 2:1 |
 | Medir | régua e movimento; Xadrez, Alternada, Euclidiana, Manhattan, Hexágono; texto acompanha o zoom | A, B, K | falta o modo movimento |
 | Desenhar | formas, linhas, pincel, polígono; tracejado; abaixo da grade pelo menu Camada | A, K | sem tracejado |
 | Editar traçado | pontos arrastáveis, criar ponto no contorno, toque duplo apaga, Alt curva | B | falta |
@@ -58,12 +58,14 @@ Fonte: **A** ajuda oficial, **B** blog, **K** kit, **N** nosso código. "Gravar"
 | Mapas grandes | imagem em blocos e várias resoluções, carregados só quando visíveis | B | imagem inteira |
 | Mapas e tokens animados | vídeo como imagem | B, N | falta |
 | Permissões | criar, alterar e apagar por camada; "só o dono" para personagens | A, K | só mestre e jogador |
-| Ordem dos itens e modelos prontos | lista de camadas; salvar token pronto com tudo | B | falta |
+| Ordem dos itens e modelos prontos | lista de camadas; salvar token pronto com tudo | B | token lembrado (único ou modelo) feito; falta lista de camadas |
 | Sala | convite por link, nome e cor do jogador, quem está presente | A, K | falta |
 
 ### A nossa extensão (tudo **N**; roda pela camada da seção 3)
 Barras de PV, mana e recursos; escudo de CA; contadores; condições; Morrendo e salvaguardas contra a morte; menu do token e painel completo; régua em metros e modo mover com terreno; áreas de magia; mira e conjuração com custo, Foco e concentração; biblioteca de efeitos (`docs/BIBLIOTECA.md`); habilidades por classe; efeitos criados; Surto, auras, voo, prancha, portais, espírito; modificadores; iniciativa; ficha do app ao vivo; regras de quem vê o quê; qualidade por aparelho.
 Conferência: cada item de `docs/BIBLIOTECA.md` e cada caso de `teste/e2e.cjs` da extensão, rodando na VTT.
+
+O que as gravações do dono mostraram está em `REFERENCIA.md`.
 
 ## 5. O que pedir ao dono antes de imitar o jeito
 Gravações de tela do Redmi Pad 2 ou do computador, uma por assunto, 30 a 60 segundos, sem narrar:

@@ -17,9 +17,14 @@ const VS = 'in vec2 a;uniform vec4 m;uniform vec2 o;out vec2 v;void main(){v=a;g
 function monta() {
   P.img = prog(VS, 'in vec2 v;out vec4 f;uniform sampler2D t;uniform float k;void main(){f=texture(t,v+.5,-.7)*k;}', 'm o t k');
   P.cor = prog(VS, 'out vec4 f;uniform vec4 c;void main(){f=vec4(c.rgb*c.a,c.a);}', 'm o c');
-  P.hex = prog(VS, `in vec2 v;out vec4 f;uniform vec4 c;uniform float px,e,g,h;
+  P.hex = prog(VS, `in vec2 v;out vec4 f;uniform vec4 c;uniform float px,e,g,h,l;
     void main(){vec2 p=h>.5?v.yx:v;vec2 s=vec2(g,g*1.7320508);vec2 a=mod(p,s)-s*.5,b=mod(p-s*.5,s)-s*.5;vec2 q=abs(dot(a,a)<dot(b,b)?a:b);
-    float d=g*.5-max(q.x,q.x*.5+q.y*.8660254);float k=1.-smoothstep(e*.5-px*.5,e*.5+px*.5,d);f=vec4(c.rgb*c.a,c.a)*k;}`, 'm o c px e g h');
+    float n=q.x*.5+q.y*.8660254,d=g*.5-max(q.x,n),L=g*.57735027,s0=q.x>n?q.y:abs(-q.x*.8660254+q.y*.5);float k=1.-smoothstep(e*.5-px*.5,e*.5+px*.5,d);
+    if(l>.5&&l<1.5)k*=1.-smoothstep(-px,px,abs(fract(s0/L*3.+.25)-.5)*L/3.-L/12.);if(l>1.5){float z=L/6.;k=1.-smoothstep(-px*.5,px*.5,length(vec2(d,(fract(s0/z+.5)-.5)*z))-max(e*.75,px));}f=vec4(c.rgb*c.a,c.a)*k;}`, 'm o c px e g h l');
+  // grade reta: quadrada ou isométrica, com tracejado e pontilhado (u,v = coordenadas em casas)
+  P.reta = prog(VS, `in vec2 v;out vec4 f;uniform vec4 c;uniform vec2 ax;uniform float px,e,l,iso,g;
+    void main(){vec2 q=iso>.5?vec2(v.x/ax.x+v.y/ax.y,v.y/ax.y-v.x/ax.x)*.5:v/g;float L=iso>.5?length(ax):g,H=iso>.5?2.*ax.x*ax.y/L:g;vec2 r=abs(fract(q+.5)-.5),d=r*H;float k=0.;
+    for(int i=0;i<2;i++){float a=i==0?d.x:d.y,s=(i==0?q.y:q.x);float m=1.-smoothstep(e*.5-px*.5,e*.5+px*.5,a);if(l>.5&&l<1.5)m*=1.-smoothstep(-px,px,abs(fract(s*4.+.5)-.5)*L*.25-L*.07);if(l>1.5){float z=L*.125;m=1.-smoothstep(-px*.5,px*.5,length(vec2(a,(fract(s*8.+.5)-.5)*z))-max(e*.75,px));}k=max(k,m);}f=vec4(c.rgb*c.a,c.a)*k;}`, 'm o c ax px e l iso g');
   P.aura = prog(VS, `in vec2 v;out vec4 f;uniform vec4 c;uniform float t;
     void main(){float r=length(v)*2.;if(r>1.)discard;float a=atan(v.y,v.x);float w=.5+.5*sin(a*5.+t*1.6+sin(r*9.-t*2.2)*1.4);
     float k=smoothstep(1.,.86,r)*(.16+.26*w*smoothstep(.15,.9,r))+smoothstep(.055,0.,abs(r-.93))*(.55+.25*sin(t*2.+a*3.));f=vec4(c.rgb*k,k*.75);}`, 'm o c t');
@@ -98,11 +103,13 @@ function pintaTexto(txt, c, x, y, tam, r, contorno, alfa = 1) { const px = tam *
 function pintaForma(i, alfa) { if (i.fechado && i.preen > 0) { const m = malha(i.pts, 'p', () => preenche(i.pts)); usa(P.cor); matriz(P.cor, i.x, i.y, i.r, i.s, i.s); gl.uniform4f(P.cor.c, ...cor(i.cor), i.preen * alfa); gl.bindVertexArray(m.v); gl.drawArrays(gl.TRIANGLES, 0, m.n); } if (i.esp) { const m = malha(i.pts, 't' + i.esp + i.fechado, () => traco(i.pts, i.esp, i.fechado)); usa(P.cor); matriz(P.cor, i.x, i.y, i.r, i.s, i.s); gl.uniform4f(P.cor.c, ...cor(i.cor), alfa); gl.bindVertexArray(m.v); gl.drawArrays(gl.TRIANGLES, 0, m.n); } }
 function pintaGrade(vx0, vy0, vx1, vy1) {
   const g = E.cena.grade; if (!g.ver || G * cam().z < 7) return; const px = 1 / (cam().z * V.esc), e = Math.max(g.esp, px), a = g.op * lim((G * cam().z - 7) / 8, 0, 1);
+  const iso = EIXO[g.tipo], tr = { tracejada: 1, pontilhada: 2 }[g.traco] || 0;
+  if (iso || (g.tipo === 'quadrada' && tr)) { const [pa, pb] = iso ? [iso[0] * 2, iso[1] * 2] : [G, G], ox = Math.floor(vx0 / pa) * pa, oy = Math.floor(vy0 / pb) * pb, W = vx1 - ox, H = vy1 - oy; usa(P.reta); matriz(P.reta, ox, oy, 0, 1, 1); gl.uniform4f(P.reta.c, ...cor(g.cor), a); gl.uniform2f(P.reta.ax, ...(iso || [G, G])); gl.uniform1f(P.reta.px, px); gl.uniform1f(P.reta.e, e); gl.uniform1f(P.reta.l, tr); gl.uniform1f(P.reta.iso, iso ? 1 : 0); gl.uniform1f(P.reta.g, G); gl.bindVertexArray(tmp.v); gl.bindBuffer(gl.ARRAY_BUFFER, tmp.b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, W, 0, 0, H, W, H]), gl.STREAM_DRAW); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); return; }
   if (g.tipo === 'quadrada') { const o = [], q = (x0, y0, x1, y1) => o.push(x0, y0, x1, y0, x0, y1, x0, y1, x1, y0, x1, y1), bx = Math.floor(vx0 / G) * G, by = Math.floor(vy0 / G) * G; for (let x = 0; bx + x <= vx1; x += G) q(x - e / 2, vy0 - by, x + e / 2, vy1 - by); for (let y = 0; by + y <= vy1; y += G) q(vx0 - bx, y - e / 2, vx1 - bx, y + e / 2); soltos(o, bx, by, 1, g.cor, a); return; }
   usa(P.hex); const T = G * R3, bx = Math.floor(vx0 / T) * T, by = Math.floor(vy0 / T) * T, w = vx1 - bx, h = vy1 - by, p = g.tipo === 'hexh';
   // quadro inteiro, com coordenadas perto de zero (o período do hexágono é G × G√3)
   const ox = p ? Math.floor(vx0 / T) * T : Math.floor(vx0 / G) * G, oy = p ? Math.floor(vy0 / G) * G : Math.floor(vy0 / T) * T, d = p ? [T / 2, G / 2] : [G / 2, T / 2];
-  matriz(P.hex, ox - d[0], oy - d[1], 0, 1, 1); gl.uniform4f(P.hex.c, ...cor(g.cor), a); gl.uniform1f(P.hex.px, px); gl.uniform1f(P.hex.e, e * 1); gl.uniform1f(P.hex.g, G); gl.uniform1f(P.hex.h, p ? 1 : 0);
+  matriz(P.hex, ox - d[0], oy - d[1], 0, 1, 1); gl.uniform4f(P.hex.c, ...cor(g.cor), a); gl.uniform1f(P.hex.px, px); gl.uniform1f(P.hex.e, e * 1); gl.uniform1f(P.hex.g, G); gl.uniform1f(P.hex.h, p ? 1 : 0); gl.uniform1f(P.hex.l, tr);
   gl.bindVertexArray(tmp.v); gl.bindBuffer(gl.ARRAY_BUFFER, tmp.b); const W = w + 3 * T, H = h + 3 * T; gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, W, 0, 0, H, W, H]), gl.STREAM_DRAW); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 }
 function pintaAuras(agora, x0, y0, x1, y1, mestre) {

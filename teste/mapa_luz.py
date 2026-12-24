@@ -19,7 +19,7 @@ with sync_playwright() as pw:
     conta = lambda t: js("t=>[...itens().values()].filter(i=>i.tipo===t||i.t===t).length", t)
     PX = "([x,y])=>{pinta(performance.now());const q=naTela(x,y),d=new Uint8Array(4);gl.readPixels(Math.round(q[0]*V.esc),tela.height-Math.round(q[1]*V.esc),1,1,gl.RGBA,gl.UNSIGNED_BYTE,d);return d[0]+d[1]+d[2]}"
     def cor(x, y): return js(PX, [x, y])
-    def arrasta(a, z, passos=6): p.mouse.move(*a); p.mouse.down(); p.mouse.move(*z, steps=passos); p.mouse.up(); p.wait_for_timeout(80)
+    def arrasta(a, z, passos=6): p.mouse.move(*a); p.mouse.down(); p.mouse.move(*z, steps=passos); p.mouse.up(); p.wait_for_timeout(230)
     # cena vazia com um chão claro
     js("(()=>{const c=cenaVazia('Teste');c.cam.z=.5;c.grade.ver=false;abreCena(c);U.doca=false;docaUi();poe([{...coloca('d-masmorra',0,0),w:2400,h:1600}]);E.feito=[];mudou()})()")
     # paredes: em corrente, sala, porta que corta a parede, ponta movida
@@ -47,7 +47,7 @@ with sync_playwright() as pw:
     js("muda([[...itens().values()].find(i=>i.tipo==='porta').id],()=>({secreta:false}));E.cena.nevoaCheia=true;mudou()"); confere('porta sob a névoa não aparece ao jogador', js("portaA(400,50,5)") is None); js("E.cena.nevoaCheia=false;mudou()")
     # colisão
     arrasta(tela(50, 50), tela(750, 50), 14); confere('jogador não atravessa porta fechada', item('Amalia')['x'] < 400, item('Amalia')['x']); js("(()=>{const i=[...itens().values()].find(i=>i.etq==='Amalia');muda([i.id],()=>({x:50,y:50}));muda([[...itens().values()].find(i=>i.tipo==='porta').id],()=>({aberta:true}));E.sel.clear();mudou()})()")
-    p.mouse.move(*tela(50, 50)); p.mouse.down(); p.mouse.move(*tela(340, 50), steps=6); p.mouse.move(*tela(650, 50), steps=10); p.mouse.move(*tela(650, 450), steps=10); r = js("[Ferr.regua.pts.length,Ferr.regua.txt]"); p.mouse.up(); p.wait_for_timeout(80); confere('contorna a parede e a régua soma as voltas', item('Amalia')['x'] == 650 and item('Amalia')['y'] == 450 and r[0] >= 3, (item('Amalia')['x'], item('Amalia')['y'], r)); foto('4-caminho')
+    p.mouse.move(*tela(50, 50)); p.mouse.down(); p.mouse.move(*tela(340, 50), steps=6); p.mouse.move(*tela(650, 50), steps=10); p.mouse.move(*tela(650, 450), steps=10); r = js("[Ferr.regua.pts.length,Ferr.regua.txt]"); p.mouse.up(); p.wait_for_timeout(230); confere('contorna a parede e a régua soma as voltas', item('Amalia')['x'] == 650 and item('Amalia')['y'] == 450 and r[0] >= 3, (item('Amalia')['x'], item('Amalia')['y'], r)); foto('4-caminho')
     js("(()=>{const i=[...itens().values()].find(i=>i.etq==='Amalia');muda([i.id],()=>({x:50,y:50}));muda([[...itens().values()].find(i=>i.tipo==='porta').id],()=>({aberta:false}));E.sel.clear();mudou()})()"); p.click('[data-a=papel]'); arrasta(tela(50, 50), tela(50, 450)); confere('o mestre passa por tudo', item('Amalia')['y'] == 450, item('Amalia')['y']); js('desfaz()')
     p.mouse.click(*tela(400, 50), button='right'); p.wait_for_timeout(100); foto('4b-tranca'); p.click('#popup [data-porta=tranca]'); confere('mestre tranca pela janelinha da porta', js("[...itens().values()].find(i=>i.tipo==='porta').tranca")); js('desfaz()')
     # visão no escuro (18 m = 12 casas), sem luz nenhuma

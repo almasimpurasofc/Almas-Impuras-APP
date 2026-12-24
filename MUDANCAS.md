@@ -17,6 +17,13 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O dono pediu: o mapa próprio ainda não entra no app. `mapa/` e os testes dele ficam só no branch `claude/affectionate-thompson-k7owh8`; nunca levar ao main sem ele pedir.
 
+## 2026-12-24 · Claude · branch `claude/affectionate-thompson-k7owh8` · Ficha 0.28.0 (não publicada) e mapa próprio com acervo, conta e interface nova
+
+- Ficha 0.28.0: escolher o token que representa o personagem (criador, imagem pronta ou automático), com o tamanho em casas. `src/token.js`, `src/style.css`, `src/compartilhar.js`, teste `teste/token_ficha.py`.
+- Mapa, pedidos do dono: token segue o dedo e só encaixa ao soltar; soltar não abre as estatísticas (o toque abre, e dá para recolher); mapas entram do tamanho certo e alinham com lupa; pasta Tokens do APP já com a ficha; tokens lembrados; dados 3D; grade isométrica, tracejada e pontilhada; interface nova.
+- Arquivos: `mapa/src/acervo.js`, `alinha.js`, `app.js`, `dados.css`, `estilo.css`, `mapa/ferramentas/conta-mapa.js`, `mapa/REFERENCIA.md`, teste `teste/mapa_acervo.py`.
+- Pendente: publicar a 0.28.0 (precisa do OK do dono); testar a conta de verdade no mapa (precisa de endereço próprio); sala online, notas e tokens animados no mapa; Redmi Pad 2 não testado.
+
 ## 2026-12-24 · Claude · branch `claude/affectionate-thompson-k7owh8` · Mapa próprio: janelas da extensão presas pela direita ou pela base
 
 - `mapa/src/extensao.js`: respeita `transformOrigin`, `hideBackdrop` e `disablePointerEvents` (usados pelo Painel do turno que se arrasta, extensão 0.38.0). Teste com dedo em `teste/mapa_extensao.py`.

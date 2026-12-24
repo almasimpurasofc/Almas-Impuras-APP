@@ -49,6 +49,8 @@ Refeito do zero no jeito do Owlbear 2.0: nunca copiar código, ícones ou arte d
 
 Paredes, luz e visão (`luz.js`, comparação em `mapa/ANALISE.md`): itens `t:'par'` e `t:'luz'` na camada `parede` (nunca chegam à extensão), `i.luz`/`i.visao` no token, `cena.luz {on,amb,lembra}`. Polígono por fonte, refeito só quando ela ou uma parede muda; a máscara multiplica o mapa antes das barras e magias. Jogador: tudo que desenha ou pega item passa por `escondido`/`localEscondido`/`mostraPorta`; coisa nova também. Explorado na loja `explorado` do IndexedDB. Toque abre a porta, segurar abre a janelinha. `cor()` só aceita `#rrggbb`. Teste `teste/mapa_luz.py`.
 
+Acervo e conta (2026-12-24, observações dos vídeos em `mapa/REFERENCIA.md`): `acervo.js` = doca, cenas com miniatura, coleções/pastas (`localStorage['mapa:acervo']`), gerenciador, tokens lembrados (`ent.modelo`, `ent.unico`, item com `lembra`). `alinha.js` = `tamanhoDoMapa` (nome → linhas da imagem → dpi → pixels) e `editaImagem`; `gx` = primeira linha da grade na imagem. `app.js` = conta do aplicativo (`ext/conta.js`, de `ferramentas/conta-mapa.js`, mesma sessão da extensão), pasta Tokens do APP (`app:<fid>`), dados 3D. `build.py` gera `mapa/app/` (fora do git) de `src/token.js` e `src/dados3d.js`. Arrastar nunca seleciona nem abre o menu (`U.calado`); o encaixe é só ao soltar. Painel com rolagem sobre a tela do mapa precisa de fundo com transparência mínima (`#160d0ffa`): opaco, o Chromium deixa um retângulo preto. Teste `teste/mapa_acervo.py`.
+
 Extensão dentro do mapa: `sksl.js` (efeitos SkSL para WebGL), `obr-sdk.js` (troca o kit do Owlbear na montagem), `obr.js` (anfitrião `window.__obr`), `extensao.js` (porta, botões, janelas, ferramentas), `kit.js` (desenho). `node mapa/ferramentas/extensao.mjs ../almas-impuras-owlbear` monta em `mapa/ext/` (fora do git); não mudar o `src/` da extensão por causa do mapa. Item que não é imagem fica em `t:'kit'`, com o original em `k`; metadata = `meta`. Ao trocar de cena, só emitir `pronta` (nunca `itens` junto: as auras somem). Testes: `teste/mapa_extensao.py`, `teste/efeitos_mapa.mjs` e o `e2e.cjs` da extensão sobre a montagem `--teste`. Não levar `mapa/` ao main sem o dono pedir.
 
 ## Dados reais e personagens da abertura (0.23.0)
@@ -83,6 +85,9 @@ Estilos de resina (0.2.8): `ESTILOS` por tema (casca translúcida + núcleo com 
 ## PDF (0.2.9)
 `src/pdf.js`: `FichaPDF.exportar(id)` (botões `[data-pdf]`). jsPDF (`jspdf.umd.min.js` na raiz, no `WEB` e no `sw.js`) + fontes TTF em `fontes/pdf/`. Lê `S` e os totais da tela. Android salva com `@capacitor/filesystem` e compartilha.
 Atenção: o clique global de `app.js` troca de aba em qualquer botão com `data-t`; não use esse atributo para outra coisa.
+
+## Token do personagem (0.28.0)
+Bloco `#tkrep` no cartão Personagem (`src/token.js`): `S.tkc` = estilo do criador (`salvo`) ou imagem pronta (`{pronta,im,cel,salvo}`); sem ele, automático. `cel` = casas no mapa. `Token.imagem(N)` devolve a tela com o token. O link de compartilhar não leva a imagem pronta. O mapa próprio reusa este arquivo (`fazToken`). Teste `teste/token_ficha.py`.
 
 ## Rolagens, sessão (0.2.13–0.2.14)
 `src/rolagens.js`: totais tocáveis (`.rolavel`), `Dados3D.rolarCom({pool,mod,rotulo,depois})`, arma `[data-ra]`, desfazer (`save()` → `Desfazer.marca()`), assistente de nível (opcional, `#nvbtn`).

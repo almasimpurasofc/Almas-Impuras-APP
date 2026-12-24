@@ -83,15 +83,17 @@ function hexDe(x, y, tipo) { if (tipo === 'hexh') [x, y] = [y, x]; const T = G /
 function hexCentro(q, r, tipo) { const T = G / R3, x = T * R3 * (q + r / 2), y = T * 1.5 * r; return tipo === 'hexh' ? [y, x] : [x, y]; }
 /* casas ocupadas em cada direção (girado de lado, largura e altura trocam) */
 const casasDe = i => { const deitado = Math.abs(Math.sin(i.r || 0)) > .75, w = i.w * i.s / G, h = i.h * i.s / G; return deitado ? [h, w] : [w, h]; };
+/* isométrica: casa em losango. 'iso' = 30°, com lado G; 'dim' = duas vezes mais larga que alta. (u,v) = coordenadas em casas */
+const EIXO = { iso: [G * R3 / 2, G / 2], dim: [G, G / 2] }, deIso = (x, y, t) => { const [a, b] = EIXO[t]; return [(x / a + y / b) / 2, (y / b - x / a) / 2]; }, paraIso = (u, v, t) => { const [a, b] = EIXO[t]; return [(u - v) * a, (u + v) * b]; };
 function encaixa(x, y, casas = 1, casasY = casas) {
-  const g = E.cena.grade; if (g.tipo !== 'quadrada') return hexCentro(...hexDe(x, y, g.tipo), g.tipo);
+  const g = E.cena.grade; if (EIXO[g.tipo]) { const d = Math.max(1, Math.round(casas)) % 2 ? .5 : 0, [u, v] = deIso(x, y, g.tipo); return paraIso(Math.round(u - d) + d, Math.round(v - d) + d, g.tipo); } if (g.tipo !== 'quadrada') return hexCentro(...hexDe(x, y, g.tipo), g.tipo);
   const um = (v, c) => { const n = Math.max(1, Math.floor(c + .4)), m = c < .75 ? G / 2 : G, d = c < .75 ? G / 4 : n % 2 ? G / 2 : 0; return Math.round((v - d) / m) * m + d; };
   return [um(x, casas), um(y, casasY)];
 }
-const encaixaPonto = (x, y) => E.cena.grade.tipo === 'quadrada' ? [Math.round(x / (G / 2)) * G / 2, Math.round(y / (G / 2)) * G / 2] : [x, y];
+const encaixaPonto = (x, y) => EIXO[E.cena.grade.tipo] ? paraIso(...deIso(x, y, E.cena.grade.tipo).map(v => Math.round(v * 2) / 2), E.cena.grade.tipo) : E.cena.grade.tipo === 'quadrada' ? [Math.round(x / (G / 2)) * G / 2, Math.round(y / (G / 2)) * G / 2] : [x, y];
 function casasEntre(a, b) {
-  const g = E.cena.grade;
-  if (g.tipo !== 'quadrada') { const [q, r] = hexDe(...a, g.tipo), [s, t] = hexDe(...b, g.tipo); return (Math.abs(q - s) + Math.abs(r - t) + Math.abs(q + r - s - t)) / 2; }
+  const g = E.cena.grade; if (EIXO[g.tipo]) { a = deIso(...a, g.tipo).map(v => v * G); b = deIso(...b, g.tipo).map(v => v * G); }
+  else if (g.tipo !== 'quadrada') { const [q, r] = hexDe(...a, g.tipo), [s, t] = hexDe(...b, g.tipo); return (Math.abs(q - s) + Math.abs(r - t) + Math.abs(q + r - s - t)) / 2; }
   const dx = Math.abs(a[0] - b[0]) / G, dy = Math.abs(a[1] - b[1]) / G;
   if (g.medida === 'euclidiana') return Math.hypot(dx, dy); const x = Math.round(dx), y = Math.round(dy);
   if (g.medida === 'manhattan') return x + y; if (g.medida === 'alternada') return Math.max(x, y) + Math.floor(Math.min(x, y) / 2); return Math.max(x, y);
@@ -104,9 +106,9 @@ const abreBd = () => new Promise(ok => { try { const r = indexedDB.open('ai-mapa
 const pede = (loja, modo, fn) => new Promise(ok => { if (!bd) return ok(null); try { const t = bd.transaction(loja, modo), r = fn(t.objectStore(loja)); t.oncomplete = () => ok(r && r.result); t.onerror = t.onabort = () => ok(null); } catch (e) { ok(null); } });
 const embala = c => ({ ...c, itens: [...c.itens.values()] });
 const desembala = c => ({ ...cenaVazia(c.nome), ...c, itens: new Map(c.itens.map(i => [i.id, i])) });
-function grava() { clearTimeout(gravaT); gravaT = setTimeout(() => pede('cenas', 'readwrite', l => l.put(embala(E.cena))), 800); }
-const gravaJa = () => { clearTimeout(gravaT); pede('cenas', 'readwrite', l => l.put(embala(E.cena))); };
-function abreCena(c) { if (E.cenas.includes(E.cena)) gravaJa(); E.cena = c; try { localStorage.setItem('mapa:cena', c.id); } catch (e) { /* sem espaço */ } if (!E.cenas.includes(c)) E.cenas.push(c); E.sel.clear(); E.feito = []; E.refeito = []; E.arrasto = null; ordem = null; if (window.__obr) trocouCena(); mudou(); }
+function grava() { clearTimeout(gravaT); gravaT = setTimeout(() => { gravaLembrados(); pede('cenas', 'readwrite', l => l.put(embala(E.cena))); }, 800); }
+const gravaJa = () => { clearTimeout(gravaT); gravaLembrados(); pede('cenas', 'readwrite', l => l.put(embala(E.cena))); };
+function abreCena(c) { if (E.cenas.includes(E.cena)) { if (c !== E.cena) fotoDaCena(); gravaJa(); } E.cena = c; telaTroca(c); try { localStorage.setItem('mapa:cena', c.id); } catch (e) { /* sem espaço */ } if (!E.cenas.includes(c)) E.cenas.push(c); E.sel.clear(); E.feito = []; E.refeito = []; E.arrasto = null; ordem = null; if (window.__obr) trocouCena(); mudou(); }
 
 /* ---------- imagens ---------- */
 /* ent = {id,nome,camada,blob|url,w,h (px da imagem original),casas (largura em casas)} */

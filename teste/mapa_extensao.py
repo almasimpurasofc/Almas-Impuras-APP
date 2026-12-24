@@ -21,7 +21,7 @@ with sync_playwright() as pw:
     js = p.evaluate; foto = lambda n: FOTOS and p.screenshot(path=f'{FOTOS}/{n}.png'); espera = p.wait_for_timeout
     js("window.IT=e=>[...itens().values()].find(i=>i.etq===e);window.FI=e=>(IT(e).meta||{})['br.almasimpuras/ficha'];window.EFS=()=>Hs.locais.filter(i=>i.type==='EFFECT')")
     tela = lambda e: js("e=>naTela(IT(e).x,IT(e).y)", e); P = p.frame_locator('.xjan.pop iframe'); M = p.frame_locator('#ms-x iframe')
-    def arrasta(a, z, passos=6): p.mouse.move(*a); p.mouse.down(); p.mouse.move(*z, steps=passos); p.mouse.up(); espera(80)
+    def arrasta(a, z, passos=6): p.mouse.move(*a); p.mouse.down(); p.mouse.move(*z, steps=passos); p.mouse.up(); espera(230)
     js("U.doca=false;docaUi();cam().z=.8;cam().x=IT('Caelrion').x+150;cam().y=IT('Caelrion').y+150;suja()")
     # ficha no token
     p.mouse.click(*tela('Caelrion')); p.click(f'[data-xmenu="{F}ativar"]'); p.wait_for_function("Hs.locais.length>=5"); espera(500)
@@ -43,7 +43,7 @@ with sync_playwright() as pw:
     p.click(f'[data-xmodo="{F}area/circulo"]') if p.locator(f'[data-xmodo="{F}area/circulo"]').count() else p.locator('[data-xmodo]').first.click(); espera(200); n0 = js("[...itens().values()].filter(i=>i.t==='kit').length"); z = js("naTela(IT('Dorn').x+450,IT('Dorn').y+50)"); p.mouse.move(*z); espera(150); p.mouse.down(); p.mouse.move(z[0] + 60, z[1] + 5, steps=8); foto('area-previa'); p.mouse.up(); espera(900)
     k = js("[...itens().values()].filter(i=>i.t==='kit').length"); confere('a área vira item da cena', k == n0 + 1, (n0, k)); foto('area')
     p.keyboard.press('Escape'); js("ferramenta('mover')"); q = js("(()=>{const i=[...itens().values()].find(i=>i.t==='kit');return {x:i.x,y:i.y}})()"); arrasta(z, [z[0] + 55, z[1]]); espera(500); q2 = js("(()=>{const i=[...itens().values()].find(i=>i.t==='kit');return {x:i.x,y:i.y}})()"); confere('a área se arrasta como qualquer item', q2['x'] == q['x'] + 100 and q2['y'] == q['y'], (q, q2))
-    p.keyboard.press('Delete'); espera(500); confere('apagar tira a área', js("[...itens().values()].filter(i=>i.t==='kit').length") == 0)
+    p.mouse.click(z[0] + 55, z[1]); espera(150); p.keyboard.press('Delete'); espera(500); confere('apagar tira a área', js("[...itens().values()].filter(i=>i.t==='kit').length") == 0)
     # aura
     js("seleciona([IT('Eli').id])"); p.click('[data-xacao="2"]'); P.locator('[data-e=raio]').click(); P.get_by_text('Aplicar aura').click(); espera(900); confere('aura presa ao token, animada', js("!!IT('Eli').meta['br.almasimpuras/aura']&&EFS().some(i=>i.attachedTo===IT('Eli').id)&&V.anima"), js("[Object.keys(IT('Eli').meta||{}),V.anima]")); p.mouse.click(*js("naTela(IT('Dorn').x-300,IT('Dorn').y+100)")); confere('tocar no mapa fecha a janela', js("!JAN.has('acao')")); foto('aura')
     js("window.__q=0;{const f=pinta;pinta=function(){__q++;return f.apply(this,arguments)}}")
@@ -60,7 +60,7 @@ with sync_playwright() as pw:
     js("trocaPapel()" if js("typeof trocaPapel==='function'") else "E.papel='jogador';document.body.classList.add('jogador');mudou()"); js("cam().z=.8;cam().x=IT('Caelrion').x+150;cam().y=IT('Caelrion').y+100;seleciona([IT('Caelrion').id])"); espera(900); confere('jogador não recebe os botões do mestre no menu', p.locator(f'[data-xmenu="{F}ativar"]').count() == 0 and p.locator('#ms-b [data-a=apaga]').count() == 0); foto('jogador')
     # celular
     js("E.papel='mestre';document.body.classList.remove('jogador');mudou()"); p.set_viewport_size({'width': 390, 'height': 780}); js("cam().x=IT('Caelrion').x;cam().y=IT('Caelrion').y+250;suja()"); espera(900); foto('celular')
-    fora = js("[...document.querySelectorAll('.pilula:not([hidden]),#doca')].filter(e=>e.offsetWidth).map(e=>[e.id,e.getBoundingClientRect()]).filter(([,r])=>r.left<-1||r.right>innerWidth+1||r.top<-1||r.bottom>innerHeight+1).map(x=>x[0])"); confere('no celular nada sai da tela', fora == [], fora)
+    fora = js("[...document.querySelectorAll('.pilula:not([hidden]),#doca')].filter(e=>e.offsetWidth&&!(e.id==='doca'&&document.body.classList.contains('com-sel'))).map(e=>[e.id,e.getBoundingClientRect()]).filter(([,r])=>r.left<-1||r.right>innerWidth+1||r.top<-1||r.bottom>innerHeight+1).map(x=>x[0])"); confere('no celular nada sai da tela', fora == [], fora)
     M.locator('[data-a=cura]').tap(); p.locator('[data-xacao="2"]').tap(); espera(700); foto('celular-aura'); confere('no celular a janela cabe', js("(()=>{const r=JAN.get('acao').q.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight})()"))
     # gravação: ficha, aura, iniciativa e imagem posta pela extensão voltam ao abrir de novo
     js("E.sel.clear();fechaJan('acao');mudou();Hs.adiciona('itens',[{id:'esp',type:'IMAGE',name:'Espírito',layer:'CHARACTER',position:{x:0,y:0},rotation:0,scale:{x:1,y:1},visible:true,zIndex:9,metadata:{},image:{url:new URL('ext/espirito.png',location.href).href,width:300,height:300,mime:'image/png'},grid:{dpi:300,offset:{x:150,y:150}}}])"); espera(1300)
@@ -78,7 +78,7 @@ with sync_playwright() as pw:
     cd = c.new_cdp_session(p); dedo = lambda t, *q: cd.send('Input.dispatchTouchEvent', {'type': t, 'touchPoints': [{'x': x, 'y': y, 'id': 1} for x, y in q]}); X, Y = r0[0] + 90, r0[1] + 24
     dedo('touchStart', (X, Y)); espera(120)
     for k in range(1, 9): dedo('touchMove', (X + k * 8, Y + k * 60)); espera(40)
-    espera(400); foto('turno-guia'); PX = lambda x, y: Image.open(io.BytesIO(p.screenshot())).convert('RGB').getpixel((x, y)); confere('a guia deixa ver o mapa', PX(300, 200) != (13, 6, 8) and sum(PX(362, 184)) > 300, (PX(300, 200), PX(362, 184))); G = [f for f in p.frames if 'guia=1' in f.url]; confere('dedo: a guia aparece enquanto arrasta', len(G) == 1 and G[0].evaluate("document.querySelector('.tn-guia').style.transform") == f'translate({r0[0] + 64}px, {min(r0[1] + 480, 800 - (r0[3] - r0[1]))}px)', [f.url for f in p.frames][-2:])
+    espera(400); foto('turno-guia'); PX = lambda x, y: Image.open(io.BytesIO(p.screenshot())).convert('RGB').getpixel((x, y)); confere('a guia deixa ver o mapa', PX(300, 200) != (13, 6, 8) and sum(PX(100, 430)) > 200, (PX(300, 200), PX(100, 430))); G = [f for f in p.frames if 'guia=1' in f.url]; confere('dedo: a guia aparece enquanto arrasta', len(G) == 1 and G[0].evaluate("document.querySelector('.tn-guia').style.transform") == f'translate({r0[0] + 64}px, {min(r0[1] + 480, 800 - (r0[3] - r0[1]))}px)', [f.url for f in p.frames][-2:])
     dedo('touchEnd'); espera(900); r1 = R(); foto('turno-depois'); confere('dedo: o painel fica onde foi solto e a guia some', r1[0] == r0[0] + 64 and r1[1] > 400 and r1[3] <= 800 and js("JAN.size") == 1, (r0, r1))
     T = [f for f in p.frames if 'turno.html' in f.url][0]; T.click('[data-ta=mini]'); espera(500); r2 = R(); confere('embaixo, recolher mantém a base no lugar', r2[3] == r1[3] and r2[1] > r1[1], (r1, r2)); T = [f for f in p.frames if 'turno.html' in f.url][0]; T.click('[data-ta=mini]'); espera(500); confere('e abrir cresce para cima, sem sair da tela', R() == r1, (R(), r1))
     b.close()

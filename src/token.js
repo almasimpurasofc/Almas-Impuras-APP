@@ -985,16 +985,27 @@
      estilo baixado ou o padrão do criador. S.tkc = estilo + foto (a imagem é a foto da ficha) | im (outra imagem, reduzida) + salvo.
      Devolve uma função que para a animação. */
   async function anima(cv, N = 240) {
-    const mana = S.f.mana && EL[S.f.mana] ? S.f.mana : 'Sem Mana', b = S.tkc || {};
-    const o = { fam: 'el', est: mana, selo: true, classe: temClasse(), faixa: '', faixaTipo: 'nada', brilho: true, fundo: '#1a0a0e', x: 0, y: 0, z: 1, cel: 1, vida: null, ...b, img: await carregaImg(b.im || S.foto), N };
-    if (!b.foto && !b.im) { o.x = o.y = 0; o.z = 1; }
-    cv.width = cv.height = N;
+    const { o, b } = await representante(N); cv.width = cv.height = N;
     const leve = document.documentElement.classList.contains('leve'), x = cv.getContext('2d');
+    if (b.pronta) { inteira(x, N, o.img); return () => { }; }
     if (leve || (b.salvo && !b.anim)) { desenha(cv, N, o); return () => { }; }
     const q = preparaAnim(N, o); let id = 0, vivo = true;
     const laco = t => { if (!vivo || !cv.isConnected) return; q(x, (t / 1000 / CICLO) % 1); id = requestAnimationFrame(laco); };
     id = requestAnimationFrame(laco);
     return () => { vivo = false; cancelAnimationFrame(id); };
+  }
+  /* o token que representa a ficha (0.28.0), parado: canvas N × N. Também desenha a pasta "Tokens do APP" do mapa próprio. */
+  async function imagem(N = 240) {
+    const { o, b } = await representante(N), cv = document.createElement('canvas'); cv.width = cv.height = N;
+    if (b.pronta) inteira(cv.getContext('2d'), N, o.img); else desenha(cv, N, o); return cv;
+  }
+  const inteira = (x, N, i) => { x.clearRect(0, 0, N, N); if (!i) return; const k = Math.min(N / i.naturalWidth, N / i.naturalHeight), w = i.naturalWidth * k, h = i.naturalHeight * k; x.imageSmoothingQuality = 'high'; x.drawImage(i, (N - w) / 2, (N - h) / 2, w, h); };
+  /* S.tkc.pronta = imagem de token já feita (im), usada inteira, sem moldura */
+  async function representante(N) {
+    const mana = S.f.mana && EL[S.f.mana] ? S.f.mana : 'Sem Mana', b = S.tkc || {};
+    const o = { fam: 'el', est: mana, selo: true, classe: temClasse(), faixa: '', faixaTipo: 'nada', brilho: true, fundo: '#1a0a0e', x: 0, y: 0, z: 1, cel: 1, vida: null, ...b, img: await carregaImg(b.im || S.foto), N };
+    if (!b.foto && !b.im) { o.x = o.y = 0; o.z = 1; }
+    return { o, b };
   }
   const temClasse = () => { const c = (S.cls || []).find(c => CLASSES.includes(c.n)); return c ? c.n : 'Guerreiro'; };
   function carregaImg(src) { return new Promise(ok => { if (!src) return ok(null); const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; }); }
@@ -1014,7 +1025,7 @@
     fotoAtual = await carregaImg(S.foto);
     st = { fam: 'el', est: mana, selo: true, classe: temClasse(), faixa: '', faixaTipo: 'nada', brilho: true, fundo: '#1a0a0e', x: 0, y: 0, z: 1, img: fotoAtual, N: 1024, anim: false, fmt: 'webm', cel: 1, vida: null };
     /* volta com o token salvo na ficha */
-    const sv = S.tkc && S.tkc.salvo ? S.tkc : null;
+    const sv = S.tkc && S.tkc.salvo && !S.tkc.pronta ? S.tkc : null;
     if (sv) {
       const { im, salvo, foto, ...e } = sv; Object.assign(st, e);
       if (!familias[st.fam]) st.fam = 'el';
@@ -1037,7 +1048,7 @@
       <p class="nt" id="tkobr">No Owlbear: depois de importar, abra o token em <b>Edit Defaults</b>, toque no botão de grade (canto de baixo, à direita) e ajuste a grade para ocupar o token inteiro (1×1, ou 2×2/3×3 se escolheu). Ele guarda o ajuste para esse personagem.</p>
       <div class="g tk-animop" hidden><select id="tkfmt"><option value="webm">Vídeo WebM transparente (Owlbear)</option><option value="webp">WebP animado</option></select>
         <p class="nt">Animação de 3 s que se repete sem emenda. No Owlbear, o vídeo entra como token animado; se o tamanho não vier certo, ajuste para 1×1 na importação.</p></div>
-      ${VER ? '' : `<button class="btn" id="tksalva" style="width:100%;margin-top:10px">Salvar na ficha</button><p class="nt">Guarda este token no personagem: ele volta aqui quando você abrir de novo e aparece na prévia de Criar efeito.</p>`}
+      ${VER ? '' : `<button class="btn" id="tksalva" style="width:100%;margin-top:10px">Salvar na ficha</button><p class="nt">Este passa a ser o token que representa o personagem: aparece na ficha e na prévia de Criar efeito.</p>`}
       <div class="g g2" style="margin-top:10px"><button class="btn o" data-fecha>Fechar</button><button class="btn main" id="tkok">Baixar PNG</button></div>`);
     const m = $('#modal'); m.classList.add('tk-modal');
     const normal = n => String(n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
@@ -1079,7 +1090,7 @@
       rotulo();
     }
     ests(); pinta();
-    const bs = $('#tksalva'); if (bs) bs.onclick = () => { guarda(true); tt(st.anim ? 'Token animado salvo na ficha.' : 'Token salvo na ficha (parado). Para ele se mexer, escolha Animado.'); };
+    const bs = $('#tksalva'); if (bs) bs.onclick = () => { guarda(true); mostra(); tt(st.anim ? 'Token animado salvo na ficha.' : 'Token salvo na ficha (parado). Para ele se mexer, escolha Animado.'); };
     m.addEventListener('click', e => {
       const f = e.target.closest('[data-tkf]');
       if (f) {
@@ -1145,12 +1156,32 @@
     finally { gerando = false; const b2 = $('#tkok'); if (b2) { b2.disabled = false; b2.textContent = txt; } }
   }
   /* botão ao lado da foto da ficha e no modo sessão */
+  /* cartão da foto: qual token representa a ficha */
+  let para = null, vez = 0;
+  async function mostra() {
+    const cv = document.getElementById('tkrcv'); if (!cv) return; const b = S.tkc || {}, eu = ++vez, salvo = !!b.salvo; if (para) para(); para = null;
+    document.getElementById('tkrt').textContent = b.pronta ? 'Imagem pronta que você enviou.' : salvo ? (b.anim ? 'Token animado do criador.' : 'Token do criador.') : 'Automático: a sua foto com a moldura do elemento.';
+    document.getElementById('tkrx').hidden = !salvo; const c = document.getElementById('tkrcel'); c.hidden = !b.pronta; c.value = String(b.cel || 1);
+    const p = await anima(cv, 200); if (eu === vez) para = p; else p();
+  }
+  async function pronta(f) {
+    const u = URL.createObjectURL(f), i = await carregaImg(u); URL.revokeObjectURL(u); if (!i) { tt('Não consegui usar essa imagem.'); return; }
+    S.tkc = { pronta: true, im: reduz(i), cel: 1, salvo: true }; save(); mostra(); tt('Este é o token de ' + nomeDe(S) + ' agora.');
+  }
+  function quadro() {
+    const fp = document.querySelector('#fh .fotoP'); if (!fp || document.getElementById('tkrep')) return;
+    const d = document.createElement('div'); d.id = 'tkrep'; d.className = 'tkrep';
+    d.innerHTML = `<canvas id="tkrcv" width="200" height="200" aria-label="Token do personagem"></canvas><div><b>Token do personagem</b><small id="tkrt"></small><div class="g g2"><button type="button" class="btn o" id="tkrc">Montar no criador</button><label class="btn o arq">Imagem pronta<input type="file" id="tkrf" accept="image/*" hidden></label></div><div class="g g2"><select id="tkrcel" aria-label="Tamanho na grade" hidden><option value="1">Ocupa 1×1</option><option value="2">Ocupa 2×2</option><option value="3">Ocupa 3×3</option></select><button type="button" class="btn o" id="tkrx" hidden>Voltar ao automático</button></div></div>`;
+    fp.after(d); d.querySelector('#tkrc').onclick = () => abrir(); d.querySelector('#tkrf').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) pronta(f); };
+    d.querySelector('#tkrcel').onchange = e => { S.tkc = { ...S.tkc, cel: +e.target.value }; save(); }; d.querySelector('#tkrx').onclick = () => { delete S.tkc; save(); mostra(); tt('Token automático de novo.'); };
+    const r0 = rfoto; rfoto = function () { r0.apply(this, arguments); mostra(); }; mostra();
+  }
   function botao() {
     const fp = document.querySelector('#fh .fotoP'); if (!fp || document.getElementById('tkbtn')) return;
     const b = document.createElement('button'); b.id = 'tkbtn'; b.type = 'button'; b.className = 'btn o tk-btn'; b.textContent = 'Token (Owlbear)';
     b.addEventListener('click', () => abrir()); // também na ficha de um amigo (só leitura): o token sai da cópia dela, nada é gravado
     (fp.querySelector('.foto-t') || fp).appendChild(b);
   }
-  botao();
-  window.Token = { abrir, desenha, anima, _prep: preparaAnim, ICONE };
+  botao(); quadro();
+  window.Token = { abrir, desenha, anima, imagem, _prep: preparaAnim, ICONE };
 })();

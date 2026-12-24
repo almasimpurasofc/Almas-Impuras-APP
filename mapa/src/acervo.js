@@ -1,0 +1,155 @@
+/* Mapa próprio · acervo: doca de baixo, cenas, coleções, pastas, busca, gerenciador, envio de imagens e tokens lembrados.
+   ent (imagem) ganha: col (coleção), pasta, etqs [etiquetas], fav, uso (última vez), criada, como (de onde veio o tamanho).
+   Coleções e pastas criadas pelo mestre: localStorage 'mapa:acervo'. Tudo fica só neste aparelho. */
+const ABAS = [['cena', 'Cenas'], ['mapa', 'Mapas'], ['personagem', 'Personagens'], ['objeto', 'Objetos'], ['montaria', 'Montarias'], ['acessorio', 'Acessórios']];
+const NOMEABA = Object.fromEntries(ABAS), DOABA = { mapa: 'mapa', personagem: 'token', objeto: 'objeto', montaria: 'token de montaria', acessorio: 'acessório' };
+const CORCOL = ['#c2324a', '#d98b3a', '#d7b64f', '#6fae5c', '#3f9c96', '#4b82d8', '#8a63d6', '#c66aa0'];
+const AC = { ...{ cols: [], pastas: [] }, ...lerLocal('mapa:acervo', {}), col: 'todas', abertas: new Set(), busca: null, filtro: '', ger: null };
+function lerLocal(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }
+const salvaAc = () => { try { localStorage.setItem('mapa:acervo', JSON.stringify({ cols: AC.cols, pastas: AC.pastas })); } catch (e) { /* sem espaço */ } };
+const colDe = e => e.app ? 'app' : e.modelo ? 'lem' : e.fixa ? 'ex' : e.col || 'meu';
+const colecoes = () => [{ id: 'todas', nome: 'Todas', cor: '#e9c27a' }, { id: 'meu', nome: 'Minhas imagens', cor: '#c2324a' }, ...AC.cols, { id: 'app', nome: 'Tokens do APP', cor: '#e9c27a' }, { id: 'lem', nome: 'Tokens lembrados', cor: '#6fae5c' }, { id: 'ex', nome: 'Exemplos', cor: '#8d7a6c' }];
+const naCol = e => AC.col === 'todas' || colDe(e) === AC.col, porNome = (a, b) => a.nome.localeCompare(b.nome, 'pt', { numeric: true });
+const visiveis = () => [...E.imagens.values()].filter(e => !e.fora && e.mini);
+const chaveTxt = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+/* árvore da aba: pastas (com subpastas) e, no fim, as imagens soltas */
+function arvore(cam) {
+  const L = visiveis().filter(e => e.camada === cam && naCol(e)), P = [], solto = [];
+  const app = L.filter(e => e.app), lem = L.filter(e => e.modelo), resto = L.filter(e => !e.app && !e.modelo);
+  if (cam === 'personagem' && (AC.col === 'todas' || AC.col === 'app')) {
+    const g = new Map(); for (const e of app) { const n = e.app.tipo === 1 ? 'Monstros' : e.app.tipo === 2 ? 'NPCs' : e.app.camp || e.app.pasta || 'Personagens'; (g.get(n) || g.set(n, []).get(n)).push(e); }
+    const f = [...g].map(([n, l]) => ({ id: 'app/' + n, nome: n, cor: '#e9c27a', itens: l.sort(porNome), filhos: [] })).sort((a, b) => (a.nome === 'NPCs') - (b.nome === 'NPCs') || (a.nome === 'Monstros') - (b.nome === 'Monstros') || porNome(a, b));
+    P.push({ id: 'app', nome: 'Tokens do APP', cor: '#e9c27a', itens: f.length === 1 ? f[0].itens : [], filhos: f.length === 1 ? [] : f, n: app.length });
+  }
+  if (lem.length) P.push({ id: 'lem', nome: 'Tokens lembrados', cor: '#6fae5c', itens: lem.sort(porNome), filhos: [], n: lem.length });
+  for (const p of AC.pastas) if (p.camada === cam) { const i = resto.filter(e => e.pasta === p.id).sort(porNome); if (i.length || AC.col === 'todas') P.push({ ...p, itens: i, filhos: [], n: i.length }); }
+  const ids = new Set(AC.pastas.map(p => p.id)); solto.push(...resto.filter(e => !ids.has(e.pasta)).sort((a, b) => (b.criada || 0) - (a.criada || 0)));
+  return { P, solto };
+}
+const cartaoIm = (e, tipo) => `<button type="button" class="it ${e.camada}" data-im="${esc(e.id)}" title="${esc(e.nome)}"><i style="background-image:url(${e.mini})"></i><span>${esc(e.nome)}</span>${tipo ? `<small>${NOMEABA[e.camada]}</small>` : ''}</button>`;
+const cartaoPasta = p => { const ab = AC.abertas.has(p.id); return `<button type="button" class="it pasta${ab ? ' aberta' : ''}" data-pasta="${esc(p.id)}" aria-expanded="${ab}" style="--pc:${p.cor}" title="${esc(p.nome)}"><i>${ic(ab ? 'pastaab' : 'pasta')}${p.n ? `<b>${p.n}</b>` : ''}</i><span>${esc(p.nome)}</span></button>` + (ab ? `<div class="dentro" style="--pc:${p.cor}">${p.filhos.map(f => cartaoPasta({ ...f, n: f.itens.length })).join('') + p.itens.map(e => cartaoIm(e)).join('') || `<p>${p.id === 'app' ? 'Nenhum personagem ainda' : 'Pasta vazia'}</p>`}</div>` : ''); };
+function faixa() {
+  if (AC.busca !== null) {
+    const q = chaveTxt(AC.busca), et = [...new Set(visiveis().flatMap(e => e.etqs || []))].sort(), l = visiveis().filter(e => (!q || chaveTxt([e.nome, e.etq, NOMEABA[e.camada], ...(e.etqs || [])].join(' ')).includes(q)) && (!AC.filtro || (AC.filtro === '♥' ? e.fav : (e.etqs || []).includes(AC.filtro)))).sort((a, b) => (b.uso || 0) - (a.uso || 0) || porNome(a, b)).slice(0, 60);
+    return `<div class="busca"><label>${ic('buscar')}<input type="search" id="busca" placeholder="Buscar em tudo" value="${esc(AC.busca)}" autocomplete="off" enterkeyhint="search"></label><div class="chs"><button type="button" class="ch ${AC.filtro === '♥' ? 'on' : ''}" data-filtro="♥">${ic('coracao')}Favoritos</button>${et.map(t => `<button type="button" class="ch ${AC.filtro === t ? 'on' : ''}" data-filtro="${esc(t)}">${esc(t)}</button>`).join('')}</div></div><div class="grade">${l.map(e => cartaoIm(e, true)).join('') || '<p>Nada com esse nome</p>'}</div>`;
+  }
+  if (U.aba === 'cena') return `<div class="grade cenas"><button type="button" class="it nova" data-cena="nova"><i>${ic('mais')}</i><span>Nova cena</span></button>${E.cenas.map(c => `<button type="button" class="it cena${c === E.cena ? ' on' : ''}" data-cena="${c.id}" title="${esc(c.nome)}"><i${c.mini ? ` style="background-image:url(${c.mini})"` : ''}>${c.mini ? '' : ic('cenas')}</i><span>${esc(c.nome)}</span></button>`).join('')}</div>`;
+  const { P, solto } = arvore(U.aba); return `<div class="grade"><button type="button" class="it nova" data-a="enviar"><i>${ic('mais')}</i><span>Enviar ${DOABA[U.aba]}</span></button>${P.map(cartaoPasta).join('')}${solto.map(e => cartaoIm(e)).join('')}</div>`;
+}
+function docaUi() {
+  const d = $('#doca'), v = $('.grade', d), x = v && d.dataset.k === U.aba + AC.col ? v.scrollLeft : 0, ab = U.doca || AC.busca !== null, c = colecoes().find(c => c.id === AC.col) || colecoes()[0]; if (!NOMEABA[U.aba]) U.aba = 'personagem'; d.className = 'pilula so-mestre' + (ab ? ' aberta' : ''); d.dataset.k = U.aba + AC.col;
+  d.innerHTML = (ab ? faixa() : '') + (U.doca && AC.busca === null ? `<nav><button type="button" class="col" data-a="colecao" title="Coleção: ${esc(c.nome)}" aria-label="Coleção: ${esc(c.nome)}"><i style="background:${c.cor}"></i></button>${ABAS.map(([k, n]) => `<button type="button" data-aba="${k}" class="${k === U.aba ? 'on' : ''}">${n}</button>`).join('')}</nav>` : '')
+    + `<div class="pe">${bt('mais-menu', 'pontos', 'Mais opções')}${bt('buscar', 'buscar', 'Buscar (Ctrl+K)', AC.busca !== null ? 'class="on"' : '')}<button type="button" data-a="acervo" class="ac${U.doca && AC.busca === null ? ' on' : ''}" aria-expanded="${U.doca}" title="Acervo">${ic('acervo')}<span>Acervo</span>${ic(ab ? 'seta' : 'cima')}</button>${bt('gerente', 'gerente', 'Gerenciador de imagens (Ctrl+I)')}${bt('grade', 'grade', 'Grade e visão')}</div>`;
+  const g = $('.grade', d); if (g && x) g.scrollLeft = x;
+}
+/* miniatura da cena: o que os mapas mostram, sem seleção */
+function fotoDaCena() {
+  const c = E.cena, M = [...c.itens.values()].filter(i => i.camada === 'mapa'), L = M.length ? M : [...c.itens.values()].filter(i => i.t !== 'nev' && !daParede(i)); if (!L.length || !gl || !P.img || V.teste) return;
+  const cam0 = { ...c.cam }, sel = E.sel, f = Ferr.regua, papel = E.papel; E.sel = new Set(); Ferr.regua = null; try { const b = caixaMundo(L); c.cam.x = (b[0] + b[2]) / 2; c.cam.y = (b[1] + b[3]) / 2; const l = Math.min(V.w, V.h * 1.5), a = l / 1.5; c.cam.z = lim(Math.min(l / (b[2] - b[0]), a / (b[3] - b[1])), .02, 4); pinta(performance.now()); const e = V.esc, t = novaTela(216, 144, x => x.drawImage(tela, (V.w - l) / 2 * e, (V.h - a) / 2 * e, l * e, a * e, 0, 0, 216, 144)); c.mini = t.toDataURL('image/webp', .75); } finally { Object.assign(c.cam, cam0); E.sel = sel; Ferr.regua = f; E.papel = papel; suja(); }
+}
+/* tela de troca de cena: nome e ornamento, até as imagens da cena estarem na placa */
+let trocaN = 0;
+function telaTroca(c) { const n = ++trocaN, d = $('#troca'), t0 = performance.now(); if (!window.pronto) return; d.innerHTML = `<div>${ORN}<h2>${esc(c.nome)}</h2></div>`; d.className = 'on'; const olha = () => { if (n !== trocaN) return; const falta = [...new Set([...c.itens.values()].filter(i => i.t === 'img').map(i => i.im))].some(id => { const t = TX.get(id); return E.imagens.has(id) && (!t || (!t.t && !t.falhou)); }), p = performance.now() - t0; if ((falta && p < 5000) || p < 260) { suja(); return setTimeout(olha, 60); } d.className = ''; }; setTimeout(olha, 60); }
+const ORN = '<svg class="orn" viewBox="0 0 120 120" aria-hidden="true"><path d="M60 8 112 60 60 112 8 60z"/><path d="M60 24 96 60 60 96 24 60z"/><path d="M60 36c4 10 14 14 14 26a14 14 0 01-28 0c0-6 3-9 6-13 1 5 3 6 5 6 0-7-1-12 3-19z"/></svg>';
+
+/* ---------- pôr no mapa ---------- */
+function solte(ent, x, y) {
+  ent.uso = Date.now(); if (ent.modelo) return poeLembrado(ent, x, y); const w = ent.casas * G, h = w * ent.h / ent.w; let i = { t: 'img', camada: ent.camada, im: ent.id, nome: ent.nome, w, h, x, y, s: 1, trav: ent.trav ?? ent.camada === 'mapa', ...(ent.oculto ? { vis: false } : {}), ...(ent.etq ? { etq: ent.etq } : {}) };
+  if (ent.camada === 'mapa') i = poeNaGrade({ ...i, gx: ent.gx || [0, 0] }); else if (E.cena.grade.encaixe) [i.x, i.y] = encaixa(x, y, w / G, h / G); if (ent.app) i.meta = metaDaFicha(ent);
+  const [id] = poe(i); Ferr.nome = 'mover'; if (ent.camada === 'mapa') { enquadra(caixaMundo([itens().get(id)])); E.sel.clear(); mudou(); } else seleciona([id], true); if (!ent.fixa) registraImagem(ent, true); if (ent.app) avisa(i.meta ? `${ent.nome} entrou com a ficha` : `${ent.nome} entrou sem a ficha: abra a conta para vincular`); return id;
+}
+const noCentro = ent => { let [x, y] = [cam().x, cam().y]; if (ent.camada !== 'mapa') for (let k = 0; k < 30 && [...itens().values()].some(i => i.t === 'img' && i.camada === ent.camada && Math.hypot(i.x - x, i.y - y) < G * .6); k++) x += G; return solte(ent, x, y); };
+let pega = null;
+$('#doca').addEventListener('pointerdown', e => { const b = e.target.closest('[data-im]'); if (b) pega = { ent: E.imagens.get(b.dataset.im), x: e.clientX, y: e.clientY, id: e.pointerId, toque: e.pointerType === 'touch' }; });
+addEventListener('pointermove', e => { if (!pega || e.pointerId !== pega.id) return; if (!pega.f && (pega.toque ? pega.y - e.clientY > 10 : Math.hypot(e.clientX - pega.x, e.clientY - pega.y) > 6)) { pega.f = document.createElement('div'); pega.f.className = 'fantasma'; pega.f.style.backgroundImage = `url(${pega.ent.mini})`; const n = pega.ent.camada === 'mapa' ? 150 : lim(pega.ent.casas * G * cam().z, 34, 260); pega.f.style.width = pega.f.style.height = n + 'px'; document.body.append(pega.f); document.body.classList.add('levando'); } if (pega.f) { pega.f.style.left = e.clientX + 'px'; pega.f.style.top = e.clientY + 'px'; } });
+const largou = () => document.body.classList.remove('levando');
+addEventListener('pointerup', e => { const p = pega; if (!p || e.pointerId !== p.id) return; pega = null; if (p.f) { p.f.remove(); const fora = !document.elementFromPoint(e.clientX, e.clientY)?.closest('#doca') || e.clientY < $('#doca').getBoundingClientRect().top; largou(); if (fora) solte(p.ent, ...daTela(e.clientX, e.clientY)); } else if (Math.hypot(e.clientX - p.x, e.clientY - p.y) < 8) noCentro(p.ent); });
+addEventListener('pointercancel', () => { if (pega && pega.f) pega.f.remove(); pega = null; largou(); });
+
+/* ---------- enviar imagens (ficam só neste aparelho) ---------- */
+async function recebe(arqs, camada, onde) {
+  if (camada === 'cena') camada = 'mapa'; const J = [...arqs]; for (const f of J.filter(f => /\.(dd2vtt|uvtt|df2vtt)$/i.test(f.name))) await recebeUvtt(f, onde);
+  const F = J.filter(f => f.type.startsWith('image/')), novos = [];
+  for (const f of F) {
+    if (F.length > 1 || f.size > 3e6) avisa(`Preparando ${f.name}…`); let b; try { b = await createImageBitmap(f); } catch (x) { avisa('Não consegui ler ' + f.name); continue; }
+    const c = document.createElement('canvas'), k = 176 / Math.max(b.width, b.height); c.width = Math.max(1, b.width * k); c.height = Math.max(1, b.height * k); const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(b, 0, 0, c.width, c.height);
+    const w = b.width, h = b.height, base = f.name.replace(/\.\w+$/, ''); let t; if (camada === 'mapa') t = await tamanhoDoMapa(b, base, f); else { const m = base.match(/(?:^|\D)([1-6])\s*[x×]\s*([1-6])(?!\d)/i), d = await dpiDe(f), n = d > 40 ? w / d : 0; t = { casas: m ? +m[1] : n >= .4 && n < 7 && Math.abs(n * 2 - Math.round(n * 2)) < .06 ? Math.round(n * 2) / 2 : 1, como: 'token' }; } b.close();
+    novos.push(registraImagem({ nome: base, camada, col: AC.cols.some(c => c.id === AC.col) ? AC.col : 'meu', pasta: AC.pastas.find(p => p.camada === camada && AC.abertas.has(p.id))?.id, blob: f, w, h, mini: c.toDataURL('image/webp', .8), criada: Date.now(), ...t }, true));
+  }
+  if (!novos.length) { docaUi(); return; } if (AC.ger) return gerente(); docaUi(); if (novos.length > 1) { avisa(novos.length + ' imagens no acervo'); return; }
+  const e = novos[0], id = solte(e, ...(onde || [cam().x, cam().y])); if (camada === 'mapa') avisa(`Mapa de ${casasTxt(e)} casas (${COMO[e.como]})`, 'Ajustar', () => editaImagem(e, itens().get(id)));
+}
+$('#arq').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; recebe(f, AC.ger ? AC.ger.aba : U.aba); });
+addEventListener('dragover', e => e.preventDefault()); addEventListener('drop', e => { e.preventDefault(); if (e.dataTransfer.files.length && E.papel === 'mestre') recebe(e.dataTransfer.files, U.aba, daTela(e.clientX, e.clientY)); });
+
+/* ---------- tokens lembrados: o token inteiro (tamanho, etiqueta, ficha, aura, luz, acessórios), para usar em outra cena ---------- */
+const semId = ({ id, z, preso, lembra, ...i }) => i;
+function pacoteDe(i) { return { i: semId(i), p: [...itens().values()].filter(a => a.preso === i.id).map(a => ({ ...semId(a), x: a.x - i.x, y: a.y - i.y })) }; }
+function lembraToken(i, unico) { const e = E.imagens.get(i.im), n = registraImagem({ id: i.lembra || 'lem' + novoId(), nome: i.etq || i.nome, camada: i.camada, mini: e.mini, w: e.w, h: e.h, casas: i.w * i.s / G, modelo: pacoteDe(i), unico, criada: Date.now() }, true); muda([i.id], () => ({ lembra: n.id })); docaUi(); avisa(unico ? 'Este token volta como ficou, em qualquer cena' : 'Modelo guardado no acervo'); }
+function poeLembrado(ent, x, y) {
+  if (ent.unico) { const j = [...itens().values()].find(i => i.lembra === ent.id); if (j) { avisa(ent.nome + ' já está nesta cena'); cam().x = j.x; cam().y = j.y; seleciona([j.id], true); return j.id; } }
+  const { i, p } = ent.modelo, [a, b] = E.cena.grade.encaixe ? encaixa(x, y, ent.casas) : [x, y], id = novoId(); poe([{ ...i, id, x: a, y: b, lembra: ent.id }, ...p.map(q => ({ ...q, x: a + q.x, y: b + q.y, preso: id }))]); Ferr.nome = 'mover'; seleciona([id], true); registraImagem(ent, true); return id;
+}
+/* o único acompanha o que muda na cena (vida, condições, tamanho…): vai junto com a gravação da cena */
+const LV = new Map();
+function gravaLembrados() { for (const i of itens().values()) if (i.lembra && LV.get(i.lembra) !== i) { LV.set(i.lembra, i); const e = E.imagens.get(i.lembra); if (e && e.unico) { e.modelo = pacoteDe(i); e.casas = i.w * i.s / G; e.nome = i.etq || i.nome; registraImagem(e, true); } } }
+function lembraPop(de, u) { const e = E.imagens.get(u.lembra), op = (k, n, d) => `<button class="op ${e && e.unico === (k === 'sim') ? 'on' : ''}" data-lembra="${k}"><span><b>${n}</b><small>${d}</small></span></button>`; popup(de, `<h3>Lembrar este token</h3>${op('sim', 'Único', 'Volta como ficou: vida, condições, tamanho e acessórios')}${op('nao', 'Modelo', 'Cada cópia entra nova, como está agora')}${e ? '<button class="op" data-lembra="esquece">Esquecer</button>' : ''}`); }
+$('#popup').addEventListener('click', e => { const b = e.target.closest('[data-lembra]'); if (!b) return; const u = itens().get([...E.sel][0]), k = b.dataset.lembra; fechaPopups(); if (!u) return; if (k === 'esquece') { apagaImagem(u.lembra); muda([u.id], () => ({ lembra: undefined })); } else lembraToken(u, k === 'sim'); });
+function apagaImagem(id) { const e = E.imagens.get(id); if (!e || e.fixa) return; const usada = E.cenas.some(c => [...c.itens.values()].some(i => i.im === id)); if (usada) { e.fora = true; registraImagem(e, true); } else { E.imagens.delete(id); pede('imagens', 'readwrite', l => l.delete(id)); } docaUi(); return usada; }
+
+/* ---------- gerenciador em tela cheia ---------- */
+function gerente(aba) {
+  if (!AC.ger) { $('#aviso').classList.remove('on'); AC.ger = { aba: aba || (U.aba === 'cena' ? 'mapa' : U.aba), q: '', sel: new Set(), rec: false }; } const g = AC.ger, j = $('#janela'), c = colecoes().find(c => c.id === AC.col), q = chaveTxt(g.q); j.dataset.preso = '1'; j.hidden = false; const rol = $('.g-lista', j)?.scrollTop || 0;
+  const L = visiveis().filter(e => (g.rec || e.camada === g.aba) && naCol(e) && (!q || chaveTxt(e.nome + ' ' + (e.etqs || []).join(' ')).includes(q))), ab = AC.pastas.find(p => p.id === g.pasta && p.camada === g.aba), P = g.rec || q || ab ? [] : AC.pastas.filter(p => p.camada === g.aba); if (!ab) g.pasta = '';
+  const M = (g.rec ? L.sort((a, b) => (b.uso || b.criada || 0) - (a.uso || a.criada || 0)).slice(0, 40) : L.filter(e => q ? true : ab ? e.pasta === ab.id : !AC.pastas.some(p => p.id === e.pasta)).sort(porNome)), S = [...g.sel].filter(id => E.imagens.has(id)), um = S.length === 1 && E.imagens.get(S[0]), so = S.some(id => E.imagens.get(id).fixa);
+  j.innerHTML = `<div class="gerente" role="dialog" aria-modal="true" aria-label="Gerenciador de imagens"><header><button class="ico" data-gr="fecha" aria-label="Fechar">${ic('fecha')}</button><button class="cole" data-gr="col"><i style="background:${c.cor}"></i><b>${esc(c.nome)}</b>${ic('seta')}</button><button class="ico ${g.rec ? 'on' : ''}" data-gr="rec" aria-label="Recentes" title="Recentes">${ic('relogio')}</button><button class="ico" data-gr="pasta" aria-label="Nova pasta" title="Nova pasta">${ic('pastamais')}</button><button class="bt cheio" data-gr="envia">${ic('mais')}<span>Enviar</span></button></header>
+    <label class="g-busca">${ic('buscar')}<input type="search" id="gq" placeholder="Buscar por nome ou etiqueta" value="${esc(g.q)}" autocomplete="off"></label>
+    ${g.rec ? '' : `<nav>${ABAS.slice(1).map(([k, n]) => `<button data-gaba="${k}" class="${k === g.aba ? 'on' : ''}">${n}</button>`).join('')}</nav>`}
+    <div class="g-lista">${ab ? `<button class="g-volta" data-gpasta="">${ic('volta')}<b>${esc(ab.nome)}</b></button>` : ''}<div class="g-cartoes">${P.map(p => `<button class="g-pasta" data-gpasta="${p.id}" style="--pc:${p.cor}">${ic('pasta')}<b>${esc(p.nome)}</b><small>${visiveis().filter(e => e.pasta === p.id).length}</small></button>`).join('')}${M.map(e => `<div class="g-im ${e.camada}${g.sel.has(e.id) ? ' sel' : ''}"><button data-gim="${esc(e.id)}" aria-pressed="${g.sel.has(e.id)}" aria-label="${esc(e.nome)}"><i style="background-image:url(${e.mini})"></i>${e.fav ? ic('coracao') : ''}</button><p><b>${esc(e.nome)}</b><small>${e.camada === 'mapa' ? casasTxt(e) + ' casas' : e.app ? esc(e.app.det || 'Da conta') : casasTxt(e) + (e.casas === 1 ? ' casa' : ' casas')}</small></p>${e.modelo || e.app ? '' : `<button class="ico" data-gedita="${esc(e.id)}" aria-label="Editar ${esc(e.nome)}">${ic('lapis')}</button>`}</div>`).join('')}</div>${M.length || P.length ? '' : `<div class="vazio">${ORN}<p>${q ? 'Nada com esse nome.' : AC.col === 'app' ? 'Conecte a conta do aplicativo para ver os seus personagens aqui.' : `Nenhum ${DOABA[g.aba]} nesta coleção.`}</p></div>`}</div>
+    ${S.length ? `<footer><span>${S.length}</span><button data-gr="poe">${ic('mapa')}Pôr no mapa</button><button data-gr="fav">${ic('coracao')}Favorito</button><button data-gr="move">${ic('pasta')}Pasta</button><button data-gr="etq">${ic('nome')}Etiquetas</button>${so ? '' : `<button data-gr="apaga">${ic('apaga')}${g.certeza ? 'Apagar mesmo?' : 'Apagar'}</button>`}</footer>` : ''}</div>`; void um; const l = $('.g-lista', j); if (l) l.scrollTop = rol;
+}
+function fechaGer() { AC.ger = null; const j = $('#janela'); delete j.dataset.preso; fechaJanela(); docaUi(); }
+/* pequena pergunta por cima da janela aberta */
+function pergunta(html, ligar) { $$('.pergunta').forEach(p => p.remove()); const d = document.createElement('div'); d.className = 'pergunta'; d.innerHTML = `<div class="cx" role="dialog" aria-modal="true">${html}</div>`; document.body.append(d); d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-fecha]')) d.remove(); }); const f = $('input', d); if (f && f.type === 'text') f.focus(); ligar(d); return d; }
+const escolheCor = c => `<div class="cores">${CORCOL.map(x => `<button type="button" data-pcor="${x}" class="${x === c ? 'on' : ''}" style="background:${x}" aria-label="Cor ${x}"></button>`).join('')}</div>`;
+function pedeNome(tit, nome, cor0, pronto, apaga) { let c = cor0; pergunta(`<h2>${tit}</h2><input type="text" class="largo" id="pn" maxlength="40" value="${esc(nome)}" placeholder="Nome">${escolheCor(c)}<div class="pes">${apaga ? '<button class="bt" id="px">Apagar</button>' : ''}<button class="bt" data-fecha>Cancelar</button><button class="bt cheio" id="pk">Pronto</button></div>`, d => { d.addEventListener('click', e => { const b = e.target.closest('[data-pcor]'); if (b) { c = b.dataset.pcor; $$('[data-pcor]', d).forEach(x => x.classList.toggle('on', x === b)); } }); const ok = () => { const v = $('#pn', d).value.trim(); if (!v) return; d.remove(); pronto(v, c); }; $('#pk', d).onclick = ok; $('#pn', d).onkeydown = e => { if (e.key === 'Enter') ok(); }; if (apaga) $('#px', d).onclick = () => { d.remove(); apaga(); }; }); }
+function novaPasta(cam, depois) { pedeNome('Nova pasta', '', CORCOL[AC.pastas.length % CORCOL.length], (nome, c) => { const p = { id: novoId(), nome, cor: c, camada: cam }; AC.pastas.push(p); salvaAc(); depois(p); }); }
+function escolheColecao(depois) {
+  pergunta(`<h2>Coleção</h2><div class="linhas">${colecoes().map(c => `<div><button class="bt ${c.id === AC.col ? 'on' : ''}" data-col="${c.id}"><i class="losango" style="background:${c.cor}"></i>${esc(c.nome)}</button>${AC.cols.some(x => x.id === c.id) ? `<button class="bt" style="flex:none" data-cole="${c.id}" aria-label="Editar ${esc(c.nome)}">${ic('lapis')}</button>` : ''}</div>`).join('')}</div><div class="pes"><button class="bt" data-fecha>Fechar</button><button class="bt cheio" data-colnova>Nova coleção</button></div>`, d => d.addEventListener('click', e => {
+    const a = e.target.closest('[data-col]'), n = e.target.closest('[data-colnova]'), m = e.target.closest('[data-cole]'); if (a) { AC.col = a.dataset.col; d.remove(); depois(); }
+    if (n) pedeNome('Nova coleção', '', CORCOL[AC.cols.length % CORCOL.length], (nome, cor) => { const c = { id: novoId(), nome, cor }; AC.cols.push(c); AC.col = c.id; salvaAc(); depois(); });
+    if (m) { const c = AC.cols.find(c => c.id === m.dataset.cole); pedeNome('Editar coleção', c.nome, c.cor, (nome, cor) => { Object.assign(c, { nome, cor }); salvaAc(); depois(); }, () => { AC.cols = AC.cols.filter(x => x !== c); for (const e of E.imagens.values()) if (e.col === c.id) { e.col = 'meu'; registraImagem(e, true); } AC.col = 'todas'; salvaAc(); depois(); avisa('As imagens foram para Minhas imagens'); }); }
+  }));
+}
+$('#janela').addEventListener('input', e => { if (e.target.id !== 'gq') return; AC.ger.q = e.target.value; const p = e.target.selectionStart; gerente(); const i = $('#gq'); i.focus(); try { i.setSelectionRange(p, p); } catch (x) { /* campo de busca */ } });
+$('#janela').addEventListener('click', e => {
+  const g = AC.ger; if (!g || !e.target.closest('.gerente')) return; const b = e.target.closest('button'); if (!b) return; const d = b.dataset, S = [...g.sel].map(id => E.imagens.get(id)).filter(Boolean), guarda = () => S.forEach(x => { if (!x.fixa) registraImagem(x, true); }); if (d.gr !== 'apaga') g.certeza = false;
+  if (d.gaba) { g.aba = d.gaba; g.pasta = ''; g.sel.clear(); } else if (d.gpasta !== undefined) { g.pasta = d.gpasta; g.sel.clear(); } else if (d.gim) g.sel.has(d.gim) ? g.sel.delete(d.gim) : g.sel.add(d.gim);
+  else if (d.gedita) { const x = E.imagens.get(d.gedita); return void editaImagem(x, null, () => gerente()); }
+  else switch (d.gr) {
+    case 'fecha': return fechaGer(); case 'rec': g.rec = !g.rec; break; case 'envia': return $('#arq').click(); case 'col': return escolheColecao(gerente);
+    case 'pasta': return novaPasta(g.aba, () => gerente()); case 'poe': fechaGer(); S.forEach(noCentro); return;
+    case 'fav': { const v = !S.every(x => x.fav); S.forEach(x => { x.fav = v; }); guarda(); break; }
+    case 'move': return void pergunta(`<h2>Pasta</h2><div class="linhas">${[{ id: '', nome: 'Sem pasta', cor: '#8d7a6c' }, ...AC.pastas.filter(p => p.camada === g.aba)].map(p => `<div><button class="bt" data-vai="${p.id}"><i class="losango" style="background:${p.cor}"></i>${esc(p.nome)}</button></div>`).join('')}</div>${AC.cols.length ? `<h3>Coleção</h3><div class="linhas">${[{ id: 'meu', nome: 'Minhas imagens', cor: '#c2324a' }, ...AC.cols].map(c => `<div><button class="bt" data-vaic="${c.id}"><i class="losango" style="background:${c.cor}"></i>${esc(c.nome)}</button></div>`).join('')}</div>` : ''}<div class="pes"><button class="bt" data-vain>Nova pasta</button><button class="bt" data-fecha>Fechar</button></div>`, q => q.addEventListener('click', z => { const v = z.target.closest('[data-vai]'), c = z.target.closest('[data-vaic]'), n = z.target.closest('[data-vain]'), fim = () => { q.remove(); g.sel.clear(); guarda(); gerente(); }; if (v) { S.forEach(x => { x.pasta = v.dataset.vai || undefined; }); fim(); } if (c) { S.forEach(x => { x.col = c.dataset.vaic; }); fim(); } if (n) novaPasta(g.aba, p => { S.forEach(x => { x.pasta = p.id; }); fim(); }); }));
+    case 'etq': return void pergunta(`<h2>Etiquetas</h2><p>Separe por vírgula: goblin, floresta, capítulo 2</p><input type="text" class="largo" id="pn" value="${esc([...new Set(S.flatMap(x => x.etqs || []))].join(', '))}"><div class="pes"><button class="bt" data-fecha>Cancelar</button><button class="bt cheio" id="pk">Pronto</button></div>`, q => { $('#pk', q).onclick = () => { const l = [...new Set($('#pn', q).value.split(',').map(t => t.trim()).filter(Boolean))]; S.forEach(x => { x.etqs = l; }); q.remove(); guarda(); gerente(); }; });
+    case 'apaga': if (!g.certeza) { g.certeza = true; break; } g.certeza = false; { const u = S.filter(x => apagaImagem(x.id)).length; g.sel.clear(); avisa(u ? 'Saiu do acervo. As que estão em alguma cena continuam lá.' : 'Imagem apagada'); } break;
+    default: return;
+  } gerente();
+});
+
+/* ---------- cliques da doca ---------- */
+$('#doca').addEventListener('click', e => {
+  const p = e.target.closest('[data-pasta]'), c = e.target.closest('[data-cena]'), f = e.target.closest('[data-filtro]');
+  if (p) { const k = p.dataset.pasta; if (k === 'app' && !visiveis().some(e => e.app)) return void contaJan(); AC.abertas.has(k) ? AC.abertas.delete(k) : AC.abertas.add(k); docaUi(); const n = $(`#doca [data-pasta="${CSS.escape(k)}"]`); if (n && AC.abertas.has(k)) n.scrollIntoView({ inline: 'start', block: 'nearest' }); }
+  if (f) { AC.filtro = AC.filtro === f.dataset.filtro ? '' : f.dataset.filtro; docaUi(); }
+  if (c) { if (c.dataset.cena === 'nova') { novaCena(); return; } const x = E.cenas.find(x => x.id === c.dataset.cena); if (x === E.cena) return cenasJan(); if (x) abreCena(x); docaUi(); }
+});
+$('#doca').addEventListener('input', e => { if (e.target.id !== 'busca') return; AC.busca = e.target.value; const g = $('#doca .grade'), t = document.createElement('div'); t.innerHTML = faixa(); g.replaceWith($('.grade', t)); });
+function novaCena() { abreCena(cenaVazia('Cena ' + (E.cenas.length + 1))); enquadra(); U.aba = 'mapa'; U.doca = true; docaUi(); avisa('Escolha ou envie um mapa'); }
+function cenasJan() {
+  fotoDaCena(); janela(`<h2>Cenas</h2><div class="linhas cs">${E.cenas.map(c => `<div><button class="bt ${c === E.cena ? 'on' : ''}" data-cena="${c.id}"><i class="cmini"${c.mini ? ` style="background-image:url(${c.mini})"` : ''}></i>${esc(c.nome)}</button>${E.cenas.length > 1 ? `<button class="bt" style="flex:none" data-cx="${c.id}" aria-label="Apagar ${esc(c.nome)}">${ic('apaga')}</button>` : ''}</div>`).join('')}</div><label>Nome desta cena<input type="text" id="cnome" value="${esc(E.cena.nome)}" maxlength="60"></label><div class="pes"><button class="bt" id="cescura">Exemplo no escuro</button><button class="bt" id="cnova">Nova cena</button><button class="bt cheio" data-fecha>Pronto</button></div>`, j => {
+    $('#cnome', j).addEventListener('input', e => { E.cena.nome = e.target.value || 'Cena'; mudou(); docaUi(); }); $('#cescura', j).addEventListener('click', () => { fechaJanela(); cenaEscura(); }); $('#cnova', j).addEventListener('click', () => { fechaJanela(); novaCena(); });
+    j.firstChild.addEventListener('click', e => { const a = e.target.closest('[data-cena]'), x = e.target.closest('[data-cx]'); if (a) { fechaJanela(); abreCena(E.cenas.find(c => c.id === a.dataset.cena)); docaUi(); } if (x) { if (!x.dataset.sim) { x.dataset.sim = 1; x.textContent = 'Apagar?'; return; } const c = E.cenas.find(c => c.id === x.dataset.cx); E.cenas = E.cenas.filter(o => o !== c); pede('cenas', 'readwrite', l => l.delete(c.id)); pede('explorado', 'readwrite', l => l.delete(c.id)); if (c === E.cena) abreCena(E.cenas[0]); cenasJan(); docaUi(); } });
+  });
+}

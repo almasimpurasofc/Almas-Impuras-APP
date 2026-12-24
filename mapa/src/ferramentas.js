@@ -28,13 +28,38 @@ function tracoPar(ponta) { const l = Ferr.pol; if (!l) return; Ferr.traco = { pt
 /* ponto para porta e janela: em cima da parede mais perto */
 function sobreParede(w, e) { const p = pontaPerto(w, e), S = paredes().lista.filter(i => i.tipo !== 'porta').flatMap(i => segmentos([i])), d = (q, s) => distSeg(q[0], q[1], [s[0], s[1]], [s[2], s[3]]); if (S.some(s => d(p, s) < 1)) return p; let m = null, k = 20 / cam().z; for (const s of S) { const n = d(w, s); if (n < k) { k = n; m = s; } } if (!m) return p; const dx = m[2] - m[0], dy = m[3] - m[1], t = lim(((w[0] - m[0]) * dx + (w[1] - m[1]) * dy) / (dx * dx + dy * dy), 0, 1); return [m[0] + dx * t, m[1] + dy * t]; }
 
+/* onde o item vai parar: no encaixe da casa, ou onde está com o encaixe desligado (Ctrl/Alt troca) */
+function encaixado(i, dx, dy, solto) {
+  if (solto) return [dx, dy]; let a, q;
+  if (daParede(i)) { a = i.t === 'luz' ? [i.x, i.y] : paraMundo(i, ...i.pts[0]); q = encaixaPonto(a[0] + dx, a[1] + dy); }
+  else if (i.t === 'img' && i.camada !== 'mapa') { a = [i.x, i.y]; q = encaixa(i.x + dx, i.y + dy, ...casasDe(i)); }
+  else { const c = caixaMundo([i]), o = i.camada === 'mapa' && i.gx ? [i.gx[0] * i.s, i.gx[1] * i.s] : [0, 0]; a = [c[0] + o[0], c[1] + o[1]]; q = i.camada === 'mapa' ? [Math.round((a[0] + dx) / G) * G, Math.round((a[1] + dy) / G) * G] : encaixaPonto(a[0] + dx, a[1] + dy); }
+  return [q[0] - a[0], q[1] - a[1]];
+}
+/* ao soltar, o token desliza até a casa e só então a mudança vale */
+let assenta = null;
+function acabaAssento() { const f = assenta; if (f) { assenta = null; f(); } }
+function pousa(a) {
+  const m = E.arrasto; if (!m || !a.livre) return fimArrasto(a); const [dx, dy] = a.fimD, de = new Map(a.de.map(v => [v.id, m.get(v.id)])), z = new Map(a.de.map(v => [v.id, { x: v.x + dx, y: v.y + dy }])), t0 = performance.now(), D = matchMedia('(prefers-reduced-motion:reduce)').matches ? 1 : 120;
+  const fim = () => { E.arrasto = z; fimArrasto(a); }; assenta = fim;
+  const passo = () => { if (assenta !== fim) return; const t = Math.min(1, (performance.now() - t0) / D), e = 1 - (1 - t) ** 3; if (t >= 1) return acabaAssento(); E.arrasto = new Map([...z].map(([id, q]) => { const p = de.get(id); return [id, { x: p.x + (q.x - p.x) * e, y: p.y + (q.y - p.y) * e }]; })); suja(1); requestAnimationFrame(passo); }; Ferr.regua = null; requestAnimationFrame(passo);
+}
+/* o mapa continua um pouco depois de solto */
+let embalo = 0;
+const rastro = [];
+const marca = (dx, dy) => { rastro.push([performance.now(), dx, dy]); if (rastro.length > 12) rastro.shift(); };
+function solto() {
+  const n = performance.now(), l = rastro.filter(r => n - r[0] < 90); rastro.length = 0; if (l.length < 2 || matchMedia('(prefers-reduced-motion:reduce)').matches) return; const dt = Math.max(16, n - l[0][0]); let vx = l.reduce((a, r) => a + r[1], 0) / dt, vy = l.reduce((a, r) => a + r[2], 0) / dt; if (Math.hypot(vx, vy) < .25) return;
+  const eu = ++embalo; let u = n; const passo = () => { if (eu !== embalo) return; const t = performance.now(), d = Math.min(40, t - u), c = cam(); u = t; c.x -= vx * d / c.z; c.y -= vy * d / c.z; const k = Math.exp(-d / 190); vx *= k; vy *= k; suja(1); if (Math.hypot(vx, vy) > .02) requestAnimationFrame(passo); }; requestAnimationFrame(passo);
+}
+
 /* ---------- gestos ---------- */
 const dedos = new Map(); let G0 = null, acao = null, espaco = false, segura = 0;
 const pos = e => { const r = tela.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
 function encaixeLivre(e) { return !E.cena.grade.encaixe !== !!(e && (e.ctrlKey || e.altKey)); }
 tela.addEventListener('pointerdown', e => {
   if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); fechaPopups();
-  const p = pos(e); try { tela.setPointerCapture(e.pointerId); } catch (x) { /* teste */ } dedos.set(e.pointerId, p);
+  embalo++; rastro.length = 0; acabaAssento(); const p = pos(e); try { tela.setPointerCapture(e.pointerId); } catch (x) { /* teste */ } dedos.set(e.pointerId, p);
   if (dedos.size === 2) { cancela(); const [a, b] = [...dedos.values()]; G0 = { d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }; return; }
   if (dedos.size > 2) return; const w = daTela(...p), rato = e.pointerType === 'mouse';
   if (e.button === 1 || espaco || (rato && e.button === 2)) { acao = { t: 'pan', p, clique: e.button === 2 ? w : null, ini: p }; return; }
@@ -50,7 +75,7 @@ function comeca(e, p, w) {
     if (m === 'area') { acao = { t: 'area', w }; Ferr.area = [...w, ...w]; return; }
     const i = acha(w[0], w[1], folga, i => !i.trav && pegavel(i)), soma = e.shiftKey || e.ctrlKey || e.metaKey;
     acao = { t: 'toque', p, w, i, soma, pan: p, porta: f === 'mover' && !i ? portaA(w[0], w[1], folga) : null };
-    clearTimeout(segura); segura = setTimeout(() => { if (acao && acao.t === 'toque' && !acao.moveu) { if (acao.porta) { if (E.papel === 'mestre') { portaPop(acao.porta); acao = { t: 'nada' }; } return; } const q = acha(w[0], w[1], folga, pegavel); if (q) { E.sel.clear(); E.sel.add(q.id); acao = { t: 'nada' }; mudou(); if (navigator.vibrate) navigator.vibrate(15); } } }, 480);
+    clearTimeout(segura); if (acao.porta && E.papel === 'mestre') segura = setTimeout(() => { if (acao && acao.t === 'toque' && !acao.moveu) { portaPop(acao.porta); acao = { t: 'nada' }; } }, 480);
     if (i && e.shiftKey && e.pointerType === 'mouse') acao.pan = null; return;
   }
   if (f === 'parede' && m !== 'apagar') {
@@ -73,27 +98,28 @@ function apaga(w, folga) { const t = Ferr.nome === 'nevoa' ? 'nev' : 'des', i = 
 tela.addEventListener('pointermove', e => {
   const p = pos(e); if (!dedos.has(e.pointerId)) { if (Ferr.pol && Ferr.nome === 'parede') tracoPar(pontaPerto(daTela(...p), e)); else if (Ferr.pol) poligono(encaixeLivre(e) ? daTela(...p) : encaixaPonto(...daTela(...p))); else if (Ferr.nome.startsWith('ext:')) Toque.sobre(e, daTela(...p)); else tela.style.cursor = ''; return; }
   dedos.set(e.pointerId, p);
-  if (dedos.size >= 2 && G0) { const [a, b] = [...dedos.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], c = cam(); c.x -= (m[0] - G0.m[0]) / c.z; c.y -= (m[1] - G0.m[1]) / c.z; zoomEm(m[0], m[1], d / G0.d); G0 = { d, m }; return; }
+  if (dedos.size >= 2 && G0) { const [a, b] = [...dedos.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], c = cam(); marca(m[0] - G0.m[0], m[1] - G0.m[1]); c.x -= (m[0] - G0.m[0]) / c.z; c.y -= (m[1] - G0.m[1]) / c.z; zoomEm(m[0], m[1], d / G0.d); G0 = { d, m }; return; }
   if (!acao) return; const w = daTela(...p), c = cam();
   switch (acao.t) {
     case 'ext': Toque.move(e, acao, p, w); break;
-    case 'pan': c.x -= (p[0] - acao.p[0]) / c.z; c.y -= (p[1] - acao.p[1]) / c.z; acao.p = p; suja(1); break;
+    case 'pan': marca(p[0] - acao.p[0], p[1] - acao.p[1]); c.x -= (p[0] - acao.p[0]) / c.z; c.y -= (p[1] - acao.p[1]) / c.z; acao.p = p; suja(1); break;
     case 'toque': {
       const acao0 = acao.p;
       if (!acao.moveu && Math.hypot(p[0] - acao.p[0], p[1] - acao.p[1]) < (e.pointerType === 'touch' ? 9 : 4)) break; acao.moveu = true; clearTimeout(segura);
       if (!acao.i) { acao = { t: 'pan', p }; c.x -= (p[0] - acao0[0]) / c.z; c.y -= (p[1] - acao0[1]) / c.z; suja(1); break; }
-      if (!E.sel.has(acao.i.id)) { if (!acao.soma) E.sel.clear(); E.sel.add(acao.i.id); }
-      const ids = comPresos([...E.sel].filter(id => { const v = itens().get(id); return v && !v.trav; }), true); acao = { t: 'arrasta', i: acao.i, w: acao.w, ids, de: ids.map(id => itens().get(id)).filter(Boolean) }; E.arrastando = true; menuSel();
+      // arrastar não seleciona: o menu do token só abre com um toque
+      if (!E.sel.has(acao.i.id)) { if (acao.soma) E.sel.add(acao.i.id); else if (E.sel.size) { E.sel.clear(); mudou(); } }
+      const ids = comPresos((E.sel.size ? [...E.sel] : [acao.i.id]).filter(id => { const v = itens().get(id); return v && !v.trav; }), true); acao = { t: 'arrasta', i: acao.i, w: acao.w, ids, de: ids.map(id => itens().get(id)).filter(Boolean) }; E.arrastando = true; menuSel();
     } // segue arrastando
     case 'arrasta': {
-      let dx = w[0] - acao.w[0], dy = w[1] - acao.w[1]; const i = acao.i;
-      if (!encaixeLivre(e) && daParede(i)) { const a = i.t === 'luz' ? [i.x, i.y] : paraMundo(i, ...i.pts[0]), q = encaixaPonto(a[0] + dx, a[1] + dy); dx = q[0] - a[0]; dy = q[1] - a[1]; } else if (!encaixeLivre(e) && i.t === 'img' && i.camada !== 'mapa') { const q = encaixa(i.x + dx, i.y + dy, ...casasDe(i)); dx = q[0] - i.x; dy = q[1] - i.y; } else if (!encaixeLivre(e)) { const a = caixaMundo([i]), q = encaixaPonto(a[0] + dx, a[1] + dy); dx = q[0] - a[0]; dy = q[1] - a[1]; }
+      let dx = w[0] - acao.w[0], dy = w[1] - acao.w[1]; const i = acao.i; acao.livre = true;   // segue o dedo; o encaixe é só ao soltar
       let cam2 = [[i.x, i.y], [i.x + dx, i.y + dy]];
       if (E.papel !== 'mestre' && paredes().anda.length) {   // o jogador contorna as paredes: o dedo faz o caminho, a régua soma as voltas
         const l = acao.passo || (acao.passo = [[i.x, i.y]]), z = [i.x + dx, i.y + dy], u = acao.fim || l[0]; if (livre(l[l.length - 1], z)) acao.fim = z; else if (livre(u, z) && (u[0] !== z[0] || u[1] !== z[1])) { l.push(u); acao.fim = z; }
         while (l.length > 1 && livre(l[l.length - 2], acao.fim || u)) l.pop(); const f = acao.fim || l[0]; dx = f[0] - i.x; dy = f[1] - i.y; cam2 = l.concat([f]);
       }
-      E.arrasto = new Map(acao.de.map(v => [v.id, { x: v.x + dx, y: v.y + dy }])); if (i.t === 'img' && i.camada !== 'mapa') Ferr.regua = { pts: cam2, txt: textoDist(cam2.reduce((n, q, k) => k ? n + casasEntre(cam2[k - 1], q) : 0, 0)) }; suja(1); break;
+      let d = encaixado(i, dx, dy, encaixeLivre(e)); if (E.papel !== 'mestre' && !livre([i.x + dx, i.y + dy], [i.x + d[0], i.y + d[1]])) { const c = encaixa(i.x + dx, i.y + dy, 1); d = livre([i.x + dx, i.y + dy], c) ? [c[0] - i.x, c[1] - i.y] : [dx, dy]; } acao.fimD = d; const medida = cam2.slice(0, -1).concat([[i.x + d[0], i.y + d[1]]]);
+      E.arrasto = new Map(acao.de.map(v => [v.id, { x: v.x + dx, y: v.y + dy }])); if (i.t === 'img' && i.camada !== 'mapa') Ferr.regua = { pts: cam2, txt: textoDist(medida.reduce((n, q, k) => k ? n + casasEntre(medida[k - 1], q) : 0, 0)) }; suja(1); break;
     }
     case 'parede': if (acao.moveu || Math.hypot(p[0] - acao.p[0], p[1] - acao.p[1]) > 10) { acao.moveu = true; tracoPar(acao.b = pontaPerto(w, e)); } break;
     case 'vao': { const a = acao.a, b = acao.b = acao.m === 'sala' ? pontaPerto(w, e) : sobreParede(w, e), sala = acao.m === 'sala'; Ferr.traco = { pts: sala ? forma('ret', a, b) : [a, b], fechado: sala, cor: TIPOS_PAR[sala ? 'parede' : acao.m][1] }; suja(1); break; }
@@ -108,14 +134,19 @@ tela.addEventListener('pointermove', e => {
     case 'forma': { const b = encaixeLivre(e) ? w : encaixaPonto(...w); acao.b = b; const pts = forma(acao.m, acao.a, b); Ferr.previa = base(pts, acao.m); const n = acao.m === 'ret' ? null : Math.hypot(b[0] - acao.a[0], b[1] - acao.a[1]) / G; Ferr.dica = n == null ? `${textoDist(Math.abs(b[0] - acao.a[0]) / G)} × ${textoDist(Math.abs(b[1] - acao.a[1]) / G)}` : textoDist(n); suja(1); break; }
   }
 });
+let ultToque = null;
 function solta(e) {
-  if (!dedos.has(e.pointerId)) return; dedos.delete(e.pointerId); clearTimeout(segura); if (G0) { if (dedos.size < 2) { G0 = null; acao = dedos.size ? { t: 'nada' } : null; } suja(); menuSel(); return; }
+  if (!dedos.has(e.pointerId)) return; dedos.delete(e.pointerId); clearTimeout(segura); if (G0) { if (dedos.size < 2) { if (!dedos.size) solto(); G0 = null; acao = dedos.size ? { t: 'nada' } : null; } suja(); menuSel(); return; }
   const a = acao; acao = null; if (!a || dedos.size) return;
   switch (a.t) {
     case 'ext': Toque.sobe(e, a, daTela(...pos(e))); break;
-    case 'pan': if (a.clique && Math.hypot(a.p[0] - a.ini[0], a.p[1] - a.ini[1]) < 4) { const po = Ferr.nome === 'mover' && portaA(a.clique[0], a.clique[1], 4 / cam().z); if (po && E.papel === 'mestre') { portaPop(po); break; } const q = acha(a.clique[0], a.clique[1], 4 / cam().z, pegavel); E.sel.clear(); if (q) E.sel.add(q.id); mudou(); } break;
-    case 'toque': if (a.porta) { tocaPorta(a.porta); break; } if (a.i) { if (a.soma) E.sel.has(a.i.id) ? E.sel.delete(a.i.id) : E.sel.add(a.i.id); else { E.sel.clear(); E.sel.add(a.i.id); } } else if (!a.soma) E.sel.clear(); mudou(); break;
-    case 'arrasta': case 'gira': case 'escala': fimArrasto(a); break;
+    case 'pan': if (!a.clique) solto(); if (a.clique && Math.hypot(a.p[0] - a.ini[0], a.p[1] - a.ini[1]) < 4) { const po = Ferr.nome === 'mover' && portaA(a.clique[0], a.clique[1], 4 / cam().z); if (po && E.papel === 'mestre') { portaPop(po); break; } const q = acha(a.clique[0], a.clique[1], 4 / cam().z, pegavel); E.sel.clear(); U.calado = false; if (q) E.sel.add(q.id); mudou(); } break;
+    case 'toque': {
+      if (a.porta) { tocaPorta(a.porta); break; } U.calado = false; const agora = performance.now(), duplo = !a.i && ultToque && agora - ultToque[0] < 360 && Math.hypot(a.p[0] - ultToque[1][0], a.p[1] - ultToque[1][1]) < 26; ultToque = a.i || duplo ? null : [agora, a.p];
+      if (duplo) { const q = acha(a.w[0], a.w[1], 6 / cam().z, pegavel); E.sel.clear(); if (q) E.sel.add(q.id); mudou(); break; }   // travado (mapa): toque duplo
+      if (a.i) { if (a.soma) E.sel.has(a.i.id) ? E.sel.delete(a.i.id) : E.sel.add(a.i.id); else { E.sel.clear(); E.sel.add(a.i.id); } } else if (!a.soma) E.sel.clear(); mudou(); break; }
+    case 'arrasta': U.calado = true; pousa(a); break;
+    case 'gira': case 'escala': fimArrasto(a); break;
     case 'area': { const [x0, y0, x1, y1] = Ferr.area, q = [Math.min(x0, x1), Math.min(y0, y1), Math.max(x0, x1), Math.max(y0, y1)]; Ferr.area = null; E.sel.clear(); for (const i of itens().values()) if (!i.trav && pegavel(i) && (i.vis || E.papel === 'mestre')) { const b = caixaMundo([i]); if (b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1]) E.sel.add(i.id); } mudou(); break; }
     case 'parede': if (a.moveu && a.b && Ferr.pol) { const l = Ferr.pol, j = q => Math.hypot(q[0] - a.b[0], q[1] - a.b[1]) < 1; if (l.length > 2 && j(l[0])) fimPoligono(true, true); else { if (!j(l[l.length - 1])) l.push(a.b); tracoPar(); } } break;
     case 'vao': Ferr.traco = null; if (a.b && Math.hypot(a.b[0] - a.a[0], a.b[1] - a.a[1]) > 8 / cam().z) { if (a.m !== 'sala') poePar(novaPar([a.a, a.b], a.m)); else if (a.a[0] !== a.b[0] && a.a[1] !== a.b[1]) poePar(novaPar(forma('ret', a.a, a.b), 'parede', true)); } suja(); break;
@@ -141,11 +172,11 @@ tela.addEventListener('dblclick', e => { if (Ferr.pol) return fimPoligono(true);
 
 /* ---------- teclado ---------- */
 addEventListener('keydown', e => {
-  if (e.target.closest('input,textarea,select')) return; const c = e.ctrlKey || e.metaKey, k = e.key.toLowerCase(), s = [...E.sel], M = E.papel === 'mestre'; let ok = true;
+  if (e.target.closest('input,textarea,select')) { if (e.key === 'Escape' && e.target.id === 'busca') abreBusca(); return; } if (!$('#janela').hidden) { if (e.key === 'Escape' && !$('#janela').dataset.preso) fechaJanela(); return; } const c = e.ctrlKey || e.metaKey, k = e.key.toLowerCase(), s = [...E.sel], M = E.papel === 'mestre'; let ok = true;
   if (Ferr.nome.startsWith('ext:')) { Hs.chama('onKeyDown', { key: e.key, code: e.code, altKey: e.altKey, shiftKey: e.shiftKey, ctrlKey: e.ctrlKey, metaKey: e.metaKey, repeat: e.repeat }); if (k === 'escape' || k === 'enter') return e.preventDefault(); }
   if (k === ' ') espaco = true; else if (c && k === 'z') e.shiftKey ? refaz() : desfaz(); else if (c && k === 'y') refaz();
   else if (c && k === 'c') E.copia = s.map(id => itens().get(id)).filter(Boolean); else if (c && k === 'v' && M) { if (E.copia.length) seleciona(duplica(E.copia)); } else if (c && k === 'd' && M) { if (s.length) seleciona(duplica(s.map(id => itens().get(id)))); }
-  else if (c && k === 'a') seleciona([...itens().values()].filter(i => !i.trav && pegavel(i)).map(i => i.id));
+  else if (c && k === 'k' && M) abreBusca(); else if (c && k === 'i' && M) gerente(); else if (c && k === 'a') seleciona([...itens().values()].filter(i => !i.trav && pegavel(i)).map(i => i.id));
   else if (c || e.altKey) ok = false;
   else if ((k === 'delete' || k === 'backspace') && M) tira(s); else if (k === 'escape') { if (Ferr.pol) fimPoligono(); Ferr.regua = null; E.sel.clear(); fechaPopups(); mudou(); } else if (k === 'enter' && Ferr.pol) fimPoligono(true);
   else if (/^arrow/.test(k) && s.length) { const p = E.cena.grade.encaixe && !e.shiftKey ? G : 10, d = { arrowleft: [-p, 0], arrowright: [p, 0], arrowup: [0, -p], arrowdown: [0, p] }[k]; if (M || s.every(id => { const i = itens().get(id); return livre([i.x, i.y], [i.x + d[0], i.y + d[1]]); })) muda(comPresos(s.filter(id => !itens().get(id).trav), true), i => ({ x: i.x + d[0], y: i.y + d[1] })); }
@@ -155,4 +186,4 @@ addEventListener('keydown', e => {
   if (ok) e.preventDefault();
 });
 addEventListener('keyup', e => { if (e.key === ' ') espaco = false; });
-function seleciona(ids) { E.sel = new Set(ids); mudou(); }
+function seleciona(ids, calado) { U.calado = !!calado; E.sel = new Set(ids); mudou(); }

@@ -1,0 +1,9 @@
+/* cores e peças do aplicativo que a bandeja de dados usa */
+#dados{--tA:#0d0708;--tB:#1a0f12;--tC:#2b171b;--tD:#1b0e11;--tBorda:#5c3d33;--tBtnBorda:#5c3d33;--tG:194,50,74;--ouro:#c99a52;--ouro2:#f0d6a0;--ink:#f5ece2;--mut:#ab9a90;--red:#ff7a7a;--display:Cinzel,serif;--body:Montserrat,system-ui,sans-serif;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);color:var(--ink);font:500 14px/1.4 var(--body)}
+#dadobtn{display:none!important}
+#dados .caixa{background:#160d0f;border:1px solid #ffffff1f;border-radius:20px;box-shadow:0 20px 60px #000c}
+#dados .titulo{margin:0;font:700 20px var(--display);color:var(--ouro2)}
+#dados .btn{min-height:46px;padding:0 18px;border:1px solid #ffffff1f;border-radius:13px;background:#ffffff0d;color:var(--ink);font-weight:600;cursor:pointer}
+#dados .btn.main{background:linear-gradient(#b81f38,#8a1022);border-color:#0000;color:#fff}
+#dados input{height:38px;border:1px solid #ffffff24;border-radius:10px;background:#0a0506;color:var(--ink);font-size:16px}
+#dados .g{display:flex;gap:8px}#dados .g .btn{flex:1}

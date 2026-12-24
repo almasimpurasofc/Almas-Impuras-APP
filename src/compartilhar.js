@@ -11,6 +11,7 @@ function fecharModal(){const m=$('#modal');if(m){m.remove();return true}return f
 
 /* ---------- notas de atualização (a mais nova primeiro) ---------- */
 const NOTAS=[
+  ['0.28.0',['Escolha o token que representa o personagem: no cartão Personagem, embaixo da foto. Monte no criador e toque em Salvar na ficha, ou envie uma imagem de token pronta. Ele vai com a ficha para a sua conta e aparece na prévia de Criar efeito.']],
   ['0.27.0',['Android, Modo mapa (tablet): as ferramentas ganharam Testar o desempenho. Em 20 segundos ele mede o mapa parado e em movimento e mostra o que está pesando. Dá para copiar o resultado. Atualize também a extensão do Owlbear (0.35.1): com vida e mana acima da metade, as barras não fazem mais o mapa se redesenhar sem parar.']],
   ['0.26.0',['Vida e Mana em esferas de vidro, com líquido de verdade dentro: ele inclina, balança e faz ondas e bolhas conforme você mexe o celular, e se agita quando o valor muda. Em Configurações › Ajudas da ficha dá para deixar parado.','Alinhamento: toque no campo e escolha entre os nove, de Leal e Bom a Caótico e Mau, ou escreva outro.','Talentos: ao tocar num talento da ficha, o texto aparece organizado, com categoria, página do livro, pré-requisito, descrição e o Benefício em destaque.','Ficha de NPC sem a faixa "Voltar ao Mestre" sobre a foto. Para voltar, use Mestre na barra de baixo.','O resumo do topo mostra a iniciativa mesmo com o campo vazio.']],
   ['0.25.0',['Android: Modo mapa (tablet) na tela inicial. Escolha a sala e o aparelho mostra só o mapa do Owlbear, em tela cheia. A ficha é descarregada para deixar o processador e a memória para o mapa.','Ferramentas do mapa num botão redondo, que dá para arrastar: qualidade do mapa (Nítido, Equilibrado ou Máximo desempenho), medidor de quadros por segundo, travar toques, tela sempre acesa, girar a tela, trocar de sala, convidar, recarregar e voltar ao aplicativo.']],
@@ -107,7 +108,7 @@ const deb64u=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');const b=atob(s+'==='.sl
 const zip=async(txt,mode)=>{const st=new Blob([txt]).stream().pipeThrough(mode=='c'?new CompressionStream('gzip'):new DecompressionStream('gzip'));return new Uint8Array(await new Response(st).arrayBuffer())};
 // pacote: a ficha sem identificação do aparelho + as magias criadas que ela conhece
 function pacote(x){const {id,criada,atualizado,...resto}=x;const mg=B.custom.filter(s=>x.known.includes(s.n)||(x.foco||[]).includes(s.n));return {t:'ficha-almas-impuras',v:1,ficha:resto,magias:mg}}
-async function codigo(x){const pk=pacote(x);delete pk.ficha.foto;if(pk.ficha.tkc){pk.ficha.tkc={...pk.ficha.tkc};delete pk.ficha.tkc.im} // a foto deixaria o link enorme: ela vai só no arquivo .json
+async function codigo(x){const pk=pacote(x);delete pk.ficha.foto;if(pk.ficha.tkc){if(pk.ficha.tkc.pronta)delete pk.ficha.tkc;else{pk.ficha.tkc={...pk.ficha.tkc};delete pk.ficha.tkc.im}} // a foto deixaria o link enorme: ela vai só no arquivo .json
   const txt=JSON.stringify(pk);
   if(window.CompressionStream)return 'AIF1.'+b64u(await zip(txt,'c'));return 'AIF0.'+b64u(new TextEncoder().encode(txt))}
 async function lerCodigo(txt){txt=String(txt||'').trim();

@@ -1,0 +1,32 @@
+"""Token que representa a ficha (0.28.0): criador, imagem pronta, tirar, trocar de personagem e o que sai no link."""
+from playwright.sync_api import sync_playwright
+from PIL import Image, ImageDraw
+import functools, http.server, io, sys, threading
+falhas = []
+def confere(nome, ok, extra=''):
+    print(('✓ ' if ok else '✗ ') + nome + (' — ' + str(extra) if not ok else ''))
+    if not ok: falhas.append(nome)
+FOTOS = sys.argv[1] if len(sys.argv) > 1 else ''
+class H(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
+def png(cor, w=600, h=600):
+    i = Image.new('RGBA', (w, h), (0, 0, 0, 0)); ImageDraw.Draw(i).ellipse((20, 20, w - 20, h - 20), fill=cor); f = io.BytesIO(); i.save(f, 'PNG'); return f.getvalue()
+with sync_playwright() as pw:
+    b = pw.chromium.launch(executable_path='/usr/bin/chromium'); p = b.new_context(viewport={'width': 400, 'height': 860}, service_workers='block').new_page(); p.set_default_timeout(8000); p.route('**/*', lambda r: r.continue_() if '127.0.0.1' in r.request.url else r.abort())
+    p.on('pageerror', lambda e: falhas.append('erro: ' + str(e)[:300]) or print('ERRO', str(e)[:300]))
+    p.add_init_script("localStorage.setItem('ficha:convidado','1');localStorage.setItem('ficha:cfg','{\"heroi\":\"amalia\",\"desempenho\":\"on\"}')"); p.add_init_script(path='teste/entra.js'); p.goto(f'http://127.0.0.1:{srv.server_port}/index.html'); p.wait_for_function("window.Token&&document.querySelector('#tkrep')"); js = p.evaluate; p.wait_for_function("(a=>!a||getComputedStyle(a).display==='none'||getComputedStyle(a).visibility==='hidden'||a.hidden)(document.querySelector('#abertura'))", timeout=25000); p.wait_for_timeout(300)
+    js("fecharModal();aba(0);document.body.dataset.modo='editar';document.querySelectorAll('#fh details.card').forEach(d=>d.open=true)"); p.wait_for_timeout(500)
+    PX = "([x,y])=>[...document.querySelector('#tkrcv').getContext('2d').getImageData(x,y,1,1).data]"
+    confere('sem escolher, o token automático aparece', js(PX, [100, 100])[3] > 200 and 'Automático' in p.inner_text('#tkrt'), p.inner_text('#tkrt'))
+    p.set_input_files('#tkrf', {'name': 'meu token.png', 'mimeType': 'image/png', 'buffer': png((20, 200, 90, 255))}); p.wait_for_function("S.tkc&&S.tkc.pronta"); p.wait_for_timeout(300); c = js(PX, [100, 100])
+    confere('a imagem pronta vira o token, sem moldura e com fundo transparente', c[1] > 150 and c[0] < 80 and js(PX, [2, 2])[3] == 0, c); confere('guarda pequeno', js('S.tkc.im.length') < 60000, js('S.tkc.im.length'))
+    p.select_option('#tkrcel', '2'); confere('tamanho na grade', js('S.tkc.cel') == 2); p.locator('#tkrep').scroll_into_view_if_needed(); FOTOS and p.screenshot(path=f'{FOTOS}/token_pronta.png')
+    confere('Token.imagem devolve o mesmo token', js("Token.imagem(64).then(c=>[...c.getContext('2d').getImageData(32,32,1,1).data])")[1] > 150)
+    confere('o link de compartilhar não leva a imagem', js("codigo(S).then(c=>c.length)") < 6000)
+    p.click('#tkrc'); p.wait_for_selector('#tksalva'); confere('o criador abre limpo com uma imagem pronta', js("document.querySelector('#tkcv').width") == 512); p.click('#tksalva'); p.wait_for_timeout(300); confere('salvar no criador troca o token', js('!S.tkc.pronta&&S.tkc.salvo') and 'criador' in p.inner_text('#tkrt')); js('fecharModal()')
+    js("window.__s=S;S=arruma(novaFicha('Outro'));preencher()"); p.wait_for_timeout(400); confere('personagem novo começa no automático', 'Automático' in p.inner_text('#tkrt')); js("S=__s;preencher()"); p.wait_for_timeout(400); confere('e o primeiro continua com o dele', 'criador' in p.inner_text('#tkrt'))
+    js("S.tkc={salvo:true};rfoto()"); p.wait_for_timeout(300); p.click('#tkrx'); confere('voltar ao automático', js('!S.tkc') and p.locator('#tkrx').is_hidden())
+    b.close()
+print('OK · token da ficha' if not falhas else f'{len(falhas)} falha(s): {falhas}')
+if falhas: raise SystemExit(1)
