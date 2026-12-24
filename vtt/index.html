@@ -71,11 +71,11 @@ h2{font:700 21px/1.2 var(--tit);color:var(--t)}
 .com-lado #barra{display:none}.arrastando #doca,.levando #doca,.com-sel #doca{transform:translateY(calc(100% + 24px));opacity:0;pointer-events:none}
 /* menus pequenos */
 #popup{position:fixed;z-index:6;min-width:250px;max-width:min(340px,calc(100vw - 20px));max-height:min(76vh,660px);display:flex;flex-direction:column;background:#160d0ffa;border:1px solid var(--l);border-radius:var(--r);box-shadow:0 16px 44px #000b;overflow:hidden}
-#popup header,.xjan header{display:flex;align-items:center;justify-content:space-between;flex:none;height:46px;padding:0 4px 0 16px;border-bottom:1px solid var(--l2)}#popup header b,.xjan header b{font:700 16px var(--tit)}#popup header .ico,.xjan header .ico{width:42px;height:42px;color:var(--m)}
+#ms-p>header{position:sticky;top:-6px;z-index:2;margin:-6px -6px 4px;background:#160d0f}#popup header,.xjan header,#ms-p>header{display:flex;align-items:center;justify-content:space-between;flex:none;height:46px;padding:0 4px 0 16px;border-bottom:1px solid var(--l2)}#popup header b,.xjan header b,#ms-p>header b{font:700 16px var(--tit)}#popup header .ico,.xjan header .ico,#ms-p>header .ico{width:42px;height:42px;color:var(--m)}
 #popup .pc{padding:8px;overflow:auto;min-height:0;scrollbar-width:thin}
 /* no celular: uma parte da tela, com o mapa à vista */
-#popup.folha{width:min(340px,82vw);min-width:0;max-height:min(58vh,560px);animation:sobe .16s ease-out}#popup header,.xjan header,.xjan header b{touch-action:none;cursor:var(--m-aberta,grab);-webkit-user-select:none;user-select:none}#popup header:active,.xjan header:active{cursor:var(--m-fechada,grabbing)}#popup header button,.xjan header button{cursor:var(--m-dedo,pointer)}
-#popup header::before,.xjan header::before{content:"";position:absolute;left:50%;top:5px;width:34px;height:3px;margin-left:-17px;border-radius:3px;background:#e9c98d59}@keyframes sobe{from{transform:translateY(24px);opacity:0}}
+#popup.folha{width:min(340px,82vw);min-width:0;max-height:min(58vh,560px);animation:sobe .16s ease-out}#popup header,.xjan header,.xjan header b,#ms-p>header{touch-action:none;cursor:var(--m-aberta,grab);-webkit-user-select:none;user-select:none}#popup header:active,.xjan header:active,#ms-p>header:active{cursor:var(--m-fechada,grabbing)}#popup header button,.xjan header button,#ms-p>header button{cursor:var(--m-dedo,pointer)}
+#popup header::before,.xjan header::before,#ms-p>header::before{content:"";position:absolute;left:50%;top:5px;width:34px;height:3px;margin-left:-17px;border-radius:3px;background:#e9c98d59}@keyframes sobe{from{transform:translateY(24px);opacity:0}}
 #veu{position:fixed;inset:0;z-index:5;}/* só recebe o toque de fora */
 .com-pop #ms-x iframe,.com-acao #ms-x iframe,.com-pop .xjan iframe{pointer-events:none}
 #popup .op{width:100%;min-height:44px;padding:8px 10px;border-radius:12px;display:flex;align-items:center;gap:12px;text-align:left}#popup .op svg{color:var(--o)}
@@ -265,7 +265,7 @@ table{width:100%;border-collapse:collapse}td{padding:8px 0;border-bottom:1px sol
 <div id="dadoscol" class="pilula" role="toolbar" aria-label="Dados" hidden></div>
 <section id="dadoscartas" class="pilula" aria-label="Rolagens" aria-live="polite" hidden></section>
 <div id="menusel" class="pilula" role="toolbar" aria-label="Item selecionado" hidden><div id="ms-b"></div>
-<aside id="ms-p" aria-label="Mais opções do item" hidden><div id="ms-l"></div><button type="button" id="ms-t" class="ln" data-a="painel"></button><div id="ms-x"></div></aside></div>
+<aside id="ms-p" aria-label="Mais opções do item" hidden><header title="Arraste para mover"><b>Opções</b><button type="button" class="ico" data-a="lado" title="Fechar" aria-label="Fechar"></button></header><div id="ms-l"></div><button type="button" id="ms-t" class="ln" data-a="painel"></button><div id="ms-x"></div></aside></div>
 <div id="polbar" class="pilula" hidden><button data-a="polok" class="cheio">Fechar forma</button><button data-a="polnao">Cancelar</button></div>
 <div id="mira" class="pilula" hidden><span></span><button type="button" class="cheio">Cancelar</button></div>
 <div id="doca" class="pilula"></div>
@@ -1372,9 +1372,13 @@ function menuSel() {
     if (m.dataset.h !== b) { $('#ms-b').innerHTML = b; m.dataset.h = b; $('#ms-b').style.setProperty('--n', $('#ms-b').childElementCount); } const l = $('#ms-l'); if (l.dataset.h !== p) { l.innerHTML = p; l.dataset.h = p; }
     $('#ms-p').hidden = !U.lado; m.hidden = !b; const t = $('#ms-t'); t.hidden = !tem; t.setAttribute('aria-expanded', !!U.painel); t.innerHTML = `${ic('status')}<span>Estatísticas</span>${ic(U.painel ? 'seta' : 'vai')}`; if (geral()) painelG(L); else if (U.ext) embutido(L);
   } else m.hidden = true;
-  if (E.sala && geral()) fichaPfSe(); const v = document.body.classList; v.toggle('arrastando', !!E.arrastando); v.toggle('com-sel', !m.hidden); v.toggle('com-lado', !m.hidden && U.lado);
+  if (E.sala && geral()) fichaPfSe(); const v = document.body.classList; v.toggle('arrastando', !!E.arrastando); v.toggle('com-sel', !m.hidden); const lado = !m.hidden && U.lado; if (lado) poeLado(); v.toggle('com-lado', lado && ladoNaBarra());
 }
-let medT = 0;
+/* a lateral do token anda pelo título e abre onde foi deixada (pedido do dono). O lugar guardado não muda quando ela cresce ou o aparelho gira: só se encaixa na tela.
+   Longe das ferramentas, elas continuam à vista */
+function poeLado() { const q = ladoEm; if (q && !ladoVai && !$('#ms-p').hidden) poeEm($('#ms-p'), q[0], q[1]); }
+const ladoNaBarra = () => !ladoEm || $('#ms-p').getBoundingClientRect().right > innerWidth - 76;
+let medT = 0, ladoEm = guardado('mapa:jan:lado', null), ladoVai = false;
 function aoParar() { if (U.medidor && !anT) $('#medidor').innerHTML = `<b>parado</b>\nsem gastar desenho\ntela: ${tela.width} × ${tela.height}\nitens: ${V.itens}`; }
 function aoQuadro(agora) {
   if (RD.papel) poeOlhos();
@@ -1392,6 +1396,10 @@ function leva(el, e, alvo, em, fim) {
   alvo.addEventListener('pointermove', mexe); alvo.addEventListener('pointerup', acaba); alvo.addEventListener('pointercancel', acaba);
 }
 const naPagina = v => [v.clientX, v.clientY];
+$('#ms-p>header button').innerHTML = ic('fecha');
+$('#ms-p>header').addEventListener('pointerdown', e => { if (e.target.closest('button')) return; ladoVai = true; leva($('#ms-p'), e, $('#ms-p>header'), naPagina, q => { ladoEm = q; guardar('mapa:jan:lado', q); menuSel(); }); });
+$('#ms-p>header').addEventListener('lostpointercapture', () => { ladoVai = false; });
+new ResizeObserver(poeLado).observe($('#ms-p')); addEventListener('resize', () => { if (U.lado) menuSel(); });
 /* no celular a janelinha abre embaixo, sem tomar a tela, e lembra para onde foi levada; no computador, ao lado do botão. Fecha no ✕, ao tocar fora (inclusive sobre o painel
    de estatísticas), no mesmo botão, ao trocar a seleção e com Esc. popSel = seleção a que ela se refere (null = não depende da seleção) */
 let popDe = null, popSel = null, popT = 0, popEm = null;

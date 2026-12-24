@@ -60,9 +60,13 @@ function menuSel() {
     if (m.dataset.h !== b) { $('#ms-b').innerHTML = b; m.dataset.h = b; $('#ms-b').style.setProperty('--n', $('#ms-b').childElementCount); } const l = $('#ms-l'); if (l.dataset.h !== p) { l.innerHTML = p; l.dataset.h = p; }
     $('#ms-p').hidden = !U.lado; m.hidden = !b; const t = $('#ms-t'); t.hidden = !tem; t.setAttribute('aria-expanded', !!U.painel); t.innerHTML = `${ic('status')}<span>Estatísticas</span>${ic(U.painel ? 'seta' : 'vai')}`; if (geral()) painelG(L); else if (U.ext) embutido(L);
   } else m.hidden = true;
-  if (E.sala && geral()) fichaPfSe(); const v = document.body.classList; v.toggle('arrastando', !!E.arrastando); v.toggle('com-sel', !m.hidden); v.toggle('com-lado', !m.hidden && U.lado);
+  if (E.sala && geral()) fichaPfSe(); const v = document.body.classList; v.toggle('arrastando', !!E.arrastando); v.toggle('com-sel', !m.hidden); const lado = !m.hidden && U.lado; if (lado) poeLado(); v.toggle('com-lado', lado && ladoNaBarra());
 }
-let medT = 0;
+/* a lateral do token anda pelo título e abre onde foi deixada (pedido do dono). O lugar guardado não muda quando ela cresce ou o aparelho gira: só se encaixa na tela.
+   Longe das ferramentas, elas continuam à vista */
+function poeLado() { const q = ladoEm; if (q && !ladoVai && !$('#ms-p').hidden) poeEm($('#ms-p'), q[0], q[1]); }
+const ladoNaBarra = () => !ladoEm || $('#ms-p').getBoundingClientRect().right > innerWidth - 76;
+let medT = 0, ladoEm = guardado('mapa:jan:lado', null), ladoVai = false;
 function aoParar() { if (U.medidor && !anT) $('#medidor').innerHTML = `<b>parado</b>\nsem gastar desenho\ntela: ${tela.width} × ${tela.height}\nitens: ${V.itens}`; }
 function aoQuadro(agora) {
   if (RD.papel) poeOlhos();
@@ -80,6 +84,10 @@ function leva(el, e, alvo, em, fim) {
   alvo.addEventListener('pointermove', mexe); alvo.addEventListener('pointerup', acaba); alvo.addEventListener('pointercancel', acaba);
 }
 const naPagina = v => [v.clientX, v.clientY];
+$('#ms-p>header button').innerHTML = ic('fecha');
+$('#ms-p>header').addEventListener('pointerdown', e => { if (e.target.closest('button')) return; ladoVai = true; leva($('#ms-p'), e, $('#ms-p>header'), naPagina, q => { ladoEm = q; guardar('mapa:jan:lado', q); menuSel(); }); });
+$('#ms-p>header').addEventListener('lostpointercapture', () => { ladoVai = false; });
+new ResizeObserver(poeLado).observe($('#ms-p')); addEventListener('resize', () => { if (U.lado) menuSel(); });
 /* no celular a janelinha abre embaixo, sem tomar a tela, e lembra para onde foi levada; no computador, ao lado do botão. Fecha no ✕, ao tocar fora (inclusive sobre o painel
    de estatísticas), no mesmo botão, ao trocar a seleção e com Esc. popSel = seleção a que ela se refere (null = não depende da seleção) */
 let popDe = null, popSel = null, popT = 0, popEm = null;
