@@ -62,13 +62,17 @@
   function abrir(nova) {
     if (VER) return;
     const pa = S.pa || {}, raca = S.f.raca || '';
-    st = { m: pa.m || 'compra', b: pa.b ? { ...pa.b } : Object.fromEntries(K.map(k => [k, 8])), r: pa.r || null, rd: pa.rd || null, esc: pa.esc || '', raca, nova };
+    st = { m: pa.m || 'compra', b: pa.b ? { ...pa.b } : Object.fromEntries(K.map(k => [k, 8])), r: pa.r || null, rd: pa.rd || null, esc: pa.esc || '', raca, nova, cls: S.cls.filter(c => c.n), temRaca: !!S.f.raca };
     if (!pa.b) sugere(); else if (st.m === 'aleatorio' && !st.r) st.m = 'compra';
     modal(`<h2 class="titulo">Valores de atributo</h2><div id="atg"></div>`); desenha();
   }
+  /* o mesmo painel dentro de "Criar passo a passo" (criar.js): sem botões de fechar, avisa a cada mudança */
+  function painel(o, avisa) {
+    const pa = o.pa || {}; st = { m: pa.m || 'compra', b: pa.b ? { ...pa.b } : Object.fromEntries(K.map(k => [k, 8])), r: pa.r || null, rd: pa.rd || null, esc: pa.esc || '', raca: o.raca || '', cls: o.cls, temRaca: true, avisa }; if (!pa.b) sugere(); desenha();
+  }
   function sugere() {
     if (st.m === 'aleatorio' && !st.r) { const x = rolaSeis(); st.r = x.r; st.rd = x.rd; }
-    const b = melhor(st.m, S.cls.filter(c => c.n), st.raca, st.m === 'aleatorio' ? st.r : null); if (b) { st.b = b.b; st.esc = b.esc; }
+    const b = melhor(st.m, st.cls, st.raca, st.m === 'aleatorio' ? st.r : null); if (b) { st.b = b.b; st.esc = b.esc; }
   }
   const pool = () => st.m === 'padrao' ? PADRAO : (st.r || []);
   function desenha() {
@@ -88,10 +92,11 @@
         : `<b>⚠ Só com a permissão do mestre.</b> O padrão do livro é a compra de 27 pontos. ${st.m === 'padrao' ? 'Distribua 15, 14, 13, 12, 10 e 8.' : 'Jogue 4d6 e some os três maiores, seis vezes; depois distribua.'}`}</p>
       ${st.m === 'compra' ? `<div class="atpt ${g === PONTOS ? 'ok' : ''}">Pontos gastos: <b>${g} / ${PONTOS}</b>${g < PONTOS ? ` · sobram ${PONTOS - g}` : ' ✓'}</div>` : ''}
       ${st.m === 'aleatorio' ? `<div class="atrol">${st.r ? st.rd.map((d, i) => `<span title="${d.join(', ')}">${st.r[i]}</span>`).join('') : '<span class="nt">Nenhum valor rolado.</span>'}<button class="btn o" data-atx="rola">🎲 ${st.r ? 'Rolar de novo' : 'Rolar 4d6 × 6'}</button></div>` : ''}
-      ${!S.f.raca ? `<select id="atR"><option value="">Raça (para o bônus)…</option>${rs.map(n => `<option ${n === st.raca ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>` : `<p class="nt" style="margin:4px 0">Raça: <b>${esc(st.raca)}</b>${br.escolha ? ' · +2 no atributo que você marcar' : ''}</p>`}
+      ${!st.temRaca ? `<select id="atR"><option value="">Raça (para o bônus)…</option>${rs.map(n => `<option ${n === st.raca ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>` : `<p class="nt" style="margin:4px 0">Raça: <b>${esc(st.raca || 'ainda sem raça')}</b>${br.escolha ? ' · +2 no atributo que você marcar' : ''}</p>`}
       <div class="atls"><div class="atl atcab"><span>Atributo</span><span>Base</span><span>Raça</span><span>Final</span><span>Mod.</span></div>${AT.map(linha).join('')}</div>
-      <button class="btn o" data-atx="sug" style="width:100%;margin-top:8px">✦ Sugerir pela classe${S.cls.some(c => c.n) ? ' (' + esc(S.cls.filter(c => c.n).map(c => c.n).join(' / ')) + ')' : ''}</button>
-      <div class="g g2" style="margin-top:8px"><button class="btn o" data-fecha>${st.nova ? 'Depois' : 'Cancelar'}</button><button class="btn main" data-atx="ok" ${valsOk ? '' : 'disabled'}>Usar na ficha</button></div>`;
+      <button class="btn o" data-atx="sug" style="width:100%;margin-top:8px">✦ Sugerir pela classe${st.cls.length ? ' (' + esc(st.cls.map(c => c.n).join(' / ')) + ')' : ''}</button>${st.avisa ? '' : `
+      <div class="g g2" style="margin-top:8px"><button class="btn o" data-fecha>${st.nova ? 'Depois' : 'Cancelar'}</button><button class="btn main" data-atx="ok" ${valsOk ? '' : 'disabled'}>Usar na ficha</button></div>`}`;
+    if (st.avisa) st.avisa({ m: st.m, b: { ...st.b }, r: st.m === 'aleatorio' ? st.r : null, rd: st.m === 'aleatorio' ? st.rd : null, esc: st.esc });
   }
   function troca(k, i) { /* conjunto/rolagem: escolher um valor troca com quem o tinha */
     const v = pool()[+i], outro = K.find(x => x !== k && st.b[x] === v);
@@ -122,8 +127,8 @@
   document.addEventListener('change', e => {
     if (!document.getElementById('atg') || !st) return;
     const s = e.target.closest('[data-ats]'); if (s) { troca(s.dataset.ats, s.value); desenha(); return; }
-    if (e.target.id === 'atR') { st.raca = e.target.value; const br = bonusRaca(st.raca); if (br.escolha && !st.esc) st.esc = escMelhor(st.b, pesos(S.cls)); desenha(); return; }
+    if (e.target.id === 'atR') { st.raca = e.target.value; const br = bonusRaca(st.raca); if (br.escolha && !st.esc) st.esc = escMelhor(st.b, pesos(st.cls)); desenha(); return; }
     if (e.target.name === 'atesc') { st.esc = e.target.value; desenha(); }
   });
-  window.Atrib = { abrir, melhor, bonusRaca, comRaca, pesos, custo, rolaSeis, CUSTO, PADRAO, PONTOS, MET, ORD };
+  window.Atrib = { abrir, painel, melhor, bonusRaca, comRaca, pesos, custo, rolaSeis, CUSTO, PADRAO, PONTOS, MET, ORD };
 })();

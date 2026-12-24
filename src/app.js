@@ -554,6 +554,11 @@ const pagDe=(g,n)=>typeof PAG!=='undefined'&&PAG[g]?PAG[g][n]||null:null;
 const pgChip=p=>p?`<span class="pg" title="Página ${p} do livro">p. ${p}</span>`:'';
 const pgBrasao=p=>p?`<span class="lv-pag" role="note" aria-label="Página ${p} do livro"><small>pág.</small><b>${p}</b></span>`:'';
 const cabLivro=(tipo,n,p)=>`<div class="lv-cab">${pgBrasao(p)}<small>${esc(tipo)}</small><h1>${esc(n)}</h1><i class="lv-fil"></i></div>`;
+// resumo da raça (tamanho, deslocamento, atributos) ou da origem (primeira frase)
+const resEl=e=>{const P=e.b.filter(b=>b.k=='p').map(b=>b.t),cmp=n=>{const x=P.find(t=>t.startsWith('\u0001'+n));return x?x.replace(/\u0001[^\u0002]*\u0002\s*/,'').trim().replace(/\.$/,''):''};
+  const tam=cmp('Tamanho'),des=cmp('Deslocamento'),at=(P.join(' ').match(/Você recebe ([^.]*?) (?:em|no) [A-ZÁ-Ú][^.]*\./)||[''])[0].replace(/^Você recebe /,'').replace(/\.$/,'');
+  if(tam||des)return [tam,des&&'desloc. '+des,at].filter(Boolean).join(' · ');
+  const t=limpo(P[0]||'').replace(/\s+/g,' ');return t.length>110?t.slice(0,t.lastIndexOf(' ',108))+'…':t};
 function montarSistema(){if(montarSistema.ok)return;montarSistema.ok=1;
 const INT=(b,t)=>{const p=pagDe('cap',t==='Raças'||t==='Origens'?'Raças e Origens':t);return b.length?`<details class="card sis"><summary><h2>Introdução</h2>${pgChip(p)}</summary><div class="livro lv-capit">${cabLivro(t,'Introdução',p)}${rb(b)}</div></details>`:''};
 
@@ -563,11 +568,6 @@ $('#sp0').innerHTML=`<details class="card"><summary><h2>Progressão do BBA</h2><
     const pc=pagDe('c',c.n);
     return `<details class="card sis" data-q="${esc(semAc(c.n))}"><summary>${clIco(c.n)}<span class="nm">${esc(c.n)}<span class="tg">${esc(res)}</span></span>${pgChip(pc)}</summary><div class="livro lv-capit">${cabLivro('Classe básica',c.n,pc)}
     <div class="lv-caixa"><b>Resumo</b><p>${esc(res)}. Salvaguardas: Fortitude ${PN[c.p[0]]}, Reflexo ${PN[c.p[1]]}, Vontade ${PN[c.p[2]]}.</p></div>${rb(c.i)}${c.t?`<p class="lv-tt">Tabela: ${esc(c.n)}</p>`+tb(c.t.h,c.t.r,1):''}${c.m?'<p class="lv-tt">Magias conhecidas por nível</p>'+tb(['Nível',...c.m.h],c.m.r.map((r,j)=>[(j+1)+'°',...r])):''}${c.s.map(([h,bs])=>{const ph=pagDe('h',c.n+'|'+h);return `<h3>${esc(h)}${ph?`<span class="pg-h">p. ${ph}</span>`:''}</h3>${rb(bs)}`}).join('')}</div><button class="btn main" style="margin-top:10px" data-ac="${i}">Adicionar à ficha atual</button></details>`}).join('');
-// resumo da raça (tamanho, deslocamento, atributos) ou da origem (primeira frase)
-const resEl=e=>{const P=e.b.filter(b=>b.k=='p').map(b=>b.t),cmp=n=>{const x=P.find(t=>t.startsWith('\u0001'+n));return x?x.replace(/\u0001[^\u0002]*\u0002\s*/,'').trim().replace(/\.$/,''):''};
-  const tam=cmp('Tamanho'),des=cmp('Deslocamento'),at=(P.join(' ').match(/Você recebe ([^.]*?) (?:em|no) [A-ZÁ-Ú][^.]*\./)||[''])[0].replace(/^Você recebe /,'').replace(/\.$/,'');
-  if(tam||des)return [tam,des&&'desloc. '+des,at].filter(Boolean).join(' · ');
-  const t=limpo(P[0]||'').replace(/\s+/g,' ');return t.length>110?t.slice(0,t.lastIndexOf(' ',108))+'…':t};
 const EL=(a,k)=>a.map(e=>{const pe=pagDe(k=='raca'?'r':'o',e.n);return `<details class="card sis" data-q="${esc(semAc(e.n))}"><summary>${inicialLivro(e.n)}<span class="nm">${esc(e.n)}<span class="tg">${esc(resEl(e))}</span></span>${pgChip(pe)}</summary><div class="livro lv-capit">${cabLivro(k=='raca'?'Raça':'Origem',e.n,pe)}${rb(e.d||[])}${rb(e.b)}</div><button class="btn main" style="margin-top:10px" data-ur="${k},${esc(e.n)}">${k=='raca'?'Definir como raça da ficha atual':'Definir como origem da ficha atual'}</button></details>`}).join('');
 $('#sp1').innerHTML=INT(SYS.r.i,'Raças')+`<input id="sq1" class="sisq" type="search" placeholder="Buscar raça…">`+EL(SYS.r.e,'raca');$('#sp2').innerHTML=INT(SYS.o.i,'Origens')+`<input id="sq2" class="sisq" type="search" placeholder="Buscar origem…">`+EL(SYS.o.e,'orig');
 ['sq0','sq1','sq2'].forEach(id=>{const q=$('#'+id);q.addEventListener('input',()=>{const v=semAc(q.value.trim());q.parentNode.querySelectorAll('details.sis[data-q]').forEach(d=>d.hidden=!!v&&!d.dataset.q.includes(v))})});

@@ -41,6 +41,12 @@
     return { pv1: n(/Vida no 1° [nN]ível:\s*(\d+)/), pvs: n(/Vida nos Níveis Superiores:\s*\d*d\d+ \(ou (\d+)\)/), pm1: n(/Mana no 1° Nível:\s*(\d+)/), pms: n(/Mana nos Níveis Superiores:\s*\d*d\d+ \(ou (\d+)\)/) + n(/Mana nos Níveis Superiores:\s*\d*d\d+ \(ou \d+\) \+(\d+)/) };
   }
   const acha = (L, n) => { for (let g = 0; g < L.length; g++) { const it = L[g][L[g].length - 1], j = it.findIndex(x => x[0] === n); if (j >= 0) return [g, j]; } return null; };
+  /* CA pela armadura e pelo escudo que a ficha tem */
+  function caDe(des, arv) {
+    let ca = 10 + mod(des); const arm = arv.find(a => !/Escudo|Broquel/.test(a.n)), esc_ = arv.find(a => /Escudo|Broquel/.test(a.n));
+    if (arm && arm.c) { const b = +(arm.c.match(/^\d+/) || [10])[0], mx = arm.c.match(/máx\. (\d+)/); ca = b + (/Des/.test(arm.c) ? (mx ? Math.min(+mx[1], mod(des)) : mod(des)) : 0); }
+    if (esc_ && esc_.c) ca += +(esc_.c.match(/\d+/) || [0])[0]; return ca;
+  }
   function gera(o) {
     const raca = o.raca || um(SYS.r.e.map(e => e.n)), cn = o.cls || um(CLS.map(c => c.n)), cl = CLS.find(c => c.n === cn), L = Math.max(1, Math.min(10, o.nv || 1 + R(5)));
     const c2 = o.cls2 && o.cls2 !== cn && L >= 2 ? CLS.find(c => c.n === o.cls2) : null, L2 = c2 ? Math.max(1, Math.floor(L / 3)) : 0;
@@ -59,10 +65,7 @@
     const kit = KIT[cl.n] || [[], ''];
     x.l.arm = kit[0].map(n => { const r = acha(ARMAS.map(([g, l]) => [g, '', l]), n); return r ? linhaDoLivro('arm', r[0], r[1]) : { n }; });
     x.l.arv = [kit[1], kit[2]].filter(Boolean).map(n => { const r = acha(ARMADURAS, n); return r ? linhaDoLivro('arv', r[0], r[1]) : { n }; });
-    let ca = 10 + mod(at.des);
-    const arm = x.l.arv.find(a => !/Escudo|Broquel/.test(a.n)), esc_ = x.l.arv.find(a => /Escudo|Broquel/.test(a.n));
-    if (arm && arm.c) { const b = +(arm.c.match(/^\d+/) || [10])[0], mx = arm.c.match(/máx\. (\d+)/); ca = b + (/Des/.test(arm.c) ? (mx ? Math.min(+mx[1], mod(at.des)) : mod(at.des)) : 0); }
-    if (esc_ && esc_.c) ca += +(esc_.c.match(/\d+/) || [0])[0];
+    const ca = caDe(at.des, x.l.arv);
     /* livro final: magias conhecidas pelo nível de personagem (Tabela 3–3) + Magias Adicionais do Elementar */
     const nvP = Math.min(10, CL.reduce((s, [, l]) => s + l, 0)), row = MCON.r[nvP - 1] || [], qt = {};
     MCON.h.forEach((cat, i) => { qt[cat] = parseInt(row[i]) || 0; });
@@ -94,5 +97,5 @@
       tt(q > 1 ? q + ' NPCs criados.' : 'NPC criado: ' + nomeDe(cr[0]) + ' (' + cr[0].f.raca + ', ' + classesDe(cr[0]) + ').');
     };
   }
-  window.NpcGen = { abrir, gera, nome };
+  window.NpcGen = { abrir, gera, nome, vidaMana, deslRaca, tamRaca, caDe };
 })();
