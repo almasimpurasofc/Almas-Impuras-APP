@@ -145,7 +145,7 @@ function solta(e) {
     case 'ext': Toque.sobe(e, a, daTela(...pos(e))); break;
     case 'pan': if (!a.clique) solto(); if (a.clique && Math.hypot(a.p[0] - a.ini[0], a.p[1] - a.ini[1]) < 4) { const po = Ferr.nome === 'mover' && portaA(a.clique[0], a.clique[1], 4 / cam().z); if (po && E.papel === 'mestre') { portaPop(po); break; } const q = acha(a.clique[0], a.clique[1], 4 / cam().z, pegavel); E.sel.clear(); U.calado = false; if (q) E.sel.add(q.id); mudou(); } break;
     case 'toque': {
-      if (MIRA.f) { MIRA.toca(a.i, a.w); break; }
+      if (MIRA.f) { MIRA.toca(a.i, a.w); break; } if (!a.i) tocouVazio();
       if (a.porta) { tocaPorta(a.porta); break; } U.calado = false; const agora = performance.now(), duplo = !a.i && ultToque && agora - ultToque[0] < 360 && Math.hypot(a.p[0] - ultToque[1][0], a.p[1] - ultToque[1][1]) < 26; ultToque = a.i || duplo ? null : [agora, a.p];
       if (duplo) { const q = acha(a.w[0], a.w[1], 6 / cam().z, pegavel); E.sel.clear(); if (q) E.sel.add(q.id); mudou(); break; }   // travado (mapa): toque duplo
       if (a.i) { if (a.soma) E.sel.has(a.i.id) ? E.sel.delete(a.i.id) : E.sel.add(a.i.id); else { E.sel.clear(); E.sel.add(a.i.id); } } else if (!a.soma) E.sel.clear(); mudou(); break; }

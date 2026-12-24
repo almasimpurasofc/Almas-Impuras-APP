@@ -17,6 +17,15 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O dono pediu: o mapa próprio ainda não entra no app. `mapa/` e os testes dele ficam só no branch `claude/affectionate-thompson-k7owh8`; nunca levar ao main sem ele pedir.
 
+## 2026-12-24 · Mapa próprio: janelas menores e que andam (branch `claude/affectionate-thompson-k7owh8`)
+Conta: almasimpurasofc. Só o mapa. Pedido do dono, com fotos do Owlbear e da nossa VTT no celular.
+- Almas, Iniciativa, Auras e Ficha abrem no tamanho que têm no Owlbear, em vez da largura toda do celular. Em telas estreitas a janela inteira diminui, sem espremer o conteúdo.
+- Toda janela anda pelo título (dedo ou mouse), nunca sai da tela e volta a abrir onde foi deixada, neste aparelho. A mira das magias também anda.
+- Tocar num token ou arrastar o mapa não fecha mais a janela (as Auras pedem para escolher um token). Tocar num lugar vazio fecha só a que não foi movida.
+- As janelinhas do mapa (Grade, Luz, Dados etc.) deixaram de ser folha da largura toda no celular, e o mapa não escurece atrás.
+- Correção: janela da extensão com rolagem deixava um retângulo preto no mapa.
+- Arquivos: `mapa/src/extensao.js`, `ui.js`, `ferramentas.js`, `estilo.css`; teste novo `teste/mapa_janelas.py`.
+
 ## 2026-12-24 · Mapa próprio: outros sistemas, luz ajustável e várias imagens por token (branch `claude/affectionate-thompson-k7owh8`)
 Conta: almasimpurasofc. Só o mapa (`mapa/`), que continua fora do aplicativo. Pedidos do dono.
 - **Outros sistemas** (`mapa/src/sistema.js`, `mapa/ferramentas/geral.js`): ao criar a sala, Almas Impuras ou Outros sistemas › Novo. No Novo não entra nada de Almas Impuras: o mestre cria barras, contadores e efeitos em cada token (com modelo da sala), e a iniciativa é digitada. Pathfinder 1e entra depois em `SISTEMAS`, com a mesma ficha de token. Os seis livros estão no Dropbox do dono, pasta Pathfinder 1e; falta o de raças avançadas.

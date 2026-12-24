@@ -69,20 +69,45 @@ const prontaJan = q => q.addEventListener('load', () => { q.classList.add('ok');
 /* abas da extensão só com o desenho, como as barras do mapa */
 function soDesenho(q) { try { const d = q.contentDocument, L = d.querySelectorAll('.abas.nave button'); if (!L.length) return; const s = d.createElement('style'); s.textContent = '.abas.nave button{font-size:0!important;gap:0!important;flex-grow:1!important}.abas.nave svg{width:27px!important;height:27px!important;fill:none!important;stroke:#e9c98d!important;stroke-width:1.4!important;stroke-linecap:round;stroke-linejoin:round}.abas.nave .d{opacity:.5}.abas.nave .r{fill:#b81f38!important;stroke:none!important}.abas.nave .on svg{stroke:#fff3dc!important}.abas.nave .on .r{fill:#ffd37a!important}'; d.head.append(s); for (const b of L) { b.title = b.textContent.trim(); const v = b.querySelector('svg'), k = XA[b.dataset.aba]; if (v && k) v.outerHTML = ic(k); b.setAttribute('aria-label', b.title); } } catch (e) { /* página de outra origem */ } }
 const JAN = new Map(); let acT = 0; let ACOES = [];
-const caixaJan = (o, tipo) => { const w = Math.min(o.fullScreen || o.ac && innerWidth <= 760 ? innerWidth : o.width || 360, innerWidth - (o.fullScreen ? 0 : 20)), h = Math.min(o.fullScreen ? innerHeight : o.height || 400, innerHeight - (o.fullScreen ? 0 : o.ac ? 140 : tipo === 'pop' ? 84 : 16)); return [w, h]; };
+/* tamanho: a largura e a altura que a extensão pede, como no Owlbear, sem nunca tomar a tela (pedido do dono). Onde a tela é estreita, a janela
+   inteira diminui (k), em vez de espremer o conteúdo */
+const TIT = 42, titJan = o => o.ac && !o.ac.semTitulo ? TIT : 0, fixaJan = () => !!JAN.get('acao')?.fixa;
+function caixaJan(o, tipo) {
+  if (o.fullScreen) return [innerWidth, innerHeight, 1]; const W = o.width || 360, H = o.height || 400, cel = innerWidth <= 760;
+  if (!o.ac && tipo === 'pop') return [Math.min(W, innerWidth - 20), Math.min(H, innerHeight - 84), 1];
+  const k = Math.min(1, Math.max(.72, innerWidth * .8 / W)), w = Math.min(W * k, innerWidth - 20); return [Math.round(w), Math.round(Math.min(H * k, innerHeight * (cel ? .66 : .82) - titJan(o))), k];
+}
+function medeJan(j) { const [w, h, k] = caixaJan(j.o, j.tipo), s = j.q.style; s.width = w / k + 'px'; s.height = h / k + 'px'; s.transform = k < 1 ? `scale(${k})` : ''; s.marginRight = w - w / k + 'px'; s.marginBottom = h - h / k + 'px'; if (j.o.ac) j.f.style.width = w + 2 + 'px'; return [w, h + titJan(j.o)]; }
 /* presa pela direita ou pela base (transformOrigin), a janela cresce para o outro lado */
-function lugarJan(o, f, w, h) { const a = o.anchorPosition || { left: 10, top: 64 }, t = o.transformOrigin || {}, k = o.anchorPosition && o.transformOrigin ? 0 : 10; f.style.left = lim(a.left - (t.horizontal === 'RIGHT' ? w : 0), 0, Math.max(0, innerWidth - w - k)) + 'px'; f.style.top = lim(a.top - (t.vertical === 'BOTTOM' ? h : 0), 0, Math.max(0, innerHeight - h - k)) + 'px'; }
+function lugarJan(j, w, h) { const o = j.o, f = j.f, p = j.pos || (o.ac && guardado(lugarDe(o), null)); if (p) return void poeEm(f, ...p); const a = o.anchorPosition || { left: 10, top: 64 }, t = o.transformOrigin || {}, k = o.anchorPosition && o.transformOrigin ? 0 : 10; f.style.left = lim(a.left - (t.horizontal === 'RIGHT' ? w : 0), 0, Math.max(0, innerWidth - w - k)) + 'px'; f.style.top = lim(a.top - (t.vertical === 'BOTTOM' ? h : 0), 0, Math.max(0, innerHeight - h - k)) + 'px'; }
 function abreJan(o, tipo) {
-  fechaJan(o.id); const f = document.createElement('div'), q = document.createElement('iframe'), [w, h] = caixaJan(o, tipo); f.className = 'xjan ' + tipo; q.src = o.url; q.title = o.titulo || 'Almas Impuras'; q.style.width = w + 'px'; q.style.height = h + 'px'; if (o.ac) { f.classList.add('acao'); clearTimeout(acT); document.body.classList.add('com-acao'); } if (o.ac && !o.ac.semTitulo) { f.innerHTML = `<header><b>${esc(o.titulo)}</b><button type="button" class="ico" title="Fechar" aria-label="Fechar">${ic('fecha')}</button></header>`; $('button', f).onclick = () => fechaJan('acao'); } f.append(q); document.body.append(f); JAN.set(o.id, { f, q, o, tipo });
-  if (tipo === 'modal') f.addEventListener('pointerdown', e => { if (e.target === f && !o.disablePointerEvents) fechaJan(o.id); }); else lugarJan(o, f, w, h + (o.ac && !o.ac.semTitulo ? 46 : 0)); if (o.disablePointerEvents) f.style.pointerEvents = 'none'; if (o.hideBackdrop) f.style.background = 'none';
-  prontaJan(q);
+  fechaJan(o.id); const f = document.createElement('div'), q = document.createElement('iframe'), j = { f, q, o, tipo }; f.className = 'xjan ' + tipo; q.src = o.url; q.title = o.titulo || 'Almas Impuras'; if (o.ac) { f.classList.add('acao'); clearTimeout(acT); document.body.classList.add('com-acao'); }
+  if (titJan(o)) { f.innerHTML = `<header title="Arraste para mover"><b>${esc(o.titulo)}</b><button type="button" class="ico" title="Fechar" aria-label="Fechar">${ic('fecha')}</button></header>`; $('button', f).onclick = () => fechaJan('acao'); $('header', f).addEventListener('pointerdown', e => { if (!e.target.closest('button')) leva(f, e, f, naPagina, p => moveu(j, p)); }); }
+  f.append(q); document.body.append(f); JAN.set(o.id, j); const [w, h] = medeJan(j);
+  if (tipo === 'modal') f.addEventListener('pointerdown', e => { if (e.target === f && !o.disablePointerEvents) fechaJan(o.id); }); else lugarJan(j, w, h); if (o.disablePointerEvents) f.style.pointerEvents = 'none'; if (o.hideBackdrop) f.style.background = 'none';
+  prontaJan(q); q.addEventListener('load', () => alcaJan(j));
+}
+/* a janela levada para outro lugar fica aberta enquanto se mexe no mapa, até o ✕ ou o botão dela, e volta a abrir ali */
+const lugarDe = o => 'mapa:jan:' + o.ac.titulo;
+function moveu(j, p) { j.pos = p; if (!j.o.ac) return; j.fixa = true; document.body.classList.remove('com-acao'); guardar(lugarDe(j.o), p); }
+/* páginas que já trazem o próprio título: arrasta-se por ele. O Painel do Turno tem o arraste dele */
+function alcaJan(j) {
+  try {
+    const d = j.q.contentDocument, sel = j.o.ac ? '.ini-topo' : j.tipo === 'modal' ? 'header.tk' : /conjurar\.html/.test(j.o.url) ? 'main' : ''; if (!sel || j.o.fullScreen || titJan(j.o)) return;
+    const s = d.createElement('style'); s.textContent = `${sel}{touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}`; d.head.append(s);
+    const el = j.tipo === 'modal' ? j.q : j.f, em = v => { const r = j.q.getBoundingClientRect(), k = r.width / j.q.offsetWidth; return [r.left + v.clientX * k, r.top + v.clientY * k]; };
+    d.addEventListener('pointerdown', e => { if (!e.target.closest(sel) || e.target.closest('button,input,select,label,form,a,summary')) return; if (el === j.q) { const r = el.getBoundingClientRect(); el.style.position = 'fixed'; el.style.left = r.left + 'px'; el.style.top = r.top + 'px'; } leva(el, e, d.documentElement, em, p => moveu(j, p)); });
+  } catch (e) { /* página de outra origem */ }
 }
 function fechaJan(id) { const j = JAN.get(id); if (!j) return; JAN.delete(id); j.f.remove(); if (id !== 'acao') return; clearTimeout(acT); acT = setTimeout(() => document.body.classList.remove('com-acao'), 400); $$('[data-xacao]').forEach(b => { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); }); } // sem redesenhar a barra: o toque que fecha pode estar num botão dela
-function tamanhoJan(id, w, h) { const j = JAN.get(id); if (!j) return; if (w) j.o.width = w; if (h) j.o.height = h; const [a, b] = caixaJan(j.o, j.tipo); j.q.style.width = a + 'px'; j.q.style.height = b + 'px'; if (j.tipo === 'pop') lugarJan(j.o, j.f, a, b + (j.o.ac && !j.o.ac.semTitulo ? 46 : 0)); }
+function tamanhoJan(id, w, h) { const j = JAN.get(id); if (!j) return; if (w) j.o.width = w; if (h) j.o.height = h; const [a, b] = medeJan(j); if (j.tipo === 'pop') lugarJan(j, a, b); }
+addEventListener('resize', () => { for (const [id, j] of JAN) if (j.o.ac || j.pos && j.tipo === 'pop') tamanhoJan(id); });
 const acaoDe = w => ACOES.find(a => [a.fundo, JAN.get('acao')?.o.ac === a && JAN.get('acao').q].some(q => q && q.contentWindow === w));
-function abreAcao(a) { const j = JAN.get('acao'); if (j && j.o.ac === a) return fechaJan('acao'); const b = $(`[data-xacao="${ACOES.indexOf(a)}"]`), r = b ? b.getBoundingClientRect() : { left: 10, bottom: 56 }; abreJan({ id: 'acao', ac: a, titulo: a.titulo, url: a.url, width: a.w, height: a.h, anchorPosition: { left: Math.max(10, r.left - 4), top: r.bottom + 10 } }, 'pop'); desenhaUi(); }
-// tocar no mapa fecha a janela do botão (as que a extensão abre sozinha ficam)
-tela.addEventListener('pointerdown', () => fechaJan('acao'), true);
+function abreAcao(a) { const j = JAN.get('acao'); if (j && j.o.ac === a) return fechaJan('acao'); const b = $(`[data-xacao="${ACOES.indexOf(a)}"]`), r = b ? b.getBoundingClientRect() : { left: 10, bottom: 56 }; abreJan({ id: 'acao', ac: a, titulo: a.titulo, url: a.url, width: a.w, height: a.h, anchorPosition: { left: innerWidth <= 760 ? 10 : Math.max(10, r.left - 4), top: r.bottom + 10 } }, 'pop'); desenhaUi(); }
+/* tocar num token troca o alvo e arrastar anda pelo mapa, com a janela aberta; tocar num lugar vazio fecha a que não foi movida (as que a extensão
+   abre sozinha ficam). Com outra ferramenta na mão, o primeiro toque já fecha */
+const tocouVazio = () => { if (!fixaJan()) fechaJan('acao'); };
+tela.addEventListener('pointerdown', () => { if (Ferr.nome !== 'mover') tocouVazio(); }, true);
 
 /* ---------- botões, menu e ferramentas ---------- */
 /* ícones da extensão refeitos no estilo do mapa, pelo nome do arquivo dela */
