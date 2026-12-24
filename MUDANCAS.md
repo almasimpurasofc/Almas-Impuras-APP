@@ -24,6 +24,7 @@ Conta: almasimpurasofc. Pedido do dono, com vídeo do Owlbear.
 - Universal VTT: paredes, portas e luzes ficam guardadas com o mapa (`ent.vtt`, em casas) e entram junto quando ele é arrastado.
 - `mapa/src/acervo.js` (`confirmaEnvio`, `importa`, `preparaIm`), `luz.js` (`leUvtt`, `itensVtt`), `estilo.css`; teste novo `teste/mapa_envio.py`.
 - Extensão do Owlbear 0.40.0 publicada a pedido do dono.
+- Montado de novo com a extensão 0.41.0 (na branch dela, falta o OK): efeito criado é de cada personagem e aparece em Magias e Habilidades; ★ e ✕ lado a lado. Detalhes no `MUDANCAS.md` da extensão.
 
 ## 2026-12-24 · Ficha 0.29.0: o nosso mapa no lugar do Owlbear, sala online e ver o que os outros fazem (branch `claude/affectionate-thompson-k7owh8`)
 Conta: almasimpurasofc. Pedidos do dono. Publicada no `main` com o OK dele (2026-12-24).
