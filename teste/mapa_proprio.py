@@ -26,7 +26,7 @@ with sync_playwright() as pw:
     # ímã: gruda no centro e no cruzamento; longe dos dois, fica onde foi solto
     def leva(dx, dy): o = item('Caelrion'); a = tela(o['x'], o['y']); arrasta(a, [a[0] + dx * 50, a[1] + dy * 50]); f = item('Caelrion'); js('desfaz()'); return round((f['x'] - o['x']) / 100, 2), round((f['y'] - o['y']) / 100, 2)
     q = [leva(1.16, .1), leva(1.4, .56), leva(1.5, .04), leva(1.3, .2)]; confere('ímã: centro, cruzamento, meio da linha solto e longe solto', q == [(1, 0), (1.5, .5), (1.5, .04), (1.3, .2)], q)
-    p.click('[data-a=encaixe]'); q = leva(1.16, .1); confere('ímã desligado: fica onde foi solto, e o mapa avisa', q == (1.16, .1) and 'desligado' in p.inner_text('#aviso') and 'Sem' in p.inner_text('[data-a=encaixe]'), q); p.click('[data-a=encaixe]')
+    p.click('[data-a=encaixe]'); q = leva(1.16, .1); confere('ímã desligado: fica onde foi solto, e o mapa avisa', q == (1.16, .1) and 'desligado' in p.inner_text('#aviso') and 'Sem' in p.get_attribute('[data-a=encaixe]', 'data-n'), q); p.click('[data-a=encaixe]')
     # câmera
     z = js('cam().x'); arrasta(tela(-250, 350), [tela(-250, 350)[0] + 100, tela(-250, 350)[1]]); confere('arrastar o vazio move o mapa', abs(js('cam().x') - z + 200) < 1, js('cam().x') - z)
     pt = [300, 300]; w = js("([x,y])=>daTela(x,y)", pt); p.mouse.move(*pt); p.mouse.wheel(0, -200); p.wait_for_timeout(80); w2 = js("([x,y])=>daTela(x,y)", pt); confere('a roda aproxima no ponteiro', js('cam().z') > .5 and abs(w[0] - w2[0]) < .1, (w, w2)); js("cam().z=.4;cam().x=0;cam().y=0;suja()")
@@ -61,7 +61,7 @@ with sync_playwright() as pw:
     p.keyboard.press('f'); p.click('[data-a=corte]'); p.click('[data-a=m-circ]'); arrasta(tela(120, 520), tela(220, 520)); p.click('[data-a=papel]'); confere('cobrir de novo por cima', js(PX, [120, 520]) == [11, 7, 8], js(PX, [120, 520])); p.click('[data-a=papel]'); js("E.cena.nevoaCheia=false;tira([...itens().values()].filter(i=>i.t==='nev').map(i=>i.id))")
     # texto, etiqueta, aura, camada, esconder
     p.keyboard.press('t'); p.mouse.click(*tela(-1200, 500)); p.fill('#tx', 'Sala do\ntrono <b>'); p.click('#txok'); confere('texto no mapa', js("[...itens().values()].find(i=>i.t==='txt').txt") == 'Sala do\ntrono <b>'); p.wait_for_timeout(150)
-    js("seleciona([[...itens().values()].find(i=>i.nome==='Baú').id])"); p.click('#menusel [data-a=nome]'); p.fill('#et', 'Tesouro'); p.click('#etok'); confere('etiqueta', item('Baú')['etq'] == 'Tesouro')
+    js("seleciona([[...itens().values()].find(i=>i.nome==='Baú').id])"); confere('token não tem botão de nome', p.locator('#menusel [data-a=nome]').count() == 0)
     p.click('#menusel [data-a=oculta]'); p.click('#menusel [data-a=camada]'); p.click('#popup [data-cam=personagem]'); confere('esconder e mudar de camada', item('Baú')['vis'] is False and item('Baú')['camada'] == 'personagem'); js("U.lado||document.querySelector('#menusel [data-a=lado]').click()"); p.click('#menusel [data-a=aura]'); p.click('#popup [data-acor="#4b8ee6"]'); confere('aura', item('Baú')['aura'] == {'cor': '#4b8ee6', 'r': 1})
     p.wait_for_timeout(200); confere('com aura, o mapa anima', js('V.anima&&raf!==0')); foto('menu'); js("tira([...E.sel])")
     # repouso
@@ -84,8 +84,8 @@ with sync_playwright() as pw:
     toque('touchStart', (400, 400)); [toque('touchMove', (400 + k * 20, 400 + k * 9)) for k in range(1, 8)]; toque('touchEnd'); p.wait_for_timeout(80); confere('um dedo desenha', conta('des') == n0 + 1)
     # menu com nomes: os botões mudam e o mapa conta o que houve; as janelinhas fecham de todo jeito
     js("(()=>{Ferr.nome='mover';const i=[...itens().values()].find(i=>i.etq==='Dorn');cam().x=i.x;cam().y=i.y;seleciona([i.id])})()"); p.wait_for_timeout(100); aviso = lambda: p.inner_text('#aviso.on'); M = lambda a: (a in ('visao', 'lembrar') and js("U.lado||document.querySelector('#menusel [data-a=lado]').click()"), p.locator(f'#menusel [data-a={a}]'))[1]
-    confere('todo botão do menu tem nome', js("[...document.querySelectorAll('#ms-b button')].every(b=>b.querySelector('small').textContent.trim())")); M('oculta').click(); r = [M('oculta').inner_text(), aviso(), M('oculta').get_attribute('aria-pressed')]; confere('esconder muda o botão e avisa', r == ['Escondido', 'Escondido dos jogadores: Dorn', 'true'], r); M('oculta').click(); confere('mostrar volta e avisa', M('oculta').inner_text() == 'Visível' and 'voltam a ver' in aviso(), aviso())
-    M('trava').click(); confere('travar muda o botão e avisa', M('trava').inner_text() == 'Travado' and 'Travado' in aviso(), aviso()); M('trava').click()
+    confere('menu só com desenhos, com o nome guardado no botão', js("[...document.querySelectorAll('#ms-b button')].every(b=>b.dataset.n&&b.title&&!b.innerText.trim())")); M('oculta').click(); r = [M('oculta').get_attribute('data-n'), aviso(), M('oculta').get_attribute('aria-pressed')]; confere('esconder muda o botão e avisa', r == ['Escondido', 'Escondido dos jogadores: Dorn', 'true'], r); M('oculta').click(); confere('mostrar volta e avisa', M('oculta').get_attribute('data-n') == 'Visível' and 'voltam a ver' in aviso(), aviso())
+    M('trava').click(); confere('travar muda o botão e avisa', M('trava').get_attribute('data-n') == 'Travado' and 'Travado' in aviso(), aviso()); M('trava').click()
     for largura in (1280, 390):
         p.set_viewport_size({'width': largura, 'height': 780}); p.wait_for_timeout(150); aberto = lambda: p.locator('#popup').is_visible(); r = []
         for a in ('visao', 'camada', 'lembrar'):

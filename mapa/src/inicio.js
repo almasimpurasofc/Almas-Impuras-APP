@@ -16,7 +16,7 @@ function entraSala(s, semEndereco) {
 }
 function saiSala(troca) {
   const s = E.sala; if (!s) return; fotoDaCena(); s.auto = tiraFoto(780, 340) || s.auto; s.cena = E.cena.id; s.uso = Date.now(); gravaSala(s); gravaJa(); fechaPopups(); fechaJanela(); $('#aviso').classList.remove('on'); fimPoligono(); desligaExtensao();
-  E.sala = null; E.sel.clear(); E.feito = []; E.refeito = []; E.arrasto = null; E.cena = cenaVazia(''); menuSel(); if (!troca) { endereco(''); inicio(); }
+  E.sala = null; E.sel.clear(); E.feito = []; E.refeito = []; E.arrasto = null; E.cena = cenaVazia(''); limpaAnim(); menuSel(); if (!troca) { endereco(''); inicio(); }
 }
 addEventListener('popstate', () => { if (!window.pronto) return; const s = salaDoEndereco(); if (s && s !== E.sala) entraSala(s, true); else if (!s && E.sala) saiSala(); });
 const ultimaSala = () => [...SL.l].sort((a, b) => b.uso - a.uso)[0];
@@ -31,7 +31,7 @@ function inicio() {
   $('#i-salas').innerHTML = `<nav role="tablist" aria-label="Salas"><button type="button" role="tab" data-iaba="mestre" aria-selected="${M}">Mestre${n(S)}</button><button type="button" role="tab" data-iaba="jogador" aria-selected="${!M}">Jogador${n(J)}</button></nav>`
     + (M ? `<div class="i-lista">${S.map(cartaoSala).join('')}</div><button type="button" class="bt${S.length ? '' : ' cheio'} criar" data-i="nova">${ic('mais')}Criar uma sala</button>`
       : `<div class="i-lista">${J.map(cartaoMesa).join('')}</div>${logado ? J.length ? '' : '<p>Você ainda não joga em nenhuma mesa. O mestre convida pelo aplicativo, na aba Mestre.</p>' : '<p>Entre com a conta do aplicativo para ver as mesas em que você joga.</p><button type="button" class="bt cheio criar" data-i="conta">Entrar</button>'}`);
-  $('#i-pe').innerHTML = [['conta', 'conta', logado ? 'Conta' : 'Entrar'], ['espaco', 'arquivo', 'Espaço'], ['novo', 'estrela', 'Novidades'], ['ajuda', 'ajuda', 'Ajuda']].map(([k, i, t]) => `<button type="button" data-i="${k}">${ic(i)}<small>${t}</small></button>`).join('');
+  $('#i-pe').innerHTML = [['conta', 'conta', logado ? 'Conta' : 'Entrar'], ['espaco', 'arquivo', 'Espaço'], ['novo', 'estrela', 'Novidades'], ['ajuda', 'ajuda', 'Ajuda']].map(([k, i, t]) => `<button type="button" data-i="${k}" title="${t}" aria-label="${t}">${ic(i)}</button>`).join('');
 }
 const temConta = () => { try { return !!localStorage.getItem('ai-obr:conta'); } catch (e) { return false; } }, inicioSe = () => { if (window.pronto && !E.sala) inicio(); };
 /* mesas da conta: as que eu mestro (para dar nome às salas) e as em que eu jogo */

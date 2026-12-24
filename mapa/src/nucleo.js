@@ -108,7 +108,7 @@ const embala = c => ({ ...c, itens: [...c.itens.values()] });
 const desembala = c => ({ ...cenaVazia(c.nome), ...c, itens: new Map(c.itens.map(i => [i.id, i])) });
 function grava() { clearTimeout(gravaT); if (E.sala) gravaT = setTimeout(() => { gravaLembrados(); pede('cenas', 'readwrite', l => l.put(embala(E.cena))); }, 800); }
 const gravaJa = () => { clearTimeout(gravaT); if (!E.cenas.includes(E.cena)) return; gravaLembrados(); pede('cenas', 'readwrite', l => l.put(embala(E.cena))); };
-function abreCena(c) { if (E.cenas.includes(E.cena)) { if (c !== E.cena) fotoDaCena(); gravaJa(); } E.cena = c; if (E.sala) { c.sala = c.sala || E.sala.id; E.sala.cena = c.id; if (window.pronto) gravaSala(E.sala); } telaTroca(c); if (!E.cenas.includes(c)) E.cenas.push(c); E.sel.clear(); E.feito = []; E.refeito = []; E.arrasto = null; ordem = null; if (window.__obr) trocouCena(); mudou(); }
+function abreCena(c) { if (E.cenas.includes(E.cena)) { if (c !== E.cena) fotoDaCena(); gravaJa(); } E.cena = c; if (E.sala) { c.sala = c.sala || E.sala.id; E.sala.cena = c.id; if (window.pronto) gravaSala(E.sala); } telaTroca(c); if (!E.cenas.includes(c)) E.cenas.push(c); E.sel.clear(); E.feito = []; E.refeito = []; E.arrasto = null; ordem = null; limpaAnim(); if (window.__obr) trocouCena(); mudou(); }
 
 /* ---------- imagens ---------- */
 /* ent = {id,nome,camada,blob|url,w,h (px da imagem original),casas (largura em casas)} */

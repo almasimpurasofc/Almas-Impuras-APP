@@ -17,6 +17,16 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O dono pediu: o mapa próprio ainda não entra no app. `mapa/` e os testes dele ficam só no branch `claude/affectionate-thompson-k7owh8`; nunca levar ao main sem ele pedir.
 
+## 2026-12-24 · Mapa próprio: só ícones, sem nome no token, tokens animados e casa (branch `claude/affectionate-thompson-k7owh8`)
+Conta: almasimpurasofc. Só o mapa (`mapa/`), que continua fora do aplicativo. Pedidos do dono.
+- **Barras só com desenhos**: saíram os nomes embaixo dos ícones. Desenhos refeitos no estilo do aplicativo: espadas, aura, ficha, coroa (mestre), pessoa (jogador), baú (acervo), mão (apontar), cone (áreas), régua de pontos (metros), ímã cortado (desligado). Segurar o dedo mostra o nome sem apertar.
+- **Janela Almas**: abas só com desenho dentro do mapa; a figura "(A)" virou um personagem com o cursor (na extensão, `src/painel.js`).
+- **Token sem nome**: saíram o botão Nome, a etiqueta do editor e o texto embaixo da imagem, também nas cenas antigas.
+- **Tokens e mapas animados**: WebM, MP4, GIF, WebP e PNG animado (`mapa/src/animado.js`). O token animado salvo na ficha do aplicativo também se mexe na pasta Tokens do APP. Só toca o que está à vista; dá para deixar parados em Desempenho.
+- **Casa** no lugar do botão Cenas: volta à tela inicial.
+- Testes: `teste/mapa_animado.py` (novo) e os cinco do mapa.
+- Pendências: medir animados no Redmi Pad 2; iPhone e Safari mostram o filme do token da ficha parado (não gravam nem tocam WebM com transparência).
+
 ## Mapa próprio: barra do token, lista na lateral e início com salas · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-24 (fora do APP; só no endereço de teste do VTT)
 
 - Pedido do dono (vídeos D e E em `mapa/REFERENCIA.md`).

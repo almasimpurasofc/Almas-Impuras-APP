@@ -27,7 +27,7 @@ function arvore(cam) {
   const ids = new Set(AC.pastas.map(p => p.id)); solto.push(...resto.filter(e => !ids.has(e.pasta)).sort((a, b) => (b.criada || 0) - (a.criada || 0)));
   return { P, solto };
 }
-const cartaoIm = (e, tipo) => `<button type="button" class="it ${e.camada}" data-im="${esc(e.id)}" title="${esc(e.nome)}"><i style="background-image:url(${e.mini})"></i><span>${esc(e.nome)}</span>${tipo ? `<small>${NOMEABA[e.camada]}</small>` : ''}</button>`;
+const cartaoIm = (e, tipo) => `<button type="button" class="it ${e.camada}" data-im="${esc(e.id)}" title="${esc(e.nome)}"><i style="background-image:url(${e.mini})">${e.anim ? `<em title="Animado">${ic('filme')}</em>` : ''}</i><span>${esc(e.nome)}</span>${tipo ? `<small>${NOMEABA[e.camada]}</small>` : ''}</button>`;
 const cartaoPasta = p => { const ab = AC.abertas.has(p.id); return `<button type="button" class="it pasta${ab ? ' aberta' : ''}" data-pasta="${esc(p.id)}" aria-expanded="${ab}" style="--pc:${p.cor}" title="${esc(p.nome)}"><i>${ic(ab ? 'pastaab' : 'pasta')}${p.n ? `<b>${p.n}</b>` : ''}</i><span>${esc(p.nome)}</span></button>` + (ab ? `<div class="dentro" style="--pc:${p.cor}">${p.filhos.map(f => cartaoPasta({ ...f, n: f.itens.length })).join('') + p.itens.map(e => cartaoIm(e)).join('') || `<p>${p.id === 'app' ? 'Nenhum personagem ainda' : 'Pasta vazia'}</p>`}</div>` : ''); };
 function faixa() {
   if (AC.busca !== null) {
@@ -40,7 +40,7 @@ function faixa() {
 function docaUi() {
   const d = $('#doca'), v = $('.grade', d), x = v && d.dataset.k === U.aba + AC.col ? v.scrollLeft : 0, ab = U.doca || AC.busca !== null, c = colecoes().find(c => c.id === AC.col) || colecoes()[0]; if (!NOMEABA[U.aba]) U.aba = 'personagem'; d.className = 'pilula so-mestre' + (ab ? ' aberta' : ''); d.dataset.k = U.aba + AC.col;
   d.innerHTML = (ab ? faixa() : '') + (U.doca && AC.busca === null ? `<nav><button type="button" class="col" data-a="colecao" title="Coleção: ${esc(c.nome)}" aria-label="Coleção: ${esc(c.nome)}"><i style="background:${c.cor}"></i></button>${ABAS.map(([k, n]) => `<button type="button" data-aba="${k}" class="${k === U.aba ? 'on' : ''}">${n}</button>`).join('')}</nav>` : '')
-    + `<div class="pe">${bt('mais-menu', 'pontos', 'Mais opções')}${bt('buscar', 'buscar', 'Buscar (Ctrl+K)', AC.busca !== null ? 'class="on"' : '')}<button type="button" data-a="acervo" class="ac${U.doca && AC.busca === null ? ' on' : ''}" aria-expanded="${U.doca}" title="Acervo">${ic('acervo')}<span>Acervo</span>${ic(ab ? 'seta' : 'cima')}</button>${bt('gerente', 'gerente', 'Gerenciador de imagens (Ctrl+I)')}${bt('grade', 'grade', 'Grade e visão')}</div>`;
+    + `<div class="pe">${bt('mais-menu', 'pontos', 'Mais opções')}${bt('buscar', 'buscar', 'Buscar (Ctrl+K)', AC.busca !== null ? 'class="on"' : '')}<button type="button" data-a="acervo" class="ac${U.doca && AC.busca === null ? ' on' : ''}" aria-expanded="${U.doca}" title="Acervo">${ic('acervo')}${ic(ab ? 'seta' : 'cima')}</button>${bt('gerente', 'gerente', 'Gerenciador de imagens (Ctrl+I)')}${bt('grade', 'grade', 'Grade e visão')}</div>`;
   const g = $('.grade', d); if (g && x) g.scrollLeft = x;
 }
 /* miniatura da cena: o que os mapas mostram, sem seleção */
@@ -71,12 +71,12 @@ addEventListener('pointercancel', () => { if (pega && pega.f) pega.f.remove(); p
 /* ---------- enviar imagens (ficam só neste aparelho) ---------- */
 async function recebe(arqs, camada, onde) {
   if (camada === 'cena') camada = 'mapa'; const J = [...arqs]; for (const f of J.filter(f => /\.(dd2vtt|uvtt|df2vtt)$/i.test(f.name))) await recebeUvtt(f, onde);
-  const F = J.filter(f => f.type.startsWith('image/')), novos = [];
+  const F = J.filter(paraVer), novos = [];
   for (const f of F) {
-    if (F.length > 1 || f.size > 3e6) avisa(`Preparando ${f.name}…`); let b; try { b = await createImageBitmap(f); } catch (x) { avisa('Não consegui ler ' + f.name); continue; }
+    if (F.length > 1 || f.size > 3e6) avisa(`Preparando ${f.name}…`); let b, q; try { q = await abreArquivo(f); b = q.bmp; } catch (x) { avisa('Não consegui abrir ' + f.name); continue; }
     const c = document.createElement('canvas'), k = 176 / Math.max(b.width, b.height); c.width = Math.max(1, b.width * k); c.height = Math.max(1, b.height * k); const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(b, 0, 0, c.width, c.height);
     const w = b.width, h = b.height, base = f.name.replace(/\.\w+$/, ''); let t; if (camada === 'mapa') t = await tamanhoDoMapa(b, base, f); else { const m = base.match(/(?:^|\D)([1-6])\s*[x×]\s*([1-6])(?!\d)/i), d = await dpiDe(f), n = d > 40 ? w / d : 0; t = { casas: m ? +m[1] : n >= .4 && n < 7 && Math.abs(n * 2 - Math.round(n * 2)) < .06 ? Math.round(n * 2) / 2 : 1, como: 'token' }; } b.close();
-    novos.push(registraImagem({ nome: base, camada, col: AC.cols.some(c => c.id === AC.col) ? AC.col : 'meu', pasta: AC.pastas.find(p => p.camada === camada && AC.abertas.has(p.id))?.id, blob: f, w, h, mini: c.toDataURL('image/webp', .8), criada: Date.now(), ...t }, true));
+    novos.push(registraImagem({ nome: base, camada, col: AC.cols.some(c => c.id === AC.col) ? AC.col : 'meu', pasta: AC.pastas.find(p => p.camada === camada && AC.abertas.has(p.id))?.id, blob: q.blob, anim: q.anim, w, h, mini: c.toDataURL('image/webp', .8), criada: Date.now(), ...t }, true));
   }
   if (!novos.length) { docaUi(); return; } if (AC.ger) return gerente(); docaUi(); if (novos.length > 1) { avisa(novos.length + ' imagens no acervo'); return; }
   const e = novos[0], id = solte(e, ...(onde || [cam().x, cam().y])); if (camada === 'mapa') avisa(`Mapa de ${casasTxt(e)} casas (${COMO[e.como]})`, 'Ajustar', () => editaImagem(e, itens().get(id)));
@@ -97,7 +97,7 @@ const LV = new Map();
 function gravaLembrados() { for (const i of itens().values()) if (i.lembra && LV.get(i.lembra) !== i) { LV.set(i.lembra, i); const e = E.imagens.get(i.lembra); if (e && e.unico) { e.modelo = pacoteDe(i); e.casas = i.w * i.s / G; e.nome = i.etq || i.nome; registraImagem(e, true); } } }
 function lembraPop(de, u) { const e = E.imagens.get(u.lembra), op = (k, n, d) => `<button class="op ${e && e.unico === (k === 'sim') ? 'on' : ''}" data-lembra="${k}"><span><b>${n}</b><small>${d}</small></span></button>`; popup(de, `${op('sim', 'Único', 'Volta como ficou: vida, condições, tamanho e acessórios')}${op('nao', 'Modelo', 'Cada cópia entra nova, como está agora')}${e ? '<button class="op" data-lembra="esquece">Esquecer</button>' : ''}`, 'Guardar este token'); }
 $('#popup').addEventListener('click', e => { const b = e.target.closest('[data-lembra]'); if (!b) return; const u = itens().get([...E.sel][0]), k = b.dataset.lembra; fechaPopups(); if (!u) return; if (k === 'esquece') { apagaImagem(u.lembra); muda([u.id], () => ({ lembra: undefined })); avisa(quem([u]) + ' saiu dos guardados'); } else lembraToken(u, k === 'sim'); });
-function apagaImagem(id) { const e = E.imagens.get(id); if (!e || e.fixa) return; const usada = E.cenas.some(c => [...c.itens.values()].some(i => i.im === id)); if (usada) { e.fora = true; registraImagem(e, true); } else { E.imagens.delete(id); pede('imagens', 'readwrite', l => l.delete(id)); } docaUi(); return usada; }
+function apagaImagem(id) { const e = E.imagens.get(id); if (!e || e.fixa) return; const usada = E.cenas.some(c => [...c.itens.values()].some(i => i.im === id)); if (usada) { e.fora = true; registraImagem(e, true); } else { soltaAnim(id); E.imagens.delete(id); pede('imagens', 'readwrite', l => l.delete(id)); } docaUi(); return usada; }
 
 /* ---------- gerenciador em tela cheia ---------- */
 function gerente(aba) {

@@ -66,7 +66,9 @@ function imagensDaCena() { for (const i of itens().values()) if (i.pxi && !E.ima
 
 /* ---------- janelas da extensão ---------- */
 /* o toque no painel leva o teclado para ele: desfazer e refazer continuam valendo para o mapa, menos dentro de um campo */
-const prontaJan = q => q.addEventListener('load', () => { q.classList.add('ok'); try { q.contentWindow.addEventListener('keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented) { fechaPopups(); return fechaJan('acao'); } if (!(e.ctrlKey || e.metaKey) || !/^[zy]$/i.test(e.key) || e.target.closest?.('input,textarea,select,[contenteditable]')) return; e.preventDefault(); document.body.dispatchEvent(new KeyboardEvent('keydown', { key: e.key, ctrlKey: true, shiftKey: e.shiftKey, bubbles: true })); }); } catch (e) { /* página de outra origem */ } });
+const prontaJan = q => q.addEventListener('load', () => { q.classList.add('ok'); soDesenho(q); try { q.contentWindow.addEventListener('keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented) { fechaPopups(); return fechaJan('acao'); } if (!(e.ctrlKey || e.metaKey) || !/^[zy]$/i.test(e.key) || e.target.closest?.('input,textarea,select,[contenteditable]')) return; e.preventDefault(); document.body.dispatchEvent(new KeyboardEvent('keydown', { key: e.key, ctrlKey: true, shiftKey: e.shiftKey, bubbles: true })); }); } catch (e) { /* página de outra origem */ } });
+/* abas da extensão só com o desenho, como as barras do mapa */
+function soDesenho(q) { try { const d = q.contentDocument, L = d.querySelectorAll('.abas.nave button'); if (!L.length) return; const s = d.createElement('style'); s.textContent = '.abas.nave button{font-size:0!important;gap:0!important;flex-grow:1!important}.abas.nave svg{width:25px!important;height:25px!important}'; d.head.append(s); for (const b of L) { b.title = b.textContent.trim(); b.setAttribute('aria-label', b.title); } } catch (e) { /* página de outra origem */ } }
 const JAN = new Map(); let acT = 0; let ACOES = [];
 const caixaJan = (o, tipo) => { const w = Math.min(o.fullScreen || o.ac && innerWidth <= 760 ? innerWidth : o.width || 360, innerWidth - (o.fullScreen ? 0 : 20)), h = Math.min(o.fullScreen ? innerHeight : o.height || 400, innerHeight - (o.fullScreen ? 0 : o.ac ? 140 : tipo === 'pop' ? 84 : 16)); return [w, h]; };
 /* presa pela direita ou pela base (transformOrigin), a janela cresce para o outro lado */
@@ -86,8 +88,8 @@ tela.addEventListener('pointerdown', () => fechaJan('acao'), true);
 /* ---------- botões, menu e ferramentas ---------- */
 const icx = (u, t) => `<i class="xic" style="--u:url('${esc(u)}')" aria-hidden="true"></i>${t || ''}`;
 /* nome curto e desenho nosso para o que a extensão põe nas barras; o que não estiver aqui usa o ícone dela */
-const XR = { 'Almas Impuras': ['Almas', 'escudo'], 'Iniciativa': ['Iniciativa', 'espadas'], 'Auras': ['Auras', 'aura'], 'Ficha': ['Ficha', 'ficha'], 'areas': ['Áreas', 'magia'], 'regua': ['Metros', 'metros'], 'ponto': ['Marcar', 'marca'] };
-const xbt = (k, id, tit, icone, on, r) => `<button type="button" data-${k}="${esc(id)}" title="${esc(tit)}" aria-label="${esc(tit)}" class="rt${on ? ' on' : ''}"${on === undefined ? '' : ` aria-pressed="${!!on}"`}>${r ? ic(r[1]) : icx(icone)}<small>${esc(r ? r[0] : tit.split(/[ :·,(]/)[0])}</small></button>`;
+const XR = { 'Almas Impuras': ['Almas', ''], 'Iniciativa': ['Iniciativa', 'espadas'], 'Auras': ['Auras', 'aura'], 'Ficha': ['Ficha', 'ficha'], 'areas': ['Áreas', 'magia'], 'regua': ['Metros', 'metros'], 'ponto': ['Marcar', 'marca'] };
+const xbt = (k, id, tit, icone, on, r) => `<button type="button" data-${k}="${esc(id)}" data-n="${esc(r ? r[0] : tit)}" title="${esc(tit)}" aria-label="${esc(tit)}" class="rt${on ? ' on' : ''}"${on === undefined ? '' : ` aria-pressed="${!!on}"`}>${r ? r[1] ? ic(r[1]) : ORN : icx(icone)}</button>`;
 const INI = 'br.almasimpuras/ini', naIni = m => ((m || {})[INI] || {}).lista || [];
 const botoesAcoes = () => ACOES.map((a, n) => xbt('xacao', n, a.titulo, a.icone, JAN.get('acao')?.o.ac === a, XR[a.titulo]).replace('</button>', a.titulo === 'Iniciativa' && naIni(E.cena.meta).length ? `<b class="selo">${naIni(E.cena.meta).length}</b></button>` : '</button>')).join('');
 const botoesFerr = () => Object.values(Hs.ferramentas).map(t => [t, Hs.iconeFerr(t)]).filter(x => x[1]).map(([t, i]) => xbt('xferr', t.id, i.label, i.icon, Hs.ferrAtiva === t.id, XR[t.id.split('/').pop()])).join('');
@@ -112,7 +114,7 @@ const PN = [];
 function novoQuadro(url) {
   const q = document.createElement('iframe'); q.title = 'Estatísticas'; q.hidden = true; q.dono = url; q.src = url; prontaJan(q);
   q.addEventListener('load', () => {
-    const d = q.contentDocument, p = d && d.getElementById('painel'); if (!p) return; const s = d.createElement('style'); s.textContent = 'html{background:none}body.embed:not(.av){overflow:hidden auto}body.embed:not(.av) .painel{min-height:0;border:0;background:none;padding:4px 3px 2px}.bl.mais:last-child:nth-child(odd){grid-column:1/-1}'; d.head.append(s);
+    const d = q.contentDocument, p = d && d.getElementById('painel'); if (!p) return; const s = d.createElement('style'); s.textContent = 'html{background:none}body.embed:not(.av){overflow:hidden auto}body.embed:not(.av) .painel{min-height:0;border:0;background:none;padding:4px 3px 2px}.bl.mais:last-child:nth-child(odd){grid-column:1/-1}.bl.mais small{display:none}'; d.head.append(s);
     new q.contentWindow.ResizeObserver(() => { q.alt = p.offsetHeight; if (!q.vivo && p.querySelector('.bls')) { q.vivo = true; $('#ms-x').classList.remove('espera'); } if (!q.hidden) altoPainel(q); }).observe(p);
   });
   $('#ms-x').append(q); PN.push(q); return q;

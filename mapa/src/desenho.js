@@ -55,7 +55,7 @@ function sobe(fonte) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t;
 }
 function textura(id) {
-  let t = TX.get(id); if (t) return t.t; const e = E.imagens.get(id); if (!e) return null; TX.set(id, t = { t: null });
+  const e = E.imagens.get(id), q = e && e.anim && texAnim(id, e); if (q) return q; let t = TX.get(id); if (t) return t.t; if (!e) return null; TX.set(id, t = { t: null });
   (async () => {
     let f = e.tela; if (!f && e.url && !e.blob) { f = new Image(); f.src = e.url; await f.decode(); } if (!f) { const m = MAXTEX(), k = Math.min(1, m / Math.max(e.w, e.h)), b = e.blob; f = await createImageBitmap(b, k < 1 ? { resizeWidth: Math.round(e.w * k), resizeHeight: Math.round(e.h * k), resizeQuality: 'high', premultiplyAlpha: 'premultiply' } : { premultiplyAlpha: 'premultiply' }); }
     if (TX.get(id) !== t) return; t.t = sobe(f); if (f.close) f.close(); suja();
@@ -129,8 +129,7 @@ function pinta(agora) {
     if (i0.t === 'nev') { nev.push(i0); continue; } if (daParede(i0) || (!i0.vis && !mestre) || (luz && escondido(i0))) continue; locaisAte(Math.min(corte, NIVEL[i0.camada]), i0.z - .5);
     const i = vivo(i0), b = caixaLocal(i), R = Math.hypot(Math.max(-b[0], b[2]), Math.max(-b[1], b[3])) * i.s; if (i.x + R < x0 || i.x - R > x1 || i.y + R * 1.4 < y0 || i.y - R > y1) continue; n++;
     const alfa = (i.vis ? 1 : .42) * (i.camada === 'teto' ? telhado(i) : 1);
-    if (i.t === 'img') { const t = textura(i.im); if (t) { usa(P.img); gl.bindTexture(gl.TEXTURE_2D, t); matriz(P.img, i.x, i.y, i.r, i.w * i.s, i.h * i.s); gl.uniform1f(P.img.k, alfa); gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
-      if (i.etq) { const tm = 20 * Math.max(.7, i.s * Math.min(i.w, i.h) / G); pintaTexto(i.etq, '#ffffff', i.x, i.y + i.h * i.s / 2 + tm * (i.meta && i.meta['br.almasimpuras/ficha'] ? .8 : .55), tm, 0, '#1a0c0a', alfa); } }
+    if (i.t === 'img') { const t = textura(i.im); if (t) { usa(P.img); gl.bindTexture(gl.TEXTURE_2D, t); matriz(P.img, i.x, i.y, i.r, i.w * i.s, i.h * i.s); gl.uniform1f(P.img.k, alfa); gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); } }
     else if (i.t === 'des') pintaForma(i, alfa); else if (i.t === 'txt') pintaTexto(i.txt, i.cor, i.x, i.y, i.tam * i.s, i.r, '#1a0c0acc', alfa);
     else if (i.t === 'kit' && pintaKit(i.k, i.x, i.y, i.r, i.s, i.s, alfa, agora)) anim = true;
   }
@@ -180,4 +179,4 @@ function quadro(agora) {
   sujo = false; const t = performance.now(); pinta(agora); V.cpu = V.cpu * .9 + (performance.now() - t) * .1; aoQuadro(agora); raf = requestAnimationFrame(quadro);
 }
 tela.addEventListener('webglcontextlost', e => { e.preventDefault(); cancelAnimationFrame(raf); raf = 1; });
-tela.addEventListener('webglcontextrestored', () => { TX.clear(); TT.clear(); FX.clear(); for (const i of [...itens().values(), ...(window.__obr ? window.__obr.locais : [])]) { const c = i.commands || (i.k && i.k.commands); if (c) MA.delete(c); } for (const i of itens().values()) if (i.pts) i.pts = i.pts.slice(); monta(); raf = 0; suja(); });
+tela.addEventListener('webglcontextrestored', () => { TX.clear(); for (const id of [...AN.keys()]) soltaAnim(id); TT.clear(); FX.clear(); for (const i of [...itens().values(), ...(window.__obr ? window.__obr.locais : [])]) { const c = i.commands || (i.k && i.k.commands); if (c) MA.delete(c); } for (const i of itens().values()) if (i.pts) i.pts = i.pts.slice(); monta(); raf = 0; suja(); });

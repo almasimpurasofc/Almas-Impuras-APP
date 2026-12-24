@@ -9,7 +9,7 @@ TITULO = "@font-face{font-family:Cinzel;font-weight:700;src:url(data:font/woff2;
 fonte = TITULO + "@font-face{font-family:Montserrat;font-weight:100 900;src:url(data:font/woff2;base64," + b64('../fontes/montserrat-latin.woff2') + ") format('woff2')}"
 ARTES = re.findall(r"'(\w+)'", re.search(r'ARTES = \[(.*?)\]', le('inicio.js'))[1])   # artes do início (heroi/), com o crédito de herois.js
 dono = open('../src/herois.js', encoding='utf-8').read(); cred = {a: c[1] for a in ARTES if (c := re.search(r"f\('" + a + r"'.*?credito: '([^']+)'", dono.replace('\n', ' ').split("f('" + a + "'")[1].split(" f('")[0].join(["f('" + a + "'", '']) if "f('" + a + "'" in dono else ''))}
-js = "'use strict';\n" + '\n'.join([herois, 'window.CREDITOS=' + json.dumps(cred, ensure_ascii=False) + ';'] + [le(n) for n in ('obr.js', 'sksl.js', 'nucleo.js', 'luz.js', 'desenho.js', 'kit.js', 'ferramentas.js', 'ui.js', 'acervo.js', 'alinha.js', 'extensao.js', 'app.js', 'inicio.js', 'demo.js')])
+js = "'use strict';\n" + '\n'.join([herois, 'window.CREDITOS=' + json.dumps(cred, ensure_ascii=False) + ';'] + [le(n) for n in ('obr.js', 'sksl.js', 'nucleo.js', 'luz.js', 'desenho.js', 'kit.js', 'ferramentas.js', 'ui.js', 'acervo.js', 'animado.js', 'alinha.js', 'extensao.js', 'app.js', 'inicio.js', 'demo.js')])
 html = le('molde.html').replace('/*CSS*/', fonte + le('estilo.css')).replace('/*JS*/', js.replace('</script', '<\\/script'))
 open('index.html', 'w', encoding='utf-8').write(html); print('mapa/index.html', len(html) // 1024, 'KB')
 
@@ -20,7 +20,10 @@ shutil.rmtree('app', ignore_errors=True); os.makedirs('app/dados'); os.makedirs(
 for a in ARTES: shutil.copy(f'../heroi/{a}.webp', 'app/arte/')
 for f in ('batidas.mp3', 'mesa.webp', 'LEIA-ME.txt'): shutil.copy('../dados/' + f, 'app/dados/' + f)
 shutil.copy('../three.module.min.js', 'app/')
-open('app/token.js', 'w', encoding='utf-8').write("/* gerado por mapa/build.py a partir de src/token.js do aplicativo */\nfunction fazToken(S) {\n'use strict'; const VER = null, $ = q => document.querySelector(q), esc = t => String(t ?? ''), save = () => {}, modal = save, tt = save, salvarArquivo = save, nomeDe = x => (x.f && x.f.nome) || 'Personagem', window = {}; let rfoto = save;\n" + A('token.js') + "\nreturn window.Token;\n}\n")
+# filme do token animado salvo na ficha (o criador do app gera o mesmo arquivo ao baixar); Safari não grava nem toca transparência assim: fica parado
+tk = A('token.js'); assert tk.count('window.Token = { abrir,') == 1
+tk = tk.replace('window.Token = { abrir,', '''window.Token = { async filme(N) { const { o, b } = await representante(N); if (!b.anim || b.pronta || /^((?!chrom|android|firefox).)*safari/i.test(navigator.userAgent)) return null; const q = preparaAnim(N, o), n = CICLO * QPS; try { return await webmAlfa(N, q, n, QPS); } catch (e) { return await webpAnimado(N, q, n, QPS); } }, abrir,''')
+open('app/token.js', 'w', encoding='utf-8').write("/* gerado por mapa/build.py a partir de src/token.js do aplicativo */\nfunction fazToken(S) {\n'use strict'; const VER = null, $ = q => document.querySelector(q), esc = t => String(t ?? ''), save = () => {}, modal = save, tt = save, salvarArquivo = save, nomeDe = x => (x.f && x.f.nome) || 'Personagem', window = {}; let rfoto = save;\n" + tk + "\nreturn window.Token;\n}\n")
 d3 = A('dados3d.js'); assert "'dados/" in d3 and "'./three.module.min.js'" in d3
 open('app/dados.js', 'w', encoding='utf-8').write(A('dados-fisica.js') + '\n' + d3.replace("'dados/", "'app/dados/"))
 css, falta = [], 0
