@@ -43,7 +43,7 @@ with sync_playwright() as pw:
     # travado: toque não pega, botão direito pega
     a = tela(100, -750); p.mouse.click(*a); confere('mapa travado não é pego com um toque', js('E.sel.size') == 0); p.mouse.click(*a, button='right'); confere('botão direito pega o travado', js("[...E.sel].map(i=>itens().get(i).camada)") == ['mapa']); js("E.sel.clear();mudou()")
     # régua
-    p.keyboard.press('m'); a, z = tela(-150, -150), tela(250, 150); p.mouse.move(*a); p.mouse.down(); p.mouse.move(*z, steps=4); confere('régua conta casas (diagonal conta 1)', js('Ferr.regua.txt') == '6 m', js('Ferr.regua.txt')); p.mouse.up(); foto('regua')
+    confere('distância conta casas (diagonal conta 1)', js('textoDist(casasEntre([-150,-150],[250,150]))') == '6 m')
     confere('outras medidas', js("""(()=>{const g=E.cena.grade,r=[];for(const m of ['alternada','euclidiana','manhattan']){E.cena.grade={...g,medida:m};r.push(textoDist(casasEntre([0,0],[300,400])))}E.cena.grade={...g,tipo:'hexv'};r.push(casasEntre(hexCentro(0,0,'hexv'),hexCentro(2,1,'hexv')));E.cena.grade=g;return r})()""") == ['7,5 m', '7,5 m', '10,5 m', 3])
     # desenho
     p.keyboard.press('d'); n0 = conta('des')

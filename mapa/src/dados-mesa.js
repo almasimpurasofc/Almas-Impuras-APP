@@ -1,12 +1,13 @@
   /* Dados sobre o mapa: trecho encaixado por mapa/build.py dentro de src/dados3d.js (usa o mesmo motor, resinas, sons e física).
      Tela transparente por cima do mapa e por baixo das barras; os dados entram por baixo, batem nas bordas da área livre e só deixam a sombra.
+     Lance do alto (pedido do dono): grandes perto de quem olha, caem girando, quicam, levantam faíscas e tremem o mapa; efeitos em golpes().
      Só desenha durante o lance e uma vez ao parar. sorteia(n) = crypto; rola(lista [{l lados, val, fora}], area em pixels). */
   const Mesa = (() => {
-    const MAX = 20, FIS = { 4: 1, 6: 1, 8: 1, 10: 1, 12: 1, 20: 1, 100: 2, 3: 1 }, tela = $d('#ddTela'); let pronta = null, vez = 0, some = 0, ult = null, guarda = null, ocupado = false;
+    const MAX = 20, FIS = { 4: 1, 6: 1, 8: 1, 10: 1, 12: 1, 20: 1, 100: 2, 3: 1 }, tela = $d('#ddTela'); let pronta = null, vez = 0, some = 0, ult = null, guarda = null, ocupado = false, base = null, aneis = [], pontos = null; const mapa = document.querySelector('#tela');
     const calmo = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
     function liga() {
       return pronta || (pronta = carregar().then(() => { prepara(); tela.id = 'dadosmesa'; tela.setAttribute('aria-hidden', 'true'); document.body.append(tela); R.chao.visible = false; R.borda.forEach(b => b.forEach(m => { m.visible = false; }));
-        R.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75)); const s = new T.Mesh(new T.PlaneGeometry(400, 400), new T.ShadowMaterial({ opacity: .42 })); s.rotation.x = -Math.PI / 2; s.receiveShadow = true; R.scene.add(s); R.camera.near = 1; R.camera.far = 400; aquece(); }).catch(e => { pronta = null; throw e; }));
+        R.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75)); const s = new T.Mesh(new T.PlaneGeometry(400, 400), new T.ShadowMaterial({ opacity: .42 })); s.rotation.x = -Math.PI / 2; s.receiveShadow = true; R.scene.add(s); R.camera.near = 1; R.camera.far = 400; R.sol.position.multiplyScalar(7); R.sol.shadow.camera.near = 20; R.sol.shadow.camera.far = 180; faz(); aquece(); }).catch(e => { pronta = null; throw e; }));
     }
     // um dado escondido segura os programas da placa de vídeo prontos: o primeiro lance não engasga
     function aquece() { if (guarda) limpaDado(guarda); R.estilo = nomeEstilo(); arruma({ x: 0, y: 0, w: innerWidth, h: innerHeight }, 1); guarda = dado('d20'); R.dados = [{ g: guarda }]; guarda.position.set(0, 1, 0); tela.style.opacity = 0; render(); R.dados = []; R.scene.remove(guarda.userData.contato); guarda.visible = false; render(); }
@@ -16,20 +17,45 @@
       // número maior e com luz própria, miolo mais escuro: sobre o mapa o valor precisa ser lido de longe
       g.children.forEach((p, i) => { const m = p.material; if (!i) { m.color.setScalar(.5); m.emissiveIntensity *= .45; } else if (i > 1 && m.map) { p.scale.setScalar(vis === 'd20' ? 1.42 : vis === 'd4' ? 1.15 : 1.25); m.metalness = .35; m.emissive.set(0xffffff); m.emissiveMap = m.map; m.emissiveIntensity = .6; } }); return g; }
     function arruma(a, n) {
-      const W = innerWidth, H = innerHeight, c = R.camera; let px = Math.max(26, Math.min(38, Math.min(W, H) / 13)); const mz = n > 12 ? 10 : 7.5, X = () => Math.max(3.6, Math.min(11, a.w / 2 / px)), Z = () => Math.max(3.6, Math.min(mz, a.h / 2 / px)), pede = (9 + 3.1 * n) * (1 + Math.max(0, n - 12) * .07); while (X() * Z() < pede && px > 13) px *= .96;
+      const W = innerWidth, H = innerHeight, c = R.camera; let px = Math.max(26, Math.min(38, Math.min(W, H) / 13)); const mz = n > 12 ? 10 : 7.5, X = () => Math.max(3.6, Math.min(11, a.w / 2 / px)), Z = () => Math.max(3.6, Math.min(mz, a.h / 2 / px)), pede = (9 + 3.1 * n) * (1 + Math.max(0, n - 12) * .13); while (X() * Z() < pede && px > 13) px *= .96;
       R.X = X(); R.Z = Z(); R.renderer.setSize(W, H, false); c.aspect = W / H; c.updateProjectionMatrix();
-      const D = H / (2 * px * Math.tan(Math.PI / 12)), x = (W / 2 - a.x - a.w / 2) / px, z = (H / 2 - a.y - a.h / 2) / px; c.position.set(x, D * .985, z + D * .17); c.lookAt(x, 0, z);
+      const D = H / (2 * px * Math.tan(Math.PI / 12)), x = (W / 2 - a.x - a.w / 2) / px, z = (H / 2 - a.y - a.h / 2) / px; c.position.set(x, D * .985, z + D * .17); c.lookAt(x, 0, z); base = c.position.clone();
+      // altura e ponto de saída: fora da tela, por baixo, mais ou menos no meio do caminho até os olhos
+      R.alto = D * .56; R.saida = z + .17 * R.alto + H / 2 / px * (1 - R.alto / D) + 2;
       const s = R.sol.shadow.camera, k = Math.max(R.X, R.Z) + 6; Object.assign(s, { left: -k, right: k, top: k, bottom: -k }); s.updateProjectionMatrix();
     }
     const lista3 = l => { const o = []; for (const d of l) { if (!FIS[d.l] || o.length + FIS[d.l] > MAX) continue; const rot = t => modelo(t).rot, v = d.val;
       if (d.l === 100) o.push({ t: 'd100', vis: 'd10x', fi: rot('d10').indexOf(String(Math.floor(v % 100 / 10))), val: v, fora: d.fora }, { t: 'd100', vis: 'd10', fi: rot('d10').indexOf(String(v % 10)), val: v, fora: d.fora });
       else o.push({ t: 'd' + d.l, vis: 'd' + d.l, fi: d.l === 10 ? rot('d10').indexOf(String(v % 10)) : rot('d' + d.l).indexOf(v), val: v, fora: d.fora }); } return o; };
     function limpa(ja) { clearTimeout(some); if (!R || !R.dados.length) return; const v = vez, fim = () => { if (v !== vez) return; R.dados.forEach(d => limpaDado(d.g)); R.dados = []; render(); }; tela.style.opacity = 0; if (ja) fim(); else setTimeout(fim, 420); }
+    /* ---------- batidas que se veem ---------- */
+    function faz() {
+      const cv = document.createElement('canvas'); cv.width = cv.height = 128; const x = cv.getContext('2d'), g = x.createRadialGradient(64, 64, 20, 64, 64, 63); g.addColorStop(0, '#fff0'); g.addColorStop(.62, '#fff2'); g.addColorStop(.86, '#ffff'); g.addColorStop(1, '#fff0'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); const tx = new T.CanvasTexture(cv), geo = new T.PlaneGeometry(2, 2);
+      for (let i = 0; i < 14; i++) { const m = new T.Mesh(geo, new T.MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false, color: 0xffd58a })); m.rotation.x = -Math.PI / 2; m.visible = false; m.renderOrder = -1; R.scene.add(m); aneis.push(m); }
+      const f = document.createElement('canvas'); f.width = f.height = 32; const y = f.getContext('2d'), k = y.createRadialGradient(16, 16, 1, 16, 16, 15); k.addColorStop(0, '#fff'); k.addColorStop(.35, '#ffe2a0'); k.addColorStop(1, '#ff9a3000'); y.fillStyle = k; y.fillRect(0, 0, 32, 32);
+      const b = new T.BufferGeometry(); b.setAttribute('position', new T.BufferAttribute(new Float32Array(14 * 9 * 3), 3)); pontos = new T.Points(b, new T.PointsMaterial({ map: new T.CanvasTexture(f), size: .55, transparent: true, depthWrite: false })); pontos.frustumCulled = false; pontos.visible = false; pontos.renderOrder = 200; R.scene.add(pontos);
+    }
+    // as 14 primeiras batidas fortes na mesa: lugar, hora e força
+    const golpesDe = (L, lista) => L.batidas.filter(b => b.tipo === 'mesa' && b.f > 20).slice(0, 14).map((b, n) => { const k = Math.min(L.n - 1, Math.round(b.t / L.dt)) * 7, q = L.q[b.i]; return { t: b.t, x: q[k], z: q[k + 2], f: Math.min(1, b.f / 95), s: n * 1.7 }; });
+    // tudo é conta do tempo t: serve igual para rever; devolve se ainda há algo se mexendo
+    function golpes(G, t, cor = 0xffd58a, k = 1) {
+      const p = pontos.geometry.attributes.position; let tx = 0, tz = 0, vivo = false; p.array.fill(-999);
+      aneis.forEach((m, i) => { const g = G[i], d = g ? t - g.t : -1, D = .42 * k; m.visible = d >= 0 && d < D; if (d >= 0 && d < .7 * k) { vivo = true; for (let j = 0; j < 9; j++) { const a = g.s + j * .698, v = (5 + (j * 7 % 5) * 2.2) * g.f * k, e = d * 1.15; if (d < .6 * k) p.setXYZ(i * 9 + j, g.x + Math.cos(a) * (.7 + v * e), Math.max(.06, (9 + (j * 5 % 4) * 3) * g.f * e - 26 * e * e), g.z + Math.sin(a) * (.7 + v * e)); } }
+        if (d >= 0 && d < .5) { const f = g.f * g.f * Math.exp(-d * 11); tx += f * Math.sin(d * 74 + g.s); tz += f * Math.cos(d * 66); }
+        if (!m.visible) return; const e = 1 - Math.pow(1 - d / D, 3); m.position.set(g.x, .02 + i * .001, g.z); m.scale.setScalar(.7 + e * (1.3 + 2 * g.f) * k); m.material.opacity = (1 - d / D) * .85 * g.f; m.material.color.set(cor); });
+      p.needsUpdate = true; pontos.visible = vivo; tx = Math.max(-1, Math.min(1, tx)); tz = Math.max(-1, Math.min(1, tz)); R.camera.position.set(base.x + tx * .22, base.y, base.z + tz * .22); mapa.style.transform = Math.abs(tx) + Math.abs(tz) > .02 ? `translate3d(${(tx * 5).toFixed(1)}px,${(tz * 5).toFixed(1)}px,0)` : ''; return vivo;
+    }
+    const quieto = () => { aneis.forEach(m => { m.visible = false; }); if (pontos) pontos.visible = false; mapa.style.transform = ''; if (base) R.camera.position.copy(base); };
+    // 20 natural: clarão dourado em volta do dado; 1 natural: carmim
+    function brilho(eu) { const c = R.dados.filter(d => d.t === 'd20' && !d.fora && (d.val === 20 || d.val === 1)); if (!c.length || calmo()) return; const t0 = performance.now(), G = c.flatMap((d, n) => [0, .13, .28].map((a, i) => ({ t: a, x: d.g.position.x, z: d.g.position.z, f: 1, s: n + i }))).slice(0, 14), bom = c[0].val === 20; if (navigator.vibrate && Som.ligado()) navigator.vibrate(bom ? [30, 50, 60] : 120);
+      const passo = () => { if (eu !== vez) return; const v = golpes(G, (performance.now() - t0) / 1000, bom ? 0xffd45a : 0xd0203c, 1.8); if (!v) quieto(); render(); if (v) requestAnimationFrame(passo); }; requestAnimationFrame(passo); }
     async function lanca(lista, area, L) {
-      const eu = ++vez; ocupado = true; clearTimeout(some); const somP = Som.prepara(); await liga(); R.dados.forEach(d => limpaDado(d.g)); R.dados = []; if (R.estilo !== nomeEstilo()) aquece();
+      const eu = ++vez; ocupado = true; clearTimeout(some); mapa.style.transform = ''; const somP = Som.prepara(); await liga(); R.dados.forEach(d => limpaDado(d.g)); R.dados = []; if (R.estilo !== nomeEstilo()) aquece();
       arruma(area, lista.length); render(); tela.style.transition = 'none'; tela.style.opacity = 1; void tela.offsetWidth; tela.style.transition = '';
       const rel0 = await Promise.race([somP, new Promise(ok => setTimeout(ok, 500))]) ? Som.relogio() : null, ini = performance.now(), maos = lista.length > 1 ? .45 : .25; if (rel0) Som.toca('mao', { g: Math.min(.5, .2 + lista.length * .05), dur: maos + .05 });
-      if (!L) { const g = FisicaDados.passos({ dados: lista.map(d => ({ sol: modelo(d.vis === 'd10x' ? 'd10' : d.vis).sol })), x: R.X, z: R.Z, sorte: () => sorte(4294967295) / 4294967296 }); let r = g.next(); while (!r.done) { if (eu !== vez) return false; const f = performance.now() + 9; while (!r.done && performance.now() < f) r = g.next(); if (!r.done) await new Promise(ok => setTimeout(ok)); } L = r.value || parados(lista); }
+      if (!L) { const o = { dados: lista.map(d => ({ sol: modelo(d.vis === 'd10x' ? 'd10' : d.vis).sol })), x: R.X, z: R.Z, alto: R.alto, saida: R.saida, sorte: () => sorte(4294967295) / 4294967296 };
+        // do alto; se a pilha não assentar, o lance rasteiro do aplicativo; só em último caso, parados
+        for (const alto of [R.alto, 0]) { const g = FisicaDados.passos({ ...o, alto }); let r = g.next(); while (!r.done) { if (eu !== vez) return false; const f = performance.now() + 9; while (!r.done && performance.now() < f) r = g.next(); if (!r.done) await new Promise(ok => setTimeout(ok)); } L = r.value; if (L) break; } L = L || parados(lista); }
       const falta = maos * 1000 - (performance.now() - ini); if (rel0 && falta > 0) await new Promise(ok => setTimeout(ok, falta)); if (eu !== vez) return false;
       const v = new T.Vector3();
       lista.forEach((d, i) => { const o = { ...d, g: dado(d.vis), q: L.q[i] }, m = o.g.userData.m, n = (L.n - 1) * 7, fq = new T.Quaternion(o.q[n + 3], o.q[n + 4], o.q[n + 5], o.q[n + 6]), s = d.vis === 'd4' ? -1 : 1; let fim = 0, my = -2, bom = -9;
@@ -38,18 +64,21 @@
       const qa = new T.Quaternion(), qb = new T.Quaternion(), tFim = (L.n - 1) * L.dt, quadro = t => { const k = Math.min(L.n - 1, Math.max(0, t / L.dt)), i = Math.min(L.n - 2, Math.floor(k)), f = k - i;
         for (const d of R.dados) { const a = i * 7, b = a + 7, q = d.q; d.g.position.set(q[a] + (q[b] - q[a]) * f, q[a + 1] + (q[b + 1] - q[a + 1]) * f, q[a + 2] + (q[b + 2] - q[a + 2]) * f); qa.set(q[a + 3], q[a + 4], q[a + 5], q[a + 6]); qb.set(q[b + 3], q[b + 4], q[b + 5], q[b + 6]); d.g.quaternion.copy(qa.slerp(qb, f)).multiply(d.sim); } ordena(); };
       const rel = Som.ligado() ? Som.relogio() : null; if (rel && !calmo()) Som.lance(L, lista, rel.agora + .05);
+      const G = calmo() ? [] : golpesDe(L, lista); let tremeu = false;
       const t0 = calmo() ? -1e9 : performance.now() + (rel ? 50 + rel.atraso * 1000 : 0);
-      await new Promise(fim => { const passo = () => { if (eu !== vez) return fim(); const t = (performance.now() - t0) / 1000; quadro(Math.min(t, tFim)); if (t >= tFim) return fim(); render(); requestAnimationFrame(passo); }; requestAnimationFrame(passo); });
+      await new Promise(fim => { const passo = () => { if (eu !== vez) return fim(); const t = (performance.now() - t0) / 1000; quadro(Math.min(t, tFim)); if (t >= tFim) return fim(); golpes(G, t); if (!tremeu && G[0] && t >= G[0].t) { tremeu = true; if (navigator.vibrate && Som.ligado()) navigator.vibrate(18); } render(); requestAnimationFrame(passo); }; requestAnimationFrame(passo); });
       if (eu !== vez) return false;
       // regra do dono: no d20, 20 natural mostra 25 e 1 natural mostra −5; o dado que não conta fica apagado
       for (const d of R.dados) { const n = conta(d);
         if (d.vis !== 'd4') d.g.children.forEach((p, i) => { if (i > 1 && p.material.map) { const vale = i === 2 + d.fi; p.material.opacity = vale ? 1 : .38; p.material.emissiveIntensity = vale ? 1 : .2; if (vale) p.scale.multiplyScalar(1.12); } }); if (n !== d.val) { const m = d.g.children[2 + d.fi].material; m.map = m.emissiveMap = textura(String(n).replace('-', '−'), ESTILOS[R.estilo].num); m.needsUpdate = true; }
         if (d.fora) d.g.children.forEach(m => { m.material.color.multiplyScalar(.3); if (m.material.emissiveIntensity) m.material.emissiveIntensity *= .25; if (m.material.envMapIntensity) m.material.envMapIntensity *= .25; }); }
-      render(); ult = { lista, L }; ocupado = false; some = setTimeout(() => limpa(), 12000); return true;
+      quieto(); render(); brilho(eu); ult = { lista, L }; ocupado = false; some = setTimeout(() => limpa(), 12000); return true;
     }
     const rola = (l, area) => { const t = lista3(l); return t.length ? lanca(t, area) : Promise.resolve(true); };
     addEventListener('resize', () => limpa(true)); document.addEventListener('visibilitychange', () => { if (document.hidden) Som.para(); });
-    return { MAX, FIS, liga, sorteia: n => sorte(n) + 1, conta: (l, v) => conta({ t: 'd' + l, val: v }), rola: async (l, a) => { await liga(); return rola(l, a); }, rever: a => ult ? lanca(ult.lista, a, ult.L) : Promise.resolve(false), limpa, para() { vez++; ocupado = false; Som.para(); limpa(true); }, get ocupado() { return ocupado; }, naMesa: () => R ? R.dados.length : 0,
+    // para os testes: só a conta do lance, sem mostrar
+    const prova = (n, a) => { arruma(a, n); return FisicaDados.simula({ dados: Array(n).fill({ sol: modelo('d6').sol }), x: R.X, z: R.Z, alto: R.alto, saida: R.saida }); };
+    return { prova, MAX, FIS, liga, sorteia: n => sorte(n) + 1, conta: (l, v) => conta({ t: 'd' + l, val: v }), rola: async (l, a) => { await liga(); return rola(l, a); }, rever: a => ult ? lanca(ult.lista, a, ult.L) : Promise.resolve(false), limpa, para() { vez++; ocupado = false; Som.para(); quieto(); limpa(true); }, get ocupado() { return ocupado; }, naMesa: () => R ? R.dados.length : 0,
       estilos: () => [['auto', 'Carmesim', ESTILOS['Padrão']], ...Object.keys(ESTILOS).filter(k => k !== 'Padrão').map(k => [k, ESTILOS[k].nome, ESTILOS[k]])].map(([k, n, e]) => ({ k, n, fundo: amostra(e), on: (prefEstilo() === 'Padrão' ? 'auto' : prefEstilo()) === k })), estilo(k) { try { localStorage.setItem('ficha:dado', k); } catch (e) { /* sem espaço */ } },
       som(v) { if (v === undefined) return Som.ligado(); try { localStorage.setItem('ficha:som', v ? '1' : '0'); } catch (e) { /* sem espaço */ } if (v) Som.prepara().then(() => Som.toca('mesa', { g: .7 })); else Som.para(); } };
   })();

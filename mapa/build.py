@@ -25,7 +25,13 @@ tk = A('token.js'); assert tk.count('window.Token = { abrir,') == 1
 tk = tk.replace('window.Token = { abrir,', '''window.Token = { async filme(N) { const { o, b } = await representante(N); if (!b.anim || b.pronta || /^((?!chrom|android|firefox).)*safari/i.test(navigator.userAgent)) return null; const q = preparaAnim(N, o), n = CICLO * QPS; try { return await webmAlfa(N, q, n, QPS); } catch (e) { return await webpAnimado(N, q, n, QPS); } }, abrir,''')
 open('app/token.js', 'w', encoding='utf-8').write("/* gerado por mapa/build.py a partir de src/token.js do aplicativo */\nfunction fazToken(S) {\n'use strict'; const VER = null, $ = q => document.querySelector(q), esc = t => String(t ?? ''), save = () => {}, modal = save, tt = save, salvarArquivo = save, nomeDe = x => (x.f && x.f.nome) || 'Personagem', window = {}; let rfoto = save;\n" + tk + "\nreturn window.Token;\n}\n")
 d3 = A('dados3d.js'); assert "'dados/" in d3 and "'./three.module.min.js'" in d3; FIM = '  window.Dados3D = { '; assert d3.count(FIM) == 1
-open('app/dados.js', 'w', encoding='utf-8').write(A('dados-fisica.js') + '\n' + d3.replace("'dados/", "'app/dados/").replace(FIM, open('src/dados-mesa.js', encoding='utf-8').read() + FIM.replace('{ ', '{ mesa: Mesa, ')))
+# lance do alto (só no mapa): os dados saem da mão perto de quem olha, voam por cima da mesa e caem no alvo; o do aplicativo não muda
+fis = A('dados-fisica.js')
+for de, por in (("T = 3;", "T = o.alto ? N > 12 ? 7 : 4.5 : 3;"), ("if (!b.dentro) { b.v[2] -= 110", "if (!b.dentro && (!o.alto || b.p[1] < 7)) { if (!o.alto || b.p[2] > Z - 2) b.v[2] -= 110"), ("    const passos = Math.round(T / DT)", '''    if (o.alto) { const cs = Math.max(1, Math.min(cols, Math.floor(2 * X / 2.8))); B.forEach((b, i) => { const c = i % cs, l = Math.floor(i / cs), vy = r(5, 11), y = o.alto + l * 2.7 + c * .8 + r(0, .5), t = (vy + Math.sqrt(vy * vy + 2 * G * y)) / G;
+      b.p = [lado * X * .3 + (c - (cs - 1) / 2) * 2.7 + r(-.2, .2), y, o.saida + l * .5 + r(0, .5)]; const a = [r(-.6, .6) * X, r(-.35, .55) * Z];
+      b.v = [(a[0] - b.p[0]) / t, vy, (a[1] - b.p[2]) / t]; b.w = [r(-20, -9), r(-12, 12), r(-15, 15)]; }); }
+    const passos = Math.round(T / DT)''')): assert fis.count(de) == 1, de; fis = fis.replace(de, por)
+open('app/dados.js', 'w', encoding='utf-8').write(fis + '\n' + d3.replace("'dados/", "'app/dados/").replace(FIM, open('src/dados-mesa.js', encoding='utf-8').read() + FIM.replace('{ ', '{ mesa: Mesa, ')))
 css, falta = [], 0
 for l in A('style.css').splitlines():   # regras da bandeja, inclusive as que ocupam mais de uma linha
     if falta or re.match(r'(@media[^{]*\{)?\s*(\.dd-|#dados)', l): css.append(l); falta += l.count('{') - l.count('}')

@@ -23,6 +23,8 @@ Conta: almasimpurasofc. Só o mapa (`mapa/`), que continua fora do aplicativo. P
 - **Dados** como no Owlbear: botão no alto, coluna na esquerda, painel com vantagem, desvantagem, explosão e modificador, escrita (2d20kh1+5), lance por cima do mapa e cartão de resultado com rolar de novo e rever (`mapa/src/dados.js`, `mapa/src/dados-mesa.js`). Só rola ao tocar. 20 natural vale 25 e 1 natural vale −5.
 - O motor é o do aplicativo e `src/dados3d.js` não mudou.
 - Correção (print do dono): na lista do token, o botão Mais (engrenagem) volta a ter o nome e a ocupar uma coluna só, como no Owlbear. Era um ajuste nosso em `mapa/src/extensao.js`; não esconder nem esticar.
+- Dados com mais emoção (pedido do dono, só no mapa; o aplicativo não muda): saem da mão perto de quem olha, caem girando e quicam. Batida com onda de luz, faíscas, tremor curto do mapa e toque de vibração (segue o botão do som); 20 natural com clarão dourado, 1 natural carmim. O lance do alto é acrescentado à física por `mapa/build.py` (`o.alto`, `o.saida`); os efeitos estão em `golpes()` de `mapa/src/dados-mesa.js` e somem com "reduzir movimento".
+- Uma régua só (pedido do dono): a do mapa saiu, a nossa (da extensão, Medir e Mover medindo) ficou no lugar dela e na tecla M. Não recriar a outra. A medida ao arrastar o token continua.
 - Testes: `teste/mapa_dados.py` (novo) e os seis do mapa.
 - Pendências: medir o lance no Redmi Pad 2; escolher quem vê a rolagem depende da sala online.
 
