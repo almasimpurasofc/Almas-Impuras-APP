@@ -17,6 +17,13 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O dono pediu: o mapa próprio ainda não entra no app. `mapa/` e os testes dele ficam só no branch `claude/affectionate-thompson-k7owh8`; nunca levar ao main sem ele pedir.
 
+## 2026-12-24 · Claude · branch `claude/affectionate-thompson-k7owh8` · Mapa próprio: paredes, portas, luz e visão (teste, não publicado no app)
+
+- Análise do Foundry VTT e do Roll20 em `mapa/ANALISE.md` (tabela, fontes e ordem do que vem).
+- Novo `mapa/src/luz.js`: ferramenta "Paredes e luz" (P, só mestre) com parede, sala, porta, janela, cortina e luz; porta posta em cima da parede abre o vão sozinha; porta aberta, trancada e secreta; luz e visão no token; memória do explorado gravada no aparelho; jogador não atravessa parede; camada Telhado; leitura de `.dd2vtt`/`.uvtt`/`.df2vtt`. Cena de exemplo em Cenas › "Exemplo: masmorra no escuro".
+- IndexedDB `ai-mapa` foi para a versão 2 (loja `explorado`); as cenas antigas continuam.
+- Testes: `teste/mapa_luz.py` (novo), `teste/mapa_proprio.py`, `teste/mapa_extensao.py`. Falta medir no Redmi Pad 2.
+
 ## 2026-12-24 · Claude · branch `claude/affectionate-thompson-k7owh8` · Mapa próprio: a extensão roda dentro dele (teste, não publicado no app)
 
 - Etapa 1 do `mapa/PROMPT.md` (prova dos efeitos): `mapa/src/sksl.js` traduz os efeitos da extensão (SkSL) para WebGL. 301 programas comparados com o Skia, o motor original: nenhum erro de tradução; o pior difere em 0,1% dos pontos. Três saíram vazios nos dois lados com os valores do teste (Névoa Congelante, Kata Falcão, Kata Tigre). Ferramentas: `mapa/ferramentas/programas.mjs` e `teste/efeitos_mapa.mjs`.

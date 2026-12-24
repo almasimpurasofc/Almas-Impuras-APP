@@ -23,7 +23,7 @@ function monta() {
   P.aura = prog(VS, `in vec2 v;out vec4 f;uniform vec4 c;uniform float t;
     void main(){float r=length(v)*2.;if(r>1.)discard;float a=atan(v.y,v.x);float w=.5+.5*sin(a*5.+t*1.6+sin(r*9.-t*2.2)*1.4);
     float k=smoothstep(1.,.86,r)*(.16+.26*w*smoothstep(.15,.9,r))+smoothstep(.055,0.,abs(r-.93))*(.55+.25*sin(t*2.+a*3.));f=vec4(c.rgb*k,k*.75);}`, 'm o c t');
-  quad = gl.createVertexArray(); gl.bindVertexArray(quad); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-.5, -.5, .5, -.5, -.5, .5, .5, .5]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  montaLuz(); quad = gl.createVertexArray(); gl.bindVertexArray(quad); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-.5, -.5, .5, -.5, -.5, .5, .5, .5]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   tmp = { v: gl.createVertexArray(), b: gl.createBuffer() }; gl.bindVertexArray(tmp.v); gl.bindBuffer(gl.ARRAY_BUFFER, tmp.b); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
 }
 
@@ -106,12 +106,12 @@ function pintaGrade(vx0, vy0, vx1, vy1) {
   gl.bindVertexArray(tmp.v); gl.bindBuffer(gl.ARRAY_BUFFER, tmp.b); const W = w + 3 * T, H = h + 3 * T; gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, W, 0, 0, H, W, H]), gl.STREAM_DRAW); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 }
 function pintaAuras(agora, x0, y0, x1, y1, mestre) {
-  let teve = false; for (const i0 of ordenados()) { if (!i0.aura || (!i0.vis && !mestre)) continue; const i = vivo(i0), d = i.aura.r * G * 2 + Math.max(i.w, i.h) * i.s, m = d / 2; if (i.x + m < x0 || i.x - m > x1 || i.y + m < y0 || i.y - m > y1) continue; teve = true; usa(P.aura); matriz(P.aura, i.x, i.y, 0, d, d); gl.uniform4f(P.aura.c, ...cor(i.aura.cor), 1); gl.uniform1f(P.aura.t, agora / 1000 % 6283 + (i.z % 7)); gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+  let teve = false; for (const i0 of ordenados()) { if (!i0.aura || (!i0.vis && !mestre) || escondido(i0)) continue; const i = vivo(i0), d = i.aura.r * G * 2 + Math.max(i.w, i.h) * i.s, m = d / 2; if (i.x + m < x0 || i.x - m > x1 || i.y + m < y0 || i.y - m > y1) continue; teve = true; usa(P.aura); matriz(P.aura, i.x, i.y, 0, d, d); gl.uniform4f(P.aura.c, ...cor(i.aura.cor), 1); gl.uniform1f(P.aura.t, agora / 1000 % 6283 + (i.z % 7)); gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
   return teve;
 }
 function pinta(agora) {
   const c = cam(); KX = 2 * c.z / V.w; KY = -2 * c.z / V.h; atual = null; gl.viewport(0, 0, tela.width, tela.height); gl.clearColor(...FUNDO, 1); gl.clearStencil(0); gl.clear(gl.COLOR_BUFFER_BIT | gl.STENCIL_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.STENCIL_TEST);
-  const mx = V.w / 2 / c.z, my = V.h / 2 / c.z, x0 = c.x - mx, x1 = c.x + mx, y0 = c.y - my, y1 = c.y + my, mestre = E.papel === 'mestre'; let gradeFeita = false, aurasFeitas = false, n = 0, anim = false; const nev = [];
+  const mx = V.w / 2 / c.z, my = V.h / 2 / c.z, x0 = c.x - mx, x1 = c.x + mx, y0 = c.y - my, y1 = c.y + my, mestre = E.papel === 'mestre'; const luz = luzLigada(), corte = luz ? NIVEL.acessorio - .01 : 1e99; if (luz) fontes(); let gradeFeita = false, aurasFeitas = false, n = 0, anim = false; const nev = [];
   // desenhos da extensão entram na ordem das camadas, entre os itens da cena
   const loc = locaisEmOrdem(); let ql = 0; V.locais = 0; V.espera = false; const locaisAte = (nv, z) => { for (; ql < loc.length && (loc[ql].n < nv || (loc[ql].n === nv && loc[ql].z <= z)); ql++) if (pintaLocal(loc[ql], x0, y0, x1, y1, agora)) anim = true; };
   for (const i0 of ordenados()) {
@@ -119,15 +119,17 @@ function pinta(agora) {
     if (!gradeFeita && NIVEL[i0.camada] > 0) { pintaGrade(x0, y0, x1, y1); gradeFeita = true; }
     // as auras ficam por baixo de todos os tokens, não só do dono
     if (!aurasFeitas && NIVEL[i0.camada] >= NIVEL.montaria) { aurasFeitas = true; if (pintaAuras(agora, x0, y0, x1, y1, mestre)) anim = true; }
-    if (i0.t === 'nev') { nev.push(i0); continue; } if (!i0.vis && !mestre) continue; locaisAte(NIVEL[i0.camada], i0.z - .5);
+    if (i0.t === 'nev') { nev.push(i0); continue; } if (daParede(i0) || (!i0.vis && !mestre) || (luz && escondido(i0))) continue; locaisAte(Math.min(corte, NIVEL[i0.camada]), i0.z - .5);
     const i = vivo(i0), b = caixaLocal(i), R = Math.hypot(Math.max(-b[0], b[2]), Math.max(-b[1], b[3])) * i.s; if (i.x + R < x0 || i.x - R > x1 || i.y + R * 1.4 < y0 || i.y - R > y1) continue; n++;
-    const alfa = i.vis ? 1 : .42;
+    const alfa = (i.vis ? 1 : .42) * (i.camada === 'teto' ? telhado(i) : 1);
     if (i.t === 'img') { const t = textura(i.im); if (t) { usa(P.img); gl.bindTexture(gl.TEXTURE_2D, t); matriz(P.img, i.x, i.y, i.r, i.w * i.s, i.h * i.s); gl.uniform1f(P.img.k, alfa); gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
       if (i.etq) { const tm = 20 * Math.max(.7, i.s * Math.min(i.w, i.h) / G); pintaTexto(i.etq, '#ffffff', i.x, i.y + i.h * i.s / 2 + tm * (i.meta && i.meta['br.almasimpuras/ficha'] ? .8 : .55), tm, 0, '#1a0c0a', alfa); } }
     else if (i.t === 'des') pintaForma(i, alfa); else if (i.t === 'txt') pintaTexto(i.txt, i.cor, i.x, i.y, i.tam * i.s, i.r, '#1a0c0acc', alfa);
     else if (i.t === 'kit' && pintaKit(i.k, i.x, i.y, i.r, i.s, i.s, alfa, agora)) anim = true;
   }
-  if (!gradeFeita) { locaisAte(.5, 1e99); pintaGrade(x0, y0, x1, y1); } locaisAte(NIVEL.nevoa, 1e99);
+  if (!gradeFeita) { locaisAte(.5, 1e99); pintaGrade(x0, y0, x1, y1); }
+  // a luz fica por cima dos tokens e por baixo das barras, das magias e da névoa
+  if (luz) { locaisAte(corte, 1e99); if (pintaLuz(x0, y0, x1, y1, agora)) anim = true; } locaisAte(NIVEL.nevoa, 1e99);
   V.itens = n;
   // névoa: o estêncil junta as formas (cobrir = 1, revelar = 0) e uma passada só pinta o resultado
   const nova = Ferr.previa && Ferr.previa.t === 'nev' ? Ferr.previa : null;
@@ -139,15 +141,15 @@ function pinta(agora) {
     if (mestre && Ferr.nome === 'nevoa') for (const i0 of nev) { const i = vivo(i0); if (i.esp) continue; soltos(traco(i.pts.map(p => [p[0] * i.s, p[1] * i.s]).map(p => [p[0] * Math.cos(i.r) - p[1] * Math.sin(i.r), p[0] * Math.sin(i.r) + p[1] * Math.cos(i.r)]), 2 / c.z, true), i.x, i.y, 1, i.corte ? '#9be28b' : '#e9c27a', .9); }
   }
   locaisAte(1e99, 1e99);
-  if (Ferr.previa && Ferr.previa.t === 'des') pintaForma(Ferr.previa, 1);
-  pintaPorCima(agora); if (pintaPonteiro(agora)) anim = true; V.anima = anim || V.espera;
+  if (Ferr.previa && Ferr.previa.t === 'des') pintaForma(Ferr.previa, 1); if (Ferr.traco) { const q = Ferr.traco, u = 1 / c.z; fita(q.pts, 7 * u, q.pts[0][0], q.pts[0][1], '#1a0c0a', .7, q.fechado); fita(q.pts, 3.6 * u, q.pts[0][0], q.pts[0][1], q.cor, 1, q.fechado); for (const p of q.pts) disco(p[0], p[1], 5 * u, q.cor, 1); }
+  pintaParedes(x0, y0, x1, y1); pintaPorCima(agora); if (pintaPonteiro(agora)) anim = true; V.anima = anim || V.espera;
 }
 const fita = (p, e, x, y, c, a, f) => soltos(traco(p.map(q => [q[0] - x, q[1] - y]), e, f), x, y, 1, c, a);
 function disco(x, y, r, c, a) { const o = []; for (let k = 0; k < 20; k++) { const p = k / 20 * 6.2832, q = (k + 1) / 20 * 6.2832; o.push(0, 0, Math.cos(p) * r, Math.sin(p) * r, Math.cos(q) * r, Math.sin(q) * r); } soltos(o, x, y, 1, c, a); }
 /* seleção, alças, régua e seleção em área */
 function pintaPorCima() {
   const u = 1 / cam().z, L = [...E.sel].map(id => itens().get(id)).filter(Boolean).map(vivo);
-  for (const i of L) { const q = cantos(i); fita(q, 3.6 * u, i.x, i.y, '#1a0c0a', .7, true); fita(q, 1.8 * u, i.x, i.y, i.trav ? '#b9a28c' : '#e9c27a', 1, true); }
+  for (const i of L) { if (i.t === 'par') continue; const q = cantos(i); fita(q, 3.6 * u, i.x, i.y, '#1a0c0a', .7, true); fita(q, 1.8 * u, i.x, i.y, i.trav ? '#b9a28c' : '#e9c27a', 1, true); }
   if (L.length === 1 && !L[0].trav && !E.arrastando && Ferr.nome === 'mover' && E.papel === 'mestre') { const a = alcas(L[0]); fita([a.meio, a.gira], 1.8 * u, L[0].x, L[0].y, '#e9c27a', 1); for (const p of [...a.cantos, a.gira]) { disco(p[0], p[1], 7.5 * u, '#1a0c0a', .8); disco(p[0], p[1], 5.6 * u, '#fbeed3', 1); } }
   const r = Ferr.regua; if (r) { const p = r.pts; fita(p, 7 * u, p[0][0], p[0][1], '#1a0c0a', .65); fita(p, 3.4 * u, p[0][0], p[0][1], '#ffffff', 1); for (const q of p) { disco(q[0], q[1], 7 * u, '#1a0c0a', .65); disco(q[0], q[1], 4.6 * u, '#ffffff', 1); } const f = p[p.length - 1]; pintaTexto(r.txt, '#ffffff', f[0], f[1] - 34 * u, 20 * u, 0, '#1a0c0a'); }
   const s = Ferr.area; if (s) { const q = [[s[0], s[1]], [s[2], s[1]], [s[2], s[3]], [s[0], s[3]]]; soltos(preenche(q.map(p => [p[0] - s[0], p[1] - s[1]])), s[0], s[1], 1, '#e9c27a', .14); fita(q, 1.6 * u, s[0], s[1], '#e9c27a', 1, true); }

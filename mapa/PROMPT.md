@@ -53,7 +53,7 @@ Fonte: **A** ajuda oficial, **B** blog, **K** kit, **N** nosso código. "Gravar"
 | Desenhar | formas, linhas, pincel, polígono; tracejado; abaixo da grade pelo menu Camada | A, K | sem tracejado |
 | Editar traçado | pontos arrastáveis, criar ponto no contorno, toque duplo apaga, Alt curva | B | falta |
 | Névoa | formas, preencher o resto, cortar e cobrir, pincel de seleção rápida, prévia do jogador, cor | A, B | sem seleção rápida, prévia e cor |
-| Névoa dinâmica | paredes, portas que abrem no toque, luz no token (raio, ângulo, borda), colisão, luz secundária | B, K | falta |
+| Névoa dinâmica | paredes, portas que abrem no toque, luz no token (raio, ângulo, borda), colisão, luz secundária | B, K | feito em `luz.js` (falta borda suave por luz e luz secundária) |
 | Texto e notas | negrito, itálico, sublinhado, alinhamento; nota adesiva como tipo próprio | A, B | texto simples |
 | Mapas grandes | imagem em blocos e várias resoluções, carregados só quando visíveis | B | imagem inteira |
 | Mapas e tokens animados | vídeo como imagem | B, N | falta |
@@ -87,7 +87,7 @@ Cada etapa termina com testes passando, print em 1280 × 800 e em celular, regis
 3. **Jeito do Owlbear.** Ajustar gestos, menus e doca pelas gravações; completar a tabela da seção 4 de cima para baixo. Pronto quando cada linha aponta a fonte ou o segundo da gravação.
 4. **Desempenho.** Blocos de imagem, só o visível, itens iguais desenhados juntos.
 5. **Sala online.** Firebase do app: convite, presença, posição ao vivo, permissões. Antes, levantar limite gratuito e custo de guardar mapas e perguntar ao dono. Testar com dois navegadores.
-6. **Avançado.** Névoa dinâmica, notas, modelos, mapas animados, isométrica.
+6. **Avançado.** Névoa dinâmica (feita; ver `mapa/ANALISE.md`, comparação com Foundry e Roll20 e a ordem do que vem), notas, modelos, mapas animados, isométrica.
 7. **Trazer a cena.** Só se houver exportação feita pelo próprio dono; nada de extrair pela página.
 
 ## 7. Meta de desempenho

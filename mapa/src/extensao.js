@@ -29,7 +29,7 @@ let avisaIt = false, listaKit = { o: null, l: [] };
 const Hs = window.__obr = criaObr({
   dpi: G, eu: guardado('mapa:eu', null) || (() => { const n = novoId(); guardar('mapa:eu', n); return n; })(), salaId: 'mapa', sala: guardado('mapa:sala', {}), jogadores: [], ferrAtiva: 'mapa:mover',
   get papel() { return E.papel === 'mestre' ? 'GM' : 'PLAYER'; }, get nome() { return E.papel === 'mestre' ? 'Mestre' : 'Jogador'; }, get cena() { return E.cena.meta || {}; }, get sel() { return [...E.sel]; },
-  get itens() { const o = ordenados(); if (listaKit.o !== o) listaKit = { o, l: o.map(kitDe) }; return listaKit.l; },
+  get itens() { const o = ordenados(); if (listaKit.o !== o) listaKit = { o, l: o.filter(i => !daParede(i) && i.camada !== 'teto').map(kitDe) }; return listaKit.l; },
   get escala() { const g = E.cena.grade; return { raw: g.escala + g.un, parsed: { multiplier: g.escala, unit: g.un, digits: (String(g.escala).split('.')[1] || '').length } }; },
   grava(pares) {
     const antes = [], depois = [], vai = new Set(pares.map(p => p[0]));
@@ -97,7 +97,7 @@ document.addEventListener('click', e => {
 });
 
 /* ---------- toque nas ferramentas da extensão ---------- */
-const evento = (e, w) => { const i = acha(w[0], w[1], 2 / cam().z, i => i.t !== 'nev'); return { pointerPosition: { x: w[0], y: w[1] }, target: i ? kitDe(i) : undefined, altKey: !!e.altKey, shiftKey: !!e.shiftKey, ctrlKey: !!e.ctrlKey, metaKey: !!e.metaKey, transformer: false }; };
+const evento = (e, w) => { const i = acha(w[0], w[1], 2 / cam().z, i => i.t !== 'nev' && !daParede(i) && i.camada !== 'teto'); return { pointerPosition: { x: w[0], y: w[1] }, target: i ? kitDe(i) : undefined, altKey: !!e.altKey, shiftKey: !!e.shiftKey, ctrlKey: !!e.ctrlKey, metaKey: !!e.metaKey, transformer: false }; };
 const Toque = {
   desce(e, p, w) { Hs.chama('onToolDown', evento(e, w)); return { t: 'ext', p, w, e0: evento(e, w) }; },
   move(e, a, p, w) { if (!a.moveu && Math.hypot(p[0] - a.p[0], p[1] - a.p[1]) < (e.pointerType === 'touch' ? 9 : 4)) return; if (!a.moveu) { a.moveu = true; Hs.chama('onToolDragStart', { ...a.e0 }); } a.u = w; Hs.chama('onToolDragMove', evento(e, w)); suja(1); },

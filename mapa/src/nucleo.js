@@ -1,9 +1,9 @@
 /* Mapa próprio do Almas Impuras · núcleo: itens, camadas, seleção, desfazer, cenas e gravação no aparelho.
    Unidade do mundo: G = 100 por casa. Item: {id,t,camada,x,y,r,s,z,vis,trav,...}
-     img {im,w,h,nome,preso,aura} · des {forma,pts,fechado,cor,esp,preen} · nev {pts,esp,corte} · txt {txt,cor,tam}
+     img {im,w,h,nome,preso,aura,luz,visao} · des {forma,pts,fechado,cor,esp,preen} · nev {pts,esp,corte} · txt {txt,cor,tam}
    Os itens nunca são alterados no lugar: muda() troca o objeto inteiro. É isso que faz o desfazer hoje e a sala online depois. */
 const G = 100;
-const CAMADAS = [['mapa', 'Mapa'], ['desenho', 'Desenho'], ['objeto', 'Objeto'], ['montaria', 'Montaria'], ['personagem', 'Personagem'], ['acessorio', 'Acessório'], ['texto', 'Texto'], ['nevoa', 'Névoa']];
+const CAMADAS = [['mapa', 'Mapa'], ['desenho', 'Desenho'], ['objeto', 'Objeto'], ['montaria', 'Montaria'], ['personagem', 'Personagem'], ['acessorio', 'Acessório'], ['teto', 'Telhado'], ['texto', 'Texto'], ['nevoa', 'Névoa'], ['parede', 'Paredes']];
 const NIVEL = Object.fromEntries(CAMADAS.map(([k], i) => [k, i]));
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -51,7 +51,7 @@ function paraMundo(i, x, y) { const c = Math.cos(i.r), s = Math.sin(i.r); return
 const CX = new WeakMap();   // caixa local dos pontos, guardada por lista de pontos
 function caixaLocal(i) {
   if (i.t === 'img') return [-i.w / 2, -i.h / 2, i.w / 2, i.h / 2];
-  if (i.t === 'kit') return caixaKit(i.k);
+  if (i.t === 'kit') return caixaKit(i.k); if (i.t === 'luz') return [-26, -26, 26, 26];
   if (i.t === 'txt') { const d = medeTexto(i); return [-d.w / 2, -d.h / 2, d.w / 2, d.h / 2]; }
   let c = CX.get(i.pts); if (!c) { c = [1e9, 1e9, -1e9, -1e9]; for (const [x, y] of i.pts) { if (x < c[0]) c[0] = x; if (y < c[1]) c[1] = y; if (x > c[2]) c[2] = x; if (y > c[3]) c[3] = y; } CX.set(i.pts, c); }
   const e = (i.esp || 0) / 2; return [c[0] - e, c[1] - e, c[2] + e, c[3] + e];
@@ -63,13 +63,13 @@ function noPoligono(p, x, y) { let d = false; for (let i = 0, j = p.length - 1; 
 function dentro(i, x, y, folga = 0) {
   const [lx, ly] = paraLocal(i, x, y), c = caixaLocal(i), f = folga / i.s;
   if (lx < c[0] - f || ly < c[1] - f || lx > c[2] + f || ly > c[3] + f) return false;
-  if (i.t === 'img' || i.t === 'txt') return true;
+  if (i.t === 'img' || i.t === 'txt' || i.t === 'luz') return true;
   if (i.t === 'kit') { if (i.k.type !== 'PATH') return true; const { subs } = contornos(i.k.commands), e = (i.k.style.strokeWidth || 0) / 2 + f; let d = false; for (const { p } of subs) if (noPoligono(p, lx, ly)) d = !d; return (d && i.k.style.fillOpacity > 0) || subs.some(({ p, f: fe }) => p.some((a, k) => (fe || k < p.length - 1) && distSeg(lx, ly, a, p[(k + 1) % p.length]) <= e)); }
   const fechado = i.t === 'nev' ? !i.esp : i.fechado; if (fechado && (i.t === 'nev' || i.preen > 0) && noPoligono(i.pts, lx, ly)) return true;
   const e = (i.esp || 0) / 2 + f; for (let k = 0; k < i.pts.length - (i.fechado ? 0 : 1); k++) if (distSeg(lx, ly, i.pts[k], i.pts[(k + 1) % i.pts.length]) <= e) return true;
   return i.pts.length === 1 && Math.hypot(lx - i.pts[0][0], ly - i.pts[0][1]) <= e;
 }
-function acha(x, y, folga, filtro) { const o = ordenados(); for (let k = o.length - 1; k >= 0; k--) { const i = o[k]; if (i.semToque || (!i.vis && E.papel !== 'mestre')) continue; if (filtro(i) && dentro(i, x, y, folga)) return i; } return null; }
+function acha(x, y, folga, filtro) { const o = ordenados(); for (let k = o.length - 1; k >= 0; k--) { const i = o[k]; if (i.semToque || (!i.vis && E.papel !== 'mestre') || escondido(i)) continue; if (filtro(i) && dentro(i, x, y, folga)) return i; } return null; }
 function simplifica(p, tol) {
   if (p.length < 3) return p; const fica = new Uint8Array(p.length); fica[0] = fica[p.length - 1] = 1; const pilha = [[0, p.length - 1]];
   while (pilha.length) { const [a, b] = pilha.pop(); let m = 0, k = -1; for (let i = a + 1; i < b; i++) { const d = distSeg(p[i][0], p[i][1], p[a], p[b]); if (d > m) { m = d; k = i; } } if (m > tol) { fica[k] = 1; pilha.push([a, k], [k, b]); } }
@@ -100,7 +100,7 @@ const textoDist = n => { const g = E.cena.grade, v = Math.round(n * g.escala * 1
 
 /* ---------- gravação no aparelho (IndexedDB; sem ele, o mapa vive só enquanto a página está aberta) ---------- */
 let bd = null, gravaT = 0;
-const abreBd = () => new Promise(ok => { try { const r = indexedDB.open('ai-mapa', 1); r.onupgradeneeded = () => { r.result.createObjectStore('cenas', { keyPath: 'id' }); r.result.createObjectStore('imagens', { keyPath: 'id' }); }; r.onsuccess = () => ok(bd = r.result); r.onerror = () => ok(null); } catch (e) { ok(null); } });
+const abreBd = () => new Promise(ok => { try { const r = indexedDB.open('ai-mapa', 2); r.onupgradeneeded = () => { for (const n of ['cenas', 'imagens', 'explorado']) if (!r.result.objectStoreNames.contains(n)) r.result.createObjectStore(n, { keyPath: 'id' }); }; r.onsuccess = () => ok(bd = r.result); r.onerror = () => ok(null); } catch (e) { ok(null); } });
 const pede = (loja, modo, fn) => new Promise(ok => { if (!bd) return ok(null); try { const t = bd.transaction(loja, modo), r = fn(t.objectStore(loja)); t.oncomplete = () => ok(r && r.result); t.onerror = t.onabort = () => ok(null); } catch (e) { ok(null); } });
 const embala = c => ({ ...c, itens: [...c.itens.values()] });
 const desembala = c => ({ ...cenaVazia(c.nome), ...c, itens: new Map(c.itens.map(i => [i.id, i])) });
