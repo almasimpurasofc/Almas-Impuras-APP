@@ -1,6 +1,6 @@
 /* Mapa próprio · paredes, portas, luz e visão por personagem.
    Itens (camada 'parede', nunca vistos pela extensão):
-     par {pts,fechado,tipo:'parede'|'porta'|'janela'|'cortina',aberta,tranca,secreta} · luz {luz:{r,f,cor,ang,dir,tremula}}
+     par {pts,fechado,tipo:'parede'|'porta'|'janela'|'cortina',aberta,tranca,secreta} · luz {luz:{r,f,cor,ang,dir,tremula,borda}} (ang = abertura da lanterna em graus, dir em radianos, borda 'dura' ou suave)
    Token: i.luz (a mesma coisa) e i.visao {esc} (enxerga; esc = casas de visão no escuro). Raios em casas.
    Cena: cena.luz {on,amb 0..1,lembra}. O explorado fica fora da cena, na loja 'explorado' do aparelho.
    Como desenha: cada olho e cada luz vira um polígono (só refeito quando ele, uma porta ou uma parede muda). Os polígonos vão para uma
@@ -91,9 +91,9 @@ function localEscondido(k) { if (E.papel === 'mestre' || !luzLigada()) return fa
 const VL = 'in vec2 a;uniform vec4 m;uniform vec2 o;out vec2 v;void main(){v=a;gl_Position=vec4(m.x*a.x+m.z*a.y+o.x,m.y*a.x+m.w*a.y+o.y,0.,1.);}', VQ = 'in vec2 a;out vec2 u;void main(){u=a+.5;gl_Position=vec4(a*2.,0.,1.);}';
 function montaLuz() {
   // c = claro, r = alcance; entre os dois, penumbra. d/w = direção e meia abertura (cone)
-  P.foco = prog(VL, `in vec2 v;out vec4 f;uniform vec3 k;uniform float c,r,d,w,e;
-    void main(){float q=length(v);if(q>r)discard;float i=mix(1.,e,smoothstep(c*.45,c*1.15+1.,q))*(1.-smoothstep(r*.72,r,q));
-    if(w<3.14){float a=abs(mod(atan(v.y,v.x)-d+9.42477796,6.28318531)-3.14159265);i*=1.-smoothstep(w-.07,w+.02,a);}f=vec4(k*i,1.);}`, 'm o k c r d w e');
+  P.foco = prog(VL, `in vec2 v;out vec4 f;uniform vec3 k;uniform float c,r,d,w,e,h;
+    void main(){float q=length(v);if(q>r)discard;float i=h>.5?mix(1.,e,step(c+.5,q))*(1.-smoothstep(r-3.,r,q)):mix(1.,e,smoothstep(c*.45,c*1.15+1.,q))*(1.-smoothstep(r*.72,r,q));
+    if(w<3.14){float a=abs(mod(atan(v.y,v.x)-d+9.42477796,6.28318531)-3.14159265);i*=1.-(h>.5?smoothstep(w-.012,w,a):smoothstep(w-.07,w+.02,a));}f=vec4(k*i,1.);}`, 'm o k c r d w e h');
   P.veu = prog(VQ, `in vec2 u;out vec4 f;uniform sampler2D t,x;uniform vec2 px;uniform vec4 z;uniform vec2 g;
     vec4 b(vec2 q){return texture(t,q)*.28+(texture(t,q+px*vec2(1.5,.5))+texture(t,q+px*vec2(-.5,1.5))+texture(t,q+px*vec2(-1.5,-.5))+texture(t,q+px*vec2(.5,-1.5)))*.18;}
     void main(){vec4 m=b(u);vec3 l=min(m.rgb,1.);if(g.x>.5){f=vec4(mix(vec3(.46,.47,.54),vec3(1.),l)*mix(.66,1.,m.a),1.);return;}
@@ -106,15 +106,25 @@ const jogaFora = a => { if (a) { gl.deleteTexture(a.t); gl.deleteFramebuffer(a.f
 const TINTA = new Map(), tinta = h => { let c = TINTA.get(h); if (!c) { const [r, g, b] = cor(h), m = Math.max(r, g, b, .01); TINTA.set(h, c = [r, g, b].map(v => .62 + .38 * v / m)); } return c; };
 /* desenha luzes e vistas no alvo atual, com a câmera KX/KY corrente (o = canto) */
 function mascara(olhos, tudo, agora) {
-  const a = claridade(), quad3 = (c, k, cl, r, e, d = 0, w = 4) => { usa(P.foco); gl.uniform4f(P.foco.m, KX, 0, 0, KY); gl.uniform2f(P.foco.o, (c.x - LZ.ox) * KX, (c.y - LZ.oy) * KY); gl.uniform3f(P.foco.k, ...k); gl.uniform1f(P.foco.c, cl); gl.uniform1f(P.foco.r, r); gl.uniform1f(P.foco.e, e); gl.uniform1f(P.foco.d, d); gl.uniform1f(P.foco.w, w); gl.bindVertexArray(c.v); gl.drawArrays(gl.TRIANGLE_FAN, 0, c.n); };
+  const a = claridade(), quad3 = (c, k, cl, r, e, d = 0, w = 4, dura = 0) => { usa(P.foco); gl.uniform1f(P.foco.h, dura); gl.uniform4f(P.foco.m, KX, 0, 0, KY); gl.uniform2f(P.foco.o, (c.x - LZ.ox) * KX, (c.y - LZ.oy) * KY); gl.uniform3f(P.foco.k, ...k); gl.uniform1f(P.foco.c, cl); gl.uniform1f(P.foco.r, r); gl.uniform1f(P.foco.e, e); gl.uniform1f(P.foco.d, d); gl.uniform1f(P.foco.w, w); gl.bindVertexArray(c.v); gl.drawArrays(gl.TRIANGLE_FAN, 0, c.n); };
   gl.clearColor(a ** 1.3, a ** 1.2, a, tudo ? 1 : 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendEquation(gl.MAX); gl.blendFunc(gl.ONE, gl.ONE); let anima = false;
   gl.colorMask(true, true, true, false);
-  for (const l of LZ.luzes) { let k = tinta(l.l.cor || '#ffd9a0'), t = 1; if (l.l.tremula) { anima = true; const s = agora / 1000 + l.i.z * 1.7; t = 1 + .035 * Math.sin(s * 7.3) + .025 * Math.sin(s * 12.7 + 1); k = k.map(v => v * (.94 + .06 * Math.sin(s * 9.1))); } quad3(l.c, k, Math.max(1, l.cl * t), l.r * t, .42, l.dir, l.l.ang && l.l.ang < 360 ? l.l.ang * Math.PI / 360 : 4); }
+  for (const l of LZ.luzes) { let k = tinta(l.l.cor || '#ffd9a0'), t = 1; if (l.l.tremula) { anima = true; const s = agora / 1000 + l.i.z * 1.7; t = 1 + .035 * Math.sin(s * 7.3) + .025 * Math.sin(s * 12.7 + 1); k = k.map(v => v * (.94 + .06 * Math.sin(s * 9.1))); } quad3(l.c, k, Math.max(1, l.cl * t), l.r * t, .42, l.dir, l.l.ang && l.l.ang < 360 ? l.l.ang * Math.PI / 360 : 4, l.l.borda === 'dura' ? 1 : 0); }
   for (const o of olhos) { const e = escuroDe(o); if (e > 0) quad3(o.c, [.5, .52, .58], e, e + G * .5, .6); quad3(o.c, [.42, .42, .45], G * .4, G * .95, .5); }
   if (!tudo) { gl.colorMask(false, false, false, true); for (const o of olhos) quad3(o.c, [1, 1, 1], 1e6, 1e6, 1); }
   gl.colorMask(true, true, true, true); gl.blendEquation(gl.FUNC_ADD); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); return anima;
 }
 function naTelaDeNovo() { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, tela.width, tela.height); }
+/* pedido do dono: quem carrega a luz ou enxerga aparece sempre inteiro, mesmo fora do facho; os outros tokens à vista não ficam cortados pela sombra */
+function tokensInteiros(x0, y0, x1, y1) {
+  const M = E.papel === 'mestre', T = [...itens().values()].filter(t => t.camada === 'teto' && t.vis); for (const i0 of ordenados()) {
+    if (i0.t !== 'img' || i0.camada === 'mapa' || !i0.vis) continue; const dono = i0.visao || i0.luz; if (!dono && (M || (i0.camada !== 'personagem' && i0.camada !== 'montaria')) || escondido(i0)) continue;
+    const i = vivo(i0), R = Math.max(i.w, i.h) * i.s; if (i.x + R < x0 || i.x - R > x1 || i.y + R < y0 || i.y - R > y1 || T.some(t => telhado(t) === 1 && dentro(t, i.x, i.y))) continue; const t = textura(i.im); if (!t) continue;
+    usa(P.img); gl.bindTexture(gl.TEXTURE_2D, t); matriz(P.img, i.x, i.y, i.r, i.w * i.s, i.h * i.s); gl.uniform1f(P.img.k, dono ? 1 : .45); gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+}
+/* ponto de girar a lanterna: aparece com o item sozinho na seleção */
+function alcaLuz(i) { if (!i || i.trav || !i.luz || !(i.luz.ang < 360) || E.papel !== 'mestre' || E.sel.size !== 1 || !(Ferr.nome === 'mover' || paredeSel())) return null; const a = (i.luz.dir || 0) + (i.t === 'img' ? i.r : 0), b = i.t === 'img' ? Math.max(i.w, i.h) * i.s / 2 : 0, d = b + 80 / cam().z; return { de: [i.x + Math.cos(a) * b, i.y + Math.sin(a) * b], p: [i.x + Math.cos(a) * d, i.y + Math.sin(a) * d], a }; }
 /* chamado por pinta(): devolve verdadeiro se há chama tremulando */
 function pintaLuz(x0, y0, x1, y1, agora) {
   const M = E.papel === 'mestre', w = Math.max(2, tela.width >> 1), h = Math.max(2, tela.height >> 1); if (!LZ.fbo || LZ.fbo.w !== w || LZ.fbo.h !== h) { jogaFora(LZ.fbo); LZ.fbo = alvo(w, h); }
@@ -199,22 +209,45 @@ function abreVao(a, b) {
 }
 /* tudo num passo só do desfazer */
 function poePar(item) { const p = item.pts, reta = p.length === 2 && (item.tipo === 'porta' || item.tipo === 'janela'), v = reta ? abreVao([item.x + p[0][0], item.y + p[0][1]], [item.x + p[1][0], item.y + p[1][1]]) : { antes: [], novos: [] }; let z = topo(); const N = [...v.novos, item].map(n => ({ id: novoId(), z: z++, trav: false, ...n })); registra([...v.antes.map(i => [i.id, i]), ...N.map(n => [n.id, null])], [...v.antes.map(i => [i.id, null]), ...N.map(n => [n.id, n])]); return N[N.length - 1].id; }
-const LUZES = [['vela', 'Vela', { r: 1, f: 2, cor: '#ffc56e' }], ['tocha', 'Tocha', { r: 4, f: 8, cor: '#ffa94d' }], ['lanterna', 'Lanterna', { r: 8, f: 14, cor: '#ffe0a3', ang: 70 }], ['magia', 'Luz mágica', { r: 6, f: 12, cor: '#cfe2ff' }]];
+/* as quatro primeiras são as de sempre; r = luz clara, f = até onde vai a penumbra */
+const LUZES = [['vela', 'Vela', { r: 1, f: 2, cor: '#ffc56e' }], ['tocha', 'Tocha', { r: 4, f: 8, cor: '#ffa94d' }], ['lanterna', 'Lanterna', { r: 8, f: 14, cor: '#ffe0a3', ang: 70 }], ['magia', 'Luz mágica', { r: 6, f: 12, cor: '#cfe2ff' }], ['lampiao', 'Lampião', { r: 5, f: 10, cor: '#ffd98a' }], ['fogueira', 'Fogueira', { r: 6, f: 12, cor: '#ff9a4a', tremula: true }], ['cristal', 'Cristal', { r: 2, f: 5, cor: '#8be0cf' }], ['luar', 'Luar', { r: 10, f: 20, cor: '#a9c2ff' }]];
+let MINHASL = guardado('mapa:luzes', []);   // luzes guardadas pelo jogador, neste aparelho: [[id, nome, luz]]
+const igualLuz = (a, b) => ['r', 'f', 'cor', 'borda'].every(k => (a[k] || '') === (b[k] || '')) && (a.ang || 360) === (b.ang || 360) && !a.tremula === !b.tremula, acharLuz = k => [...LUZES, ...MINHASL].find(l => l[0] === k);
+const segL = (at, v, l) => `<div class="seg" role="group">${l.map(([k, i, n]) => `<button type="button" data-vz="${at}" data-v="${k}" class="${k === v ? 'on' : ''}" aria-pressed="${k === v}">${ic(i)}<span>${n}</span></button>`).join('')}</div>`;
+const passoL = (at, n, v) => `<div class="passo"><span>${n}</span><button type="button" data-vz="passo" data-p="${at}" data-n="-1" aria-label="Diminuir ${n.toLowerCase()}">${ic('menos')}</button><label><input type="text" inputmode="decimal" data-vz="${at}" value="${textoDist(v).split(' ')[0]}" aria-label="${n}"><small>${esc(E.cena.grade.un)}</small></label><button type="button" data-vz="passo" data-p="${at}" data-n="1" aria-label="Aumentar ${n.toLowerCase()}">${ic('mais')}</button></div>`;
+const graus = r => ((Math.round((r || 0) * 180 / Math.PI) + 90) % 360 + 360) % 360;   // 0° = para cima
 function visaoPop(de, u) {
-  const l = u.luz, e = u.t === 'img', v = u.visao; popDe = null;
+  const l = u.luz, e = u.t === 'img', v = u.visao, op1 = ([k, n, o]) => `<button class="op ${l && igualLuz(l, o) ? 'on' : ''}" data-vz="luz" data-k="${esc(k)}"><span><b>${esc(n)}</b><small>${o.ang < 360 ? o.ang + '° · ' : ''}${textoDist(o.r)} + ${textoDist(o.f - o.r)}</small></span></button>`; popDe = null;
   popup(de, (e ? `<h3>Visão</h3><button class="op ${v ? 'on' : ''}" data-vz="ve"><span><b>${v ? 'Enxerga pelo grupo' : 'Não enxerga'}</b><small>${v ? 'Os jogadores veem o que este token vê' : 'Toque para os jogadores verem por ele'}</small></span></button>${v ? `<label>Visão no escuro<select data-vz="esc">${[0, 6, 12, 24].map(n => `<option value="${n}"${(v.esc || 0) === n ? ' selected' : ''}>${n ? textoDist(n) : 'Não tem'}</option>`).join('')}</select></label>` : ''}` : '')
-    + `<h3>Luz (clara + penumbra)</h3><div class="duas">${LUZES.map(([k, n, o]) => `<button class="op ${l && l.r === o.r && l.f === o.f ? 'on' : ''}" data-vz="luz" data-k="${k}"><span><b>${n}</b><small>${textoDist(o.r)} + ${textoDist(o.f - o.r)}</small></span></button>`).join('')}</div>`
-    + (l ? `<label>Luz clara<input type="range" min="0" max="20" step="0.5" value="${l.r}" data-vz="r"></label><label>Penumbra até<input type="range" min="0.5" max="40" step="0.5" value="${l.f}" data-vz="f"></label><label>Abertura<input type="range" min="20" max="360" step="10" value="${l.ang || 360}" data-vz="ang"></label><label>Chama tremulando<input type="checkbox" data-vz="tremula"${l.tremula ? ' checked' : ''}></label><div class="cores">${['#ffa94d', '#ffd98a', '#ffffff', '#cfe2ff', '#6fb4ff', '#8be08f', '#c795ff', '#ff6b5e'].map(c => `<button type="button" data-vz="cor" data-c="${c}" class="${c === l.cor ? 'on' : ''}" style="background:${c}" aria-label="Luz ${c}"></button>`).join('')}</div>${e ? '<button class="op" data-vz="apaga">Apagar a luz</button>' : ''}` : ''), 'Visão e luz');
+    + `<h3>Luzes prontas</h3><div class="duas">${LUZES.map(op1).join('')}</div>${MINHASL.length ? `<h3>Suas luzes</h3>${MINHASL.map(x => `<div class="dn">${op1(x)}<button type="button" class="ico" data-vz="tiral" data-k="${x[0]}" title="Excluir ${esc(x[1])}" aria-label="Excluir ${esc(x[1])}">${ic('fecha')}</button></div>`).join('')}` : ''}`
+    + (l ? `<h3>Personalizar</h3>${passoL('r', 'Luz clara', l.r)}${passoL('f', 'Penumbra até', l.f)}${segL('forma', l.ang < 360 ? 'facho' : 'volta', [['volta', 'sol', 'Em volta'], ['facho', 'lanterna', 'Lanterna']])}
+      ${l.ang < 360 ? `<label class="fx"><span>Abertura</span><input type="range" min="10" max="350" step="5" value="${l.ang}" data-vz="ang"><output>${l.ang}°</output></label><label class="fx"><span>Direção</span><input type="range" min="0" max="355" step="5" value="${graus(l.dir)}" data-vz="dir"><output>${graus(l.dir)}°</output></label><p class="nota">No mapa, arraste o ponto da luz para girar.</p>` : ''}
+      ${segL('borda', l.borda === 'dura' ? 'dura' : 'suave', [['suave', 'bsuave', 'Borda suave'], ['dura', 'bdura', 'Borda dura']])}${e ? '' : segL('tipo', v ? 've' : 'so', [['so', 'tocha', 'Só ilumina'], ['ve', 'visao', 'Também enxerga']]) + `<p class="nota">${v ? 'Os jogadores veem esta área mesmo sem ninguém por perto.' : 'Os jogadores só a veem se um personagem enxergar até aqui.'}</p>`}
+      <label>Chama tremulando<input type="checkbox" data-vz="tremula"${l.tremula ? ' checked' : ''}></label><div class="cores">${['#ffa94d', '#ffd98a', '#ffffff', '#cfe2ff', '#6fb4ff', '#8be08f', '#c795ff', '#ff6b5e'].map(c => `<button type="button" data-vz="cor" data-c="${c}" class="${c === l.cor ? 'on' : ''}" style="background:${c}" aria-label="Luz ${c}"></button>`).join('')}</div><label>Outra cor<input type="color" data-vz="cor" value="${l.cor || '#ffd9a0'}"></label><button class="op" data-vz="guarda">Guardar esta luz</button>${e ? '<button class="op" data-vz="apaga">Apagar a luz</button>' : ''}` : ''), 'Visão e luz');
 }
 const selVis = () => { const i = itens().get([...E.sel][0]); return i && (i.t === 'img' || i.t === 'luz') ? i : null; };
+const luzCom = (o, n) => { const l = { ...o.luz, ...n }; l.r = lim(l.r, 0, 60); l.f = lim(l.f, .5, 90); if ('r' in n) l.f = Math.max(l.f, l.r); else if ('f' in n) l.r = Math.min(l.r, l.f); for (const k in l) if (l[k] === undefined || l[k] === false) delete l[k]; return { luz: l }; };
+const mudaLuz = n => muda([...E.sel], o => o.luz ? luzCom(o, n) : null), semVer = () => luzLigada() ? '' : '. Para valer, ligue Visão em Paredes';
 $('#popup').addEventListener('click', e => {
-  const b = e.target.closest('button[data-vz]'), i = b && selVis(); if (!i) return; const k = b.dataset.vz, s = [...E.sel];
-  muda(s, v => k === 've' ? { visao: i.visao ? undefined : { esc: 0 } } : k === 'luz' ? { luz: { ...LUZES.find(l => l[0] === b.dataset.k)[2], dir: v.luz ? v.luz.dir : 0, tremula: v.luz ? v.luz.tremula : false } } : k === 'cor' ? { luz: { ...v.luz, cor: b.dataset.c } } : { luz: undefined });
-  const abre = () => { const u = selVis(); if (!u) return; if (u.t !== 'luz') { U.lado = true; menuSel(); } const d = $('#menusel [data-a=visao]'); if (d) visaoPop(d, u); }; if (k === 'cor') return abre();
-  // escolher fecha a janelinha e conta o que mudou; Ajustar volta a ela, já com os controles da luz
-  fechaPopups(); const n = quem([i]), fim = luzLigada() ? '' : '. Para valer, ligue Visão em Paredes'; if (k === 've') avisa((i.visao ? `Os jogadores deixam de ver por ${n}` : `Os jogadores veem por ${n}`) + (i.visao ? '' : fim)); else if (k === 'luz') avisa(`${n}: ${b.querySelector('b').textContent.toLowerCase()} acesa${fim}`, 'Ajustar', abre); else avisa(`${n}: luz apagada`);
+  const b = e.target.closest('button[data-vz]'), i = b && selVis(); if (!i) return; const k = b.dataset.vz, d = b.dataset, s = [...E.sel];
+  const abre = () => { const u = selVis(); if (!u) return; if (u.t !== 'luz') { U.lado = true; menuSel(); } const q = $('#menusel [data-a=visao]'); if (q) visaoPop(q, u); };
+  // ajustes: a janela continua aberta
+  if (k === 'cor') { mudaLuz({ cor: d.c }); return abre(); } if (k === 'passo') { mudaLuz({ [d.p]: Math.max(0, Math.round((i.luz[d.p] + +d.n) * 2) / 2) }); return abre(); }
+  if (k === 'forma') { mudaLuz(d.v === 'facho' ? { ang: 70, dir: i.luz.dir ?? -Math.PI / 2 } : { ang: undefined }); return abre(); } if (k === 'borda') { mudaLuz({ borda: d.v === 'dura' ? 'dura' : undefined }); return abre(); } if (k === 'tipo') { muda(s, () => ({ visao: d.v === 've' ? { esc: 0 } : undefined })); return abre(); }
+  if (k === 'tiral') { MINHASL = MINHASL.filter(x => x[0] !== d.k); guardar('mapa:luzes', MINHASL); return abre(); }
+  if (k === 'guarda') return void pergunta('<h2>Guardar a luz</h2><input type="text" class="largo" id="lnome" placeholder="Nome" maxlength="24" autocomplete="off"><div class="pes"><button class="bt" data-fecha>Cancelar</button><button class="bt cheio" id="lok">Guardar</button></div>', j => { const vai = () => { const n = $('#lnome').value.trim(); if (!n) return $('#lnome').focus(); const { dir, ...l } = i.luz; MINHASL.push([novoId(), n, l]); guardar('mapa:luzes', MINHASL); j.remove(); abre(); avisa(`${n} guardada nas suas luzes`); }; $('#lok').onclick = vai; $('#lnome').onkeydown = x => { if (x.key === 'Enter') vai(); }; });
+  // escolher uma pronta fecha a janelinha e conta o que mudou; Ajustar volta a ela, já com os controles da luz
+  muda(s, v => k === 've' ? { visao: i.visao ? undefined : { esc: 0 } } : k === 'luz' ? { luz: { ...acharLuz(d.k)[2], dir: v.luz && v.luz.dir !== undefined ? v.luz.dir : -Math.PI / 2 } } : { luz: undefined });
+  fechaPopups(); const n = quem([i]), fim = semVer(); if (k === 've') avisa((i.visao ? `Os jogadores deixam de ver por ${n}` : `Os jogadores veem por ${n}`) + (i.visao ? '' : fim)); else if (k === 'luz') avisa(`${n}: luz acesa (${b.querySelector('b').textContent})${fim}`, 'Ajustar', abre); else avisa(`${n}: luz apagada`);
 });
-$('#popup').addEventListener('change', e => { const k = e.target.dataset.vz, i = k && selVis(); if (!i) return; const v = e.target.type === 'checkbox' ? e.target.checked : +e.target.value; muda([...E.sel], o => k === 'esc' ? { visao: { ...o.visao, esc: v } } : { luz: { ...o.luz, [k]: v } }); });
+const valorL = (k, t) => k === 'ang' ? { ang: +t.value } : k === 'dir' ? { dir: (+t.value - 90) * Math.PI / 180 } : null;
+/* arrastar os controles mostra na hora; ao soltar vira um passo só do desfazer */
+$('#popup').addEventListener('input', e => { const k = e.target.dataset.vz, i = k && selVis(), n = i && i.luz && valorL(k, e.target); if (!n) return; e.target.nextElementSibling.textContent = e.target.value + '°'; E.arrasto = new Map([[i.id, { luz: { ...i.luz, ...n } }]]); suja(1); });
+$('#popup').addEventListener('change', e => {
+  const t = e.target, k = t.dataset.vz, i = k && selVis(); if (!i) return; if (k === 'esc') return muda([...E.sel], o => ({ visao: { ...o.visao, esc: +t.value } })); const n = valorL(k, t); if (n) { E.arrasto = null; return mudaLuz(n); } if (k === 'tremula') return mudaLuz({ tremula: t.checked });
+  if (k === 'cor') mudaLuz({ cor: t.value }); else { const x = parseFloat(t.value.replace(',', '.')); if (x >= 0) mudaLuz({ [k]: x / (E.cena.grade.escala || 1) }); } const q = $('#menusel [data-a=visao]'); if (q) visaoPop(q, selVis());
+});
+$('#popup').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.closest('.passo')) e.target.blur(); });
 function cenaLuz(n) { E.cena.luz = { ...luzCena(), ...n }; mudou(); }
 function luzPop(de) { const l = luzCena(); popup(de, `<button class="op ${l.on ? 'on' : ''}" data-lz="on"><span><b>${l.on ? 'Ligada' : 'Desligada'}</b><small>Os jogadores só veem o que os personagens enxergam</small></span></button><label>Claridade do lugar<input type="range" min="0" max="1" step="0.05" value="${l.amb || 0}" data-lz="amb"></label><label>Lembrar o explorado<input type="checkbox" data-lz="lembra"${l.lembra !== false ? ' checked' : ''}></label><button class="op" data-lz="esquece">Apagar o explorado</button>`, 'Visão dinâmica'); }
 $('#popup').addEventListener('click', e => { const b = e.target.closest('button[data-lz]'); if (!b) return; if (b.dataset.lz === 'esquece') { esqueceExp(); fechaPopups(); avisa('O mapa voltou a ser desconhecido'); return; } const liga = !luzLigada(); cenaLuz({ on: liga }); fechaPopups(); avisa(!liga ? 'Visão dinâmica desligada' : [...itens().values()].some(i => i.visao) ? 'Visão dinâmica ligada' : 'Ligada. Agora marque quem enxerga: token › Visão e luz'); });

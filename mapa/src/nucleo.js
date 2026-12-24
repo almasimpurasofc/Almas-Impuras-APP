@@ -3,6 +3,8 @@
      img {im,w,h,nome,preso,aura,luz,visao} · des {forma,pts,fechado,cor,esp,preen} · nev {pts,esp,corte} · txt {txt,cor,tam}
    Os itens nunca são alterados no lugar: muda() troca o objeto inteiro. É isso que faz o desfazer hoje e a sala online depois. */
 const G = 100;
+/* pequenas preferências do aparelho */
+const guardado = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* sem espaço */ } };
 const CAMADAS = [['mapa', 'Mapa'], ['desenho', 'Desenho'], ['objeto', 'Objeto'], ['montaria', 'Montaria'], ['personagem', 'Personagem'], ['acessorio', 'Acessório'], ['teto', 'Telhado'], ['texto', 'Texto'], ['nevoa', 'Névoa'], ['parede', 'Paredes']];
 const NIVEL = Object.fromEntries(CAMADAS.map(([k], i) => [k, i]));
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -10,7 +12,7 @@ const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const novoId = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-3);
 const lim = (v, a, b) => Math.min(b, Math.max(a, v));
 
-const cenaVazia = nome => ({ id: novoId(), nome, itens: new Map(), nevoaCheia: false, grade: { tipo: 'quadrada', cor: '#000000', op: .35, esp: 2, ver: true, encaixe: true, escala: 1.5, un: 'm', medida: 'chebyshev' }, cam: { x: 0, y: 0, z: 1 } });
+const cenaVazia = nome => ({ id: novoId(), nome, itens: new Map(), nevoaCheia: false, grade: { tipo: 'quadrada', cor: '#000000', op: .35, esp: 2, ver: true, encaixe: true, escala: 1.5, un: 'm' }, cam: { x: 0, y: 0, z: 1 } });
 const E = { cena: cenaVazia('Cena'), cenas: [], sel: new Set(), imagens: new Map(), papel: 'mestre', sala: null, arrasto: null, copia: [], feito: [], refeito: [] };
 
 /* ---------- ordem de desenho ---------- */
@@ -95,8 +97,7 @@ function casasEntre(a, b) {
   const g = E.cena.grade; if (EIXO[g.tipo]) { a = deIso(...a, g.tipo).map(v => v * G); b = deIso(...b, g.tipo).map(v => v * G); }
   else if (g.tipo !== 'quadrada') { const [q, r] = hexDe(...a, g.tipo), [s, t] = hexDe(...b, g.tipo); return (Math.abs(q - s) + Math.abs(r - t) + Math.abs(q + r - s - t)) / 2; }
   const dx = Math.abs(a[0] - b[0]) / G, dy = Math.abs(a[1] - b[1]) / G;
-  if (g.medida === 'euclidiana') return Math.hypot(dx, dy); const x = Math.round(dx), y = Math.round(dy);
-  if (g.medida === 'manhattan') return x + y; if (g.medida === 'alternada') return Math.max(x, y) + Math.floor(Math.min(x, y) / 2); return Math.max(x, y);
+  const x = Math.round(dx), y = Math.round(dy); return Hs.medida(Math.max(x, y), Math.min(x, y));   // grade.diag: 'alt' diagonal alternativa (padrão) | 'tab' tabuleiro
 }
 const textoDist = n => { const g = E.cena.grade, v = Math.round(n * g.escala * 10) / 10; return String(v).replace('.', ',') + ' ' + g.un; };
 

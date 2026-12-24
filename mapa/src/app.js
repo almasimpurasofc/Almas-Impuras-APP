@@ -1,7 +1,7 @@
 /* Mapa próprio · ligação com o aplicativo de ficha: conta (a mesma sessão da extensão, ext/conta.js), pasta "Tokens do APP" e dados 3D.
    O token de cada ficha é desenhado pelo criador do app (app/token.js, montado por build.py a partir de src/token.js). */
 const APP = { m: null, uid: '', at: 0, erro: '', lendo: false }, FICHA = 'br.almasimpuras/ficha';
-const doSite = u => new URL(u, location.href).href, carrega = u => new Promise((ok, no) => { if ($(`script[src="${u}"]`)) return ok(); const s = document.createElement('script'); s.src = u; s.onload = () => ok(); s.onerror = () => { s.remove(); no(Error('Não consegui abrir ' + u)); }; document.head.append(s); });
+const doSite = u => new URL(u, location.href).href, CARGA = new Map(), carrega = u => { if (!CARGA.has(u)) CARGA.set(u, carga1(u)); return CARGA.get(u); }, carga1 = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = () => ok(); s.onerror = () => { s.remove(); CARGA.delete(u); no(Error('Não consegui abrir ' + u)); }; document.head.append(s); });
 const modConta = async () => APP.m || (APP.m = await import(doSite('ext/conta.js')));
 const metaDaFicha = e => { if (!APP.m || !e.x) return undefined; try { return { [FICHA]: APP.m.fichaPara(JSON.parse(JSON.stringify(e.x)), e.app.uid, Hs.eu) }; } catch (x) { console.error('ficha', x); return undefined; } };
 /* fichas -> imagens da pasta. uid vazio = vieram por link, código ou arquivo (sem sincronizar) */

@@ -62,7 +62,7 @@ with sync_playwright() as pw:
     # tudo volta depois de fechar
     abre(); confere('pasta, coleção, tokens do app e lembrados voltam', js("AC.cols.length") == 1 and bool(ent('Mira')) and js("[...E.imagens.values()].some(e=>e.modelo&&e.unico)") and js('E.cenas.length') == 2)
     # grade isométrica: encaixa no centro do losango
-    confere('encaixe e distância na isométrica', js("(()=>{const g=E.cena.grade;E.cena.grade={...g,tipo:'iso',encaixe:true,medida:'chebyshev'};const p=encaixa(130,40),[u,v]=deIso(...p,'iso'),d=casasEntre(paraIso(0,0,'iso'),paraIso(3,2,'iso'));E.cena.grade=g;return [Math.abs(u%1),Math.abs(v%1),d].map(x=>Math.round(x*100)/100)})()") == [.5, .5, 3])
+    confere('encaixe e distância na isométrica', js("(()=>{const g=E.cena.grade;E.cena.grade={...g,tipo:'iso',encaixe:true,diag:'tab'};const p=encaixa(130,40),[u,v]=deIso(...p,'iso'),d=casasEntre(paraIso(0,0,'iso'),paraIso(3,2,'iso'));E.cena.grade=g;return [Math.abs(u%1),Math.abs(v%1),d].map(x=>Math.round(x*100)/100)})()") == [.5, .5, 3])
     b.close()
 print('OK · acervo do mapa' if not falhas else f'{len(falhas)} falha(s): {falhas}')
 if falhas: raise SystemExit(1)

@@ -30,7 +30,7 @@ h2{font:700 21px/1.2 var(--tit);color:var(--t)}
 .pilula .rec-bt{color:var(--m)}#barra .rec-bt{height:26px}
 #barra.rec{top:calc(10px + var(--st));translate:0 0}
 #modos{top:calc(10px + var(--st));left:50%;translate:-50% 0;max-width:calc(100vw - 20px);overflow-x:auto;scrollbar-width:none}
-#modos button{flex:none}#modos button[data-a=encaixe].on{background:#e9c98d22;color:var(--o)}
+#modos button{flex:none}#modos:empty{display:none}
 #topo-e{left:calc(10px + env(safe-area-inset-left,0px));top:calc(10px + var(--st))}#topo-e .nome{max-width:210px}#topo-e .nome span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 15px var(--tit)}#topo-e .orn{width:26px;height:26px;stroke-width:5}
 #topo-e .rec-bt{min-width:28px;padding:0 4px}#topo-e .xsep{margin:0 4px}
 #canto{left:10px;bottom:calc(10px + var(--sb))}
@@ -123,7 +123,7 @@ table{width:100%;border-collapse:collapse}td{padding:8px 0;border-bottom:1px sol
 #dica{position:fixed;z-index:30;padding:9px 14px;border-radius:11px;background:#f4e6cd;color:#2a1410;font:600 14px/1.2 Montserrat,sans-serif;pointer-events:none;opacity:0;max-width:70vw;box-shadow:0 6px 18px #000a}#dica.on{opacity:1}#doca .it i em{position:absolute;right:0;bottom:0;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#160d0f;color:var(--o)}#doca .it i em svg{width:15px;height:15px}
 /* ícones (icones.js): contorno dourado, segunda linha apagada e miolo carmim, como o brasão */
 .ic{stroke:var(--o);stroke-width:1.5}.ic .d{opacity:.5;stroke-width:1.3}.ic .r{fill:var(--c);stroke:none}.ic text{fill:#fff3dc;stroke:none;font:700 8.5px var(--tit);text-anchor:middle}
-#barra .on .ic,#modos .on .ic,.cheio .ic{stroke:#fff3dc}#barra .on .ic .r,#modos .on .ic .r,.cheio .ic .r{fill:#ffd37a}#modos [data-a=encaixe].on .ic{stroke:var(--o)}#modos [data-a=encaixe].on .ic .r{fill:var(--c)}.perigo .ic{stroke:#f0868f}
+#barra .on .ic,#modos .on .ic,.cheio .ic{stroke:#fff3dc}#barra .on .ic .r,#modos .on .ic .r,.cheio .ic .r{fill:#ffd37a}.perigo .ic{stroke:#f0868f}
 .selo{position:absolute;right:5px;top:2px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--c);color:#fff;font:700 10.5px/17px Montserrat,sans-serif;text-align:center}
 #topo-e .nome{height:46px;padding:0 12px 0 6px}
 #ms-b .rt{height:48px;min-width:56px}#ms-b .rt.on{box-shadow:inset 0 0 0 1px #e9c98d55}#ms-b .perigo{color:#f0868f}
@@ -184,6 +184,31 @@ table{width:100%;border-collapse:collapse}td{padding:8px 0;border-bottom:1px sol
 #ms-x.espera iframe{opacity:0}#ms-x.espera::after{content:"";position:absolute;inset:14px 8px 8px;border-radius:12px;background:linear-gradient(100deg,#ffffff08 30%,#ffffff17 50%,#ffffff08 70%) 0 0/300% 100%;animation:brilho 1.1s linear infinite}@keyframes brilho{from{background-position:100% 0}to{background-position:-50% 0}}
 .xjan.acao{background:#160d0f;border:1px solid var(--l);border-radius:20px;overflow:hidden;box-shadow:0 16px 44px #000b}.xjan.acao iframe{border-radius:0;filter:none}
 
+
+/* outros sistemas: painel do token, iniciativa, mira e janelas de criar */
+#ms-g{padding:2px 4px 4px;display:grid;gap:6px}#ms-g h4{margin:8px 6px 0;font:700 14px var(--tit);color:var(--o)}.gp{margin:4px 8px 6px;color:var(--m);font-size:13px;line-height:1.45}
+#ms-g button{min-width:42px}#ms-g .gm{height:46px;margin:0 4px 4px}
+.gb{position:relative;display:grid;grid-template-columns:42px minmax(0,1fr) 42px;align-items:center;min-height:56px;border-radius:14px;overflow:hidden;background:linear-gradient(90deg,color-mix(in srgb,var(--k) 58%,#0000) var(--f,0%),color-mix(in srgb,var(--k) 13%,#0a0506) var(--f,0%));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--k) 60%,#0000)}
+.gb>button{height:56px!important;padding:0!important}.gb>button .ic{width:18px;height:18px;stroke:var(--t)}.gb label{display:block;text-align:center;min-width:0;text-shadow:0 1px 2px #000c}
+.gb .gn{display:block;width:100%;height:22px!important;padding:0 2px!important;font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:1!important}.gb label span{display:flex;justify-content:center;align-items:baseline;gap:5px}
+.gb input{width:62px;height:28px;padding:0;border:0;border-radius:8px;background:none;text-align:right;font:700 19px Montserrat,sans-serif;text-shadow:inherit;color:#fff}.gb input:focus{background:#000a;outline:2px solid var(--o)}.gb small{font-weight:700;min-width:62px;text-align:left}
+.gc{display:grid;grid-template-columns:1fr 1fr;gap:6px}.gc .gb{grid-template-columns:36px minmax(0,1fr) 36px}#ms-g .gc .gb>button{min-width:36px}.gc input{width:100%;text-align:center}
+.ge{display:flex;align-items:center;min-height:50px;border-radius:13px;background:#ffffff0a}.ge.on{padding-left:12px;gap:12px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--k) 55%,#0000)}.ge i{flex:none;width:13px;height:13px;rotate:45deg;border-radius:3px;background:var(--k)}.ge span{flex:1;min-width:0;text-align:left}.ge b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ge small{display:block;color:var(--m);font-size:11.5px;font-weight:500}.ge>button:first-child{flex:1;min-width:0;height:auto;min-height:50px;gap:12px;justify-content:flex-start;padding:4px 6px 4px 12px}.ge .ic{width:20px;height:20px}
+.gnovo{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:4px}.gnovo button{height:46px!important;padding:0 4px!important;gap:5px!important;font-size:12px;font-weight:600;background:#ffffff0d!important}.gnovo .ic{width:15px;height:15px}
+.gver{display:flex;align-items:center;justify-content:space-between;padding:4px 8px;font-weight:600}.gver select{width:156px}.gver select,.cx select{height:42px;padding:0 10px;border-radius:12px;border:1px solid var(--l);background:#0a0506;font-size:15px}.cx select{width:min(200px,54%)}.cx label>input[inputmode=numeric]{width:92px;text-align:center}.cx .cores{padding:6px 2px 8px}.cx h3{margin-left:0}.cx label:not(.bt){padding:2px 0}.gtesta{width:100%;margin-top:10px}
+#janela.espia{opacity:0;pointer-events:none}.espiando .pilula{opacity:0;pointer-events:none}
+.go{display:flex;align-items:center;gap:10px;min-height:50px;padding:0 2px 0 8px;border-radius:13px}.go.on{background:#e9c98d1f;box-shadow:inset 0 0 0 1px #e9c98d66}.go i{flex:none;width:38px;height:38px;background:var(--v2) center/cover;border-radius:50%}.go b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.go strong{padding-right:12px;color:var(--o)}#popup .go input{width:62px;height:40px;text-align:center;font-weight:700}
+.gop{display:flex;gap:4px;margin-top:8px}.gop .cheio{flex:1;flex-direction:column;gap:0;min-height:48px}.gop small{font-weight:500;opacity:.85}
+#mira{left:50%;translate:-50% 0;bottom:calc(14px + var(--sb));z-index:4;padding:6px 6px 6px 16px;gap:12px;width:max-content;max-width:calc(100vw - 20px)}#mira button{height:44px;padding:0 16px;font-weight:700}.mirando #barra,.mirando #modos{opacity:0;pointer-events:none}.mirando #doca,.mirando #menusel{transform:translateY(calc(100% + 24px));opacity:0;pointer-events:none}
+.cx .chs{flex-wrap:wrap;padding:2px 0 10px}.cx .chs .ch{height:42px}.cx .chs .ch.on{background:#e9c98d1f;color:var(--o)}.cx .linhas .bt{width:100%;min-height:54px;padding:6px 16px;color:var(--t)}.cx .linhas .bt small{display:block;color:var(--m);font-weight:500;font-size:12.5px}.cx .linhas .on{box-shadow:inset 0 0 0 1px var(--o)}.ssis{margin:8px 2px 0!important}
+#popup .dreage{justify-content:flex-start}.dreage .ic{width:30px;height:30px}.dreage .ic text{font-size:7.5px}#popup .dreage b{color:var(--t);min-width:44px}.dreage select{margin-left:auto}
+
+/* luz: ajustes; imagens do token */
+#popup .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px;margin:4px 6px;border-radius:14px;background:#0a0506}.seg button{display:flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 6px;border-radius:11px;font-size:13px;font-weight:600;white-space:nowrap}.seg button.on{background:#e9c98d24;color:var(--o)}.seg .ic{width:19px;height:19px}
+#popup .passo{display:flex;align-items:center;gap:4px;padding:3px 6px 3px 10px}.passo>span{flex:1;color:var(--m);font-size:14px}.passo button{width:40px;height:40px;border-radius:11px;background:#ffffff0d}.passo .ic{width:15px;height:15px}#popup .passo label{display:flex;align-items:center;gap:3px;padding:0 8px;height:40px;border-radius:11px;background:#0a0506;color:var(--t)}#popup .passo input{width:44px;height:36px;padding:0;border:0;background:none;text-align:right;font-weight:700}.passo small{color:var(--m)}
+#popup .fx span{min-width:66px}#popup .fx input{flex:1;width:auto;min-width:0}.fx output{min-width:42px;text-align:right;color:var(--t);font-weight:700}#popup .nota{margin:0 10px 6px;color:var(--m);font-size:12.5px;line-height:1.4}
+.lims{padding:8px 6px 6px}.lims>span{display:flex;align-items:center;gap:12px;padding:0 8px 8px;font-weight:600}.lims>div{display:flex;gap:7px;overflow-x:auto;padding:3px;scrollbar-width:none}#ms-l .lims button{flex:none;width:50px;height:50px;min-width:0;padding:0;border-radius:14px;background:#ffffff0d center/contain no-repeat;box-shadow:inset 0 0 0 1px var(--l2)}#ms-l .lims button.on{box-shadow:0 0 0 2px var(--o)}#ms-l .lims .mais{display:grid;place-items:center;background:none;box-shadow:none;border:1.5px dashed #e9c98d66}.lims .mais .ic{width:18px;height:18px}
+.eis{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;max-height:min(52vh,440px);overflow-y:auto;margin:10px 0;padding:3px}.eis button{position:relative;display:grid;gap:4px;padding:6px 4px;border-radius:14px;background:#ffffff0a}.eis button.on{box-shadow:inset 0 0 0 2px var(--o)}.eis i{height:66px;background:center/contain no-repeat}.eis span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}.eis b{display:flex;align-items:center;justify-content:center;gap:4px;color:var(--o);font-size:11.5px}.eis b .ic{width:11px;height:11px}
 </style>
 </head>
 <body>
@@ -198,6 +223,7 @@ table{width:100%;border-collapse:collapse}td{padding:8px 0;border-bottom:1px sol
 <div id="menusel" class="pilula" role="toolbar" aria-label="Item selecionado" hidden><div id="ms-b"></div>
 <aside id="ms-p" aria-label="Mais opções do item" hidden><div id="ms-l"></div><button type="button" id="ms-t" class="ln" data-a="painel"></button><div id="ms-x"></div></aside></div>
 <div id="polbar" class="pilula" hidden><button data-a="polok" class="cheio">Fechar forma</button><button data-a="polnao">Cancelar</button></div>
+<div id="mira" class="pilula" hidden><span></span><button type="button" class="cheio">Cancelar</button></div>
 <div id="doca" class="pilula"></div>
 <main id="inicio" hidden></main>
 <div id="veu" hidden></div>
@@ -292,6 +318,8 @@ const SKSL = (() => {
      img {im,w,h,nome,preso,aura,luz,visao} · des {forma,pts,fechado,cor,esp,preen} · nev {pts,esp,corte} · txt {txt,cor,tam}
    Os itens nunca são alterados no lugar: muda() troca o objeto inteiro. É isso que faz o desfazer hoje e a sala online depois. */
 const G = 100;
+/* pequenas preferências do aparelho */
+const guardado = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* sem espaço */ } };
 const CAMADAS = [['mapa', 'Mapa'], ['desenho', 'Desenho'], ['objeto', 'Objeto'], ['montaria', 'Montaria'], ['personagem', 'Personagem'], ['acessorio', 'Acessório'], ['teto', 'Telhado'], ['texto', 'Texto'], ['nevoa', 'Névoa'], ['parede', 'Paredes']];
 const NIVEL = Object.fromEntries(CAMADAS.map(([k], i) => [k, i]));
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -299,7 +327,7 @@ const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const novoId = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-3);
 const lim = (v, a, b) => Math.min(b, Math.max(a, v));
 
-const cenaVazia = nome => ({ id: novoId(), nome, itens: new Map(), nevoaCheia: false, grade: { tipo: 'quadrada', cor: '#000000', op: .35, esp: 2, ver: true, encaixe: true, escala: 1.5, un: 'm', medida: 'chebyshev' }, cam: { x: 0, y: 0, z: 1 } });
+const cenaVazia = nome => ({ id: novoId(), nome, itens: new Map(), nevoaCheia: false, grade: { tipo: 'quadrada', cor: '#000000', op: .35, esp: 2, ver: true, encaixe: true, escala: 1.5, un: 'm' }, cam: { x: 0, y: 0, z: 1 } });
 const E = { cena: cenaVazia('Cena'), cenas: [], sel: new Set(), imagens: new Map(), papel: 'mestre', sala: null, arrasto: null, copia: [], feito: [], refeito: [] };
 
 /* ---------- ordem de desenho ---------- */
@@ -384,8 +412,7 @@ function casasEntre(a, b) {
   const g = E.cena.grade; if (EIXO[g.tipo]) { a = deIso(...a, g.tipo).map(v => v * G); b = deIso(...b, g.tipo).map(v => v * G); }
   else if (g.tipo !== 'quadrada') { const [q, r] = hexDe(...a, g.tipo), [s, t] = hexDe(...b, g.tipo); return (Math.abs(q - s) + Math.abs(r - t) + Math.abs(q + r - s - t)) / 2; }
   const dx = Math.abs(a[0] - b[0]) / G, dy = Math.abs(a[1] - b[1]) / G;
-  if (g.medida === 'euclidiana') return Math.hypot(dx, dy); const x = Math.round(dx), y = Math.round(dy);
-  if (g.medida === 'manhattan') return x + y; if (g.medida === 'alternada') return Math.max(x, y) + Math.floor(Math.min(x, y) / 2); return Math.max(x, y);
+  const x = Math.round(dx), y = Math.round(dy); return Hs.medida(Math.max(x, y), Math.min(x, y));   // grade.diag: 'alt' diagonal alternativa (padrão) | 'tab' tabuleiro
 }
 const textoDist = n => { const g = E.cena.grade, v = Math.round(n * g.escala * 10) / 10; return String(v).replace('.', ',') + ' ' + g.un; };
 
@@ -405,7 +432,7 @@ function registraImagem(ent, guarda) { ent.id = ent.id || novoId(); E.imagens.se
 
 /* Mapa próprio · paredes, portas, luz e visão por personagem.
    Itens (camada 'parede', nunca vistos pela extensão):
-     par {pts,fechado,tipo:'parede'|'porta'|'janela'|'cortina',aberta,tranca,secreta} · luz {luz:{r,f,cor,ang,dir,tremula}}
+     par {pts,fechado,tipo:'parede'|'porta'|'janela'|'cortina',aberta,tranca,secreta} · luz {luz:{r,f,cor,ang,dir,tremula,borda}} (ang = abertura da lanterna em graus, dir em radianos, borda 'dura' ou suave)
    Token: i.luz (a mesma coisa) e i.visao {esc} (enxerga; esc = casas de visão no escuro). Raios em casas.
    Cena: cena.luz {on,amb 0..1,lembra}. O explorado fica fora da cena, na loja 'explorado' do aparelho.
    Como desenha: cada olho e cada luz vira um polígono (só refeito quando ele, uma porta ou uma parede muda). Os polígonos vão para uma
@@ -496,9 +523,9 @@ function localEscondido(k) { if (E.papel === 'mestre' || !luzLigada()) return fa
 const VL = 'in vec2 a;uniform vec4 m;uniform vec2 o;out vec2 v;void main(){v=a;gl_Position=vec4(m.x*a.x+m.z*a.y+o.x,m.y*a.x+m.w*a.y+o.y,0.,1.);}', VQ = 'in vec2 a;out vec2 u;void main(){u=a+.5;gl_Position=vec4(a*2.,0.,1.);}';
 function montaLuz() {
   // c = claro, r = alcance; entre os dois, penumbra. d/w = direção e meia abertura (cone)
-  P.foco = prog(VL, `in vec2 v;out vec4 f;uniform vec3 k;uniform float c,r,d,w,e;
-    void main(){float q=length(v);if(q>r)discard;float i=mix(1.,e,smoothstep(c*.45,c*1.15+1.,q))*(1.-smoothstep(r*.72,r,q));
-    if(w<3.14){float a=abs(mod(atan(v.y,v.x)-d+9.42477796,6.28318531)-3.14159265);i*=1.-smoothstep(w-.07,w+.02,a);}f=vec4(k*i,1.);}`, 'm o k c r d w e');
+  P.foco = prog(VL, `in vec2 v;out vec4 f;uniform vec3 k;uniform float c,r,d,w,e,h;
+    void main(){float q=length(v);if(q>r)discard;float i=h>.5?mix(1.,e,step(c+.5,q))*(1.-smoothstep(r-3.,r,q)):mix(1.,e,smoothstep(c*.45,c*1.15+1.,q))*(1.-smoothstep(r*.72,r,q));
+    if(w<3.14){float a=abs(mod(atan(v.y,v.x)-d+9.42477796,6.28318531)-3.14159265);i*=1.-(h>.5?smoothstep(w-.012,w,a):smoothstep(w-.07,w+.02,a));}f=vec4(k*i,1.);}`, 'm o k c r d w e h');
   P.veu = prog(VQ, `in vec2 u;out vec4 f;uniform sampler2D t,x;uniform vec2 px;uniform vec4 z;uniform vec2 g;
     vec4 b(vec2 q){return texture(t,q)*.28+(texture(t,q+px*vec2(1.5,.5))+texture(t,q+px*vec2(-.5,1.5))+texture(t,q+px*vec2(-1.5,-.5))+texture(t,q+px*vec2(.5,-1.5)))*.18;}
     void main(){vec4 m=b(u);vec3 l=min(m.rgb,1.);if(g.x>.5){f=vec4(mix(vec3(.46,.47,.54),vec3(1.),l)*mix(.66,1.,m.a),1.);return;}
@@ -511,15 +538,25 @@ const jogaFora = a => { if (a) { gl.deleteTexture(a.t); gl.deleteFramebuffer(a.f
 const TINTA = new Map(), tinta = h => { let c = TINTA.get(h); if (!c) { const [r, g, b] = cor(h), m = Math.max(r, g, b, .01); TINTA.set(h, c = [r, g, b].map(v => .62 + .38 * v / m)); } return c; };
 /* desenha luzes e vistas no alvo atual, com a câmera KX/KY corrente (o = canto) */
 function mascara(olhos, tudo, agora) {
-  const a = claridade(), quad3 = (c, k, cl, r, e, d = 0, w = 4) => { usa(P.foco); gl.uniform4f(P.foco.m, KX, 0, 0, KY); gl.uniform2f(P.foco.o, (c.x - LZ.ox) * KX, (c.y - LZ.oy) * KY); gl.uniform3f(P.foco.k, ...k); gl.uniform1f(P.foco.c, cl); gl.uniform1f(P.foco.r, r); gl.uniform1f(P.foco.e, e); gl.uniform1f(P.foco.d, d); gl.uniform1f(P.foco.w, w); gl.bindVertexArray(c.v); gl.drawArrays(gl.TRIANGLE_FAN, 0, c.n); };
+  const a = claridade(), quad3 = (c, k, cl, r, e, d = 0, w = 4, dura = 0) => { usa(P.foco); gl.uniform1f(P.foco.h, dura); gl.uniform4f(P.foco.m, KX, 0, 0, KY); gl.uniform2f(P.foco.o, (c.x - LZ.ox) * KX, (c.y - LZ.oy) * KY); gl.uniform3f(P.foco.k, ...k); gl.uniform1f(P.foco.c, cl); gl.uniform1f(P.foco.r, r); gl.uniform1f(P.foco.e, e); gl.uniform1f(P.foco.d, d); gl.uniform1f(P.foco.w, w); gl.bindVertexArray(c.v); gl.drawArrays(gl.TRIANGLE_FAN, 0, c.n); };
   gl.clearColor(a ** 1.3, a ** 1.2, a, tudo ? 1 : 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendEquation(gl.MAX); gl.blendFunc(gl.ONE, gl.ONE); let anima = false;
   gl.colorMask(true, true, true, false);
-  for (const l of LZ.luzes) { let k = tinta(l.l.cor || '#ffd9a0'), t = 1; if (l.l.tremula) { anima = true; const s = agora / 1000 + l.i.z * 1.7; t = 1 + .035 * Math.sin(s * 7.3) + .025 * Math.sin(s * 12.7 + 1); k = k.map(v => v * (.94 + .06 * Math.sin(s * 9.1))); } quad3(l.c, k, Math.max(1, l.cl * t), l.r * t, .42, l.dir, l.l.ang && l.l.ang < 360 ? l.l.ang * Math.PI / 360 : 4); }
+  for (const l of LZ.luzes) { let k = tinta(l.l.cor || '#ffd9a0'), t = 1; if (l.l.tremula) { anima = true; const s = agora / 1000 + l.i.z * 1.7; t = 1 + .035 * Math.sin(s * 7.3) + .025 * Math.sin(s * 12.7 + 1); k = k.map(v => v * (.94 + .06 * Math.sin(s * 9.1))); } quad3(l.c, k, Math.max(1, l.cl * t), l.r * t, .42, l.dir, l.l.ang && l.l.ang < 360 ? l.l.ang * Math.PI / 360 : 4, l.l.borda === 'dura' ? 1 : 0); }
   for (const o of olhos) { const e = escuroDe(o); if (e > 0) quad3(o.c, [.5, .52, .58], e, e + G * .5, .6); quad3(o.c, [.42, .42, .45], G * .4, G * .95, .5); }
   if (!tudo) { gl.colorMask(false, false, false, true); for (const o of olhos) quad3(o.c, [1, 1, 1], 1e6, 1e6, 1); }
   gl.colorMask(true, true, true, true); gl.blendEquation(gl.FUNC_ADD); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); return anima;
 }
 function naTelaDeNovo() { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, tela.width, tela.height); }
+/* pedido do dono: quem carrega a luz ou enxerga aparece sempre inteiro, mesmo fora do facho; os outros tokens à vista não ficam cortados pela sombra */
+function tokensInteiros(x0, y0, x1, y1) {
+  const M = E.papel === 'mestre', T = [...itens().values()].filter(t => t.camada === 'teto' && t.vis); for (const i0 of ordenados()) {
+    if (i0.t !== 'img' || i0.camada === 'mapa' || !i0.vis) continue; const dono = i0.visao || i0.luz; if (!dono && (M || (i0.camada !== 'personagem' && i0.camada !== 'montaria')) || escondido(i0)) continue;
+    const i = vivo(i0), R = Math.max(i.w, i.h) * i.s; if (i.x + R < x0 || i.x - R > x1 || i.y + R < y0 || i.y - R > y1 || T.some(t => telhado(t) === 1 && dentro(t, i.x, i.y))) continue; const t = textura(i.im); if (!t) continue;
+    usa(P.img); gl.bindTexture(gl.TEXTURE_2D, t); matriz(P.img, i.x, i.y, i.r, i.w * i.s, i.h * i.s); gl.uniform1f(P.img.k, dono ? 1 : .45); gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+}
+/* ponto de girar a lanterna: aparece com o item sozinho na seleção */
+function alcaLuz(i) { if (!i || i.trav || !i.luz || !(i.luz.ang < 360) || E.papel !== 'mestre' || E.sel.size !== 1 || !(Ferr.nome === 'mover' || paredeSel())) return null; const a = (i.luz.dir || 0) + (i.t === 'img' ? i.r : 0), b = i.t === 'img' ? Math.max(i.w, i.h) * i.s / 2 : 0, d = b + 80 / cam().z; return { de: [i.x + Math.cos(a) * b, i.y + Math.sin(a) * b], p: [i.x + Math.cos(a) * d, i.y + Math.sin(a) * d], a }; }
 /* chamado por pinta(): devolve verdadeiro se há chama tremulando */
 function pintaLuz(x0, y0, x1, y1, agora) {
   const M = E.papel === 'mestre', w = Math.max(2, tela.width >> 1), h = Math.max(2, tela.height >> 1); if (!LZ.fbo || LZ.fbo.w !== w || LZ.fbo.h !== h) { jogaFora(LZ.fbo); LZ.fbo = alvo(w, h); }
@@ -604,22 +641,45 @@ function abreVao(a, b) {
 }
 /* tudo num passo só do desfazer */
 function poePar(item) { const p = item.pts, reta = p.length === 2 && (item.tipo === 'porta' || item.tipo === 'janela'), v = reta ? abreVao([item.x + p[0][0], item.y + p[0][1]], [item.x + p[1][0], item.y + p[1][1]]) : { antes: [], novos: [] }; let z = topo(); const N = [...v.novos, item].map(n => ({ id: novoId(), z: z++, trav: false, ...n })); registra([...v.antes.map(i => [i.id, i]), ...N.map(n => [n.id, null])], [...v.antes.map(i => [i.id, null]), ...N.map(n => [n.id, n])]); return N[N.length - 1].id; }
-const LUZES = [['vela', 'Vela', { r: 1, f: 2, cor: '#ffc56e' }], ['tocha', 'Tocha', { r: 4, f: 8, cor: '#ffa94d' }], ['lanterna', 'Lanterna', { r: 8, f: 14, cor: '#ffe0a3', ang: 70 }], ['magia', 'Luz mágica', { r: 6, f: 12, cor: '#cfe2ff' }]];
+/* as quatro primeiras são as de sempre; r = luz clara, f = até onde vai a penumbra */
+const LUZES = [['vela', 'Vela', { r: 1, f: 2, cor: '#ffc56e' }], ['tocha', 'Tocha', { r: 4, f: 8, cor: '#ffa94d' }], ['lanterna', 'Lanterna', { r: 8, f: 14, cor: '#ffe0a3', ang: 70 }], ['magia', 'Luz mágica', { r: 6, f: 12, cor: '#cfe2ff' }], ['lampiao', 'Lampião', { r: 5, f: 10, cor: '#ffd98a' }], ['fogueira', 'Fogueira', { r: 6, f: 12, cor: '#ff9a4a', tremula: true }], ['cristal', 'Cristal', { r: 2, f: 5, cor: '#8be0cf' }], ['luar', 'Luar', { r: 10, f: 20, cor: '#a9c2ff' }]];
+let MINHASL = guardado('mapa:luzes', []);   // luzes guardadas pelo jogador, neste aparelho: [[id, nome, luz]]
+const igualLuz = (a, b) => ['r', 'f', 'cor', 'borda'].every(k => (a[k] || '') === (b[k] || '')) && (a.ang || 360) === (b.ang || 360) && !a.tremula === !b.tremula, acharLuz = k => [...LUZES, ...MINHASL].find(l => l[0] === k);
+const segL = (at, v, l) => `<div class="seg" role="group">${l.map(([k, i, n]) => `<button type="button" data-vz="${at}" data-v="${k}" class="${k === v ? 'on' : ''}" aria-pressed="${k === v}">${ic(i)}<span>${n}</span></button>`).join('')}</div>`;
+const passoL = (at, n, v) => `<div class="passo"><span>${n}</span><button type="button" data-vz="passo" data-p="${at}" data-n="-1" aria-label="Diminuir ${n.toLowerCase()}">${ic('menos')}</button><label><input type="text" inputmode="decimal" data-vz="${at}" value="${textoDist(v).split(' ')[0]}" aria-label="${n}"><small>${esc(E.cena.grade.un)}</small></label><button type="button" data-vz="passo" data-p="${at}" data-n="1" aria-label="Aumentar ${n.toLowerCase()}">${ic('mais')}</button></div>`;
+const graus = r => ((Math.round((r || 0) * 180 / Math.PI) + 90) % 360 + 360) % 360;   // 0° = para cima
 function visaoPop(de, u) {
-  const l = u.luz, e = u.t === 'img', v = u.visao; popDe = null;
+  const l = u.luz, e = u.t === 'img', v = u.visao, op1 = ([k, n, o]) => `<button class="op ${l && igualLuz(l, o) ? 'on' : ''}" data-vz="luz" data-k="${esc(k)}"><span><b>${esc(n)}</b><small>${o.ang < 360 ? o.ang + '° · ' : ''}${textoDist(o.r)} + ${textoDist(o.f - o.r)}</small></span></button>`; popDe = null;
   popup(de, (e ? `<h3>Visão</h3><button class="op ${v ? 'on' : ''}" data-vz="ve"><span><b>${v ? 'Enxerga pelo grupo' : 'Não enxerga'}</b><small>${v ? 'Os jogadores veem o que este token vê' : 'Toque para os jogadores verem por ele'}</small></span></button>${v ? `<label>Visão no escuro<select data-vz="esc">${[0, 6, 12, 24].map(n => `<option value="${n}"${(v.esc || 0) === n ? ' selected' : ''}>${n ? textoDist(n) : 'Não tem'}</option>`).join('')}</select></label>` : ''}` : '')
-    + `<h3>Luz (clara + penumbra)</h3><div class="duas">${LUZES.map(([k, n, o]) => `<button class="op ${l && l.r === o.r && l.f === o.f ? 'on' : ''}" data-vz="luz" data-k="${k}"><span><b>${n}</b><small>${textoDist(o.r)} + ${textoDist(o.f - o.r)}</small></span></button>`).join('')}</div>`
-    + (l ? `<label>Luz clara<input type="range" min="0" max="20" step="0.5" value="${l.r}" data-vz="r"></label><label>Penumbra até<input type="range" min="0.5" max="40" step="0.5" value="${l.f}" data-vz="f"></label><label>Abertura<input type="range" min="20" max="360" step="10" value="${l.ang || 360}" data-vz="ang"></label><label>Chama tremulando<input type="checkbox" data-vz="tremula"${l.tremula ? ' checked' : ''}></label><div class="cores">${['#ffa94d', '#ffd98a', '#ffffff', '#cfe2ff', '#6fb4ff', '#8be08f', '#c795ff', '#ff6b5e'].map(c => `<button type="button" data-vz="cor" data-c="${c}" class="${c === l.cor ? 'on' : ''}" style="background:${c}" aria-label="Luz ${c}"></button>`).join('')}</div>${e ? '<button class="op" data-vz="apaga">Apagar a luz</button>' : ''}` : ''), 'Visão e luz');
+    + `<h3>Luzes prontas</h3><div class="duas">${LUZES.map(op1).join('')}</div>${MINHASL.length ? `<h3>Suas luzes</h3>${MINHASL.map(x => `<div class="dn">${op1(x)}<button type="button" class="ico" data-vz="tiral" data-k="${x[0]}" title="Excluir ${esc(x[1])}" aria-label="Excluir ${esc(x[1])}">${ic('fecha')}</button></div>`).join('')}` : ''}`
+    + (l ? `<h3>Personalizar</h3>${passoL('r', 'Luz clara', l.r)}${passoL('f', 'Penumbra até', l.f)}${segL('forma', l.ang < 360 ? 'facho' : 'volta', [['volta', 'sol', 'Em volta'], ['facho', 'lanterna', 'Lanterna']])}
+      ${l.ang < 360 ? `<label class="fx"><span>Abertura</span><input type="range" min="10" max="350" step="5" value="${l.ang}" data-vz="ang"><output>${l.ang}°</output></label><label class="fx"><span>Direção</span><input type="range" min="0" max="355" step="5" value="${graus(l.dir)}" data-vz="dir"><output>${graus(l.dir)}°</output></label><p class="nota">No mapa, arraste o ponto da luz para girar.</p>` : ''}
+      ${segL('borda', l.borda === 'dura' ? 'dura' : 'suave', [['suave', 'bsuave', 'Borda suave'], ['dura', 'bdura', 'Borda dura']])}${e ? '' : segL('tipo', v ? 've' : 'so', [['so', 'tocha', 'Só ilumina'], ['ve', 'visao', 'Também enxerga']]) + `<p class="nota">${v ? 'Os jogadores veem esta área mesmo sem ninguém por perto.' : 'Os jogadores só a veem se um personagem enxergar até aqui.'}</p>`}
+      <label>Chama tremulando<input type="checkbox" data-vz="tremula"${l.tremula ? ' checked' : ''}></label><div class="cores">${['#ffa94d', '#ffd98a', '#ffffff', '#cfe2ff', '#6fb4ff', '#8be08f', '#c795ff', '#ff6b5e'].map(c => `<button type="button" data-vz="cor" data-c="${c}" class="${c === l.cor ? 'on' : ''}" style="background:${c}" aria-label="Luz ${c}"></button>`).join('')}</div><label>Outra cor<input type="color" data-vz="cor" value="${l.cor || '#ffd9a0'}"></label><button class="op" data-vz="guarda">Guardar esta luz</button>${e ? '<button class="op" data-vz="apaga">Apagar a luz</button>' : ''}` : ''), 'Visão e luz');
 }
 const selVis = () => { const i = itens().get([...E.sel][0]); return i && (i.t === 'img' || i.t === 'luz') ? i : null; };
+const luzCom = (o, n) => { const l = { ...o.luz, ...n }; l.r = lim(l.r, 0, 60); l.f = lim(l.f, .5, 90); if ('r' in n) l.f = Math.max(l.f, l.r); else if ('f' in n) l.r = Math.min(l.r, l.f); for (const k in l) if (l[k] === undefined || l[k] === false) delete l[k]; return { luz: l }; };
+const mudaLuz = n => muda([...E.sel], o => o.luz ? luzCom(o, n) : null), semVer = () => luzLigada() ? '' : '. Para valer, ligue Visão em Paredes';
 $('#popup').addEventListener('click', e => {
-  const b = e.target.closest('button[data-vz]'), i = b && selVis(); if (!i) return; const k = b.dataset.vz, s = [...E.sel];
-  muda(s, v => k === 've' ? { visao: i.visao ? undefined : { esc: 0 } } : k === 'luz' ? { luz: { ...LUZES.find(l => l[0] === b.dataset.k)[2], dir: v.luz ? v.luz.dir : 0, tremula: v.luz ? v.luz.tremula : false } } : k === 'cor' ? { luz: { ...v.luz, cor: b.dataset.c } } : { luz: undefined });
-  const abre = () => { const u = selVis(); if (!u) return; if (u.t !== 'luz') { U.lado = true; menuSel(); } const d = $('#menusel [data-a=visao]'); if (d) visaoPop(d, u); }; if (k === 'cor') return abre();
-  // escolher fecha a janelinha e conta o que mudou; Ajustar volta a ela, já com os controles da luz
-  fechaPopups(); const n = quem([i]), fim = luzLigada() ? '' : '. Para valer, ligue Visão em Paredes'; if (k === 've') avisa((i.visao ? `Os jogadores deixam de ver por ${n}` : `Os jogadores veem por ${n}`) + (i.visao ? '' : fim)); else if (k === 'luz') avisa(`${n}: ${b.querySelector('b').textContent.toLowerCase()} acesa${fim}`, 'Ajustar', abre); else avisa(`${n}: luz apagada`);
+  const b = e.target.closest('button[data-vz]'), i = b && selVis(); if (!i) return; const k = b.dataset.vz, d = b.dataset, s = [...E.sel];
+  const abre = () => { const u = selVis(); if (!u) return; if (u.t !== 'luz') { U.lado = true; menuSel(); } const q = $('#menusel [data-a=visao]'); if (q) visaoPop(q, u); };
+  // ajustes: a janela continua aberta
+  if (k === 'cor') { mudaLuz({ cor: d.c }); return abre(); } if (k === 'passo') { mudaLuz({ [d.p]: Math.max(0, Math.round((i.luz[d.p] + +d.n) * 2) / 2) }); return abre(); }
+  if (k === 'forma') { mudaLuz(d.v === 'facho' ? { ang: 70, dir: i.luz.dir ?? -Math.PI / 2 } : { ang: undefined }); return abre(); } if (k === 'borda') { mudaLuz({ borda: d.v === 'dura' ? 'dura' : undefined }); return abre(); } if (k === 'tipo') { muda(s, () => ({ visao: d.v === 've' ? { esc: 0 } : undefined })); return abre(); }
+  if (k === 'tiral') { MINHASL = MINHASL.filter(x => x[0] !== d.k); guardar('mapa:luzes', MINHASL); return abre(); }
+  if (k === 'guarda') return void pergunta('<h2>Guardar a luz</h2><input type="text" class="largo" id="lnome" placeholder="Nome" maxlength="24" autocomplete="off"><div class="pes"><button class="bt" data-fecha>Cancelar</button><button class="bt cheio" id="lok">Guardar</button></div>', j => { const vai = () => { const n = $('#lnome').value.trim(); if (!n) return $('#lnome').focus(); const { dir, ...l } = i.luz; MINHASL.push([novoId(), n, l]); guardar('mapa:luzes', MINHASL); j.remove(); abre(); avisa(`${n} guardada nas suas luzes`); }; $('#lok').onclick = vai; $('#lnome').onkeydown = x => { if (x.key === 'Enter') vai(); }; });
+  // escolher uma pronta fecha a janelinha e conta o que mudou; Ajustar volta a ela, já com os controles da luz
+  muda(s, v => k === 've' ? { visao: i.visao ? undefined : { esc: 0 } } : k === 'luz' ? { luz: { ...acharLuz(d.k)[2], dir: v.luz && v.luz.dir !== undefined ? v.luz.dir : -Math.PI / 2 } } : { luz: undefined });
+  fechaPopups(); const n = quem([i]), fim = semVer(); if (k === 've') avisa((i.visao ? `Os jogadores deixam de ver por ${n}` : `Os jogadores veem por ${n}`) + (i.visao ? '' : fim)); else if (k === 'luz') avisa(`${n}: luz acesa (${b.querySelector('b').textContent})${fim}`, 'Ajustar', abre); else avisa(`${n}: luz apagada`);
 });
-$('#popup').addEventListener('change', e => { const k = e.target.dataset.vz, i = k && selVis(); if (!i) return; const v = e.target.type === 'checkbox' ? e.target.checked : +e.target.value; muda([...E.sel], o => k === 'esc' ? { visao: { ...o.visao, esc: v } } : { luz: { ...o.luz, [k]: v } }); });
+const valorL = (k, t) => k === 'ang' ? { ang: +t.value } : k === 'dir' ? { dir: (+t.value - 90) * Math.PI / 180 } : null;
+/* arrastar os controles mostra na hora; ao soltar vira um passo só do desfazer */
+$('#popup').addEventListener('input', e => { const k = e.target.dataset.vz, i = k && selVis(), n = i && i.luz && valorL(k, e.target); if (!n) return; e.target.nextElementSibling.textContent = e.target.value + '°'; E.arrasto = new Map([[i.id, { luz: { ...i.luz, ...n } }]]); suja(1); });
+$('#popup').addEventListener('change', e => {
+  const t = e.target, k = t.dataset.vz, i = k && selVis(); if (!i) return; if (k === 'esc') return muda([...E.sel], o => ({ visao: { ...o.visao, esc: +t.value } })); const n = valorL(k, t); if (n) { E.arrasto = null; return mudaLuz(n); } if (k === 'tremula') return mudaLuz({ tremula: t.checked });
+  if (k === 'cor') mudaLuz({ cor: t.value }); else { const x = parseFloat(t.value.replace(',', '.')); if (x >= 0) mudaLuz({ [k]: x / (E.cena.grade.escala || 1) }); } const q = $('#menusel [data-a=visao]'); if (q) visaoPop(q, selVis());
+});
+$('#popup').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.closest('.passo')) e.target.blur(); });
 function cenaLuz(n) { E.cena.luz = { ...luzCena(), ...n }; mudou(); }
 function luzPop(de) { const l = luzCena(); popup(de, `<button class="op ${l.on ? 'on' : ''}" data-lz="on"><span><b>${l.on ? 'Ligada' : 'Desligada'}</b><small>Os jogadores só veem o que os personagens enxergam</small></span></button><label>Claridade do lugar<input type="range" min="0" max="1" step="0.05" value="${l.amb || 0}" data-lz="amb"></label><label>Lembrar o explorado<input type="checkbox" data-lz="lembra"${l.lembra !== false ? ' checked' : ''}></label><button class="op" data-lz="esquece">Apagar o explorado</button>`, 'Visão dinâmica'); }
 $('#popup').addEventListener('click', e => { const b = e.target.closest('button[data-lz]'); if (!b) return; if (b.dataset.lz === 'esquece') { esqueceExp(); fechaPopups(); avisa('O mapa voltou a ser desconhecido'); return; } const liga = !luzLigada(); cenaLuz({ on: liga }); fechaPopups(); avisa(!liga ? 'Visão dinâmica desligada' : [...itens().values()].some(i => i.visao) ? 'Visão dinâmica ligada' : 'Ligada. Agora marque quem enxerga: token › Visão e luz'); });
@@ -774,7 +834,7 @@ function pinta(agora) {
   }
   if (!gradeFeita) { locaisAte(.5, 1e99); pintaGrade(x0, y0, x1, y1); }
   // a luz fica por cima dos tokens e por baixo das barras, das magias e da névoa
-  if (luz) { locaisAte(corte, 1e99); if (pintaLuz(x0, y0, x1, y1, agora)) anim = true; } locaisAte(NIVEL.nevoa, 1e99);
+  if (luz) { locaisAte(corte, 1e99); if (pintaLuz(x0, y0, x1, y1, agora)) anim = true; tokensInteiros(x0, y0, x1, y1); } locaisAte(NIVEL.nevoa, 1e99);
   V.itens = n;
   // névoa: o estêncil junta as formas (cobrir = 1, revelar = 0) e uma passada só pinta o resultado
   const nova = Ferr.previa && Ferr.previa.t === 'nev' ? Ferr.previa : null;
@@ -796,6 +856,7 @@ function pintaPorCima() {
   const u = 1 / cam().z, L = [...E.sel].map(id => itens().get(id)).filter(Boolean).map(vivo);
   for (const i of L) { if (i.t === 'par') continue; const q = cantos(i); fita(q, 3.6 * u, i.x, i.y, '#1a0c0a', .7, true); fita(q, 1.8 * u, i.x, i.y, i.trav ? '#b9a28c' : '#e9c27a', 1, true); }
   if (L.length === 1 && !L[0].trav && !E.arrastando && Ferr.nome === 'mover' && E.papel === 'mestre') { const a = alcas(L[0]); fita([a.meio, a.gira], 1.8 * u, L[0].x, L[0].y, '#e9c27a', 1); for (const p of [...a.cantos, a.gira]) { disco(p[0], p[1], 7.5 * u, '#1a0c0a', .8); disco(p[0], p[1], 5.6 * u, '#fbeed3', 1); } }
+  const f = L.length === 1 && alcaLuz(L[0]); if (f) { const c = L[0].luz.cor || '#ffd9a0'; fita([f.de, f.p], 5 * u, L[0].x, L[0].y, '#1a0c0a', .7); fita([f.de, f.p], 2 * u, L[0].x, L[0].y, c, 1); sinal('luz', f.p[0], f.p[1], '#ffd98a'); }
   const r = Ferr.regua; if (r) { const p = r.pts; fita(p, 7 * u, p[0][0], p[0][1], '#1a0c0a', .65); fita(p, 3.4 * u, p[0][0], p[0][1], '#ffffff', 1); for (const q of p) { disco(q[0], q[1], 7 * u, '#1a0c0a', .65); disco(q[0], q[1], 4.6 * u, '#ffffff', 1); } const f = p[p.length - 1]; pintaTexto(r.txt, '#ffffff', f[0], f[1] - 34 * u, 20 * u, 0, '#1a0c0a'); }
   const s = Ferr.area; if (s) { const q = [[s[0], s[1]], [s[2], s[1]], [s[2], s[3]], [s[0], s[3]]]; soltos(preenche(q.map(p => [p[0] - s[0], p[1] - s[1]])), s[0], s[1], 1, '#e9c27a', .14); fita(q, 1.6 * u, s[0], s[1], '#e9c27a', 1, true); }
 }
@@ -942,17 +1003,17 @@ function pintaLocal({ i }, x0, y0, x1, y1, agora) {
 
 /* Mapa próprio · ferramentas e gestos. Um dedo usa a ferramenta; dois dedos (ou roda/botão do meio/espaço) sempre movem e aproximam o mapa. */
 const MODOS = {
-  mover: [['selecionar', 'Mover', 'mover'], ['area', 'Selecionar área', 'area', 'Área'], ['mao', 'Arrastar o mapa', 'mao', 'Mapa']],
+  mover: [['selecionar', 'Mover', 'mover']], area: [['area', 'Selecionar área', 'area']],
   desenho: [['livre', 'Pincel', 'pincel'], ['linha', 'Linha', 'linha'], ['ret', 'Retângulo', 'ret'], ['circ', 'Círculo', 'circ'], ['tri', 'Triângulo', 'tri'], ['hex', 'Hexágono', 'hex'], ['pol', 'Polígono', 'pol'], ['apagar', 'Borracha', 'borracha']],
   nevoa: [['ret', 'Retângulo', 'ret'], ['circ', 'Círculo', 'circ'], ['pol', 'Polígono', 'pol'], ['livre', 'Pincel', 'pincel'], ['selecionar', 'Mover formas', 'mover', 'Mover'], ['apagar', 'Borracha', 'borracha']],
   parede: [['parede', 'Parede', 'pol'], ['sala', 'Sala', 'ret'], ['porta', 'Porta', 'porta'], ['janela', 'Janela', 'janela'], ['cortina', 'Cortina: tapa a vista, deixa passar', 'cortina', 'Cortina'], ['luz', 'Luz', 'tocha'], ['selecionar', 'Editar paredes e luzes', 'mover', 'Editar'], ['apagar', 'Borracha', 'borracha']],
   texto: [['texto', 'Texto', 'texto']], ponteiro: [['laser', 'Ponteiro', 'ponteiro']],
 };
-const Ferr = { nome: 'mover', modo: { mover: 'selecionar', desenho: 'livre', nevoa: 'ret', parede: 'parede', texto: 'texto', ponteiro: 'laser' }, cor: '#e14b4b', esp: 8, preen: .25, corte: true, espNev: 100, previa: null, traco: null, regua: null, area: null, laser: [], pol: null };
+const Ferr = { nome: 'mover', modo: { mover: 'selecionar', area: 'area', desenho: 'livre', nevoa: 'ret', parede: 'parede', texto: 'texto', ponteiro: 'laser' }, cor: '#e14b4b', esp: 8, preen: .25, corte: true, espNev: 100, previa: null, traco: null, regua: null, area: null, laser: [], pol: null };
 const modoAtual = () => Ferr.modo[Ferr.nome];
 /* a régua é uma só, a da extensão: nada de régua própria aqui */
 const REGUA = 'br.almasimpuras/regua';
-function ferramenta(n) { if (n === 'medir') { if (Hs.ferramentas[REGUA]) { fimPoligono(); E.sel.clear(); Hs.ativa(REGUA); mudou(); } return; } if (E.papel !== 'mestre' && (n === 'nevoa' || n === 'parede')) return; fimPoligono(); Ferr.nome = n; Ferr.regua = null; E.sel = new Set([...E.sel].filter(id => (n === 'mover' || n === 'parede' || n === 'nevoa') && pegavel(itens().get(id)))); Hs.ativa('mapa:' + n); mudou(); }
+function ferramenta(n) { if (n === 'medir') { if (Hs.ferramentas[REGUA]) { fimPoligono(); E.sel.clear(); Hs.ativa(REGUA); mudou(); } return; } if (E.papel !== 'mestre' && (n === 'nevoa' || n === 'parede')) return; fimPoligono(); Ferr.nome = n; Ferr.regua = null; E.sel = new Set([...E.sel].filter(id => (n === 'mover' || n === 'area' || n === 'parede' || n === 'nevoa') && pegavel(itens().get(id)))); Hs.ativa('mapa:' + n); mudou(); }
 const nevoaSel = () => Ferr.nome === 'nevoa' && modoAtual() === 'selecionar';
 const paredeSel = () => Ferr.nome === 'parede' && modoAtual() === 'selecionar';
 const pegavel = i => !!i && (nevoaSel() ? i.t === 'nev' : paredeSel() ? daParede(i) : i.t !== 'nev' && !daParede(i)) && (E.papel === 'mestre' || i.camada === 'personagem' || i.camada === 'montaria' || i.camada === 'acessorio');
@@ -1016,10 +1077,10 @@ function comeca(e, p, w) {
   const f = Ferr.nome, m = modoAtual(), folga = (e.pointerType === 'touch' ? 14 : 5) / cam().z;
   if (f.startsWith('ext:')) { acao = Toque.desce(e, p, w); return; }
   if (paredeSel() && E.sel.size === 1) { const i = itens().get([...E.sel][0]); if (i && i.t === 'par' && !i.trav) { const k = i.pts.findIndex(q => { const a = paraMundo(i, q[0], q[1]); return Math.hypot(a[0] - w[0], a[1] - w[1]) < (e.pointerType === 'touch' ? 22 : 11) / cam().z; }); if (k >= 0) { acao = { t: 'ponta', i, k }; return; } } }
-  if (f === 'mover' || nevoaSel() || paredeSel()) {
-    if (m === 'mao') { acao = { t: 'pan', p }; return; }
+  const al = E.sel.size === 1 && alcaLuz(itens().get([...E.sel][0])); if (al && Math.hypot(al.p[0] - w[0], al.p[1] - w[1]) < (e.pointerType === 'touch' ? 24 : 15) / cam().z) { acao = { t: 'facho', i: itens().get([...E.sel][0]) }; return; }
+  if (f === 'mover' || f === 'area' || nevoaSel() || paredeSel()) {
     if (E.sel.size === 1 && E.papel === 'mestre' && !paredeSel()) { const i = itens().get([...E.sel][0]); if (i && !i.trav) { const a = alcas(i), perto = q => Math.hypot(q[0] - w[0], q[1] - w[1]) < (e.pointerType === 'touch' ? 24 : 12) / cam().z; if (perto(a.gira)) { acao = { t: 'gira', i, a0: Math.atan2(w[1] - i.y, w[0] - i.x) }; return; } if (a.cantos.some(perto)) { acao = { t: 'escala', i, d0: Math.hypot(w[0] - i.x, w[1] - i.y) }; return; } } }
-    if (m === 'area') { acao = { t: 'area', w }; Ferr.area = [...w, ...w]; return; }
+    if (m === 'area' && !E.sel.has((acha(w[0], w[1], folga, i => !i.trav && pegavel(i)) || {}).id)) { acao = { t: 'area', w }; Ferr.area = [...w, ...w]; return; }
     const i = acha(w[0], w[1], folga, i => !i.trav && pegavel(i)), soma = e.shiftKey || e.ctrlKey || e.metaKey;
     acao = { t: 'toque', p, w, i, soma, pan: p, porta: f === 'mover' && !i ? portaA(w[0], w[1], folga) : null };
     clearTimeout(segura); if (acao.porta && E.papel === 'mestre') segura = setTimeout(() => { if (acao && acao.t === 'toque' && !acao.moveu) { portaPop(acao.porta); acao = { t: 'nada' }; } }, 480);
@@ -1051,7 +1112,7 @@ tela.addEventListener('pointermove', e => {
     case 'toque': {
       const acao0 = acao.p;
       if (!acao.moveu && Math.hypot(p[0] - acao.p[0], p[1] - acao.p[1]) < (e.pointerType === 'touch' ? 9 : 4)) break; acao.moveu = true; clearTimeout(segura);
-      if (!acao.i) { acao = { t: 'pan', p }; c.x -= (p[0] - acao0[0]) / c.z; c.y -= (p[1] - acao0[1]) / c.z; suja(1); break; }
+      if (!acao.i || MIRA.f) { acao = { t: 'pan', p }; c.x -= (p[0] - acao0[0]) / c.z; c.y -= (p[1] - acao0[1]) / c.z; suja(1); break; }
       // arrastar não seleciona: o menu do token só abre com um toque
       if (!E.sel.has(acao.i.id)) { if (acao.soma) E.sel.add(acao.i.id); else if (E.sel.size) { E.sel.clear(); mudou(); } }
       const ids = comPresos((E.sel.size ? [...E.sel] : [acao.i.id]).filter(id => { const v = itens().get(id); return v && !v.trav; }), true); acao = { t: 'arrasta', i: acao.i, w: acao.w, ids, de: ids.map(id => itens().get(id)).filter(Boolean) }; E.arrastando = true; menuSel();
@@ -1069,6 +1130,7 @@ tela.addEventListener('pointermove', e => {
     case 'parede': if (acao.moveu || Math.hypot(p[0] - acao.p[0], p[1] - acao.p[1]) > 10) { acao.moveu = true; tracoPar(acao.b = pontaPerto(w, e)); } break;
     case 'vao': { const a = acao.a, b = acao.b = acao.m === 'sala' ? pontaPerto(w, e) : sobreParede(w, e), sala = acao.m === 'sala'; Ferr.traco = { pts: sala ? forma('ret', a, b) : [a, b], fechado: sala, cor: TIPOS_PAR[sala ? 'parede' : acao.m][1] }; suja(1); break; }
     case 'ponta': { const i = acao.i, q = pontaPerto(w, e, i.id), pts = i.pts.map(z => paraMundo(i, z[0], z[1])); pts[acao.k] = q; acao.pts = pts; Ferr.traco = { pts, fechado: i.fechado, cor: TIPOS_PAR[i.tipo][1] }; suja(1); break; }
+    case 'facho': { const i = acao.i; let a = Math.atan2(w[1] - i.y, w[0] - i.x); if (!encaixeLivre(e)) a = Math.round(a / (Math.PI / 36)) * Math.PI / 36; E.arrasto = new Map([[i.id, { luz: { ...i.luz, dir: a - (i.t === 'img' ? i.r : 0) } }]]); E.arrastando = true; menuSel(); suja(1); break; }
     case 'gira': { let r = acao.i.r + Math.atan2(w[1] - acao.i.y, w[0] - acao.i.x) - acao.a0; if (!encaixeLivre(e)) r = Math.round(r / (Math.PI / 12)) * Math.PI / 12; E.arrasto = new Map([[acao.i.id, { r }]]); E.arrastando = true; menuSel(); suja(1); break; }
     case 'escala': { const i = acao.i; let s = i.s * Math.hypot(w[0] - i.x, w[1] - i.y) / acao.d0; if (!encaixeLivre(e) && i.t === 'img' && i.camada !== 'mapa') { const n = Math.max(i.w, i.h) * s / G; s = (n < .75 ? .5 : Math.round(n)) * G / Math.max(i.w, i.h); } E.arrasto = new Map([[i.id, { s: lim(s, .05, 60) }]]); E.arrastando = true; menuSel(); suja(1); break; }
     case 'area': Ferr.area = [...acao.w, ...w]; suja(1); break;
@@ -1086,12 +1148,13 @@ function solta(e) {
     case 'ext': Toque.sobe(e, a, daTela(...pos(e))); break;
     case 'pan': if (!a.clique) solto(); if (a.clique && Math.hypot(a.p[0] - a.ini[0], a.p[1] - a.ini[1]) < 4) { const po = Ferr.nome === 'mover' && portaA(a.clique[0], a.clique[1], 4 / cam().z); if (po && E.papel === 'mestre') { portaPop(po); break; } const q = acha(a.clique[0], a.clique[1], 4 / cam().z, pegavel); E.sel.clear(); U.calado = false; if (q) E.sel.add(q.id); mudou(); } break;
     case 'toque': {
+      if (MIRA.f) { MIRA.toca(a.i, a.w); break; }
       if (a.porta) { tocaPorta(a.porta); break; } U.calado = false; const agora = performance.now(), duplo = !a.i && ultToque && agora - ultToque[0] < 360 && Math.hypot(a.p[0] - ultToque[1][0], a.p[1] - ultToque[1][1]) < 26; ultToque = a.i || duplo ? null : [agora, a.p];
       if (duplo) { const q = acha(a.w[0], a.w[1], 6 / cam().z, pegavel); E.sel.clear(); if (q) E.sel.add(q.id); mudou(); break; }   // travado (mapa): toque duplo
       if (a.i) { if (a.soma) E.sel.has(a.i.id) ? E.sel.delete(a.i.id) : E.sel.add(a.i.id); else { E.sel.clear(); E.sel.add(a.i.id); } } else if (!a.soma) E.sel.clear(); mudou(); break; }
     case 'arrasta': U.calado = true; pousa(a); break;
-    case 'gira': case 'escala': fimArrasto(a); break;
-    case 'area': { const [x0, y0, x1, y1] = Ferr.area, q = [Math.min(x0, x1), Math.min(y0, y1), Math.max(x0, x1), Math.max(y0, y1)]; Ferr.area = null; E.sel.clear(); for (const i of itens().values()) if (!i.trav && pegavel(i) && (i.vis || E.papel === 'mestre')) { const b = caixaMundo([i]); if (b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1]) E.sel.add(i.id); } mudou(); break; }
+    case 'gira': case 'escala': case 'facho': fimArrasto(a); break;
+    case 'area': { const [x0, y0, x1, y1] = Ferr.area, q = [Math.min(x0, x1), Math.min(y0, y1), Math.max(x0, x1), Math.max(y0, y1)]; Ferr.area = null; U.calado = false; E.sel.clear(); for (const i of itens().values()) if (!i.trav && pegavel(i) && (i.vis || E.papel === 'mestre')) { const b = caixaMundo([i]); if (b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1]) E.sel.add(i.id); } mudou(); break; }
     case 'parede': if (a.moveu && a.b && Ferr.pol) { const l = Ferr.pol, j = q => Math.hypot(q[0] - a.b[0], q[1] - a.b[1]) < 1; if (l.length > 2 && j(l[0])) fimPoligono(true, true); else { if (!j(l[l.length - 1])) l.push(a.b); tracoPar(); } } break;
     case 'vao': Ferr.traco = null; if (a.b && Math.hypot(a.b[0] - a.a[0], a.b[1] - a.a[1]) > 8 / cam().z) { if (a.m !== 'sala') poePar(novaPar([a.a, a.b], a.m)); else if (a.a[0] !== a.b[0] && a.a[1] !== a.b[1]) poePar(novaPar(forma('ret', a.a, a.b), 'parede', true)); } suja(); break;
     case 'ponta': Ferr.traco = null; if (a.pts) { const c = comCentro({ pts: a.pts }); muda([a.i.id], () => ({ pts: c.pts, x: c.x, y: c.y, r: 0, s: 1 })); } suja(); break;
@@ -1103,7 +1166,7 @@ function solta(e) {
 }
 function fimArrasto(a) {
   const m = E.arrasto; E.arrasto = null; E.arrastando = false; Ferr.regua = null; if (!m) { suja(); return; }
-  muda([...m.keys()], v => { const n = m.get(v.id); if ((n.x === undefined || (n.x === v.x && n.y === v.y)) && (n.r === undefined || n.r === v.r) && (n.s === undefined || n.s === v.s)) return null;
+  muda([...m.keys()], v => { const n = m.get(v.id); if ((n.x === undefined || (n.x === v.x && n.y === v.y)) && (n.r === undefined || n.r === v.r) && (n.s === undefined || n.s === v.s) && !n.luz) return null;
     // acessório solto em cima de um personagem fica preso nele; solto fora, desprende
     if (a.t === 'arrasta' && v.camada === 'acessorio' && v.id === a.i.id) { let p = null; const o = ordenados(); for (let k = o.length - 1; k >= 0 && !p; k--) if ((o[k].camada === 'personagem' || o[k].camada === 'montaria') && dentro(o[k], n.x, n.y)) p = o[k].id; return { ...n, preso: p || undefined }; } return n; }); mudou();
 }
@@ -1122,11 +1185,11 @@ addEventListener('keydown', e => {
   else if (c && k === 'c') E.copia = s.map(id => itens().get(id)).filter(Boolean); else if (c && k === 'v' && M) { if (E.copia.length) seleciona(duplica(E.copia)); } else if (c && k === 'd' && M) FAZ.dup();
   else if (c && k === 'k' && M) abreBusca(); else if (c && k === 'i' && M) gerente(); else if (c && k === 'a') seleciona([...itens().values()].filter(i => !i.trav && pegavel(i)).map(i => i.id));
   else if (c || e.altKey) ok = false;
-  else if ((k === 'delete' || k === 'backspace') && M) FAZ.apaga(); else if (k === 'escape') { if (Ferr.pol) fimPoligono(); Ferr.regua = null; E.sel.clear(); fechaPopups(); mudou(); } else if (k === 'enter' && Ferr.pol) fimPoligono(true);
+  else if ((k === 'delete' || k === 'backspace') && M) FAZ.apaga(); else if (k === 'escape') { MIRA.sai(); if (Ferr.pol) fimPoligono(); Ferr.regua = null; E.sel.clear(); fechaPopups(); mudou(); } else if (k === 'enter' && Ferr.pol) fimPoligono(true);
   else if (/^arrow/.test(k) && s.length) { const p = E.cena.grade.encaixe && !e.shiftKey ? G : 10, d = { arrowleft: [-p, 0], arrowright: [p, 0], arrowup: [0, -p], arrowdown: [0, p] }[k]; if (M || s.every(id => { const i = itens().get(id); return livre([i.x, i.y], [i.x + d[0], i.y + d[1]]); })) muda(comPresos(s.filter(id => !itens().get(id).trav), true), i => ({ x: i.x + d[0], y: i.y + d[1] })); }
   else if (k === 'h' && M) FAZ.oculta(); else if (k === 'l' && M) FAZ.trava();
   else if (k === '+' || k === '=') zoomEm(V.w / 2, V.h / 2, 1.25); else if (k === '-') zoomEm(V.w / 2, V.h / 2, .8); else if (k === '0') enquadra(caixaMundo([...itens().values()]));
-  else { const t = { v: 'mover', m: 'medir', d: 'desenho', f: 'nevoa', p: 'parede', t: 'texto', q: 'ponteiro' }[k]; if (t) ferramenta(t); else ok = false; }
+  else { const t = { v: 'mover', s: 'area', m: 'medir', d: 'desenho', f: 'nevoa', p: 'parede', t: 'texto', q: 'ponteiro' }[k]; if (t) ferramenta(t); else ok = false; }
   if (ok) e.preventDefault();
 });
 addEventListener('keyup', e => { if (e.key === ' ') espaco = false; });
@@ -1153,6 +1216,8 @@ const IC = {
   borracha: 'M13 20.500h8|M8.500 20l-5.500-5.500L14 3.500l6.500 6.500-10 10z|M8.500 20l-5.500-5.500L8.300 9.200l6.500 6.500L10.500 20z',
   nevoa: `M5 18.700h11M9 21.700h10|${NUVEM}|M8.800 13.200a1.900 1.900 0 01.1-3.800 3.200 3.200 0 016 .9 1.500 1.500 0 01.2 2.900z`, revela: `M4.500 18.500l2-1M19.500 18.500l-2-1|M7 14.500a4 4 0 01.4-7.600A5.600 5.600 0 0118 8.200a3.300 3.300 0 01-.3 6.300${LOSANGO(12, 16.500, 4.300)}|${LOSANGO(12, 16.500, 4.300)}`, cheio: '|M3.500 3.500h17v17h-17z|M6.500 6.500h11v11h-11z',
   parede: 'M3 9.700h18M3 14.300h18|M3 5h18v14H3zM8.500 5v4.700M15.500 5v4.700M7.500 9.700v4.600M16.500 9.700v4.600M8.500 14.300V19M15.500 14.300V19|M7.500 9.700h9v4.600h-9z', porta: 'M3 21h18|M6 21V9a6 6 0 0112 0v12z|M8.700 21V9.500a3.300 3.300 0 016.600 0V21z', janela: '|M5 21V10a7 7 0 0114 0v11zM12 3v18M5 12.500h14|M7.300 14.800h2.500V19H7.300zM14.200 14.800h2.500V19h-2.500z', cortina: '|M3 3.500h18M5.500 3.500c0 7-1 11-2 17h4.500c1-5 2-10 2-17M14 3.500c0 7 1 12 2 17h4.500c-1-6-2-10-2-17|M5.500 3.500H10c0 7-1 12-2 17H3.500c1-6 2-10 2-17zM14 3.500h4.500c0 7 1 11 2 17H16c-1-5-2-10-2-17z',
+  sol: `M12 1.500v2.700M12 19.800v2.700M1.500 12h2.700M19.800 12h2.700M4.600 4.600l1.900 1.900M17.500 17.500l1.900 1.900M4.600 19.400l1.900-1.900M17.500 6.500l1.900-1.900|${BOLA(12, 12, 5.200)}|${BOLA(12, 12, 2.700)}`, lanterna: 'M3.500 3.500l2 2.500M12 2v3M20.500 3.500l-2 2.500|M6 8.500h12l-3 5v8H9v-8z|M10.600 15h2.800v4h-2.800z',
+  bdura: `|${BOLA(12, 12, 8.700)}|${BOLA(12, 12, 5)}`, bsuave: `M12 2.300v.1M16.900 3.600v.1M20.400 7.100v.1M21.700 12v.1M20.400 16.900v.1M16.900 20.400v.1M12 21.700v.1M7.100 20.400v.1M3.600 16.900v.1M2.300 12v.1M3.600 7.100v.1M7.100 3.600v.1|${BOLA(12, 12, 6)}|${BOLA(12, 12, 3.200)}`,
   luz: `M8.500 21.700h7|${CHAMA}|M12 10.500c.6 1.700 2.600 2.300 2.600 4.300a2.600 2.600 0 01-5.200 0c0-1.700 2-2.600 2.600-4.300z`, visao: `M12 1.200v1.800M5.200 3l1 1.600M18.800 3l-1 1.600|${OLHO}|${BOLA(12, 12, 3.400)}`, texto: '|M4 3.500h16v5h-2.600L16.300 6.300h-2.500v11.900l2.200.5v1.800H8v-1.800l2.200-.5V6.300H7.700L6.600 8.500H4z|M4 3.500h16v5h-2.600L16.300 6.300h-2.500v11.900l2.200.5v1.800H8v-1.800l2.200-.5V6.300H7.700L6.600 8.500H4z', ponteiro: `M7.100 7.600a4 4 0 117.800 0|${DEDO}|${LOSANGO(13, 16.300, 2.200)}`,
   metros: `M7 14.500l2 2M14.500 7l2 2|M7.600 16.400l2-2M11 13l2-2M14.400 9.600l2-2${BOLA(5, 19, 2.500)}${BOLA(19, 5, 2.500)}|${BOLA(5, 19, 2.500)}${BOLA(19, 5, 2.500)}`, marca: `M6.500 21.800h11|M12 20.500C7.300 15.600 5 12.600 5 9.500a7 7 0 0114 0c0 3.100-2.300 6.100-7 11z|${LOSANGO(12, 9.500, 3.200)}`, magia: 'M13.200 7.300c1.600 3 1.600 6.400 0 9.400|M3.500 12l14.500-7.700c2.500 4.900 2.500 10.500 0 15.400z|M3.500 12l6.300-3.300c1.200 2.100 1.200 4.500 0 6.600z',
   desfaz: '|M8.500 9H15a5.500 5.500 0 010 11h-4M8.500 4.500v9L3 9z|M8.500 4.500v9L3 9z', refaz: '|M15.500 9H9a5.500 5.500 0 000 11h4M15.500 4.500v9L21 9z|M15.500 4.500v9L21 9z', ima: `M5 1.200v1.300M9.500 1.200v1.300M14.500 1.200v1.300M19 1.200v1.300|${FERRAD}|M5 8h4.500v4a2.500 2.500 0 005 0V8H19v4a7 7 0 01-14 0z`, imano: `|${FERRAD}M3 3l18 18|`,
@@ -1187,7 +1252,7 @@ const bt = (a, n, t, x = '', txt = '') => `<button type="button" data-a="${a}" t
 /* só o desenho (pedido do dono); o nome, que diz como está agora, aparece ao segurar o dedo ou parar o mouse. "on" = ligado */
 const btr = (a, n, rot, t, on, cl = '') => bt(a, n, t, `data-n="${rot}" class="rt${on ? ' on' : ''}${cl ? ' ' + cl : ''}"${on === undefined ? '' : ` aria-pressed="${!!on}"`}`);
 const CORES = ['#e14b4b', '#ee8c35', '#f1cf5b', '#6cc06a', '#3aa6a0', '#4b8ee6', '#8f63dd', '#e07ab8', '#ffffff', '#a99a8c', '#5b4a40', '#1a1210'];
-const FERR = [['mover', 'Mover (V)', 'Mover'], ['medir', 'Régua (M)', 'Régua'], ['desenho', 'Desenho (D)', 'Desenho'], ['nevoa', 'Névoa (F)', 'Névoa'], ['parede', 'Paredes e luz (P)', 'Paredes'], ['texto', 'Texto (T)', 'Texto'], ['ponteiro', 'Ponteiro (Q)', 'Apontar']];
+const FERR = [['mover', 'Mover (V)', 'Mover'], ['area', 'Selecionar área (S)', 'Selecionar'], ['medir', 'Régua (M)', 'Régua'], ['desenho', 'Desenho (D)', 'Desenho'], ['nevoa', 'Névoa (F)', 'Névoa'], ['parede', 'Paredes e luz (P)', 'Paredes'], ['texto', 'Texto (T)', 'Texto'], ['ponteiro', 'Ponteiro (Q)', 'Apontar']];
 const U = { aba: 'personagem', doca: innerWidth > 760, medidor: false, calado: false, rec: { e: false, d: false }, painel: true, lado: false };
 let avT = 0; const avisa = (t, bot, f) => { const a = $('#aviso'); a.textContent = t; a.classList.toggle('com', !!bot); if (bot) { const b = document.createElement('button'); b.textContent = bot; b.onclick = () => { a.classList.remove('on'); f(); }; a.append(b); } queueMicrotask(() => { a.style.bottom = innerWidth > 760 && E.sala ? 24 + ($('#menusel').hidden ? $('#doca') : $('#menusel')).offsetHeight + 'px' : ''; }); a.classList.add('on'); clearTimeout(avT); avT = setTimeout(() => a.classList.remove('on'), bot ? 7000 : 2600); };
 
@@ -1198,10 +1263,9 @@ addEventListener('resize', posModos);
 function desenhaUi() {
   const M = E.papel === 'mestre', f = Ferr.nome, m = modoAtual(); document.body.classList.toggle('jogador', !M);
   const re = U.rec.e, rd = U.rec.d; $('#topo-e').classList.toggle('rec', re); $('#barra').classList.toggle('rec', rd);
-  $('#topo-e').innerHTML = `${btr('casa', 'casa', 'Início', 'Voltar à tela inicial')}<button type="button" data-a="cenas" class="nome" title="Cenas desta sala">${esc(E.cena.nome)}</button>${re ? '' : btr('papel', M ? 'coroa' : 'conta', M ? 'Mestre' : 'Jogador', M ? 'Você está como mestre. Ver como jogador' : 'Você está vendo como jogador. Voltar a mestre', !M) + (U.ext ? '<hr class="xsep">' + botoesAcoes() : '') + btr('dados', 'dado', 'Dados', 'Dados', DZ.on)}${bt('rec-e', re ? 'vai' : 'volta', re ? 'Abrir a barra' : 'Recolher a barra', 'class="rec-bt"')}`;
+  $('#topo-e').innerHTML = `${btr('casa', 'casa', 'Início', 'Voltar à tela inicial')}<button type="button" data-a="cenas" class="nome" title="Cenas desta sala">${esc(E.cena.nome)}</button>${re ? '' : btr('papel', M ? 'coroa' : 'conta', M ? 'Mestre' : 'Jogador', M ? 'Você está como mestre. Ver como jogador' : 'Você está vendo como jogador. Voltar a mestre', !M) + (geral() ? '<hr class="xsep">' + btr('ordem', 'espadas', 'Iniciativa', 'Iniciativa').replace('</button>', ordemG().l.length ? `<b class="selo">${ordemG().l.length}</b></button>` : '</button>') : U.ext ? '<hr class="xsep">' + botoesAcoes() : '') + btr('dados', 'dado', 'Dados', 'Dados', DZ.on)}${bt('rec-e', re ? 'vai' : 'volta', re ? 'Abrir a barra' : 'Recolher a barra', 'class="rec-bt"')}`;
   $('#barra').innerHTML = bt('rec-d', rd ? 'seta' : 'cima', rd ? 'Abrir as ferramentas' : 'Recolher as ferramentas', 'class="rec-bt"') + (rd ? f.startsWith('ext:') && f !== 'ext:' + REGUA ? botaoFerr(Hs.ferramentas[f.slice(4)]) : '' : '') + (rd ? FERR.filter(([k]) => k === f || (k === 'medir' && f === 'ext:' + REGUA)) : FERR).map(([k, t, r]) => k === 'medir' ? (U.ext ? botaoFerr(Hs.ferramentas[REGUA]) : '') : btr('f-' + k, k, r, t, k === f, k === 'nevoa' || k === 'parede' ? 'so-mestre' : '')).join('') + (rd ? '' : (U.ext ? '<hr>' + botoesFerr() : '') + '<hr>' + bt('desfaz', 'desfaz', 'Desfazer (Ctrl+Z)', E.feito.length ? '' : 'disabled') + bt('refaz', 'refaz', 'Refazer (Ctrl+Y)', E.refeito.length ? '' : 'disabled'));
   let h = !MODOS[f] ? botoesModos() : MODOS[f].length > 1 ? MODOS[f].map(([k, t, i, r]) => btr('m-' + k, i, r || t, t, k === m)).join('') : '';
-  if (f === 'mover') h += '<hr>' + btr('encaixe', E.cena.grade.encaixe ? 'ima' : 'imano', E.cena.grade.encaixe ? 'Ímã' : 'Sem ímã', 'Ímã da grade: gruda perto do centro da casa ou do cruzamento', E.cena.grade.encaixe);
   if (f === 'desenho' && m !== 'apagar') h += `<hr><button type="button" data-a="tinta" title="Cor e traço" aria-label="Cor e traço" class="rt"><i class="amostra" style="background:${Ferr.cor}"></i></button>`;
   if (f === 'nevoa') { if (m !== 'apagar' && m !== 'selecionar') h += '<hr>' + btr('corte', Ferr.corte ? 'revela' : 'nevoa', Ferr.corte ? 'Revelar' : 'Cobrir', Ferr.corte ? 'Desenhando para revelar. Trocar para cobrir' : 'Desenhando para cobrir. Trocar para revelar', Ferr.corte); h += '<hr>' + btr('cheia', 'cheio', 'Cobrir tudo', 'Cobrir o mapa inteiro com névoa', E.cena.nevoaCheia); }
   if (f === 'parede') h += '<hr>' + btr('luzcena', 'visao', 'Visão', 'Visão dinâmica, claridade e explorado', luzLigada());
@@ -1227,7 +1291,7 @@ function menuSel() {
   const m = $('#menusel'), L = escolhidos(), ch = [...E.sel].join(); if (popSel !== null && popSel !== ch) fechaPopups();
   const some = !L.length || U.calado || E.arrastando || acao || Ferr.nome.startsWith('ext:'); if (!L.length || U.calado) U.lado = false; let b = '', p = '';
   if (!some) {
-    const u = L[0], um = L.length === 1, mestre = E.papel === 'mestre', im = um && u.t === 'img', gente = u.camada === 'personagem' || u.camada === 'montaria', par = L.every(i => i.t === 'par'), mapa = u.camada === 'mapa', X = U.ext ? botoesMenu(L) : [], tem = U.ext && menusVivos.some(([m]) => m.embed);
+    const u = L[0], um = L.length === 1, mestre = E.papel === 'mestre', im = um && u.t === 'img', gente = u.camada === 'personagem' || u.camada === 'montaria', par = L.every(i => i.t === 'par'), mapa = u.camada === 'mapa', X = U.ext && !L.some(daParede) ? botoesMenu(L) : [], tem = geral() ? um && temFichaG(u) && (mestre || fichaG(u).ver === 'usa') : U.ext && menusVivos.some(([m]) => m.embed);
     if (!mestre) b = X.map(x => x.barra).join(''); else {
       p = X.map(x => x.linha).join('');
       if (um && u.t === 'txt') b += btr('editatxt', 'texto', 'Editar', 'Editar texto'); if (L.every(i => i.t === 'des' || i.t === 'txt')) b += `<button type="button" data-a="corsel" title="Cor" aria-label="Cor" class="rt"><i class="amostra" style="background:${u.cor}"></i></button>`;
@@ -1236,12 +1300,14 @@ function menuSel() {
       if (!par) b += btr('oculta', u.vis ? 'olho' : 'olhono', u.vis ? 'Visível' : 'Escondido', u.vis ? 'Esconder dos jogadores (H)' : 'Mostrar aos jogadores (H)', !u.vis) + btr('trava', u.trav ? 'trava' : 'solta', u.trav ? 'Travado' : 'Solto', u.trav ? 'Destravar (L)' : 'Travar no lugar (L)', !!u.trav);
       if (u.t !== 'nev' && !daParede(u)) b += btr('camada', 'camada', 'Camada', 'Camada e ordem'); if (!par) b += btr('dup', 'copia', 'Duplicar', 'Duplicar (Ctrl+D)');
       b += btr('apaga', 'apaga', 'Apagar', 'Apagar (Delete)', undefined, 'perigo');
-      if (um && u.t === 'img' && (u.camada === 'personagem' || u.camada === 'objeto')) p += ln('data-a="visao"', ic('tocha'), 'Visão e luz', [u.visao && 'Enxerga', u.luz && 'Luz acesa'].filter(Boolean).join(' · '), !!(u.luz || u.visao));
-      if (!U.ext && L.every(i => i.t === 'img' && i.camada !== 'mapa')) p += ln('data-a="aura"', ic('aura'), 'Aura', u.aura ? 'Ligada' : '', !!u.aura); if (im && gente) p += ln('data-a="lembrar"', ic(u.lembra ? 'lembrado' : 'lembra'), 'Guardar para outras cenas', u.lembra ? 'Guardado' : '', !!u.lembra);
+      if (um && u.t === 'img' && u.camada !== 'mapa' && u.camada !== 'teto') p += ln('data-a="visao"', ic('tocha'), 'Visão e luz', [u.visao && 'Enxerga', u.luz && 'Luz acesa'].filter(Boolean).join(' · '), !!(u.luz || u.visao));
+      if (geral() && L.every(i => i.t === 'img' && (i.camada === 'personagem' || i.camada === 'montaria'))) { const na = L.every(i => ordemG().l.some(x => x.tok === i.id)); p = ln('data-a="naordem"', ic('espadas'), 'Iniciativa', na ? 'Na ordem' : '', na) + p; }
+      if ((!U.ext || geral()) && L.every(i => i.t === 'img' && i.camada !== 'mapa')) p += ln('data-a="aura"', ic('aura'), 'Aura', u.aura ? 'Ligada' : '', !!u.aura); if (im && gente) p += ln('data-a="lembrar"', ic(u.lembra ? 'lembrado' : 'lembra'), 'Guardar para outras cenas', u.lembra ? 'Guardado' : '', !!u.lembra);
+      if (im && !mapa && u.camada !== 'teto') p += linhaImagens(u);
     }
     const mais = p || tem; if (mais) b += btr('lado', 'maisv', 'Mais', U.lado ? 'Fechar a lista' : 'Iniciativa, luz, estatísticas e o resto', U.lado); else U.lado = false;
     if (m.dataset.h !== b) { $('#ms-b').innerHTML = b; m.dataset.h = b; $('#ms-b').style.setProperty('--n', $('#ms-b').childElementCount); } const l = $('#ms-l'); if (l.dataset.h !== p) { l.innerHTML = p; l.dataset.h = p; }
-    $('#ms-p').hidden = !U.lado; m.hidden = !b; const t = $('#ms-t'); t.hidden = !tem; t.setAttribute('aria-expanded', !!U.painel); t.innerHTML = `${ic('status')}<span>Estatísticas</span>${ic(U.painel ? 'seta' : 'vai')}`; if (U.ext) embutido(L);
+    $('#ms-p').hidden = !U.lado; m.hidden = !b; const t = $('#ms-t'); t.hidden = !tem; t.setAttribute('aria-expanded', !!U.painel); t.innerHTML = `${ic('status')}<span>Estatísticas</span>${ic(U.painel ? 'seta' : 'vai')}`; if (geral()) painelG(L); else if (U.ext) embutido(L);
   } else m.hidden = true;
   const v = document.body.classList; v.toggle('arrastando', !!E.arrastando); v.toggle('com-sel', !m.hidden); v.toggle('com-lado', !m.hidden && U.lado);
 }
@@ -1275,27 +1341,28 @@ function pedeTexto(w, i) {
 }
 function gradePop(de) {
   const g = E.cena.grade, op = (k, l) => l.map(([v, n]) => `<option value="${v}"${(g[k] || l[0][0]) === v ? ' selected' : ''}>${n}</option>`).join(''), c = cam(), n1 = v => String(Math.round(v * 10) / 10).replace('.', ',');
-  popup(de, `<label>Mostrar<input type="checkbox" data-g="ver"${g.ver ? ' checked' : ''}></label><label><span>Ímã da grade<small>Gruda perto do centro da casa ou do cruzamento</small></span><input type="checkbox" data-g="encaixe"${g.encaixe ? ' checked' : ''}></label><label>Tipo<select data-g="tipo">${op('tipo', [['quadrada', 'Quadrada'], ['hexv', 'Hexágono, ponta para cima'], ['hexh', 'Hexágono, lado para cima'], ['iso', 'Isométrica'], ['dim', 'Isométrica 2:1']])}</select></label><label>Linha<select data-g="traco">${op('traco', [['cheia', 'Contínua'], ['tracejada', 'Tracejada'], ['pontilhada', 'Pontilhada']])}</select></label><label>Opacidade<input type="range" min="0.05" max="1" step="0.05" value="${g.op}" data-g="op"></label><label>Espessura<input type="range" min="1" max="8" step="0.5" value="${g.esp}" data-g="esp"></label>${cores('gcor', g.cor)}<label>Outra cor<input type="color" data-g="cor" value="${g.cor}"></label><h3>Medida</h3><label>Cada casa vale<input type="text" inputmode="decimal" style="width:76px" value="${String(g.escala).replace('.', ',')}" data-g="escala"></label><label>Unidade<input type="text" style="width:76px" value="${esc(g.un)}" data-g="un"></label><label>Diagonal<select data-g="medida">${op('medida', [['chebyshev', 'Conta 1'], ['alternada', 'Conta 1, 2, 1, 2'], ['euclidiana', 'Distância real'], ['manhattan', 'Sem diagonal']])}</select></label><h3>Visão</h3><label>Aproximação<span class="junto"><button data-z="-" aria-label="Afastar">${ic('menos')}</button><b id="gz">${Math.round(c.z * 100)}%</b><button data-z="+" aria-label="Aproximar">${ic('mais')}</button></span></label><label>Centro da tela<b>${n1(c.x / G)} · ${n1(c.y / G)}</b></label><button class="op" data-z="0">${ic('caber')}<span><b>Ver o mapa inteiro</b></span></button>`, 'Grade');
+  popup(de, `<label>Mostrar<input type="checkbox" data-g="ver"${g.ver ? ' checked' : ''}></label><label><span>Ímã da grade<small>Gruda perto do centro da casa ou do cruzamento</small></span><input type="checkbox" data-g="encaixe"${g.encaixe ? ' checked' : ''}></label><label>Tipo<select data-g="tipo">${op('tipo', [['quadrada', 'Quadrada'], ['hexv', 'Hexágono, ponta para cima'], ['hexh', 'Hexágono, lado para cima'], ['iso', 'Isométrica'], ['dim', 'Isométrica 2:1']])}</select></label><label>Linha<select data-g="traco">${op('traco', [['cheia', 'Contínua'], ['tracejada', 'Tracejada'], ['pontilhada', 'Pontilhada']])}</select></label><label>Opacidade<input type="range" min="0.05" max="1" step="0.05" value="${g.op}" data-g="op"></label><label>Espessura<input type="range" min="1" max="8" step="0.5" value="${g.esp}" data-g="esp"></label>${cores('gcor', g.cor)}<label>Outra cor<input type="color" data-g="cor" value="${g.cor}"></label><h3>Medida</h3><label>Cada casa vale<input type="text" inputmode="decimal" style="width:76px" value="${String(g.escala).replace('.', ',')}" data-g="escala"></label><label>Unidade<input type="text" style="width:76px" value="${esc(g.un)}" data-g="un"></label><h3>Diagonal</h3>${DIAG.map(([k, n, d]) => `<button class="op${k === diagAtual() ? ' on' : ''}" data-diag="${k}" aria-pressed="${k === diagAtual()}"><span><b>${n}</b><small>${d}</small></span></button>`).join('')}<h3>Visão</h3><label>Aproximação<span class="junto"><button data-z="-" aria-label="Afastar">${ic('menos')}</button><b id="gz">${Math.round(c.z * 100)}%</b><button data-z="+" aria-label="Aproximar">${ic('mais')}</button></span></label><label>Centro da tela<b>${n1(c.x / G)} · ${n1(c.y / G)}</b></label><button class="op" data-z="0">${ic('caber')}<span><b>Ver o mapa inteiro</b></span></button>`, 'Grade');
 }
 function qualPop(de) { popup(de, `${[['auto', 'Automática', 'Nítida parada; mais leve enquanto se move'], ['nitido', 'Nítida', 'Resolução total da tela'], ['equilibrado', 'Equilibrada', '1,5 ponto por ponto'], ['maximo', 'Máximo desempenho', '1 ponto por ponto']].map(([k, n, d]) => `<button class="op ${V.qual === k ? 'on' : ''}" data-q="${k}"><span><b>${n}</b><small>${d}</small></span></button>`).join('')}<h3>Tokens animados</h3><button class="op ${animaOn ? 'on' : ''}" data-a="anim"><span><b>${animaOn ? 'Em movimento' : 'Parados'}</b><small>${animaOn ? 'Só os que estão à vista. Toque para deixar parados' : 'Mostram só o primeiro quadro, mais leve. Toque para ligar'}</small></span></button><h3>Medir</h3><button class="op" data-a="med"><span><b>${U.medidor ? 'Esconder' : 'Mostrar'} o medidor</b></span></button><button class="op" data-a="teste"><span><b>Teste de 12 segundos</b><small>Move o mapa sozinho e mostra o resultado</small></span></button><button class="op" data-a="pesada"><span><b>Abrir a cena pesada</b><small>60 tokens, 12 auras, névoa e desenhos</small></span></button>`, 'Qualidade da imagem'); }
 function abreBusca() { if (E.sel.size) { E.sel.clear(); mudou(); } AC.busca = AC.busca === null ? '' : null; AC.filtro = ''; docaUi(); const i = $('#busca'); if (i) i.focus(); }
 function maisPop(de) {
   const op = (a, i, n, d) => `<button class="op" data-mais="${a}">${ic(i)}<span><b>${n}</b>${d ? `<small>${d}</small>` : ''}</span></button>`, on = !!(() => { try { return localStorage.getItem('ai-obr:conta'); } catch (e) { return null; } })();
-  popup(de, `${op('sair', 'casa', 'Voltar ao início', 'Sair desta sala')}${op('conta', 'conta', 'Conta do aplicativo', on ? 'Conectada' : 'Traz os seus personagens e tokens')}${op('cenas', 'cenas', 'Cenas')}${op('desemp', 'medidor', 'Desempenho')}${op('espaco', 'arquivo', 'Armazenamento')}${op('novo', 'estrela', 'Novidades')}${op('ajuda', 'ajuda', 'Ajuda e atalhos')}`, 'Mais');
+  popup(de, `${op('sair', 'casa', 'Voltar ao início', 'Sair desta sala')}${geral() ? '' : op('conta', 'conta', 'Conta do aplicativo', on ? 'Conectada' : 'Traz os seus personagens e tokens')}${op('cenas', 'cenas', 'Cenas')}${op('desemp', 'medidor', 'Desempenho')}${op('espaco', 'arquivo', 'Armazenamento')}${op('novo', 'estrela', 'Novidades')}${op('ajuda', 'ajuda', 'Ajuda e atalhos')}`, 'Mais');
 }
-const NOVO = ['Dados sobre o mapa: o botão no alto abre a coluna de dados. Escolha, some o modificador e toque em Rolar: eles caem na mesa e o resultado fica num cartão, com rolar de novo e rever.', 'Todos os ícones foram redesenhados no estilo do brasão: contorno dourado e miolo carmim.', 'Início com as suas salas: na aba Mestre, as que você cria, cada uma com capa e cenas próprias; na aba Jogador, as mesas da sua conta.', 'Ao tocar num token, os botões dele ocupam o lugar da barra de baixo. Em Mais (⋮), a lista abre na lateral com iniciativa, luz e estatísticas.', 'Tokens e mapas animados: envie WebM, MP4, GIF, WebP ou PNG animado. O token animado que você salvou na ficha do aplicativo também se mexe aqui.', 'Barras só com os desenhos. Para ver o nome de um botão, segure o dedo nele. Os tokens não têm mais nome embaixo.', 'Quando algo muda, um aviso conta: entrou na iniciativa, ficou escondido, foi travado.', 'Janelas que fecham ao tocar fora, no ✕ ou no mesmo botão. No celular, sobem de baixo.', 'Ímã da grade: o token gruda perto do centro da casa ou do cruzamento das linhas e, longe deles, fica onde foi solto. Dá para desligar.', 'Arraste livre: o token segue o dedo. Os botões dele aparecem com um toque, nunca depois de arrastar.', 'Mapas entram do tamanho certo: o tamanho vem do nome do arquivo, da grade desenhada nele ou da medida da imagem. Em Ajustar, a lupa alinha a grade em três passos.', 'Acervo: cenas com miniatura, coleções, pastas, etiquetas, favoritos, busca e gerenciador em tela cheia.', 'Conta do aplicativo: a pasta Tokens do APP traz os seus personagens, já com a ficha.', 'Guardar: deixe um token pronto para usar em outra cena.', 'Dados 3D do aplicativo, grade isométrica, tracejada e pontilhada.'];
-const AJUDA = [['Rolar dados', 'Toque no dado, no alto, e escolha na coluna. Tocar de novo soma outro. No painel: vantagem, desvantagem, explosão e modificador. O lápis aceita escrever, como 2d20kh1+5. Estilo e som ficam na bolsa.'], ['Mover um token', 'Arraste. Solto perto do centro da casa ou do cruzamento das linhas, ele gruda; longe dos dois, fica onde está. O botão Ímã desliga isso, e Ctrl inverte na hora.'], ['Abrir a ficha do token', 'Toque no token e depois em Mais (⋮). Com a lista aberta, tocar em outro token troca a ficha.'], ['Trocar de sala', 'O botão da casa, no alto, volta à tela inicial.'], ['Trocar de cena', 'No acervo, aba Cenas, ou em ⋯.'], ['Saber o nome de um botão', 'Segure o dedo nele, ou pare o mouse em cima.'], ['Pegar algo travado', 'Toque duas vezes, ou use o botão direito.'], ['Andar pelo mapa', 'Arraste o vazio, ou use dois dedos. A roda do mouse aproxima.'], ['Portas', 'Um toque abre e fecha. Segurar mostra as opções.'], ['Teclado', 'V mover, M régua, D desenho, F névoa, P paredes, T texto, Q ponteiro, H esconder, L travar, Ctrl+D duplicar, Ctrl+Z desfazer, Ctrl+K buscar, Ctrl+I gerenciador.']];
+const NOVO = ['Luz: oito prontas e tudo ajustável (alcance, penumbra, cor, borda). A lanterna tem abertura e gira pelo ponto no mapa. Guarde as suas com nome.', 'Imagem do token: em Mais (⋮), deixe várias imagens no mesmo token e troque com um toque. Vida, efeitos e lugar continuam.', 'Dados: o valor máximo e o mínimo de cada dado têm animação própria. Em outros sistemas, você escolhe qual dos dois é o bom, dado por dado.', 'Outros sistemas: ao criar uma sala, escolha Novo para uma mesa sem as regras de Almas Impuras, só com as barras, os contadores e os efeitos que você criar.', 'Diagonal com duas opções, na janela da grade: Diagonal Alternativa e Tabuleiro. A régua e o arrastar contam igual.', 'Selecionar área virou uma ferramenta da barra da direita. O ímã fica só na janela da grade.', 'Dados sobre o mapa: o botão no alto abre a coluna de dados. Escolha, some o modificador e toque em Rolar: eles caem na mesa e o resultado fica num cartão, com rolar de novo e rever.', 'Todos os ícones foram redesenhados no estilo do brasão: contorno dourado e miolo carmim.', 'Início com as suas salas: na aba Mestre, as que você cria, cada uma com capa e cenas próprias; na aba Jogador, as mesas da sua conta.', 'Ao tocar num token, os botões dele ocupam o lugar da barra de baixo. Em Mais (⋮), a lista abre na lateral com iniciativa, luz e estatísticas.', 'Tokens e mapas animados: envie WebM, MP4, GIF, WebP ou PNG animado. O token animado que você salvou na ficha do aplicativo também se mexe aqui.', 'Barras só com os desenhos. Para ver o nome de um botão, segure o dedo nele. Os tokens não têm mais nome embaixo.', 'Quando algo muda, um aviso conta: entrou na iniciativa, ficou escondido, foi travado.', 'Janelas que fecham ao tocar fora, no ✕ ou no mesmo botão. No celular, sobem de baixo.', 'Ímã da grade: o token gruda perto do centro da casa ou do cruzamento das linhas e, longe deles, fica onde foi solto. Dá para desligar.', 'Arraste livre: o token segue o dedo. Os botões dele aparecem com um toque, nunca depois de arrastar.', 'Mapas entram do tamanho certo: o tamanho vem do nome do arquivo, da grade desenhada nele ou da medida da imagem. Em Ajustar, a lupa alinha a grade em três passos.', 'Acervo: cenas com miniatura, coleções, pastas, etiquetas, favoritos, busca e gerenciador em tela cheia.', 'Conta do aplicativo: a pasta Tokens do APP traz os seus personagens, já com a ficha.', 'Guardar: deixe um token pronto para usar em outra cena.', 'Dados 3D do aplicativo, grade isométrica, tracejada e pontilhada.'];
+const AJUDA = [['Rolar dados', 'Toque no dado, no alto, e escolha na coluna. Tocar de novo soma outro. No painel: vantagem, desvantagem, explosão e modificador. O lápis aceita escrever, como 2d20kh1+5. Estilo e som ficam na bolsa.'], ['Mover um token', 'Arraste. Solto perto do centro da casa ou do cruzamento das linhas, ele gruda; longe dos dois, fica onde está. O Ímã, na janela da grade, desliga isso, e Ctrl inverte na hora.'], ['Abrir a ficha do token', 'Toque no token e depois em Mais (⋮). Com a lista aberta, tocar em outro token troca a ficha.'], ['Trocar de sala', 'O botão da casa, no alto, volta à tela inicial.'], ['Trocar de cena', 'No acervo, aba Cenas, ou em ⋯.'], ['Saber o nome de um botão', 'Segure o dedo nele, ou pare o mouse em cima.'], ['Pegar algo travado', 'Toque duas vezes, ou use o botão direito.'], ['Andar pelo mapa', 'Arraste o vazio, ou use dois dedos. A roda do mouse aproxima.'], ['Portas', 'Um toque abre e fecha. Segurar mostra as opções.'], ['Selecionar vários', 'Use Selecionar área, na barra da direita, e arraste em volta dos tokens. Depois arraste um deles para levar todos.'], ['Outros sistemas', 'Ao criar a sala, escolha Outros sistemas. No token, Mais (⋮) › Estatísticas tem as barras, os contadores e os efeitos que você criar.'], ['Teclado', 'V mover, S selecionar, M régua, D desenho, F névoa, P paredes, T texto, Q ponteiro, H esconder, L travar, Ctrl+D duplicar, Ctrl+Z desfazer, Ctrl+K buscar, Ctrl+I gerenciador.']];
 const novidadesJan = () => janela(`<h2>Novidades</h2><ul class="lista">${NOVO.map(t => `<li>${t}</li>`).join('')}</ul><div class="pes"><button class="bt cheio" data-fecha>Fechar</button></div>`), ajudaJan = () => janela(`<h2>Ajuda e atalhos</h2><dl>${AJUDA.map(([a, t]) => `<dt>${a}</dt><dd>${t}</dd>`).join('')}</dl><div class="pes"><button class="bt cheio" data-fecha>Fechar</button></div>`);
 async function espacoJan() { const e = navigator.storage && navigator.storage.estimate ? await navigator.storage.estimate().catch(() => null) : null, m = v => (v / 1048576).toFixed(v < 1e7 ? 1 : 0).replace('.', ',') + ' MB', L = [...E.imagens.values()].filter(i => i.blob && !i.fixa), n = L.reduce((a, i) => a + i.blob.size + (i.anim ? i.anim.size : 0), 0); janela(`<h2>Armazenamento</h2><p>Cenas e imagens ficam só neste aparelho.</p><table><tr><td>Imagens enviadas</td><td>${L.length}</td></tr><tr><td>Espaço das imagens</td><td>${m(n)}</td></tr>${e ? `<tr><td>Usado pelo mapa</td><td>${m(e.usage || 0)}</td></tr><tr><td>Limite do navegador</td><td>${m(e.quota || 0)}</td></tr>` : ''}</table><div class="pes">${E.sala ? '<button class="bt" id="eg">Abrir o gerenciador</button>' : ''}<button class="bt cheio" data-fecha>Fechar</button></div>`, j => { if (E.sala) $('#eg', j).onclick = () => { fechaJanela(); gerente(); }; }); }
 $('#popup').addEventListener('input', e => {
-  const k = e.target.dataset.g; if (k) { const g = { ...E.cena.grade }, v = e.target.value; g[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.type === 'range' ? +v : k === 'escala' ? (parseFloat(v.replace(',', '.')) || g.escala) : v; E.cena.grade = g; suja(); grava(); }
+  const k = e.target.dataset.g; if (k) { const g = { ...E.cena.grade }, v = e.target.value; g[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.type === 'range' ? +v : k === 'escala' ? (parseFloat(v.replace(',', '.')) || g.escala) : v; E.cena.grade = g; suja(); grava(); if (k === 'encaixe') avisa(g.encaixe ? 'Ímã ligado: gruda perto do centro da casa ou do cruzamento' : 'Ímã desligado: o token fica onde você soltar'); }
   const t = e.target.dataset.t; if (t) { Ferr[t] = +e.target.value; suja(); }
 });
 $('#popup').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset, s = [...E.sel];
   if (d.z) { d.z === '0' ? enquadra(caixaMundo([...itens().values()].filter(i => i.t !== 'nev'))) : zoomEm(V.w / 2, V.h / 2, d.z === '+' ? 1.25 : .8); $('#gz').textContent = Math.round(cam().z * 100) + '%'; return; }
   if (d.mais) { const de = popDe; fechaPopups(); ({ conta: contaJan, cenas: cenasJan, desemp: () => qualPop(de), espaco: espacoJan, novo: novidadesJan, ajuda: ajudaJan, sair: () => saiSala() })[d.mais](); return; }
-  if (d.gcor) { E.cena.grade = { ...E.cena.grade, cor: d.gcor }; $$('[data-gcor]').forEach(x => x.classList.toggle('on', x === b)); mudou(); }
+  if (d.diag) { E.cena.grade = { ...E.cena.grade, diag: d.diag }; $$('[data-diag]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); mudou(); }
+  else if (d.gcor) { E.cena.grade = { ...E.cena.grade, cor: d.gcor }; $$('[data-gcor]').forEach(x => x.classList.toggle('on', x === b)); mudou(); }
   else if (d.tcor) { Ferr.cor = d.tcor; $$('[data-tcor]').forEach(x => x.classList.toggle('on', x === b)); mudou(); }
   else if (d.scor) { muda(s, () => ({ cor: d.scor })); fechaPopups(); }
   else if (d.acor) { muda(s, i => ({ aura: d.acor === 'nao' ? undefined : { cor: d.acor, r: i.aura ? i.aura.r : 1 } })); fechaPopups(); }
@@ -1323,7 +1390,7 @@ document.addEventListener('click', e => {
   if (a.startsWith('f-')) return ferramenta(a.slice(2)); if (a.startsWith('m-')) { fimPoligono(); Ferr.modo[Ferr.nome] = a.slice(2); Ferr.regua = null; if (a !== 'm-selecionar') E.sel.clear(); return mudou(); }
   const u = itens().get(s[0]);
   ({
-    desfaz, refaz, cenas: cenasJan, grade: () => gradePop(b), dados, encaixe: () => { E.cena.grade = { ...E.cena.grade, encaixe: !E.cena.grade.encaixe }; mudou(); avisa(E.cena.grade.encaixe ? 'Ímã ligado: gruda perto do centro da casa ou do cruzamento' : 'Ímã desligado: o token fica onde você soltar'); },
+    desfaz, refaz, cenas: cenasJan, grade: () => gradePop(b), dados, ordem: () => ordemPop(b), naordem: () => entraOrdem(escolhidos()),
     papel: () => { E.papel = E.papel === 'mestre' ? 'jogador' : 'mestre'; E.sel.clear(); if (Ferr.nome === 'nevoa' || Ferr.nome === 'parede') { fimPoligono(); Ferr.nome = 'mover'; } mudou(); avisa(E.papel === 'mestre' ? 'Visão do mestre' : 'Visão do jogador'); },
     qualidade: () => qualPop(b), 'mais-menu': () => maisPop(b), 'rec-e': () => { U.rec.e = !U.rec.e; desenhaUi(); }, 'rec-d': () => { U.rec.d = !U.rec.d; desenhaUi(); }, buscar: abreBusca, gerente: () => { AC.busca = null; gerente(); }, colecao: () => escolheColecao(docaUi),
     acervo: () => { if (AC.busca !== null) { AC.busca = null; U.doca = true; } else U.doca = !U.doca; docaUi(); }, alinhar: () => editaImagem(E.imagens.get(u.im), u), lembrar: () => lembraPop(b, u), painel: () => { U.painel = !U.painel; try { localStorage.setItem('mapa:painel', JSON.stringify(U.painel)); } catch (x) { /* sem espaço */ } menuSel(); }, casa: () => saiSala(), lado: () => { U.lado = !U.lado; menuSel(); },
@@ -1333,7 +1400,7 @@ document.addEventListener('click', e => {
     polok: () => fimPoligono(true), polnao: () => fimPoligono(), enviar: () => $('#arq').click(),
     editatxt: () => pedeTexto([u.x, u.y], u), corsel: () => popup(b, cores('scor', u.cor), 'Cor'), inverte: () => muda(s, () => ({ corte: !u.corte })), ...FAZ,
     aura: () => popup(b, `${cores('acor', u.aura && u.aura.cor)}<h3>Alcance</h3>${[1, 2, 3, 6].map(n => `<button class="op ${u.aura && u.aura.r === n ? 'on' : ''}" data-araio="${n}">${textoDist(n)}</button>`).join('')}<button class="op" data-acor="nao">Sem aura</button>`, 'Aura'),
-    visao: () => visaoPop(b, u), porta: () => portaPop(u), luzcena: () => luzPop(b),
+    visao: () => visaoPop(b, u), poeim: () => poeImagem(u.id, b.dataset.img), maisim: () => escolheImagem(u.id), porta: () => portaPop(u), luzcena: () => luzPop(b),
     camada: () => popup(b, `<h3>Ordem</h3><div class="duas"><button class="op" data-ord="cima">Para a frente</button><button class="op" data-ord="baixo">Para trás</button></div><h3>Camada</h3><div class="duas">${CAMADAS.filter(([k]) => k !== 'nevoa' && k !== 'parede').map(([k, n]) => `<button class="op ${k === u.camada ? 'on' : ''}" data-cam="${k}">${n}</button>`).join('')}</div>`, 'Camada e ordem'),
   })[a]?.();
 });
@@ -1360,16 +1427,16 @@ const AC = { ...{ cols: [], pastas: [] }, ...lerLocal('mapa:acervo', {}), col: '
 function lerLocal(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }
 const salvaAc = () => { try { localStorage.setItem('mapa:acervo', JSON.stringify({ cols: AC.cols, pastas: AC.pastas })); } catch (e) { /* sem espaço */ } };
 const colDe = e => e.app ? 'app' : e.modelo ? 'lem' : e.fixa ? 'ex' : e.col || 'meu';
-const colecoes = () => [{ id: 'todas', nome: 'Todas', cor: '#e9c27a' }, { id: 'meu', nome: 'Minhas imagens', cor: '#c2324a' }, ...AC.cols, { id: 'app', nome: 'Tokens do APP', cor: '#e9c27a' }, { id: 'lem', nome: 'Tokens lembrados', cor: '#6fae5c' }, { id: 'ex', nome: 'Exemplos', cor: '#8d7a6c' }];
+const colecoes = () => [{ id: 'todas', nome: 'Todas', cor: '#e9c27a' }, { id: 'meu', nome: 'Minhas imagens', cor: '#c2324a' }, ...AC.cols, ...(geral() ? [] : [{ id: 'app', nome: 'Tokens do APP', cor: '#e9c27a' }]), { id: 'lem', nome: 'Tokens lembrados', cor: '#6fae5c' }, { id: 'ex', nome: 'Exemplos', cor: '#8d7a6c' }];
 const naCol = e => AC.col === 'todas' || colDe(e) === AC.col, porNome = (a, b) => a.nome.localeCompare(b.nome, 'pt', { numeric: true });
-const visiveis = () => [...E.imagens.values()].filter(e => !e.fora && e.mini);
+const visiveis = () => [...E.imagens.values()].filter(e => !e.fora && e.mini && !(geral() && (e.app || e.almas)));
 const chaveTxt = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 /* árvore da aba: pastas (com subpastas) e, no fim, as imagens soltas */
 function arvore(cam) {
   const L = visiveis().filter(e => e.camada === cam && naCol(e)), P = [], solto = [];
   const app = L.filter(e => e.app), lem = L.filter(e => e.modelo), resto = L.filter(e => !e.app && !e.modelo);
-  if (cam === 'personagem' && (AC.col === 'todas' || AC.col === 'app')) {
+  if (!geral() && cam === 'personagem' && (AC.col === 'todas' || AC.col === 'app')) {
     const g = new Map(); for (const e of app) { const n = e.app.tipo === 1 ? 'Monstros' : e.app.tipo === 2 ? 'NPCs' : e.app.camp || e.app.pasta || 'Personagens'; (g.get(n) || g.set(n, []).get(n)).push(e); }
     const f = [...g].map(([n, l]) => ({ id: 'app/' + n, nome: n, cor: '#e9c27a', itens: l.sort(porNome), filhos: [] })).sort((a, b) => (a.nome === 'NPCs') - (b.nome === 'NPCs') || (a.nome === 'Monstros') - (b.nome === 'Monstros') || porNome(a, b));
     P.push({ id: 'app', nome: 'Tokens do APP', cor: '#e9c27a', itens: f.length === 1 ? f[0].itens : [], filhos: f.length === 1 ? [] : f, n: app.length });
@@ -1409,7 +1476,7 @@ const ORN = '<svg class="orn" viewBox="0 0 120 120" aria-hidden="true"><path d="
 /* ---------- pôr no mapa ---------- */
 function solte(ent, x, y) {
   ent.uso = Date.now(); if (ent.modelo) return poeLembrado(ent, x, y); const w = ent.casas * G, h = w * ent.h / ent.w; let i = { t: 'img', camada: ent.camada, im: ent.id, nome: ent.nome, w, h, x, y, s: 1, trav: ent.trav ?? ent.camada === 'mapa', ...(ent.oculto ? { vis: false } : {}), ...(ent.etq ? { etq: ent.etq } : {}) };
-  if (ent.camada === 'mapa') i = poeNaGrade({ ...i, gx: ent.gx || [0, 0] }); else if (E.cena.grade.encaixe) [i.x, i.y] = encaixa(x, y, w / G, h / G); if (ent.app) i.meta = metaDaFicha(ent);
+  if (ent.camada === 'mapa') i = poeNaGrade({ ...i, gx: ent.gx || [0, 0] }); else if (E.cena.grade.encaixe) [i.x, i.y] = encaixa(x, y, w / G, h / G); if (ent.app) i.meta = metaDaFicha(ent); else if (ent.camada === 'personagem' && geral()) i.meta = metaModelo();
   const [id] = poe(i); Ferr.nome = 'mover'; if (ent.camada === 'mapa') { enquadra(caixaMundo([itens().get(id)])); E.sel.clear(); mudou(); } else seleciona([id], true); if (!ent.fixa) registraImagem(ent, true); if (ent.app) avisa(i.meta ? `${ent.nome} entrou com a ficha` : `${ent.nome} entrou sem a ficha: abra a conta para vincular`); return id;
 }
 const noCentro = ent => { let [x, y] = [cam().x, cam().y]; if (ent.camada !== 'mapa') for (let k = 0; k < 30 && [...itens().values()].some(i => i.t === 'img' && i.camada === ent.camada && Math.hypot(i.x - x, i.y - y) < G * .6); k++) x += G; return solte(ent, x, y); };
@@ -1430,7 +1497,7 @@ async function recebe(arqs, camada, onde) {
     const w = b.width, h = b.height, base = f.name.replace(/\.\w+$/, ''); let t; if (camada === 'mapa') t = await tamanhoDoMapa(b, base, f); else { const m = base.match(/(?:^|\D)([1-6])\s*[x×]\s*([1-6])(?!\d)/i), d = await dpiDe(f), n = d > 40 ? w / d : 0; t = { casas: m ? +m[1] : n >= .4 && n < 7 && Math.abs(n * 2 - Math.round(n * 2)) < .06 ? Math.round(n * 2) / 2 : 1, como: 'token' }; } b.close();
     novos.push(registraImagem({ nome: base, camada, col: AC.cols.some(c => c.id === AC.col) ? AC.col : 'meu', pasta: AC.pastas.find(p => p.camada === camada && AC.abertas.has(p.id))?.id, blob: q.blob, anim: q.anim, w, h, mini: c.toDataURL('image/webp', .8), criada: Date.now(), ...t }, true));
   }
-  if (!novos.length) { docaUi(); return; } if (AC.ger) return gerente(); docaUi(); if (novos.length > 1) { avisa(novos.length + ' imagens no acervo'); return; }
+  if (onde === false) { docaUi(); return novos; } if (!novos.length) { docaUi(); return; } if (AC.ger) return gerente(); docaUi(); if (novos.length > 1) { avisa(novos.length + ' imagens no acervo'); return; }
   const e = novos[0], id = solte(e, ...(onde || [cam().x, cam().y])); if (camada === 'mapa') avisa(`Mapa de ${casasTxt(e)} casas (${COMO[e.como]})`, 'Ajustar', () => editaImagem(e, itens().get(id)));
 }
 $('#arq').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; recebe(f, AC.ger ? AC.ger.aba : U.aba); });
@@ -1446,10 +1513,24 @@ function poeLembrado(ent, x, y) {
 }
 /* o único acompanha o que muda na cena (vida, condições, tamanho…): vai junto com a gravação da cena */
 const LV = new Map();
+/* ---------- várias imagens no mesmo token (i.ims): um toque troca, o resto do token fica igual ---------- */
+const imagensDe = i => [...new Set([...(i.ims || []), i.im])].filter(k => E.imagens.has(k));
+function linhaImagens(u) { const L = imagensDe(u); return `<div class="lims"><span>${ic('foto')}Imagem</span><div>${L.map(k => { const e = E.imagens.get(k); return `<button type="button" data-a="poeim" data-img="${esc(k)}" class="${k === u.im ? 'on' : ''}" aria-pressed="${k === u.im}" title="${esc(e.nome)}" aria-label="Usar a imagem ${esc(e.nome)}" style="background-image:url(${e.mini || e.url})"></button>`; }).join('')}<button type="button" data-a="maisim" class="mais" title="Pôr outra imagem" aria-label="Pôr outra imagem">${ic('mais')}</button></div></div>`; }
+async function poeImagem(id, im) {
+  const e = E.imagens.get(im), u0 = itens().get(id); if (!e || !u0 || u0.im === im) return; const cena = E.cena; for (let k = 0; k < 40 && !textura(im); k++) await new Promise(ok => setTimeout(ok, 50));   // já carregada: o token não pisca
+  if (E.cena !== cena || !itens().has(id)) return; muda([id], u => { const k = Math.max(u.w, u.h) / Math.max(e.w, e.h); return { im, ims: [...new Set([...imagensDe(u), im])], w: e.w * k, h: e.h * k, pxi: undefined }; });
+}
+function escolheImagem(id) {
+  const lista = (q = '') => { const u = itens().get(id), t = imagensDe(u), L = visiveis().filter(e => !e.modelo && !e.fora && ['personagem', 'montaria', 'objeto', 'acessorio'].includes(e.camada) && (!q || chaveTxt([e.nome, e.etq, ...(e.etqs || [])].join(' ')).includes(chaveTxt(q)))).sort((a, b) => t.includes(b.id) - t.includes(a.id) || (b.camada === u.camada) - (a.camada === u.camada) || (b.uso || 0) - (a.uso || 0)); return L.map(e => { const n = t.includes(e.id); return `<button type="button" data-ei="${esc(e.id)}" class="${n ? 'on' : ''}"><i style="background-image:url(${e.mini})"></i><span>${esc(e.nome)}</span>${n && t.length > 1 ? `<b>${ic('fecha')}Tirar</b>` : ''}</button>`; }).join('') || '<p>Nada com esse nome.</p>'; };
+  pergunta(`<h2>Imagem do token</h2><input type="search" class="largo" id="eibusca" placeholder="Buscar nos seus tokens" autocomplete="off"><div class="eis">${lista()}</div><div class="pes"><label class="bt arq">${ic('arquivo')}Enviar imagem<input type="file" id="eiarq" accept="image/*,video/webm,video/mp4" hidden></label><button class="bt" data-fecha>Fechar</button></div>`, j => {
+    if (matchMedia('(hover:none)').matches) document.activeElement.blur(); $('#eibusca').oninput = e => { $('.eis', j).innerHTML = lista(e.target.value); }; $('#eiarq').onchange = async e => { const f = [...e.target.files], c = itens().get(id).camada; j.remove(); const n = await recebe(f, c, false); if (n && n[0]) poeImagem(id, n[0].id); };
+    $('.eis', j).onclick = e => { const b = e.target.closest('[data-ei]'); if (!b) return; const k = b.dataset.ei; if (!b.classList.contains('on')) { j.remove(); return void poeImagem(id, k); } const L = imagensDe(itens().get(id)).filter(x => x !== k); if (!L.length) return; if (itens().get(id).im === k) { poeImagem(id, L[0]).then(() => muda([id], () => ({ ims: L }))).then(() => { $('.eis', j).innerHTML = lista($('#eibusca').value); }); return; } muda([id], () => ({ ims: L })); $('.eis', j).innerHTML = lista($('#eibusca').value); };
+  });
+}
 function gravaLembrados() { for (const i of itens().values()) if (i.lembra && LV.get(i.lembra) !== i) { LV.set(i.lembra, i); const e = E.imagens.get(i.lembra); if (e && e.unico) { e.modelo = pacoteDe(i); e.casas = i.w * i.s / G; e.nome = i.etq || i.nome; registraImagem(e, true); } } }
 function lembraPop(de, u) { const e = E.imagens.get(u.lembra), op = (k, n, d) => `<button class="op ${e && e.unico === (k === 'sim') ? 'on' : ''}" data-lembra="${k}"><span><b>${n}</b><small>${d}</small></span></button>`; popup(de, `${op('sim', 'Único', 'Volta como ficou: vida, condições, tamanho e acessórios')}${op('nao', 'Modelo', 'Cada cópia entra nova, como está agora')}${e ? '<button class="op" data-lembra="esquece">Esquecer</button>' : ''}`, 'Guardar este token'); }
 $('#popup').addEventListener('click', e => { const b = e.target.closest('[data-lembra]'); if (!b) return; const u = itens().get([...E.sel][0]), k = b.dataset.lembra; fechaPopups(); if (!u) return; if (k === 'esquece') { apagaImagem(u.lembra); muda([u.id], () => ({ lembra: undefined })); avisa(quem([u]) + ' saiu dos guardados'); } else lembraToken(u, k === 'sim'); });
-function apagaImagem(id) { const e = E.imagens.get(id); if (!e || e.fixa) return; const usada = E.cenas.some(c => [...c.itens.values()].some(i => i.im === id)); if (usada) { e.fora = true; registraImagem(e, true); } else { soltaAnim(id); E.imagens.delete(id); pede('imagens', 'readwrite', l => l.delete(id)); } docaUi(); return usada; }
+function apagaImagem(id) { const e = E.imagens.get(id); if (!e || e.fixa) return; const usada = E.cenas.some(c => [...c.itens.values()].some(i => i.im === id || (i.ims || []).includes(id))); if (usada) { e.fora = true; registraImagem(e, true); } else { soltaAnim(id); E.imagens.delete(id); pede('imagens', 'readwrite', l => l.delete(id)); } docaUi(); return usada; }
 
 /* ---------- gerenciador em tela cheia ---------- */
 function gerente(aba) {
@@ -1678,7 +1759,6 @@ function poeNaGrade(i) { const o = i.gx || [0, 0], x0 = i.x - i.w * i.s / 2 + o[
 /* Mapa próprio · a extensão Almas Impuras dentro do mapa. As páginas dela (pasta ext/, montada por ferramentas/extensao.mjs) abrem em janelas
    da mesma origem e falam com window.__obr (obr.js). Aqui ficam a porta para os itens do mapa e a parte visível: botões, menu, janelas e ferramentas. */
 const EXT = 'ext/', LG = Math.PI / 180;
-const guardado = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* sem espaço */ } };
 
 /* ---------- itens do mapa <-> itens da extensão ---------- */
 const KD = new WeakMap(), semTexto = { type: 'PLAIN', plainText: '', richText: [], width: 'AUTO', height: 'AUTO', style: {} };
@@ -1829,7 +1909,7 @@ const Toque = {
 
 /* ---------- liga ---------- */
 async function ligaExtensao() {
-  const sala = E.sala;
+  const sala = E.sala; if (U.ext) return false; if (geral()) return ligaGeral();
   const M = (await Promise.all(['manifest', 'manifest-iniciativa', 'manifest-auras', 'manifest-ficha'].map(n => fetch(EXT + n + '.json').then(r => r.ok ? r.json() : null).catch(() => null)))).filter(Boolean); if (!M.length || E.sala !== sala || U.ext) return false;
   const local = u => EXT + u.split('/').pop(), icone = u => EXT + u.split('/Almas-Impuras-Owlbear/')[1];
   ACOES = M.map(m => { const a = { titulo: m.action.title, semTitulo: m.action.title === 'Iniciativa', // esta página já traz título e ✕
@@ -1845,7 +1925,7 @@ function desligaExtensao() {
 /* Mapa próprio · ligação com o aplicativo de ficha: conta (a mesma sessão da extensão, ext/conta.js), pasta "Tokens do APP" e dados 3D.
    O token de cada ficha é desenhado pelo criador do app (app/token.js, montado por build.py a partir de src/token.js). */
 const APP = { m: null, uid: '', at: 0, erro: '', lendo: false }, FICHA = 'br.almasimpuras/ficha';
-const doSite = u => new URL(u, location.href).href, carrega = u => new Promise((ok, no) => { if ($(`script[src="${u}"]`)) return ok(); const s = document.createElement('script'); s.src = u; s.onload = () => ok(); s.onerror = () => { s.remove(); no(Error('Não consegui abrir ' + u)); }; document.head.append(s); });
+const doSite = u => new URL(u, location.href).href, CARGA = new Map(), carrega = u => { if (!CARGA.has(u)) CARGA.set(u, carga1(u)); return CARGA.get(u); }, carga1 = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = () => ok(); s.onerror = () => { s.remove(); CARGA.delete(u); no(Error('Não consegui abrir ' + u)); }; document.head.append(s); });
 const modConta = async () => APP.m || (APP.m = await import(doSite('ext/conta.js')));
 const metaDaFicha = e => { if (!APP.m || !e.x) return undefined; try { return { [FICHA]: APP.m.fichaPara(JSON.parse(JSON.stringify(e.x)), e.app.uid, Hs.eu) }; } catch (x) { console.error('ficha', x); return undefined; } };
 /* fichas -> imagens da pasta. uid vazio = vieram por link, código ou arquivo (sem sincronizar) */
@@ -1931,11 +2011,12 @@ $('#dadoscol').addEventListener('keydown', e => { e.stopPropagation(); if (e.key
 
 /* ---------- o lance ---------- */
 /* área livre entre as barras, em pixels: é onde os dados param */
-function areaDados() { const c = $('#dadoscol').getBoundingClientRect(), d = $('#doca').getBoundingClientRect(), fino = innerWidth <= 760, x = Math.max(12, c.width ? (fino ? 66 : c.right + 14) : 12), y = fino ? 136 : 84, x2 = innerWidth - 70, y2 = Math.max(y + 200, (d.top > innerHeight * .4 ? d.top : innerHeight) - 16); return { x, y, w: Math.max(180, x2 - x), h: y2 - y }; }
+/* no celular, o lance para acima do cartão do resultado, que fica por cima da doca */
+function areaDados() { const c = $('#dadoscol').getBoundingClientRect(), d = $('#doca').getBoundingClientRect(), fino = innerWidth <= 760, x = Math.max(12, c.width ? (fino ? 66 : c.right + 14) : 12), y = fino ? 136 : 84, x2 = innerWidth - 70, y2 = Math.max(y + 200, (d.top > innerHeight * .4 ? d.top : innerHeight) - (fino ? 186 : 16)); return { x, y, w: Math.max(180, x2 - x), h: y2 - y }; }
 async function rolaTermos(T, mod, daColuna) {
   if (DZ.ocupado || !T.length) return; DZ.ocupado = true; dadosUi(); fechaPopups(); const M = () => Mz();
   try { await motorDados(); } catch (e) { DZ.ocupado = false; dadosUi(); return avisa('Não consegui abrir os dados 3D'); }
-  const G = T.map(t => { const v = []; for (let i = 0; i < t.n; i++) { let q = M().sorteia(t.l); v.push({ l: t.l, val: q }); if (t.x) for (let k = 0; k < 10 && q === t.l && t.l > 1; k++) { q = M().sorteia(t.l); v.push({ l: t.l, val: q, ex: true }); } }
+  M().regra(!geral(), reacao); const G = T.map(t => { const v = []; for (let i = 0; i < t.n; i++) { let q = M().sorteia(t.l); v.push({ l: t.l, val: q }); if (t.x) for (let k = 0; k < 10 && q === t.l && t.l > 1; k++) { q = M().sorteia(t.l); v.push({ l: t.l, val: q, ex: true }); } }
     v.forEach(d => { d.c = M().conta(d.l, d.val); }); if (t.f) { const o = v.filter(d => !d.ex).sort((a, b) => t.f[0] === 'h' ? b.c - a.c : a.c - b.c); o.slice(t.f[1]).forEach(d => { d.fora = true; }); } return { s: t.s, v }; });
   const total = G.reduce((a, g) => a + g.s * g.v.reduce((x, d) => x + (d.fora ? 0 : d.c), 0), 0) + mod, sala = E.sala && E.sala.id;
   if (daColuna) { limpaDados(); dadosUi(); } $('#dadoscartas').classList.add('rolando');
@@ -1947,13 +2028,15 @@ async function rolaTermos(T, mod, daColuna) {
 /* ---------- cartões de resultado ---------- */
 const haQuanto = t => { const m = Math.floor((Date.now() - t) / 60000); return m < 1 ? 'agora' : m < 60 ? `há ${m} min` : m < 1440 ? `há ${Math.floor(m / 60)} h` : new Date(t).toLocaleDateString('pt-BR'); };
 const natural = r => { const v = r.G.flatMap(g => g.v).filter(d => d[0] === 20 && !d[3]); return v.length === 1 ? v[0][1] === 20 ? 'critico' : v[0][1] === 1 ? 'falha' : '' : ''; };
-const valoresDe = r => r.G.map((g, i) => `${g.v.map(([l, v, c, f, x], k) => `${k ? '' : g.s < 0 ? '<u><i>−</i>' : i ? '<u><i>+</i>' : '<u>'}<span class="v${f ? ' fora' : ''}${v === l ? ' max' : v === 1 ? ' min' : ''}" title="d${l}${c !== v ? `, ${v} natural` : ''}${f ? ', não conta' : ''}${x ? ', da explosão' : ''}">${menosT(c)}</span>${k ? '' : '</u>'}`).join('')}`).join('') + (r.mod ? `<u><i>${r.mod > 0 ? '+' : '−'}</i><span class="m">${Math.abs(r.mod)}</span></u>` : '');
+const valoresDe = r => r.G.map((g, i) => `${g.v.map(([l, v, c, f, x], k) => `${k ? '' : g.s < 0 ? '<u><i>−</i>' : i ? '<u><i>+</i>' : '<u>'}<span class="v${f ? ' fora' : ''}${{ bom: ' max', ruim: ' min' }[reacao(l, v)] || ''}" title="d${l}${c !== v ? `, ${v} natural` : ''}${f ? ', não conta' : ''}${x ? ', da explosão' : ''}">${menosT(c)}</span>${k ? '' : '</u>'}`).join('')}`).join('') + (r.mod ? `<u><i>${r.mod > 0 ? '+' : '−'}</i><span class="m">${Math.abs(r.mod)}</span></u>` : '');
+/* o que o valor máximo e o mínimo provocam: 'bom', 'ruim' ou nada. Em outro sistema, a sala escolhe para cada dado (sala.dados[lados] = 'min' | 'nada'; sem nada = máximo é bom) */
+const reacao = (l, v) => { const m = v === l && l > 1, r = (geral() && (E.sala.dados || {})[l]) || 'max'; return r === 'nada' || !m && v !== 1 ? '' : m === (r === 'max') ? 'bom' : 'ruim'; };
 let cartaT = 0;
 function cartasUi(anima) {
   const c = $('#dadoscartas'), r = ROL[0]; clearTimeout(cartaT); c.hidden = !r || !E.sala; if (c.hidden) return; const n = natural(r), bz = (k, i, t) => `<button type="button" data-dc="${k}" title="${t}" aria-label="${t}">${ic(i)}</button>`; c.classList.toggle('ab', DZ.ab);
   c.innerHTML = DZ.ab ? `<header><b>Rolagens</b>${bz('todas', 'relogio', 'Ver todas')}${bz('recolhe', 'seta', 'Recolher')}${bz('fecha', 'fecha', 'Fechar')}</header>${DZ.todas ? `<div class="ant">${ROL.slice(1).map(o => `<button type="button" data-dc="repete" data-id="${o.id}" title="Rolar de novo"><small>${haQuanto(o.at)}</small><span>${esc(o.t)}</span><b>${menosT(o.total)}</b>${ic('repete')}</button>`).join('') || '<p>Só há uma rolagem.</p>'}</div><button type="button" class="ll" data-dc="limpa">Limpar tudo</button>` : ''}
-    <div class="ult ${n}"><div class="tx"><small>${esc(r.t)}</small><div class="vs">${valoresDe(r)}</div>${n ? `<em>${n === 'critico' ? 'Acerto crítico' : 'Falha crítica'}</em>` : ''}</div><strong>${menosT(r.total)}</strong><div class="bs">${bz('repete', 'repete', 'Rolar de novo')}${bz('rever', 'rever', 'Ver o lance outra vez')}</div></div>`
-    : `<button type="button" class="chipr ${n}" data-dc="abre" title="Abrir as rolagens">${ic('dado')}<span>${esc(r.t)}</span><strong>${menosT(r.total)}</strong></button>`;
+    <div class="ult ${n && ({ bom: 'critico', ruim: 'falha' }[reacao(20, n === 'critico' ? 20 : 1)] || '')}"><div class="tx"><small>${esc(r.t)}</small><div class="vs">${valoresDe(r)}</div>${n ? `<em>${n === 'critico' ? geral() ? '20 natural' : 'Acerto crítico' : geral() ? '1 natural' : 'Falha crítica'}</em>` : ''}</div><strong>${menosT(r.total)}</strong><div class="bs">${bz('repete', 'repete', 'Rolar de novo')}${bz('rever', 'rever', 'Ver o lance outra vez')}</div></div>`
+    : `<button type="button" class="chipr ${n && ({ bom: 'critico', ruim: 'falha' }[reacao(20, n === 'critico' ? 20 : 1)] || '')}" data-dc="abre" title="Abrir as rolagens">${ic('dado')}<span>${esc(r.t)}</span><strong>${menosT(r.total)}</strong></button>`;
   posCartas(); if (anima && c.animate) c.querySelector('strong').animate([{ opacity: 0, transform: 'scale(.5)' }, { opacity: 1, transform: 'scale(1.12)', offset: .7 }, { transform: 'none' }], { duration: 360, easing: 'ease-out' });
   if (DZ.ab && !DZ.todas) cartaT = setTimeout(() => { if (!c.matches(':hover')) { DZ.ab = false; cartasUi(); } }, 14000);
 }
@@ -1977,8 +2060,9 @@ function notaPop(de, txt = '') {
 function rolaNota(v) { const r = leNotacao(v); if (r.erro) { $('#dnerro').textContent = r.erro; return; } const t = textoTermos(r.T, r.mod), j = NOTA.findIndex(n => n.v === t), n = j < 0 ? { v: t } : NOTA.splice(j, 1)[0]; NOTA.unshift(n); while (NOTA.length > 12) { const k = NOTA.map(n => !n.fx).lastIndexOf(true); NOTA.splice(k < 0 ? 11 : k, 1); } guardar('mapa:notacao', NOTA); rolaTermos(r.T, r.mod); }
 async function bolsaPop(de) {
   try { await motorDados(); } catch (e) { return avisa('Não consegui abrir os dados 3D'); } const s = Mz().som();
-  popup(de, `<h3>Estilo</h3><div class="destilos">${Mz().estilos().map(e => `<button type="button" data-dn="estilo" data-v="${e.k}" class="${e.on ? 'on' : ''}" aria-pressed="${e.on}"><i style="${e.fundo}"></i><span>${e.n}</span></button>`).join('')}</div><button type="button" class="op" data-dn="som">${ic(s ? 'som' : 'somno')}<span><b>${s ? 'Som ligado' : 'Som desligado'}</b><small>Toque para ${s ? 'desligar' : 'ligar'}</small></span></button><button type="button" class="op" data-dn="todas" ${ROL.length ? '' : 'disabled'}>${ic('relogio')}<span><b>Rolagens anteriores</b><small>${ROL.length ? ROL.length + ' guardadas neste aparelho' : 'Nenhuma ainda'}</small></span></button>`, 'Dados');
+  popup(de, `<h3>Estilo</h3><div class="destilos">${Mz().estilos().map(e => `<button type="button" data-dn="estilo" data-v="${e.k}" class="${e.on ? 'on' : ''}" aria-pressed="${e.on}"><i style="${e.fundo}"></i><span>${e.n}</span></button>`).join('')}</div><button type="button" class="op" data-dn="som">${ic(s ? 'som' : 'somno')}<span><b>${s ? 'Som ligado' : 'Som desligado'}</b><small>Toque para ${s ? 'desligar' : 'ligar'}</small></span></button><button type="button" class="op" data-dn="todas" ${ROL.length ? '' : 'disabled'}>${ic('relogio')}<span><b>Rolagens anteriores</b><small>${ROL.length ? ROL.length + ' guardadas neste aparelho' : 'Nenhuma ainda'}</small></span></button>${geral() ? `<h3>Animação do máximo e do mínimo</h3>${DADOS.map(l => `<label class="dreage">${ic('d' + l)}<b>d${l}</b><select data-dreage="${l}" aria-label="Animação do d${l}">${[['max', 'Máximo é bom'], ['min', 'Mínimo é bom'], ['nada', 'Sem animação']].map(([k, n]) => `<option value="${k}"${((E.sala.dados || {})[l] || 'max') === k ? ' selected' : ''}>${n}</option>`).join('')}</select></label>`).join('')}` : ''}`, 'Dados');
 }
+$('#popup').addEventListener('change', e => { const l = e.target.dataset.dreage; if (!l) return; E.sala.dados = { ...E.sala.dados, [l]: e.target.value }; gravaSala(E.sala); cartasUi(); });
 $('#popup').addEventListener('submit', e => { if (!e.target.dataset.dn) return; e.preventDefault(); rolaNota($('#dnota').value); });
 $('#popup').addEventListener('click', e => {
   const b = e.target.closest('button[data-dn]'); if (!b) return; const k = b.dataset.dn, v = b.dataset.v, de = popDe;
@@ -2004,7 +2088,7 @@ function entraSala(s, semEndereco) {
   if (c) abreCena(c); else { abreCena(cenaVazia('Cena 1')); enquadra(); U.aba = 'mapa'; U.doca = true; } mede(); docaUi(); desenhaUi(); gravaSala(s); ligaExtensao();
 }
 function saiSala(troca) { fechaDados();
-  const s = E.sala; if (!s) return; fotoDaCena(); s.auto = tiraFoto(780, 340) || s.auto; s.cena = E.cena.id; s.uso = Date.now(); gravaSala(s); gravaJa(); fechaPopups(); fechaJanela(); $('#aviso').classList.remove('on'); fimPoligono(); desligaExtensao();
+  const s = E.sala; if (!s) return; MIRA.sai(); fotoDaCena(); s.auto = tiraFoto(780, 340) || s.auto; s.cena = E.cena.id; s.uso = Date.now(); gravaSala(s); gravaJa(); fechaPopups(); fechaJanela(); $('#aviso').classList.remove('on'); fimPoligono(); desligaExtensao(); if ($('#ms-g')) $('#ms-g').remove();
   E.sala = null; E.sel.clear(); E.feito = []; E.refeito = []; E.arrasto = null; E.cena = cenaVazia(''); limpaAnim(); menuSel(); if (!troca) { endereco(''); inicio(); }
 }
 addEventListener('popstate', () => { if (!window.pronto) return; const s = salaDoEndereco(); if (s && s !== E.sala) entraSala(s, true); else if (!s && E.sala) saiSala(); });
@@ -2012,7 +2096,7 @@ const ultimaSala = () => [...SL.l].sort((a, b) => b.uso - a.uso)[0];
 function salaDoEndereco() { const m = location.hash.match(/^#sala(?:=(\w+))?$/); return m ? m[1] ? SL.l.find(s => s.id === m[1]) : ultimaSala() : null; }
 
 /* ---------- tela ---------- */
-const cartaoSala = (s, k) => { const c = capaDe(s), n = cenasDaSala(s).length; return `<div class="sala${k ? '' : ' maior'}"><button type="button" data-sala="${s.id}"${c ? ` style="background-image:url(${c})"` : ''} aria-label="Abrir a sala ${esc(s.nome)}">${c ? '' : ORN}<span><b>${esc(s.nome)}</b><small>${n} ${n === 1 ? 'cena' : 'cenas'}${s.uso ? ' · ' + quando(s.uso) : ''}</small></span></button><button type="button" class="lapis" data-editasala="${s.id}" title="Editar a sala" aria-label="Editar a sala ${esc(s.nome)}">${ic('lapis')}</button></div>`; };
+const cartaoSala = (s, k) => { const c = capaDe(s), n = cenasDaSala(s).length; return `<div class="sala${k ? '' : ' maior'}"><button type="button" data-sala="${s.id}"${c ? ` style="background-image:url(${c})"` : ''} aria-label="Abrir a sala ${esc(s.nome)}">${c ? '' : ORN}<span><b>${esc(s.nome)}</b><small>${n} ${n === 1 ? 'cena' : 'cenas'}${s.sistema && s.sistema !== 'almas' ? ' · Outro sistema' : ''}${s.uso ? ' · ' + quando(s.uso) : ''}</small></span></button><button type="button" class="lapis" data-editasala="${s.id}" title="Editar a sala" aria-label="Editar a sala ${esc(s.nome)}">${ic('lapis')}</button></div>`; };
 const cartaoMesa = m => `<div class="sala"><button type="button" data-mesa="${esc(m.id)}" aria-label="Ver a mesa ${esc(m.nome)}">${ORN}<span><b>${esc(m.nome)}</b><small>${m.convite ? 'Convite de ' : 'Mestre: '}${esc(m.mestre)}</small></span></button></div>`;
 function inicio() {
   const d = $('#inicio'), logado = temConta(), J = (SL.mesas || {}).j || [], S = [...SL.l].sort((a, b) => b.uso - a.uso), M = SL.aba === 'mestre', n = l => l.length ? `<i>${l.length}</i>` : ''; d.hidden = false;
@@ -2037,13 +2121,15 @@ $('#inicio').addEventListener('click', e => {
 function mesaJan(m) { let u = ''; try { const l = new URL(m.mapa); if (l.protocol === 'https:' && /(^|\.)owlbear\.(rodeo|app)$/.test(l.hostname)) u = l.href; } catch (e) { /* sem mapa */ } janela(`<h2>${esc(m.nome)}</h2><p>Mestre: <b>${esc(m.mestre)}</b></p><p>${m.convite ? 'Aceite o convite no aplicativo, na aba Mestre. ' : ''}Entrar na sala de outra pessoa ainda não funciona nesta VTT.${u ? ' Por enquanto, o mapa desta mesa continua no Owlbear.' : ''}</p><div class="pes"><button class="bt${u ? '' : ' cheio'}" data-fecha>Fechar</button>${u ? `<a class="bt cheio" href="${esc(u)}" target="_blank" rel="noopener">Abrir no Owlbear</a>` : ''}</div>`); }
 /* criar ou editar: nome, capa e apagar */
 function salaJan(s) {
-  let capa = s ? s.capa : ''; const M = s ? [] : ((SL.mesas || {}).m || []).filter(m => !SL.l.some(x => x.mesa === m.id)); let mesa;
-  janela(`<h2>${s ? 'Editar a sala' : 'Nova sala'}</h2><div class="capa" id="scapa">${ORN}</div><div class="pes capas"><label class="bt arq">${ic('foto')}Enviar capa<input type="file" id="sarq" accept="image/*" hidden></label>${s ? '<button class="bt" id="sauto">Usar a cena</button>' : ''}</div><input type="text" class="largo" id="snome" placeholder="Nome da sala" maxlength="60" autocomplete="off" value="${s ? esc(s.nome) : ''}">${M.length ? `<h3>Das suas mesas no aplicativo</h3><div class="chs">${M.map(m => `<button type="button" class="ch" data-dm="${esc(m.id)}">${esc(m.nome)}</button>`).join('')}</div>` : ''}<div class="pes">${s ? '<button class="bt perigo" id="sx">Apagar a sala</button>' : ''}<button class="bt" data-fecha>Cancelar</button><button class="bt cheio" id="sok">${s ? 'Salvar' : 'Criar'}</button></div>`, j => {
+  let capa = s ? s.capa : ''; const M = s ? [] : ((SL.mesas || {}).m || []).filter(m => !SL.l.some(x => x.mesa === m.id)); let mesa, sis = 'almas', diag = 'alt'; const chs = (at, l, v) => l.map(([k, n]) => `<button type="button" class="ch${k === v ? ' on' : ''}" data-${at}="${k}" aria-pressed="${k === v}">${n}</button>`).join('');
+  janela(`<h2>${s ? 'Editar a sala' : 'Nova sala'}</h2><div class="capa" id="scapa">${ORN}</div><div class="pes capas"><label class="bt arq">${ic('foto')}Enviar capa<input type="file" id="sarq" accept="image/*" hidden></label>${s ? '<button class="bt" id="sauto">Usar a cena</button>' : ''}</div><input type="text" class="largo" id="snome" placeholder="Nome da sala" maxlength="60" autocomplete="off" value="${s ? esc(s.nome) : ''}">${s ? `<p class="ssis">Sistema: <b>${(SISTEMAS[s.sistema] || SISTEMAS.almas)[0]}</b></p>` : `<h3>Sistema</h3><div class="chs">${chs('sis', [['almas', SISTEMAS.almas[0]], ['outro', 'Outros sistemas']], 'almas')}</div><div id="soutro" hidden><div class="linhas">${Object.entries(SISTEMAS).filter(([k]) => k !== 'almas').map(([k, [n, d]]) => `<button type="button" class="bt on" data-sis2="${k}" aria-pressed="true"><span><b>${n}</b><small>${d}</small></span></button>`).join('')}</div><h3>Diagonal</h3><div class="linhas">${DIAG.map(([k, n, d]) => `<button type="button" class="bt${k === diag ? ' on' : ''}" data-sdiag="${k}" aria-pressed="${k === diag}"><span><b>${n}</b><small>${d}</small></span></button>`).join('')}</div></div>`}${M.length ? `<div id="smesas"><h3>Das suas mesas no aplicativo</h3><div class="chs">${M.map(m => `<button type="button" class="ch" data-dm="${esc(m.id)}">${esc(m.nome)}</button>`).join('')}</div></div>` : ''}<div class="pes">${s ? '<button class="bt perigo" id="sx">Apagar a sala</button>' : ''}<button class="bt" data-fecha>Cancelar</button><button class="bt cheio" id="sok">${s ? 'Salvar' : 'Criar'}</button></div>`, j => {
     const ve = () => { const c = capa || (s ? s.auto || capaDe({ ...s, capa: '' }) : ''), q = $('#scapa'); q.style.backgroundImage = c ? `url(${c})` : ''; q.classList.toggle('tem', !!c); }; ve();
     $('#sarq').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const b = await createImageBitmap(f), k = Math.max(960 / b.width, 420 / b.height), w = 960 / k, h = 420 / k; capa = novaTela(960, 420, x => { x.imageSmoothingQuality = 'high'; x.drawImage(b, (b.width - w) / 2, (b.height - h) / 2, w, h, 0, 0, 960, 420); }).toDataURL('image/webp', .84); b.close(); ve(); } catch (x) { avisa('Não consegui ler esta imagem'); } };
     if (s) { $('#sauto').onclick = () => { capa = ''; ve(); }; $('#sx').onclick = e => { const b = e.currentTarget, n = cenasDaSala(s).length; if (!b.dataset.sim) { b.dataset.sim = 1; b.textContent = `Apagar com ${n} ${n === 1 ? 'cena' : 'cenas'}?`; return; } for (const c of cenasDaSala(s)) { pede('cenas', 'readwrite', l => l.delete(c.id)); pede('explorado', 'readwrite', l => l.delete(c.id)); } E.cenas = E.cenas.filter(c => c.sala !== s.id); SL.l = SL.l.filter(x => x !== s); pede('salas', 'readwrite', l => l.delete(s.id)); try { localStorage.removeItem(s.rid ? 'mapa:sala' : 'mapa:sala:' + s.id); } catch (x) { /* sem espaço */ } fechaJanela(); inicio(); avisa('Sala apagada: ' + s.nome); }; }
+    const marca1 = (at, b) => $$(`[data-${at}]`, j).forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+    j.firstChild.addEventListener('click', e => { const q = e.target.closest('[data-sis],[data-sdiag]'); if (!q) return; if (q.dataset.sdiag) { diag = q.dataset.sdiag; return marca1('sdiag', q); } marca1('sis', q); const outro = q.dataset.sis === 'outro'; sis = outro ? 'novo' : 'almas'; if (outro) mesa = undefined; $('#soutro').hidden = !outro; if ($('#smesas')) $('#smesas').hidden = outro; if (outro) $('#soutro').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
     j.firstChild.addEventListener('click', e => { const b = e.target.closest('[data-dm]'); if (!b) return; mesa = b.dataset.dm; $('#snome').value = b.textContent; $$('[data-dm]', j).forEach(x => x.classList.toggle('on', x === b)); });
-    const ok = () => { const nome = $('#snome').value.trim(); if (!nome) return $('#snome').focus(); fechaJanela(); if (!s) return entraSala(novaSala(nome, { capa, mesa })); s.nome = nome; s.capa = capa; gravaSala(s); inicio(); }; $('#sok').onclick = ok; $('#snome').onkeydown = e => { if (e.key === 'Enter') ok(); };
+    const ok = () => { const nome = $('#snome').value.trim(); if (!nome) return $('#snome').focus(); fechaJanela(); if (!s) return entraSala(novaSala(nome, { capa, mesa, ...(sis === 'almas' ? {} : { sistema: sis, diag }) })); s.nome = nome; s.capa = capa; gravaSala(s); inicio(); }; $('#sok').onclick = ok; $('#snome').onkeydown = e => { if (e.key === 'Enter') ok(); };
   });
 }
 /* primeira vez com salas: o que já existia no aparelho vira uma sala; sem nada, entra a de teste */
@@ -2052,6 +2138,134 @@ async function preparaSalas(salas, uCena) {
   if (!SL.l.length && !lerLocal('mapa:salas', 0)) { const s = E.sala = novaSala('Mesa de teste', { rid: 'mapa' }); cenaInicial(); for (let k = 0, falta = () => [...itens().values()].some(i => i.im && E.imagens.has(i.im) && !(TX.get(i.im) || {}).t); k < 25 && gl; k++) { pinta(performance.now()); if (!falta()) break; await new Promise(r => setTimeout(r, 60)); } s.auto = tiraFoto(780, 340); s.cena = E.cena.id; fotoDaCena(); gravaJa(); gravaSala(s); E.sala = null; E.cena = cenaVazia(''); }
   try { localStorage.setItem('mapa:salas', '1'); } catch (e) { /* sem espaço */ }
 }
+
+/* Mapa próprio · outros sistemas. sala.sistema: sem nada ou 'almas' = Almas Impuras (extensão inteira); 'novo' = mesa sem regra nenhuma, em que o
+   mestre cria barras, contadores e efeitos. Sistema novo (Pathfinder…) entra em SISTEMAS e usa a mesma ficha do token:
+     i.meta['mapa/ficha'] = { ver, b: [{id,n,v,m,cor,lado}], c: [{id,n,v,cor,ver}], e: [efeitos criados], a: [em curso] }
+     e = {id,n,d,cor, k visual ao usar, alvo 'eu'|'outro'|'area', raio (casas), dur 0 na hora | n rodadas | -1 até encerrar, anim, aura {e,n}, gasta (id de barra ou contador), gq}
+     a = {id, de (id do efeito), n, cor, anim, aura, r (rodadas que faltam, -1 = sem fim), area}
+   ver: 'usa' os jogadores mexem · 'tudo' (padrão) veem · 'barra' só as barras, sem números · 'nada'.
+   sala.modelo = {ver,b,c,e} com que os tokens novos entram. A vez fica na cena: meta['mapa/ordem'] = {l:[{id,tok,n,v}], vez, rod, on}.
+   Quem desenha é ext/geral.html (ferramentas/geral.js). Nada é sorteado. */
+const SISTEMAS = { almas: ['Almas Impuras', 'Fichas, magias, condições e os tokens do aplicativo'], novo: ['Novo', 'Só o que você criar: barras, contadores e efeitos'] };
+const FG = 'mapa/ficha', ORDEM = 'mapa/ordem', geral = () => !!E.sala && !!E.sala.sistema && E.sala.sistema !== 'almas';
+const DIAG = [['alt', 'Diagonal Alternativa', 'AIMP 2e e D&D 3.5e'], ['tab', 'Tabuleiro', 'D&D 5e']], diagAtual = () => E.cena.grade.diag || (E.sala && E.sala.diag) || 'alt';
+const temFichaG = i => i.t === 'img' && ['personagem', 'montaria', 'objeto'].includes(i.camada);
+const fichaG = i => { const f = (i.meta || {})[FG] || {}, l = k => Array.isArray(f[k]) ? f[k] : []; return { ver: f.ver || 'tudo', b: l('b'), c: l('c'), e: l('e'), a: l('a') }; };
+const mudaG = (ids, fn) => muda([].concat(ids), i => { const f = structuredClone(fichaG(i)); return fn(f, i) === false ? null : { meta: { ...i.meta, [FG]: f } }; });
+const acharG = (f, id) => f.b.find(x => x.id === id) || f.c.find(x => x.id === id), numG = (t, d = 0) => { const n = parseInt(String(t).replace(/[−–]/g, '-').replace(/[^\d-]/g, ''), 10); return Number.isFinite(n) ? lim(n, -9999, 9999) : d; };
+const limpaModelo = f => ({ ver: f.ver, b: f.b.map(b => ({ ...b, v: b.m })), c: f.c.map(c => ({ ...c })), e: f.e.map(e => ({ ...e })) });
+const metaModelo = () => geral() && E.sala.modelo ? { [FG]: structuredClone(E.sala.modelo) } : undefined;
+
+/* ---------- liga: no lugar das páginas da extensão, uma só, de desenho ---------- */
+function ligaGeral() { const q = document.createElement('iframe'); q.className = 'xfundo'; q.tabIndex = -1; q.setAttribute('aria-hidden', 'true'); q.src = EXT + 'geral.html'; document.body.append(q); ACOES = [{ titulo: '', fundo: q }]; U.ext = true; desenhaUi(); return true; }
+/* a régua pergunta aqui, em qualquer sala: casas numa diagonal (maior, menor) e o texto da distância */
+Hs.medida = (a, b) => diagAtual() === 'tab' ? a : a + Math.floor(b / 2); Hs.rotuloDist = n => textoDist(n);
+
+/* ---------- painel do token, na lateral ---------- */
+const nomeDe = (l, k) => (l.find(x => x[0] === k) || [])[1] || '', catG = () => Hs.catalogo || { ao: [], dura: [], auras: [] };
+const rodadas = r => r < 0 ? 'até encerrar' : r === 1 ? '1 rodada' : r + ' rodadas';
+function resumoG(e, f) { const c = catG(), g = e.gasta && acharG(f, e.gasta); return [e.alvo === 'outro' ? 'em outro token' : e.alvo === 'area' ? 'área de ' + textoDist(e.raio) : '', e.dur ? rodadas(e.dur) : '', g ? `gasta ${e.gq} de ${esc(g.n)}` : '', e.k ? nomeDe(c.ao, e.k).toLowerCase() : ''].filter(Boolean).join(' · '); }
+function painelG(L) {
+  let d = $('#ms-g'); const cx = $('#ms-x'), u = L[0], ver = U.lado && U.painel && L.length === 1 && temFichaG(u); cx.hidden = !ver; if (!ver) return; cx.classList.remove('espera'); if (!d) { d = document.createElement('div'); d.id = 'ms-g'; cx.append(d); }
+  const f = fichaG(u), M = E.papel === 'mestre', bz = (a, i, t, x = '') => `<button type="button" data-g1="${a}" title="${t}" aria-label="${t}" ${x}>${ic(i)}</button>`, vazio = !f.b.length && !f.c.length && !f.e.length && !f.a.length;
+  const val = (x, max) => `<label><button type="button" class="gn" data-g1="ed" data-k="${x.id}" ${M ? '' : 'disabled'} title="Editar ${esc(x.n)}">${esc(x.n)}</button><span><input type="text" inputmode="text" data-gv="${x.id}" value="${menosT(x.v)}" aria-label="${esc(x.n)}">${max === undefined ? '' : `<small>/ ${max}</small>`}</span></label>`;
+  const h = (vazio ? `<p class="gp">Este token está em branco. Crie o que a sua mesa usa.</p>${M && E.sala.modelo ? '<button type="button" class="bt cheio gm" data-g1="modelo">Usar o modelo da sala</button>' : ''}` : '')
+    + f.b.map(b => `<div class="gb" style="--k:${esc(b.cor)};--f:${lim(b.v / b.m, 0, 1) * 100}%">${bz('menos', 'menos', 'Tirar 1 de ' + esc(b.n), `data-k="${b.id}"`)}${val(b, b.m)}${bz('mais', 'mais', 'Somar 1 em ' + esc(b.n), `data-k="${b.id}"`)}</div>`).join('')
+    + (f.c.length ? `<div class="gc">${f.c.map(c => `<div class="gb" style="--k:${esc(c.cor)}">${bz('menos', 'menos', 'Tirar 1 de ' + esc(c.n), `data-k="${c.id}"`)}${val(c)}${bz('mais', 'mais', 'Somar 1 em ' + esc(c.n), `data-k="${c.id}"`)}</div>`).join('')}</div>` : '')
+    + (f.a.length ? `<h4>Em curso</h4>${f.a.map(a => `<div class="ge on" style="--k:${esc(a.cor)}"><i></i><span><b>${esc(a.n)}</b><small>${rodadas(a.r)}</small></span>${a.r > 0 ? bz('passa', 'relogio', 'Passar 1 rodada', `data-k="${a.id}"`) : ''}${bz('fim', 'fecha', 'Encerrar', `data-k="${a.id}"`)}</div>`).join('')}` : '')
+    + (f.e.length ? `<h4>Efeitos</h4>${f.e.map(e => `<div class="ge" style="--k:${esc(e.cor)}"><button type="button" data-g1="usa" data-k="${e.id}" title="Usar ${esc(e.n)}"><i></i><span><b>${esc(e.n)}</b><small>${resumoG(e, f) || 'só o nome'}</small></span></button>${M ? bz('ed', 'lapis', 'Editar ' + esc(e.n), `data-k="${e.id}"`) : ''}</div>`).join('')}` : '')
+    + (M ? `<div class="gnovo">${[['b', 'Barra'], ['c', 'Contador'], ['e', 'Efeito']].map(([k, n]) => `<button type="button" data-g1="novo" data-k="${k}">${ic('mais')}${n}</button>`).join('')}</div>${vazio ? '' : `<label class="gver">Jogadores<select data-gver>${[['usa', 'Veem e mexem'], ['tudo', 'Veem tudo'], ['barra', 'Só as barras'], ['nada', 'Não veem']].map(([k, n]) => `<option value="${k}"${f.ver === k ? ' selected' : ''}>${n}</option>`).join('')}</select></label><button type="button" class="ln" data-g1="guarda">${ic('lembra')}<span>Usar como modelo da sala</span></button>`}${E.sala.modelo ? `<button type="button" class="ln" data-g1="semmodelo">${ic('fecha')}<span>Tirar o modelo da sala</span></button>` : ''}` : '');
+  if (d.dataset.h !== h) { d.dataset.h = h; d.innerHTML = h; }
+}
+const alvoG = () => { const u = itens().get([...E.sel][0]); return u && temFichaG(u) ? u : null; };
+const poeValor = (id, k, v) => mudaG(id, f => { const x = acharG(f, k); if (!x) return false; const n = 'm' in x ? Math.min(v, x.m) : v; if (n === x.v) return false; x.v = n; });
+$('#ms-x').addEventListener('click', e => {
+  const b = e.target.closest('[data-g1]'), u = b && alvoG(); if (!u) return; const a = b.dataset.g1, k = b.dataset.k, f = fichaG(u), x = acharG(f, k);
+  if (a === 'menos' || a === 'mais') { if (x) poeValor(u.id, k, x.v + (a === 'mais' ? 1 : -1)); } else if (a === 'novo') ({ b: barraJan, c: contJan, e: efeitoJan })[k](u.id); else if (a === 'ed') (f.b.some(y => y.id === k) ? barraJan : f.c.some(y => y.id === k) ? contJan : efeitoJan)(u.id, k);
+  else if (a === 'usa') usaG(u.id, f.e.find(y => y.id === k)); else if (a === 'fim') mudaG(u.id, f => { f.a = f.a.filter(y => y.id !== k); }); else if (a === 'passa') { const s = []; mudaG(u.id, (f, i) => passaG(f, i, s, k)); acabou(s); }
+  else if (a === 'modelo') { mudaG(u.id, f => { Object.assign(f, structuredClone(E.sala.modelo)); }); avisa('Modelo da sala em ' + quem([u])); } else if (a === 'guarda') { E.sala.modelo = limpaModelo(f); gravaSala(E.sala); menuSel(); avisa('Modelo guardado: os próximos tokens já entram assim'); } else if (a === 'semmodelo') { delete E.sala.modelo; gravaSala(E.sala); menuSel(); avisa('Os próximos tokens entram em branco'); }
+});
+/* 12 = passa a valer 12; -5 e +3 = tira e soma. Para um valor negativo, =-5 */
+$('#ms-x').addEventListener('change', e => { const u = alvoG(); if (!u) return; if (e.target.dataset.gver !== undefined) return mudaG(u.id, f => { f.ver = e.target.value; }); const k = e.target.dataset.gv, x = k && acharG(fichaG(u), k); if (!x) return; const t = e.target.value.trim().replace(/[−–]/g, '-'), n = numG(t, x.v); poeValor(u.id, k, /^[+-]/.test(t) && t !== String(x.v) ? x.v + n : n); $('#ms-g').dataset.h = ''; menuSel(); });
+$('#ms-x').addEventListener('keydown', e => { if (!e.target.dataset.gv) return; e.stopPropagation(); if (e.key === 'Enter') e.target.blur(); }); $('#ms-x').addEventListener('focusin', e => { if (e.target.dataset.gv) e.target.select(); });
+
+/* ---------- janelas de criar e editar ---------- */
+const CORG = ['#c8283a', '#ee8c35', '#f1cf5b', '#4fae5a', '#3aa6a0', '#3b7de0', '#8f63dd', '#d765a8', '#e8e2d6', '#8c7f78'];
+const coresG = c => `<div class="cores">${[...new Set([...CORG, c])].map(x => `<button type="button" data-cg="${x}" class="${x === c ? 'on' : ''}" style="background:${x}" aria-label="Cor ${x}"></button>`).join('')}</div>`;
+const opG = (l, v) => l.map(([k, n]) => `<option value="${k}"${String(k) === String(v) ? ' selected' : ''}>${esc(n)}</option>`).join('');
+/* corpo comum: nome, cor, Excluir e Salvar. le(j) devolve o que foi preenchido, ou null para não fechar */
+function criaJan(id, tipo, x, novo, tit, meio, le, liga) {
+  let cor = x.cor; janela(`<h2>${tit}</h2><input type="text" class="largo" id="gnome" placeholder="Nome" maxlength="40" autocomplete="off" value="${esc(x.n)}">${coresG(cor)}${meio}<div class="pes">${novo ? '' : '<button class="bt perigo" id="gx">Excluir</button>'}<button class="bt" data-fecha>Cancelar</button><button class="bt cheio" id="gok">${novo ? 'Criar' : 'Salvar'}</button></div>`, j => {
+    j.firstChild.addEventListener('click', e => { const b = e.target.closest('[data-cg]'); if (b) { cor = b.dataset.cg; $$('[data-cg]', j).forEach(y => y.classList.toggle('on', y === b)); } });
+    const tudo = () => { const n = $('#gnome').value.trim(); if (!n) { $('#gnome').focus(); return null; } return { ...x, n, cor, ...le(j) }; }; if (!novo) $('#gx').onclick = () => { fechaJanela(); mudaG(id, f => { f[tipo] = f[tipo].filter(y => y.id !== x.id); }); avisa('Excluído: ' + x.n, 'Desfazer', desfaz); };
+    $('#gok').onclick = () => { const r = tudo(); if (!r) return; fechaJanela(); mudaG(id, f => { const k = f[tipo].findIndex(y => y.id === x.id); k < 0 ? f[tipo].push(r) : f[tipo][k] = r; }); }; $('#gnome').onkeydown = e => { if (e.key === 'Enter') $('#gok').click(); }; if (liga) liga(j, tudo);
+  });
+}
+const doToken = (id, l, k) => fichaG(itens().get(id))[l].find(x => x.id === k), usadas = f => new Set([...f.b, ...f.c, ...f.e].map(x => x.cor)), corLivre = id => { const u = usadas(fichaG(itens().get(id))); return CORG.find(c => !u.has(c)) || CORG[0]; };
+function barraJan(id, k) {
+  const f = fichaG(itens().get(id)), x = doToken(id, 'b', k) || { id: novoId(), n: '', v: 10, m: 10, cor: corLivre(id), lado: f.b.filter(b => b.lado !== 'dir').length > f.b.filter(b => b.lado === 'dir').length ? 'dir' : 'esq' };
+  criaJan(id, 'b', x, !k, k ? 'Editar a barra' : 'Nova barra', `<label>Máximo<input type="text" inputmode="numeric" id="gm" value="${x.m}"></label><label>Agora<input type="text" inputmode="numeric" id="gv" value="${k ? x.v : ''}" placeholder="cheia"></label><label>Lado do token<select id="gl">${opG([['esq', 'Esquerdo'], ['dir', 'Direito']], x.lado)}</select></label>`, () => { const m = lim(numG($('#gm').value, x.m), 1, 9999); return { m, v: Math.min(m, numG($('#gv').value, m)), lado: $('#gl').value }; });
+}
+function contJan(id, k) { const x = doToken(id, 'c', k) || { id: novoId(), n: '', v: 0, cor: corLivre(id), ver: true }; criaJan(id, 'c', x, !k, k ? 'Editar o contador' : 'Novo contador', `<label>Valor<input type="text" inputmode="numeric" id="gv" value="${x.v}"></label><label>Mostrar sobre o token<input type="checkbox" id="gs"${x.ver !== false ? ' checked' : ''}></label>`, () => ({ v: numG($('#gv').value), ver: $('#gs').checked })); }
+function efeitoJan(id, k) {
+  const f = fichaG(itens().get(id)), c = catG(), x = doToken(id, 'e', k) || { id: novoId(), n: '', d: '', cor: corLivre(id), k: 'explosao', alvo: 'eu', raio: 2, dur: 0, anim: '', aura: null, gasta: '', gq: 1 }, fontes = [...f.b, ...f.c];
+  criaJan(id, 'e', x, !k, k ? 'Editar o efeito' : 'Novo efeito', `<h3>Ao usar</h3><label>Visual<select id="gk">${opG([['', 'Nenhum'], ...c.ao], x.k)}</select></label><label>Onde<select id="ga">${opG([['eu', 'Neste token'], ['outro', 'Em outro token'], ['area', 'Numa área do mapa']], x.alvo)}</select></label><label data-se="area">Raio, em casas<input type="text" inputmode="numeric" id="gr" value="${x.raio}"></label>
+    ${fontes.length ? `<label>Gasta<select id="gg">${opG([['', 'Nada'], ...fontes.map(y => [y.id, y.n])], x.gasta)}</select></label><label data-se="gasta">Quanto<input type="text" inputmode="numeric" id="gq" value="${x.gq}"></label>` : ''}
+    <h3>Duração</h3><label>Dura<select id="gd">${opG([['0', 'Só na hora'], ['r', 'Rodadas'], ['-1', 'Até encerrar']], x.dur > 0 ? 'r' : x.dur)}</select></label><label data-se="rod">Quantas rodadas<input type="text" inputmode="numeric" id="gdr" value="${x.dur > 0 ? x.dur : 3}"></label><label data-se="dura">Enquanto dura<select id="gn">${opG([['', 'Nenhuma animação'], ...c.dura], x.anim)}</select></label><label data-se="aura1">Aura<select id="gu">${opG([['', 'Nenhuma'], ...c.auras], x.aura ? x.aura.e : '')}</select></label><label data-se="aura2">Alcance da aura, em casas<input type="text" inputmode="numeric" id="gun" value="${x.aura ? x.aura.n : 2}"></label>
+    <h3>Anotação</h3><textarea id="gt" maxlength="600" placeholder="O que o efeito faz, dados, teste…">${esc(x.d)}</textarea><button type="button" class="bt gtesta" id="gtesta">${ic('olho')}Ver no mapa</button>`, () => {
+    const a = $('#ga').value, d = $('#gd').value, dur = d === 'r' ? lim(numG($('#gdr').value, 1), 1, 999) : +d, au = dur && a !== 'area' && $('#gu').value;
+    return { d: $('#gt').value.trim(), k: $('#gk').value, alvo: a, raio: lim(numG($('#gr').value, 2), 1, 30), dur, anim: dur ? $('#gn').value : '', aura: au ? { e: au, n: lim(numG($('#gun').value, 2), 1, 30) } : null, gasta: $('#gg') ? $('#gg').value : '', gq: $('#gq') ? lim(numG($('#gq').value, 1), 1, 9999) : 1 };
+  }, (j, tudo) => {
+    const ve = () => { const a = $('#ga').value, d = $('#gd').value, on = { area: a === 'area', gasta: $('#gg') && $('#gg').value, rod: d === 'r', dura: d !== '0', aura1: d !== '0' && a !== 'area', aura2: d !== '0' && a !== 'area' && $('#gu').value }; $$('[data-se]', j).forEach(y => { y.hidden = !on[y.dataset.se]; }); }; ve(); j.firstChild.addEventListener('change', ve);
+    // a janela some por um instante e o visual toca no próprio token, sem gastar nem guardar nada
+    $('#gtesta').onclick = () => { if (!$('#gnome').value.trim()) $('#gnome').value = 'Efeito'; const r = tudo(), u = itens().get(id), cv = { ...cam() }; j.classList.add('espia'); document.body.classList.add('espiando'); cam().x = u.x; cam().y = u.y; suja();
+      const at = r.dur ? { id: 'espia', n: r.n, cor: r.cor, anim: r.anim, aura: r.aura, r: 1 } : null; mostraG(id, r, r.alvo === 'area' ? [] : [id], r.alvo === 'area' ? areaG(r, u.x, u.y) : undefined); if (at && (at.anim || at.aura)) espiaG(id, at); setTimeout(() => { espiaG(id); Object.assign(cam(), cv); suja(); j.classList.remove('espia'); document.body.classList.remove('espiando'); }, r.dur ? 3400 : 2300); };
+  });
+}
+/* a prévia do que dura fica só no aviso à página de desenho, nunca no token */
+const espiaG = (tok, at) => Hs.emite('msg:mapa/espia', { data: { tok, at }, connectionId: 'eu' });
+
+/* ---------- usar ---------- */
+const areaG = (e, x, y) => ({ f: 'circulo', R: e.raio, o: [Math.round(x / G), Math.round(y / G)] }), mostraG = (tok, e, alvos, area) => Hs.envia('mapa/usa', { tok, k: e.k, cor: e.cor, n: e.n, alvos, area }, 'ALL');
+const podeG = (id, e) => { const f = fichaG(itens().get(id)), x = e.gasta && acharG(f, e.gasta); if (x && x.v < e.gq) { avisa(`${x.n}: precisa de ${e.gq}, tem ${x.v}`); return false; } return true; };
+function usaG(id, e) {
+  if (!e || !podeG(id, e)) return; if (e.alvo === 'eu') return fazG(id, e, id);
+  E.sel.clear(); U.lado = false; mudou(); MIRA.pede(e.alvo === 'area' ? `${e.n}: toque no centro da área` : `${e.n}: toque no alvo`, (i, w) => { if (e.alvo === 'area') { fazG(id, e, id, areaG(e, w[0], w[1])); return true; } if (!i || !temFichaG(i)) { avisa('Toque num token'); return false; } fazG(id, e, i.id); return true; });
+}
+function fazG(id, e, alvo, area) {
+  if (!itens().has(id) || !podeG(id, e)) return; mostraG(id, e, area ? [] : [alvo], area);
+  mudaG([...new Set([id, alvo])], (f, i) => { let mexeu = false; const x = i.id === id && e.gasta && acharG(f, e.gasta); if (x) { x.v -= e.gq; mexeu = true; } if (i.id === alvo && e.dur) { f.a = f.a.filter(a => a.de !== e.id); f.a.push({ id: novoId(), de: e.id, n: e.n, cor: e.cor, anim: e.anim, aura: e.aura, r: e.dur, ...(area ? { area } : {}) }); mexeu = true; } return mexeu; });
+}
+/* conta uma rodada (de um efeito só, se k); o que acaba entra em s */
+function passaG(f, i, s, k) { let m = false; for (const a of f.a) if (a.r > 0 && (!k || a.id === k)) { a.r--; m = true; if (!a.r) s.push(`${a.n} (${i.nome || i.etq || 'token'})`); } if (!m) return false; f.a = f.a.filter(a => a.r !== 0); }
+const acabou = s => { if (s.length) avisa(`Acabou: ${s.join(', ')}`); return s.length; };
+
+/* ---------- mira: o próximo toque escolhe o alvo; arrastar continua andando pelo mapa ----------
+   as barras voltam um pouco depois: o clique que o celular manda após o toque acertaria a que reaparecesse no lugar */
+const MIRA = { f: null, pede(t, f) { MIRA.f = f; Ferr.nome = 'mover'; fechaPopups(); $('#mira span').textContent = t; $('#mira').hidden = false; document.body.classList.add('mirando'); }, toca(i, w) { if (MIRA.f(i, w)) MIRA.sai(); }, sai() { if (!MIRA.f) return; MIRA.f = null; $('#mira').hidden = true; setTimeout(() => { if (!MIRA.f) document.body.classList.remove('mirando'); }, 400); } };
+$('#mira button').onclick = () => MIRA.sai();
+
+/* ---------- iniciativa ---------- */
+const ordemG = () => { const o = (E.cena.meta || {})[ORDEM] || {}; return { l: (o.l || []).filter(x => !x.tok || itens().has(x.tok)), vez: o.vez || 0, rod: o.rod || 1, on: !!o.on }; };
+const poeOrdem = o => { Hs.poeCena({ [ORDEM]: o.l.length ? { ...o, vez: lim(o.vez, 0, o.l.length - 1) } : undefined }, o.l.length ? [] : [ORDEM]); desenhaUi(); const p = $('#popup'); if (!p.hidden && p.dataset.ch === 'ordem') $('.pc', p).innerHTML = ordemHtml(); };
+const ordenaG = o => { const da = o.on && o.l[o.vez]; o.l = o.l.map((x, n) => [x, n]).sort((a, b) => (b[0].v ?? -1e4) - (a[0].v ?? -1e4) || a[1] - b[1]).map(x => x[0]); if (da) o.vez = o.l.indexOf(da); return o; };
+function entraOrdem(L) { const o = ordemG(), dentro = L.every(i => o.l.some(x => x.tok === i.id)), da = o.on && o.l[o.vez]; if (dentro) o.l = o.l.filter(x => !L.some(i => i.id === x.tok)); else for (const i of L) if (!o.l.some(x => x.tok === i.id)) o.l.push({ id: novoId(), tok: i.id, n: i.nome || i.etq || 'Token', v: null }); if (da) o.vez = Math.max(0, o.l.indexOf(da)); poeOrdem(o); avisa(`${quem(L)}: ${dentro ? 'fora da' : 'na'} iniciativa`); }
+function ordemHtml() {
+  const o = ordemG(), M = E.papel === 'mestre', bz = (a, i, t) => `<button type="button" class="ico" data-od="${a}" title="${t}" aria-label="${t}">${ic(i)}</button>`;
+  const l = o.l.map((x, n) => { const i = itens().get(x.tok), e = i && E.imagens.get(i.im); return !M && i && !i.vis ? '' : `<div class="go${o.on && n === o.vez ? ' on' : ''}"><i${e && e.mini ? ` style="background-image:url(${e.mini})"` : ''}></i><b>${esc(x.n)}</b>${M ? `<input type="text" inputmode="numeric" data-ov="${x.id}" value="${x.v ?? ''}" placeholder="—" aria-label="Iniciativa de ${esc(x.n)}"><button type="button" class="ico" data-ox="${x.id}" title="Tirar" aria-label="Tirar ${esc(x.n)}">${ic('fecha')}</button>` : `<strong>${x.v ?? '—'}</strong>`}</div>`; }).join('');
+  return (l || '<p class="gp">Ninguém na ordem. Toque num token e em Mais (⋮), ou coloque todos.</p>') + (M ? `<div class="gop">${o.l.length ? bz('volta', 'volta', 'Voltar a vez') + `<button type="button" class="bt cheio" data-od="prox">${o.on ? `Próximo<small>Rodada ${o.rod}</small>` : 'Começar'}</button>` + bz('ordena', 'cima', 'Ordenar') + bz('fim', 'fecha', 'Encerrar') : '<button type="button" class="bt cheio" data-od="todos">Colocar todos os personagens</button>'}</div>${l ? '<p class="gp">Role os seus dados e digite o total. Nada é sorteado.</p>' : ''}` : l ? `<p class="gp">Rodada ${o.rod}</p>` : '');
+}
+const ordemPop = b => popup(b, ordemHtml(), 'Iniciativa');
+$('#popup').addEventListener('click', e => {
+  const b = e.target.closest('[data-od],[data-ox]'); if (!b) return; const o = ordemG(), a = b.dataset.od, s = [];
+  if (b.dataset.ox) { const da = o.l[o.vez]; o.l = o.l.filter(x => x.id !== b.dataset.ox); const n = o.l.indexOf(da); if (n >= 0) o.vez = n; return poeOrdem(o); }
+  if (a === 'todos') return entraOrdem([...itens().values()].filter(i => i.t === 'img' && i.camada === 'personagem')); if (a === 'ordena') return poeOrdem(ordenaG(o)); if (a === 'fim') { poeOrdem({ l: [], vez: 0, rod: 1 }); return avisa('Iniciativa encerrada'); }
+  if (a === 'volta') { if (!o.on) return; if (--o.vez < 0) { o.vez = o.l.length - 1; o.rod = Math.max(1, o.rod - 1); } return poeOrdem(o); }
+  if (!o.on) { o.on = true; ordenaG(o); o.vez = 0; } else if (++o.vez >= o.l.length) { o.vez = 0; o.rod++; const na = new Set(o.l.map(x => x.tok)); mudaG([...itens().keys()].filter(i => !na.has(i)), (f, i) => passaG(f, i, s)); }
+  const x = o.l[o.vez], primeira = a === 'prox' && o.rod === 1; if (x.tok && !(primeira && !ordemG().on)) mudaG(x.tok, (f, i) => passaG(f, i, s)); poeOrdem(o); if (!acabou(s)) avisa(`Rodada ${o.rod}: vez de ${x.n}`);
+});
+$('#popup').addEventListener('change', e => { const k = e.target.dataset.ov; if (!k) return; const o = ordemG(), x = o.l.find(y => y.id === k); if (!x) return; x.v = e.target.value.trim() === '' ? null : numG(e.target.value); poeOrdem(ordenaG(o)); });
 
 /* Mapa próprio · material de teste (mapas desenhados por código, tokens com as artes do livro) e início. */
 function acaso(s) { return () => (s = Math.imul(s ^ s >>> 15, 1 | s), s ^= s + Math.imul(s ^ s >>> 7, 61 | s), ((s ^ s >>> 14) >>> 0) / 4294967296); }
@@ -2089,7 +2303,7 @@ const escudo = novaTela(320, 320, x => { x.beginPath(); x.moveTo(160, 40); x.lin
 async function material() {
   const reg = (id, nome, camada, c, casas, x) => registraImagem({ id, nome, camada, tela: c, w: c.width, h: c.height, casas, mini: mini(c), fixa: true, ...x });
   reg('d-masmorra', 'Masmorra 30 × 20', 'mapa', masmorra(), 30); reg('d-clareira', 'Clareira 24 × 16', 'mapa', clareira(), 24);
-  await Promise.all(Object.entries(HEROIS).map(async ([n, u]) => { const i = new Image(); i.src = u; await i.decode().catch(() => {}); reg('d-' + n, n, 'personagem', redondo(i.width ? i : null, { c: '#d8b05e', l: n[0] }), 1, { etq: n }); }));
+  await Promise.all(Object.entries(HEROIS).map(async ([n, u]) => { const i = new Image(); i.src = u; await i.decode().catch(() => {}); reg('d-' + n, n, 'personagem', redondo(i.width ? i : null, { c: '#d8b05e', l: n[0] }), 1, { etq: n, almas: true }); }));
   for (const [n, l] of [['Lobo', 'L'], ['Bandido', 'B'], ['Morto-vivo', 'M']]) reg('d-' + n, n, 'personagem', redondo(null, { c: '#a3192f', l }), 1); reg('d-Ogro', 'Ogro (2 casas)', 'personagem', redondo(null, { c: '#a3192f', l: 'O' }), 2);
   for (const n in objeto) reg('d-' + n, n, 'objeto', novaTela(320, 320, objeto[n]), 1); reg('d-escudo', 'Escudo', 'acessorio', escudo, .5); reg('d-cavalo', 'Cavalo', 'montaria', cavalo, 1);
 }
@@ -2114,7 +2328,7 @@ function cenaEscura() {
   E.feito = []; enquadra([-1500, -1000, 1500, 1000]); mudou(); avisa('Toque numa porta para abrir. O olho, no alto, mostra o que os jogadores veem.');
 }
 function cenaPesada() {
-  const c = cenaVazia('Cena pesada'); abreCena(c); const r = acaso(5), N = Object.keys(HEROIS), L = [coloca('d-masmorra', 0, 0)], ocup = new Set(); let n = 0;
+  const c = cenaVazia('Cena pesada'); abreCena(c); const r = acaso(5), N = geral() ? ['Lobo', 'Morto-vivo'] : Object.keys(HEROIS), L = [coloca('d-masmorra', 0, 0)], ocup = new Set(); let n = 0;
   while (n < 60) { const s = SALAS[r() * 6 | 0], i = s[0] + r() * s[2] | 0, j = s[1] + r() * s[3] | 0; if (ocup.has(i + ',' + j)) continue; ocup.add(i + ',' + j); L.push(coloca('d-' + (n % 3 ? N[n % N.length] : 'Bandido'), ...casa(i, j), U.ext ? { meta: { ...(n % 3 ? { 'br.almasimpuras/ficha': { v: 1, pv: 4 + n % 17, pvm: 20, pvt: 0, pm: 3 + n % 11, pmm: 14, ca: 12 + n % 7 } } : {}), ...(n % 10 === 0 ? { 'br.almasimpuras/aura': { e: ['fogo', 'raio', 'agua', 'trevas', 'cura', 'gelo'][n / 10 | 0], f: 'circulo', n: 1 + n % 3, por: '', at: 1 } } : {}) } } : n % 5 === 0 ? { aura: { cor: CORES[(n / 5 | 0) % 8], r: 1 + n % 3 } } : {})); n++; }
   for (let k = 0; k < 24; k++) { const a = [(r() - .5) * 2600, (r() - .5) * 1700]; L.push(comCentro({ t: 'des', camada: 'desenho', forma: 'livre', pts: Array.from({ length: 40 }, (_, q) => [a[0] + q * 9, a[1] + Math.sin(q * .4 + k) * 40]), fechado: false, cor: CORES[k % 8], esp: 7, preen: 0 })); }
   for (const s of SALAS.filter((_, k) => k !== 2 && k !== 3)) { const [a, b] = [(s[0] - 15) * G, (s[1] - 10) * G]; L.push(comCentro({ t: 'nev', camada: 'nevoa', corte: true, esp: 0, pts: [[a, b], [a + s[2] * G, b], [a + s[2] * G, b + s[3] * G], [a, b + s[3] * G]] })); }

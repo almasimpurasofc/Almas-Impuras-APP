@@ -135,7 +135,7 @@ function pinta(agora) {
   }
   if (!gradeFeita) { locaisAte(.5, 1e99); pintaGrade(x0, y0, x1, y1); }
   // a luz fica por cima dos tokens e por baixo das barras, das magias e da névoa
-  if (luz) { locaisAte(corte, 1e99); if (pintaLuz(x0, y0, x1, y1, agora)) anim = true; } locaisAte(NIVEL.nevoa, 1e99);
+  if (luz) { locaisAte(corte, 1e99); if (pintaLuz(x0, y0, x1, y1, agora)) anim = true; tokensInteiros(x0, y0, x1, y1); } locaisAte(NIVEL.nevoa, 1e99);
   V.itens = n;
   // névoa: o estêncil junta as formas (cobrir = 1, revelar = 0) e uma passada só pinta o resultado
   const nova = Ferr.previa && Ferr.previa.t === 'nev' ? Ferr.previa : null;
@@ -157,6 +157,7 @@ function pintaPorCima() {
   const u = 1 / cam().z, L = [...E.sel].map(id => itens().get(id)).filter(Boolean).map(vivo);
   for (const i of L) { if (i.t === 'par') continue; const q = cantos(i); fita(q, 3.6 * u, i.x, i.y, '#1a0c0a', .7, true); fita(q, 1.8 * u, i.x, i.y, i.trav ? '#b9a28c' : '#e9c27a', 1, true); }
   if (L.length === 1 && !L[0].trav && !E.arrastando && Ferr.nome === 'mover' && E.papel === 'mestre') { const a = alcas(L[0]); fita([a.meio, a.gira], 1.8 * u, L[0].x, L[0].y, '#e9c27a', 1); for (const p of [...a.cantos, a.gira]) { disco(p[0], p[1], 7.5 * u, '#1a0c0a', .8); disco(p[0], p[1], 5.6 * u, '#fbeed3', 1); } }
+  const f = L.length === 1 && alcaLuz(L[0]); if (f) { const c = L[0].luz.cor || '#ffd9a0'; fita([f.de, f.p], 5 * u, L[0].x, L[0].y, '#1a0c0a', .7); fita([f.de, f.p], 2 * u, L[0].x, L[0].y, c, 1); sinal('luz', f.p[0], f.p[1], '#ffd98a'); }
   const r = Ferr.regua; if (r) { const p = r.pts; fita(p, 7 * u, p[0][0], p[0][1], '#1a0c0a', .65); fita(p, 3.4 * u, p[0][0], p[0][1], '#ffffff', 1); for (const q of p) { disco(q[0], q[1], 7 * u, '#1a0c0a', .65); disco(q[0], q[1], 4.6 * u, '#ffffff', 1); } const f = p[p.length - 1]; pintaTexto(r.txt, '#ffffff', f[0], f[1] - 34 * u, 20 * u, 0, '#1a0c0a'); }
   const s = Ferr.area; if (s) { const q = [[s[0], s[1]], [s[2], s[1]], [s[2], s[3]], [s[0], s[3]]]; soltos(preenche(q.map(p => [p[0] - s[0], p[1] - s[1]])), s[0], s[1], 1, '#e9c27a', .14); fita(q, 1.6 * u, s[0], s[1], '#e9c27a', 1, true); }
 }

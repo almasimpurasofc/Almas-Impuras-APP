@@ -8,16 +8,16 @@ const AC = { ...{ cols: [], pastas: [] }, ...lerLocal('mapa:acervo', {}), col: '
 function lerLocal(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }
 const salvaAc = () => { try { localStorage.setItem('mapa:acervo', JSON.stringify({ cols: AC.cols, pastas: AC.pastas })); } catch (e) { /* sem espaço */ } };
 const colDe = e => e.app ? 'app' : e.modelo ? 'lem' : e.fixa ? 'ex' : e.col || 'meu';
-const colecoes = () => [{ id: 'todas', nome: 'Todas', cor: '#e9c27a' }, { id: 'meu', nome: 'Minhas imagens', cor: '#c2324a' }, ...AC.cols, { id: 'app', nome: 'Tokens do APP', cor: '#e9c27a' }, { id: 'lem', nome: 'Tokens lembrados', cor: '#6fae5c' }, { id: 'ex', nome: 'Exemplos', cor: '#8d7a6c' }];
+const colecoes = () => [{ id: 'todas', nome: 'Todas', cor: '#e9c27a' }, { id: 'meu', nome: 'Minhas imagens', cor: '#c2324a' }, ...AC.cols, ...(geral() ? [] : [{ id: 'app', nome: 'Tokens do APP', cor: '#e9c27a' }]), { id: 'lem', nome: 'Tokens lembrados', cor: '#6fae5c' }, { id: 'ex', nome: 'Exemplos', cor: '#8d7a6c' }];
 const naCol = e => AC.col === 'todas' || colDe(e) === AC.col, porNome = (a, b) => a.nome.localeCompare(b.nome, 'pt', { numeric: true });
-const visiveis = () => [...E.imagens.values()].filter(e => !e.fora && e.mini);
+const visiveis = () => [...E.imagens.values()].filter(e => !e.fora && e.mini && !(geral() && (e.app || e.almas)));
 const chaveTxt = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 /* árvore da aba: pastas (com subpastas) e, no fim, as imagens soltas */
 function arvore(cam) {
   const L = visiveis().filter(e => e.camada === cam && naCol(e)), P = [], solto = [];
   const app = L.filter(e => e.app), lem = L.filter(e => e.modelo), resto = L.filter(e => !e.app && !e.modelo);
-  if (cam === 'personagem' && (AC.col === 'todas' || AC.col === 'app')) {
+  if (!geral() && cam === 'personagem' && (AC.col === 'todas' || AC.col === 'app')) {
     const g = new Map(); for (const e of app) { const n = e.app.tipo === 1 ? 'Monstros' : e.app.tipo === 2 ? 'NPCs' : e.app.camp || e.app.pasta || 'Personagens'; (g.get(n) || g.set(n, []).get(n)).push(e); }
     const f = [...g].map(([n, l]) => ({ id: 'app/' + n, nome: n, cor: '#e9c27a', itens: l.sort(porNome), filhos: [] })).sort((a, b) => (a.nome === 'NPCs') - (b.nome === 'NPCs') || (a.nome === 'Monstros') - (b.nome === 'Monstros') || porNome(a, b));
     P.push({ id: 'app', nome: 'Tokens do APP', cor: '#e9c27a', itens: f.length === 1 ? f[0].itens : [], filhos: f.length === 1 ? [] : f, n: app.length });
@@ -57,7 +57,7 @@ const ORN = '<svg class="orn" viewBox="0 0 120 120" aria-hidden="true"><path d="
 /* ---------- pôr no mapa ---------- */
 function solte(ent, x, y) {
   ent.uso = Date.now(); if (ent.modelo) return poeLembrado(ent, x, y); const w = ent.casas * G, h = w * ent.h / ent.w; let i = { t: 'img', camada: ent.camada, im: ent.id, nome: ent.nome, w, h, x, y, s: 1, trav: ent.trav ?? ent.camada === 'mapa', ...(ent.oculto ? { vis: false } : {}), ...(ent.etq ? { etq: ent.etq } : {}) };
-  if (ent.camada === 'mapa') i = poeNaGrade({ ...i, gx: ent.gx || [0, 0] }); else if (E.cena.grade.encaixe) [i.x, i.y] = encaixa(x, y, w / G, h / G); if (ent.app) i.meta = metaDaFicha(ent);
+  if (ent.camada === 'mapa') i = poeNaGrade({ ...i, gx: ent.gx || [0, 0] }); else if (E.cena.grade.encaixe) [i.x, i.y] = encaixa(x, y, w / G, h / G); if (ent.app) i.meta = metaDaFicha(ent); else if (ent.camada === 'personagem' && geral()) i.meta = metaModelo();
   const [id] = poe(i); Ferr.nome = 'mover'; if (ent.camada === 'mapa') { enquadra(caixaMundo([itens().get(id)])); E.sel.clear(); mudou(); } else seleciona([id], true); if (!ent.fixa) registraImagem(ent, true); if (ent.app) avisa(i.meta ? `${ent.nome} entrou com a ficha` : `${ent.nome} entrou sem a ficha: abra a conta para vincular`); return id;
 }
 const noCentro = ent => { let [x, y] = [cam().x, cam().y]; if (ent.camada !== 'mapa') for (let k = 0; k < 30 && [...itens().values()].some(i => i.t === 'img' && i.camada === ent.camada && Math.hypot(i.x - x, i.y - y) < G * .6); k++) x += G; return solte(ent, x, y); };
@@ -78,7 +78,7 @@ async function recebe(arqs, camada, onde) {
     const w = b.width, h = b.height, base = f.name.replace(/\.\w+$/, ''); let t; if (camada === 'mapa') t = await tamanhoDoMapa(b, base, f); else { const m = base.match(/(?:^|\D)([1-6])\s*[x×]\s*([1-6])(?!\d)/i), d = await dpiDe(f), n = d > 40 ? w / d : 0; t = { casas: m ? +m[1] : n >= .4 && n < 7 && Math.abs(n * 2 - Math.round(n * 2)) < .06 ? Math.round(n * 2) / 2 : 1, como: 'token' }; } b.close();
     novos.push(registraImagem({ nome: base, camada, col: AC.cols.some(c => c.id === AC.col) ? AC.col : 'meu', pasta: AC.pastas.find(p => p.camada === camada && AC.abertas.has(p.id))?.id, blob: q.blob, anim: q.anim, w, h, mini: c.toDataURL('image/webp', .8), criada: Date.now(), ...t }, true));
   }
-  if (!novos.length) { docaUi(); return; } if (AC.ger) return gerente(); docaUi(); if (novos.length > 1) { avisa(novos.length + ' imagens no acervo'); return; }
+  if (onde === false) { docaUi(); return novos; } if (!novos.length) { docaUi(); return; } if (AC.ger) return gerente(); docaUi(); if (novos.length > 1) { avisa(novos.length + ' imagens no acervo'); return; }
   const e = novos[0], id = solte(e, ...(onde || [cam().x, cam().y])); if (camada === 'mapa') avisa(`Mapa de ${casasTxt(e)} casas (${COMO[e.como]})`, 'Ajustar', () => editaImagem(e, itens().get(id)));
 }
 $('#arq').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; recebe(f, AC.ger ? AC.ger.aba : U.aba); });
@@ -94,10 +94,24 @@ function poeLembrado(ent, x, y) {
 }
 /* o único acompanha o que muda na cena (vida, condições, tamanho…): vai junto com a gravação da cena */
 const LV = new Map();
+/* ---------- várias imagens no mesmo token (i.ims): um toque troca, o resto do token fica igual ---------- */
+const imagensDe = i => [...new Set([...(i.ims || []), i.im])].filter(k => E.imagens.has(k));
+function linhaImagens(u) { const L = imagensDe(u); return `<div class="lims"><span>${ic('foto')}Imagem</span><div>${L.map(k => { const e = E.imagens.get(k); return `<button type="button" data-a="poeim" data-img="${esc(k)}" class="${k === u.im ? 'on' : ''}" aria-pressed="${k === u.im}" title="${esc(e.nome)}" aria-label="Usar a imagem ${esc(e.nome)}" style="background-image:url(${e.mini || e.url})"></button>`; }).join('')}<button type="button" data-a="maisim" class="mais" title="Pôr outra imagem" aria-label="Pôr outra imagem">${ic('mais')}</button></div></div>`; }
+async function poeImagem(id, im) {
+  const e = E.imagens.get(im), u0 = itens().get(id); if (!e || !u0 || u0.im === im) return; const cena = E.cena; for (let k = 0; k < 40 && !textura(im); k++) await new Promise(ok => setTimeout(ok, 50));   // já carregada: o token não pisca
+  if (E.cena !== cena || !itens().has(id)) return; muda([id], u => { const k = Math.max(u.w, u.h) / Math.max(e.w, e.h); return { im, ims: [...new Set([...imagensDe(u), im])], w: e.w * k, h: e.h * k, pxi: undefined }; });
+}
+function escolheImagem(id) {
+  const lista = (q = '') => { const u = itens().get(id), t = imagensDe(u), L = visiveis().filter(e => !e.modelo && !e.fora && ['personagem', 'montaria', 'objeto', 'acessorio'].includes(e.camada) && (!q || chaveTxt([e.nome, e.etq, ...(e.etqs || [])].join(' ')).includes(chaveTxt(q)))).sort((a, b) => t.includes(b.id) - t.includes(a.id) || (b.camada === u.camada) - (a.camada === u.camada) || (b.uso || 0) - (a.uso || 0)); return L.map(e => { const n = t.includes(e.id); return `<button type="button" data-ei="${esc(e.id)}" class="${n ? 'on' : ''}"><i style="background-image:url(${e.mini})"></i><span>${esc(e.nome)}</span>${n && t.length > 1 ? `<b>${ic('fecha')}Tirar</b>` : ''}</button>`; }).join('') || '<p>Nada com esse nome.</p>'; };
+  pergunta(`<h2>Imagem do token</h2><input type="search" class="largo" id="eibusca" placeholder="Buscar nos seus tokens" autocomplete="off"><div class="eis">${lista()}</div><div class="pes"><label class="bt arq">${ic('arquivo')}Enviar imagem<input type="file" id="eiarq" accept="image/*,video/webm,video/mp4" hidden></label><button class="bt" data-fecha>Fechar</button></div>`, j => {
+    if (matchMedia('(hover:none)').matches) document.activeElement.blur(); $('#eibusca').oninput = e => { $('.eis', j).innerHTML = lista(e.target.value); }; $('#eiarq').onchange = async e => { const f = [...e.target.files], c = itens().get(id).camada; j.remove(); const n = await recebe(f, c, false); if (n && n[0]) poeImagem(id, n[0].id); };
+    $('.eis', j).onclick = e => { const b = e.target.closest('[data-ei]'); if (!b) return; const k = b.dataset.ei; if (!b.classList.contains('on')) { j.remove(); return void poeImagem(id, k); } const L = imagensDe(itens().get(id)).filter(x => x !== k); if (!L.length) return; if (itens().get(id).im === k) { poeImagem(id, L[0]).then(() => muda([id], () => ({ ims: L }))).then(() => { $('.eis', j).innerHTML = lista($('#eibusca').value); }); return; } muda([id], () => ({ ims: L })); $('.eis', j).innerHTML = lista($('#eibusca').value); };
+  });
+}
 function gravaLembrados() { for (const i of itens().values()) if (i.lembra && LV.get(i.lembra) !== i) { LV.set(i.lembra, i); const e = E.imagens.get(i.lembra); if (e && e.unico) { e.modelo = pacoteDe(i); e.casas = i.w * i.s / G; e.nome = i.etq || i.nome; registraImagem(e, true); } } }
 function lembraPop(de, u) { const e = E.imagens.get(u.lembra), op = (k, n, d) => `<button class="op ${e && e.unico === (k === 'sim') ? 'on' : ''}" data-lembra="${k}"><span><b>${n}</b><small>${d}</small></span></button>`; popup(de, `${op('sim', 'Único', 'Volta como ficou: vida, condições, tamanho e acessórios')}${op('nao', 'Modelo', 'Cada cópia entra nova, como está agora')}${e ? '<button class="op" data-lembra="esquece">Esquecer</button>' : ''}`, 'Guardar este token'); }
 $('#popup').addEventListener('click', e => { const b = e.target.closest('[data-lembra]'); if (!b) return; const u = itens().get([...E.sel][0]), k = b.dataset.lembra; fechaPopups(); if (!u) return; if (k === 'esquece') { apagaImagem(u.lembra); muda([u.id], () => ({ lembra: undefined })); avisa(quem([u]) + ' saiu dos guardados'); } else lembraToken(u, k === 'sim'); });
-function apagaImagem(id) { const e = E.imagens.get(id); if (!e || e.fixa) return; const usada = E.cenas.some(c => [...c.itens.values()].some(i => i.im === id)); if (usada) { e.fora = true; registraImagem(e, true); } else { soltaAnim(id); E.imagens.delete(id); pede('imagens', 'readwrite', l => l.delete(id)); } docaUi(); return usada; }
+function apagaImagem(id) { const e = E.imagens.get(id); if (!e || e.fixa) return; const usada = E.cenas.some(c => [...c.itens.values()].some(i => i.im === id || (i.ims || []).includes(id))); if (usada) { e.fora = true; registraImagem(e, true); } else { soltaAnim(id); E.imagens.delete(id); pede('imagens', 'readwrite', l => l.delete(id)); } docaUi(); return usada; }
 
 /* ---------- gerenciador em tela cheia ---------- */
 function gerente(aba) {

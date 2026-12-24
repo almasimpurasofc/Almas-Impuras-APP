@@ -55,3 +55,8 @@ Janelinhas de Luz e de Camada não fechavam: cobriam o botão que as abriu, e o 
 
 ## Tamanho do mapa (`src/alinha.js`)
 Ordem: número no nome do arquivo que combine com a proporção → linhas desenhadas na imagem → pontos por polegada do arquivo → medida em pixels por casa de costume → estimativa (avisa "confira").
+
+## Vídeos G e H (2026-12-24): luz e troca de imagem
+- Luz do token, na lista do ⋮: alcance em número com a unidade da cena; ângulo em volta ou lanterna; borda dura ou suave; tipo que enxerga ou só ilumina; girar (só na lanterna); tirar a luz. Tudo muda na hora, com a lista aberta.
+- Na lanterna o token de quem a carrega fica cortado pela sombra: na nossa ele aparece inteiro (pedido do dono).
+- Troca de imagem, na mesma lista: miniaturas lado a lado, a atual marcada, e um + para pôr outra. Ao trocar, o token some por um instante até a imagem carregar; na nossa a troca espera a imagem.

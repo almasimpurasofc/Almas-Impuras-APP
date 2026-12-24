@@ -1,7 +1,6 @@
 /* Mapa próprio · a extensão Almas Impuras dentro do mapa. As páginas dela (pasta ext/, montada por ferramentas/extensao.mjs) abrem em janelas
    da mesma origem e falam com window.__obr (obr.js). Aqui ficam a porta para os itens do mapa e a parte visível: botões, menu, janelas e ferramentas. */
 const EXT = 'ext/', LG = Math.PI / 180;
-const guardado = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* sem espaço */ } };
 
 /* ---------- itens do mapa <-> itens da extensão ---------- */
 const KD = new WeakMap(), semTexto = { type: 'PLAIN', plainText: '', richText: [], width: 'AUTO', height: 'AUTO', style: {} };
@@ -152,7 +151,7 @@ const Toque = {
 
 /* ---------- liga ---------- */
 async function ligaExtensao() {
-  const sala = E.sala;
+  const sala = E.sala; if (U.ext) return false; if (geral()) return ligaGeral();
   const M = (await Promise.all(['manifest', 'manifest-iniciativa', 'manifest-auras', 'manifest-ficha'].map(n => fetch(EXT + n + '.json').then(r => r.ok ? r.json() : null).catch(() => null)))).filter(Boolean); if (!M.length || E.sala !== sala || U.ext) return false;
   const local = u => EXT + u.split('/').pop(), icone = u => EXT + u.split('/Almas-Impuras-Owlbear/')[1];
   ACOES = M.map(m => { const a = { titulo: m.action.title, semTitulo: m.action.title === 'Iniciativa', // esta página já traz título e ✕

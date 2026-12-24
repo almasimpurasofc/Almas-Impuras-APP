@@ -17,6 +17,18 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O dono pediu: o mapa próprio ainda não entra no app. `mapa/` e os testes dele ficam só no branch `claude/affectionate-thompson-k7owh8`; nunca levar ao main sem ele pedir.
 
+## 2026-12-24 · Mapa próprio: outros sistemas, luz ajustável e várias imagens por token (branch `claude/affectionate-thompson-k7owh8`)
+Conta: almasimpurasofc. Só o mapa (`mapa/`), que continua fora do aplicativo. Pedidos do dono.
+- **Outros sistemas** (`mapa/src/sistema.js`, `mapa/ferramentas/geral.js`): ao criar a sala, Almas Impuras ou Outros sistemas › Novo. No Novo não entra nada de Almas Impuras: o mestre cria barras, contadores e efeitos em cada token (com modelo da sala), e a iniciativa é digitada. Pathfinder 1e entra depois em `SISTEMAS`, com a mesma ficha de token. Os seis livros estão no Dropbox do dono, pasta Pathfinder 1e; falta o de raças avançadas.
+- **Diagonal** com duas opções: Diagonal Alternativa (AIMP 2e e D&D 3.5e, a padrão, também para o Pathfinder) e Tabuleiro (D&D 5e). No Novo escolhe-se ao criar. Cena antiga passa a valer a alternativa. Régua e arrastar contam igual (`Hs.medida`).
+- **Mover** sem ímã e sem mão no alto; Selecionar área virou ferramenta da barra da direita (tecla S). O ímã fica só na janela da grade.
+- **Dados**: todo dado tem animação no valor máximo (salta sobre um sol dourado) e no mínimo (treme e racha a mesa em carmim). Em outros sistemas a sala escolhe, dado por dado: máximo é bom, mínimo é bom ou sem animação. A regra 25/−5 do d20 só vale em Almas Impuras.
+- **Luz** (vídeo do dono): oito prontas e ajuste de alcance, penumbra, forma, abertura, direção, borda suave ou dura, cor e chama; dá para guardar as suas. A lanterna gira pelo ponto no mapa. Quem carrega a luz ou enxerga aparece sempre inteiro. Luz solta no mapa pode enxergar pelo grupo.
+- **Imagem do token** (vídeo do dono): várias imagens no mesmo token, trocadas com um toque na lista do ⋮. Tamanho, vida e efeitos ficam.
+- Correções: selecionar uma luz do mapa com a extensão ligada quebrava o menu; abrir a bolsa enquanto os dados carregavam dava erro; no celular o lance não cai mais atrás do cartão do resultado.
+- Testes: `teste/mapa_sistema.py` e `teste/mapa_ajustes.py` (novos) e os sete do mapa.
+- Pendências: ficha de Pathfinder 1e (espaços de magia por nível etc.); ver no Redmi Pad 2.
+
 ## 2026-12-24 · Mapa próprio: ícones no estilo do brasão e dados sobre o mapa (branch `claude/affectionate-thompson-k7owh8`)
 Conta: almasimpurasofc. Só o mapa (`mapa/`), que continua fora do aplicativo. Pedidos do dono.
 - **Ícones**: todos refeitos no estilo do botão que abre a janela Almas Impuras, contorno dourado e miolo carmim (`mapa/src/icones.js`). Inclui as formas de magia, a régua, o marcar ponto e as abas da janela da extensão dentro do mapa.

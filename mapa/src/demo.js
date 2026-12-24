@@ -34,7 +34,7 @@ const escudo = novaTela(320, 320, x => { x.beginPath(); x.moveTo(160, 40); x.lin
 async function material() {
   const reg = (id, nome, camada, c, casas, x) => registraImagem({ id, nome, camada, tela: c, w: c.width, h: c.height, casas, mini: mini(c), fixa: true, ...x });
   reg('d-masmorra', 'Masmorra 30 × 20', 'mapa', masmorra(), 30); reg('d-clareira', 'Clareira 24 × 16', 'mapa', clareira(), 24);
-  await Promise.all(Object.entries(HEROIS).map(async ([n, u]) => { const i = new Image(); i.src = u; await i.decode().catch(() => {}); reg('d-' + n, n, 'personagem', redondo(i.width ? i : null, { c: '#d8b05e', l: n[0] }), 1, { etq: n }); }));
+  await Promise.all(Object.entries(HEROIS).map(async ([n, u]) => { const i = new Image(); i.src = u; await i.decode().catch(() => {}); reg('d-' + n, n, 'personagem', redondo(i.width ? i : null, { c: '#d8b05e', l: n[0] }), 1, { etq: n, almas: true }); }));
   for (const [n, l] of [['Lobo', 'L'], ['Bandido', 'B'], ['Morto-vivo', 'M']]) reg('d-' + n, n, 'personagem', redondo(null, { c: '#a3192f', l }), 1); reg('d-Ogro', 'Ogro (2 casas)', 'personagem', redondo(null, { c: '#a3192f', l: 'O' }), 2);
   for (const n in objeto) reg('d-' + n, n, 'objeto', novaTela(320, 320, objeto[n]), 1); reg('d-escudo', 'Escudo', 'acessorio', escudo, .5); reg('d-cavalo', 'Cavalo', 'montaria', cavalo, 1);
 }
@@ -59,7 +59,7 @@ function cenaEscura() {
   E.feito = []; enquadra([-1500, -1000, 1500, 1000]); mudou(); avisa('Toque numa porta para abrir. O olho, no alto, mostra o que os jogadores veem.');
 }
 function cenaPesada() {
-  const c = cenaVazia('Cena pesada'); abreCena(c); const r = acaso(5), N = Object.keys(HEROIS), L = [coloca('d-masmorra', 0, 0)], ocup = new Set(); let n = 0;
+  const c = cenaVazia('Cena pesada'); abreCena(c); const r = acaso(5), N = geral() ? ['Lobo', 'Morto-vivo'] : Object.keys(HEROIS), L = [coloca('d-masmorra', 0, 0)], ocup = new Set(); let n = 0;
   while (n < 60) { const s = SALAS[r() * 6 | 0], i = s[0] + r() * s[2] | 0, j = s[1] + r() * s[3] | 0; if (ocup.has(i + ',' + j)) continue; ocup.add(i + ',' + j); L.push(coloca('d-' + (n % 3 ? N[n % N.length] : 'Bandido'), ...casa(i, j), U.ext ? { meta: { ...(n % 3 ? { 'br.almasimpuras/ficha': { v: 1, pv: 4 + n % 17, pvm: 20, pvt: 0, pm: 3 + n % 11, pmm: 14, ca: 12 + n % 7 } } : {}), ...(n % 10 === 0 ? { 'br.almasimpuras/aura': { e: ['fogo', 'raio', 'agua', 'trevas', 'cura', 'gelo'][n / 10 | 0], f: 'circulo', n: 1 + n % 3, por: '', at: 1 } } : {}) } } : n % 5 === 0 ? { aura: { cor: CORES[(n / 5 | 0) % 8], r: 1 + n % 3 } } : {})); n++; }
   for (let k = 0; k < 24; k++) { const a = [(r() - .5) * 2600, (r() - .5) * 1700]; L.push(comCentro({ t: 'des', camada: 'desenho', forma: 'livre', pts: Array.from({ length: 40 }, (_, q) => [a[0] + q * 9, a[1] + Math.sin(q * .4 + k) * 40]), fechado: false, cor: CORES[k % 8], esp: 7, preen: 0 })); }
   for (const s of SALAS.filter((_, k) => k !== 2 && k !== 3)) { const [a, b] = [(s[0] - 15) * G, (s[1] - 10) * G]; L.push(comCentro({ t: 'nev', camada: 'nevoa', corte: true, esp: 0, pts: [[a, b], [a + s[2] * G, b], [a + s[2] * G, b + s[3] * G], [a, b + s[3] * G]] })); }
