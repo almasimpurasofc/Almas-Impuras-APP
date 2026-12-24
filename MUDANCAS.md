@@ -22,6 +22,7 @@ Conta: almasimpurasofc. Só o mapa (`mapa/`), que continua fora do aplicativo. P
 - **Ícones**: todos refeitos no estilo do botão que abre a janela Almas Impuras, contorno dourado e miolo carmim (`mapa/src/icones.js`). Inclui as formas de magia, a régua, o marcar ponto e as abas da janela da extensão dentro do mapa.
 - **Dados** como no Owlbear: botão no alto, coluna na esquerda, painel com vantagem, desvantagem, explosão e modificador, escrita (2d20kh1+5), lance por cima do mapa e cartão de resultado com rolar de novo e rever (`mapa/src/dados.js`, `mapa/src/dados-mesa.js`). Só rola ao tocar. 20 natural vale 25 e 1 natural vale −5.
 - O motor é o do aplicativo e `src/dados3d.js` não mudou.
+- Correção (print do dono): na lista do token, o botão Mais (engrenagem) volta a ter o nome e a ocupar uma coluna só, como no Owlbear. Era um ajuste nosso em `mapa/src/extensao.js`; não esconder nem esticar.
 - Testes: `teste/mapa_dados.py` (novo) e os seis do mapa.
 - Pendências: medir o lance no Redmi Pad 2; escolher quem vê a rolagem depende da sala online.
 

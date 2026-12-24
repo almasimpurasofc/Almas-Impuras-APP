@@ -116,7 +116,7 @@ const PN = [];
 function novoQuadro(url) {
   const q = document.createElement('iframe'); q.title = 'Estatísticas'; q.hidden = true; q.dono = url; q.src = url; prontaJan(q);
   q.addEventListener('load', () => {
-    const d = q.contentDocument, p = d && d.getElementById('painel'); if (!p) return; const s = d.createElement('style'); s.textContent = 'html{background:none}body.embed:not(.av){overflow:hidden auto}body.embed:not(.av) .painel{min-height:0;border:0;background:none;padding:4px 3px 2px}.bl.mais:last-child:nth-child(odd){grid-column:1/-1}.bl.mais small{display:none}'; d.head.append(s);
+    const d = q.contentDocument, p = d && d.getElementById('painel'); if (!p) return; const s = d.createElement('style'); s.textContent = 'html{background:none}body.embed:not(.av){overflow:hidden auto}body.embed:not(.av) .painel{min-height:0;border:0;background:none;padding:4px 3px 2px}'; d.head.append(s);
     new q.contentWindow.ResizeObserver(() => { q.alt = p.offsetHeight; if (!q.vivo && p.querySelector('.bls')) { q.vivo = true; $('#ms-x').classList.remove('espera'); } if (!q.hidden) altoPainel(q); }).observe(p);
   });
   $('#ms-x').append(q); PN.push(q); return q;
