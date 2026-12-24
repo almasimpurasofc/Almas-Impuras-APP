@@ -9,7 +9,7 @@ Serve para comportamento e posição. Código, ícones e arte são nossos.
 | A, colunas | ferramentas à direita, com "v" para recolher; barra no alto à esquerda, com "«" | igual |
 | A, doca | cinco botões: ⋯, busca, acervo (com seta), gerenciador, grade/visão. Aberta: fila de miniaturas redondas, abas por tipo e o losango colorido da coleção; pastas coloridas abrem ali mesmo | igual; Notas ainda não |
 | A, token vindo da doca | entra selecionado, com alças | alças sim; o menu só abre no toque (pedido do dono) |
-| A, celular | o menu da seleção ocupa o lugar da doca | igual |
+| A, celular | o menu da seleção ocupa o lugar da doca | igual, também no computador (ver abaixo) |
 | B, busca | campo, Favoritos e etiquetas; Ctrl+K busca, Ctrl+I gerenciador | igual |
 | A, gerenciador | tela cheia: coleção, recentes, nova pasta, enviar; busca; abas; cartões em duas colunas com lápis | igual, mais seleção de vários |
 | A, importar | mostra o tamanho achado ("32x32"), mesmo sem número no nome do arquivo | o tamanho aparece no aviso ao entrar, com "Ajustar" |
@@ -18,6 +18,19 @@ Serve para comportamento e posição. Código, ícones e arte são nossos.
 | A, grade | cor, opacidade, tamanho, espessura, encaixe, tipo (quadrada, dois hexágonos, isométrica), linha (contínua, tracejada, pontilhada), medida, posição e aproximação | igual; "sincronizar a visão" depende da sala online |
 | A, menu ⋯ | armazenamento, ajustes, extensões, novidades, ajuda | conta do app, dados, cenas, desempenho, armazenamento, novidades, ajuda |
 | A, outras extensões | Dados; Persistent Tokens (único ou modelo) | dados 3D do app, só no toque; "Lembrar este token" único ou modelo |
+
+## Barra da seleção e lista na lateral
+**D** = `1000447703.mp4` (17,8 s), 2026-12-24:
+- tocar no token troca a doca por uma barra com os botões dele (visível, travar, camada, duplicar, texto, apagar, ⋮); soltar a seleção traz a doca de volta (6–7 s). As ferramentas continuam à direita;
+- ⋮ abre um painel na direita, com cerca de metade da largura do celular, que termina logo acima da barra e cobre as ferramentas. Linhas com ícone e nome, em grupos, e uma parte da extensão que abre e fecha;
+- lista curta fica embaixo; comprida cresce para cima e rola inteira. Tocar no mapa fecha.
+Na nossa: igual na posição e no funcionamento, com nome embaixo de cada botão. Trocar de token com a lista aberta mantém ela aberta.
+
+## Início e salas
+**E** = `1000447704.mp4` (22,1 s), 2026-12-24:
+- início com arte em tela cheia e logotipo; perfil com conta, espaço usado e Salas em duas abas (mestre e jogador), cartões com capa, nome e lápis, criar e entrar em sala;
+- ao entrar, a capa ocupa a tela enquanto conecta.
+Na nossa: arte do livro (com o crédito do artista), logotipo, abas Mestre e Jogador, cartões com capa (enviada ou foto da última cena), criar, editar, apagar. Jogador lista as mesas da conta do aplicativo; entrar na sala de outra pessoa depende da sala online, que não existe ainda.
 
 ## Ímã da grade
 **C** = `1000447695.mp4` (30 s), 2026-12-24, medido quadro a quadro (casa = 164 px na medida usada):

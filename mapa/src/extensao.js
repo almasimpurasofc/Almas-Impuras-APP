@@ -27,7 +27,7 @@ function deKit(k, v) {
 /* ---------- porta ---------- */
 let avisaIt = false, listaKit = { o: null, l: [] };
 const Hs = window.__obr = criaObr({
-  dpi: G, eu: guardado('mapa:eu', null) || (() => { const n = novoId(); guardar('mapa:eu', n); return n; })(), salaId: 'mapa', sala: guardado('mapa:sala', {}), jogadores: [], ferrAtiva: 'mapa:mover',
+  dpi: G, eu: guardado('mapa:eu', null) || (() => { const n = novoId(); guardar('mapa:eu', n); return n; })(), salaId: 'mapa', sala: {}, jogadores: [], ferrAtiva: 'mapa:mover',
   get papel() { return E.papel === 'mestre' ? 'GM' : 'PLAYER'; }, get nome() { return E.papel === 'mestre' ? 'Mestre' : 'Jogador'; }, get cena() { return E.cena.meta || {}; }, get sel() { return [...E.sel]; },
   get itens() { const o = ordenados(); if (listaKit.o !== o) listaKit = { o, l: o.filter(i => !daParede(i) && i.camada !== 'teto').map(kitDe) }; return listaKit.l; },
   get escala() { const g = E.cena.grade; return { raw: g.escala + g.un, parsed: { multiplier: g.escala, unit: g.un, digits: (String(g.escala).split('.')[1] || '').length } }; },
@@ -41,7 +41,7 @@ const Hs = window.__obr = criaObr({
     if (depois.length) registra(antes, depois);
   },
   poeSel(ids) { E.sel = new Set(ids.filter(i => itens().has(i))); mudou(); },
-  poeSala(u, sai) { const s = { ...Hs.sala, ...u }; for (const k of sai) delete s[k]; Hs.sala = s; guardar('mapa:sala', s); Hs.emite('sala', s); },
+  poeSala(u, sai) { const s = { ...Hs.sala, ...u }; for (const k of sai) delete s[k]; Hs.sala = s; if (E.sala) guardar(E.sala.rid ? 'mapa:sala' : 'mapa:sala:' + E.sala.id, s); Hs.emite('sala', s); },
   poeCena(u, sai) { const m = { ...Hs.cena, ...u }; for (const k of sai) delete m[k]; const antes = naIni(E.cena.meta); E.cena.meta = m; grava(); contaIni(antes, naIni(m)); Hs.emite('cena', m); },
   // por enquanto há uma pessoa só na mesa: o que iria só para os outros não tem para onde ir (sala online é a etapa 5)
   envia(c, data, destino) { if (destino !== 'REMOTE') queueMicrotask(() => Hs.emite('msg:' + c, { data, connectionId: 'eu' })); },
@@ -98,25 +98,32 @@ function contaIni(antes, agora) {
   const a = ACOES.find(a => a.titulo === 'Iniciativa'), ver = a && JAN.get('acao')?.o.ac !== a && E1.length; avisa(E1.length ? `${n(E1)} ${s(E1) ? 'entraram' : 'entrou'} na iniciativa` : !agora.length && s(S1) ? 'Iniciativa encerrada' : `${n(S1)} ${s(S1) ? 'saíram' : 'saiu'} da iniciativa`, ver ? 'Ver ordem' : '', () => abreAcao(a)); desenhaUi();
 }
 let menusVivos = [];
-function botoesMenu(L) { const S = L.map(kitDe); menusVivos = Hs.menus.map(m => [m, Hs.iconeMenu(m, S)]).filter(x => x[1]); return menusVivos.filter(([m]) => !m.embed).sort(([a], [b]) => b.id.endsWith('/ativar') - a.id.endsWith('/ativar')).map(([m, i]) => { const k = m.id.split('/').pop(), l = naIni(E.cena.meta), den = k === 'ini-menu' && L.every(i => l.some(x => x.tok === i.id)); return k === 'ini-menu' ? xbt('xmenu', m.id, den ? 'Tirar da iniciativa' : 'Entrar na iniciativa', '', den, [den ? 'Em combate' : 'Iniciativa', 'espadas']) : xbt('xmenu', m.id, i.label, i.icon, undefined, k === 'ativar' ? ['Ativar ficha', 'ativar'] : null); }).join(''); }
+function botoesMenu(L) {
+  const S = L.map(kitDe); menusVivos = Hs.menus.map(m => [m, Hs.iconeMenu(m, S)]).filter(x => x[1]);
+  return menusVivos.filter(([m]) => !m.embed).sort(([a], [b]) => b.id.endsWith('/ativar') - a.id.endsWith('/ativar')).map(([m, i]) => {
+    const k = m.id.split('/').pop(), l = naIni(E.cena.meta), at = `data-xmenu="${esc(m.id)}"`, den = k === 'ini-menu' && L.every(i => l.some(x => x.tok === i.id));
+    if (k === 'ini-menu') return { barra: xbt('xmenu', m.id, den ? 'Tirar da iniciativa' : 'Entrar na iniciativa', '', den, [den ? 'Em combate' : 'Iniciativa', 'espadas']), linha: ln(at, ic('espadas'), 'Iniciativa', den ? 'Em combate' : '', den) };
+    return k === 'ativar' ? { barra: xbt('xmenu', m.id, i.label, i.icon, undefined, ['Ativar ficha', 'ativar']), linha: ln(at, ic('ativar'), 'Ativar a ficha', '') } : { barra: xbt('xmenu', m.id, i.label, i.icon), linha: ln(at, icx(i.icon), esc(i.label), '') };
+  });
+}
 /* Painel da extensão preso ao menu do token. Cada token usa um quadro próprio e os dois últimos ficam guardados; mais um fica pronto, parado
    na pergunta "qual token?" (selDe), e só recebe a resposta quando o próximo token é tocado: assim a ficha abre sem tela vazia. */
 const PN = [];
 function novoQuadro(url) {
   const q = document.createElement('iframe'); q.title = 'Estatísticas'; q.hidden = true; q.dono = url; q.src = url; prontaJan(q);
   q.addEventListener('load', () => {
-    const d = q.contentDocument, p = d && d.getElementById('painel'); if (!p) return; const s = d.createElement('style'); s.textContent = 'body.embed:not(.av){overflow:hidden auto}body.embed:not(.av) .painel{min-height:0;border:0;background:none;padding:4px 3px 2px}.rap2{display:none!important}.bl.mais:last-child:nth-child(odd){grid-column:1/-1}'; d.head.append(s); // quantidade, Dano, Cura e ±PM saíram daqui a pedido do dono: PV e PM se mudam tocando no número
+    const d = q.contentDocument, p = d && d.getElementById('painel'); if (!p) return; const s = d.createElement('style'); s.textContent = 'html{background:none}body.embed:not(.av){overflow:hidden auto}body.embed:not(.av) .painel{min-height:0;border:0;background:none;padding:4px 3px 2px}.bl.mais:last-child:nth-child(odd){grid-column:1/-1}'; d.head.append(s);
     new q.contentWindow.ResizeObserver(() => { q.alt = p.offsetHeight; if (!q.vivo && p.querySelector('.bls')) { q.vivo = true; $('#ms-x').classList.remove('espera'); } if (!q.hidden) altoPainel(q); }).observe(p);
   });
   $('#ms-x').append(q); PN.push(q); return q;
 }
 const soltaQuadro = q => { PN.splice(PN.indexOf(q), 1); q.remove(); };
 Hs.selDe = w => { const q = w.frameElement; return !q || !q.dono ? Hs.sel.slice() : q.tok ? [q.tok] : new Promise(r => { q.dado = r; }); };
-function altoPainel(q) { const h = Math.max(120, Math.min(q.alt || 220, innerHeight - $('#ms-b').offsetHeight - (V.w < 700 ? 150 : 170))) + 'px'; if (q.style.height !== h) { q.style.height = h; if (!$('#menusel').hidden) posMenu(escolhidos()); } }
+function altoPainel(q) { const h = Math.max(120, q.alt || 220) + 'px'; if (q.style.height !== h) q.style.height = h; } // inteiro: quem rola é a lateral
 let preparo = 0;
 function preparaQuadro() { clearTimeout(preparo); preparo = setTimeout(() => { const m = Hs.menus.find(m => m.embed); if (m && U.painel && !PN.some(q => !q.tok)) novoQuadro(m.embed.url); }, 1200); }
 function embutido(L) {
-  const cx = $('#ms-x'), e = U.painel && menusVivos.find(([m]) => m.embed); cx.hidden = !e; if (!e) return false; const id = L[0].id;
+  const cx = $('#ms-x'), e = U.lado && U.painel && menusVivos.find(([m]) => m.embed); cx.hidden = !e; if (!e) return false; const id = L[0].id;
   for (const q of [...PN]) if (q.tok && !itens().has(q.tok)) soltaQuadro(q);
   let q = PN.find(q => q.tok === id); if (!q) { q = PN.find(q => !q.tok) || novoQuadro(e[0].embed.url); q.tok = id; if (q.dado) q.dado([id]); const v = PN.filter(p => p.tok); if (v.length > 2) soltaQuadro(v[0]); preparaQuadro(); }
   PN.push(...PN.splice(PN.indexOf(q), 1)); for (const p of PN) p.hidden = p !== q; cx.classList.toggle('espera', !q.vivo); altoPainel(q); return true;
@@ -140,9 +147,15 @@ const Toque = {
 
 /* ---------- liga ---------- */
 async function ligaExtensao() {
-  const M = (await Promise.all(['manifest', 'manifest-iniciativa', 'manifest-auras', 'manifest-ficha'].map(n => fetch(EXT + n + '.json').then(r => r.ok ? r.json() : null).catch(() => null)))).filter(Boolean); if (!M.length) return false;
+  const sala = E.sala;
+  const M = (await Promise.all(['manifest', 'manifest-iniciativa', 'manifest-auras', 'manifest-ficha'].map(n => fetch(EXT + n + '.json').then(r => r.ok ? r.json() : null).catch(() => null)))).filter(Boolean); if (!M.length || E.sala !== sala || U.ext) return false;
   const local = u => EXT + u.split('/').pop(), icone = u => EXT + u.split('/Almas-Impuras-Owlbear/')[1];
   ACOES = M.map(m => { const a = { titulo: m.action.title, semTitulo: m.action.title === 'Iniciativa', // esta página já traz título e ✕
      icone: new URL(icone(m.action.icon), location.href).href, url: local(m.action.popover), w: m.action.width, h: m.action.height }; if (m.background_url) { const q = a.fundo = document.createElement('iframe'); q.className = 'xfundo'; q.tabIndex = -1; q.setAttribute('aria-hidden', 'true'); q.src = local(m.background_url); document.body.append(q); } return a; });
   U.ext = true; desenhaUi(); setTimeout(preparaQuadro, 1500); return true;
+}
+/* ao sair da sala, as páginas da extensão fecham (cada uma se desliga sozinha) e o que elas puseram nas barras sai junto */
+function desligaExtensao() {
+  if (!U.ext) return; clearTimeout(preparo); U.ext = false; for (const id of [...JAN.keys()]) fechaJan(id); for (const q of [...PN]) soltaQuadro(q); for (const a of ACOES) if (a.fundo) a.fundo.remove(); ACOES = []; menusVivos = [];
+  for (const k in Hs.ouv) delete Hs.ouv[k]; Hs.menus = []; for (const o of [Hs.ferramentas, Hs.modos, Hs.acoesF]) for (const k in o) delete o[k]; Hs.locais = []; Hs.versao++; Hs.ferrAtiva = 'mapa:mover'; Hs.modoAtivo = undefined; selAntes = ''; papelAntes = 'mestre'; gradeAntes = null;
 }

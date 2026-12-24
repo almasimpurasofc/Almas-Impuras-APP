@@ -168,7 +168,8 @@ function pintaPonteiro(agora) { const p = Ferr.laser; if (!p.length) return fals
 function suja(mexendo) { if (mexendo) mexeAte = performance.now() + 350; sujo = true; if (!raf) { V.ultimo = 0; raf = requestAnimationFrame(quadro); } }
 let soma = 0, conta = 0, bons = 0, ritmo = 16.7, espera = 40, subiu = false;
 function quadro(agora) {
-  raf = 0; const mexendo = performance.now() < mexeAte || V.anima, d = V.ultimo ? agora - V.ultimo : 0; V.ultimo = agora;
+  raf = 0; if (!E.sala) { sujo = false; V.ultimo = 0; return; } // no início não há o que desenhar
+  const mexendo = performance.now() < mexeAte || V.anima, d = V.ultimo ? agora - V.ultimo : 0; V.ultimo = agora;
   if (!sujo && !mexendo && !V.teste) { if (V.qual === 'auto' && V.esc !== escalaAlvo(false)) { poeEscala(escalaAlvo(false)); pinta(agora); } aoParar(); return; }
   if (d) { V.quadros.push(d); if (V.quadros.length > 240) V.quadros.shift(); }
   // automática: mira no ritmo da própria tela (60, 90, 120 Hz). Média de 12 quadros acima dele baixa um nível; abaixo de 1 ponto por ponto,

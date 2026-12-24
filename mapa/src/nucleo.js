@@ -11,7 +11,7 @@ const novoId = () => Math.random().toString(36).slice(2, 10) + Date.now().toStri
 const lim = (v, a, b) => Math.min(b, Math.max(a, v));
 
 const cenaVazia = nome => ({ id: novoId(), nome, itens: new Map(), nevoaCheia: false, grade: { tipo: 'quadrada', cor: '#000000', op: .35, esp: 2, ver: true, encaixe: true, escala: 1.5, un: 'm', medida: 'chebyshev' }, cam: { x: 0, y: 0, z: 1 } });
-const E = { cena: cenaVazia('Cena'), cenas: [], sel: new Set(), imagens: new Map(), papel: 'mestre', arrasto: null, copia: [], feito: [], refeito: [] };
+const E = { cena: cenaVazia('Cena'), cenas: [], sel: new Set(), imagens: new Map(), papel: 'mestre', sala: null, arrasto: null, copia: [], feito: [], refeito: [] };
 
 /* ---------- ordem de desenho ---------- */
 let ordem = null;
@@ -102,13 +102,13 @@ const textoDist = n => { const g = E.cena.grade, v = Math.round(n * g.escala * 1
 
 /* ---------- gravação no aparelho (IndexedDB; sem ele, o mapa vive só enquanto a página está aberta) ---------- */
 let bd = null, gravaT = 0;
-const abreBd = () => new Promise(ok => { try { const r = indexedDB.open('ai-mapa', 2); r.onupgradeneeded = () => { for (const n of ['cenas', 'imagens', 'explorado']) if (!r.result.objectStoreNames.contains(n)) r.result.createObjectStore(n, { keyPath: 'id' }); }; r.onsuccess = () => ok(bd = r.result); r.onerror = () => ok(null); } catch (e) { ok(null); } });
+const abreBd = () => new Promise(ok => { try { const r = indexedDB.open('ai-mapa', 3); r.onupgradeneeded = () => { for (const n of ['cenas', 'imagens', 'explorado', 'salas']) if (!r.result.objectStoreNames.contains(n)) r.result.createObjectStore(n, { keyPath: 'id' }); }; r.onblocked = () => { $('#troca').innerHTML = `<div>${ORN}<h2>Feche as outras abas do mapa</h2><p>Esta versão precisa atualizar o que está guardado.</p></div>`; }; r.onsuccess = () => { bd = r.result; bd.onversionchange = () => { bd.close(); bd = null; }; ok(bd); }; r.onerror = () => ok(null); } catch (e) { ok(null); } });
 const pede = (loja, modo, fn) => new Promise(ok => { if (!bd) return ok(null); try { const t = bd.transaction(loja, modo), r = fn(t.objectStore(loja)); t.oncomplete = () => ok(r && r.result); t.onerror = t.onabort = () => ok(null); } catch (e) { ok(null); } });
 const embala = c => ({ ...c, itens: [...c.itens.values()] });
 const desembala = c => ({ ...cenaVazia(c.nome), ...c, itens: new Map(c.itens.map(i => [i.id, i])) });
-function grava() { clearTimeout(gravaT); gravaT = setTimeout(() => { gravaLembrados(); pede('cenas', 'readwrite', l => l.put(embala(E.cena))); }, 800); }
-const gravaJa = () => { clearTimeout(gravaT); gravaLembrados(); pede('cenas', 'readwrite', l => l.put(embala(E.cena))); };
-function abreCena(c) { if (E.cenas.includes(E.cena)) { if (c !== E.cena) fotoDaCena(); gravaJa(); } E.cena = c; telaTroca(c); try { localStorage.setItem('mapa:cena', c.id); } catch (e) { /* sem espaço */ } if (!E.cenas.includes(c)) E.cenas.push(c); E.sel.clear(); E.feito = []; E.refeito = []; E.arrasto = null; ordem = null; if (window.__obr) trocouCena(); mudou(); }
+function grava() { clearTimeout(gravaT); if (E.sala) gravaT = setTimeout(() => { gravaLembrados(); pede('cenas', 'readwrite', l => l.put(embala(E.cena))); }, 800); }
+const gravaJa = () => { clearTimeout(gravaT); if (!E.cenas.includes(E.cena)) return; gravaLembrados(); pede('cenas', 'readwrite', l => l.put(embala(E.cena))); };
+function abreCena(c) { if (E.cenas.includes(E.cena)) { if (c !== E.cena) fotoDaCena(); gravaJa(); } E.cena = c; if (E.sala) { c.sala = c.sala || E.sala.id; E.sala.cena = c.id; if (window.pronto) gravaSala(E.sala); } telaTroca(c); if (!E.cenas.includes(c)) E.cenas.push(c); E.sel.clear(); E.feito = []; E.refeito = []; E.arrasto = null; ordem = null; if (window.__obr) trocouCena(); mudou(); }
 
 /* ---------- imagens ---------- */
 /* ent = {id,nome,camada,blob|url,w,h (px da imagem original),casas (largura em casas)} */

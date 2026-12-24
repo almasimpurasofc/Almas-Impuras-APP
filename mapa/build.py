@@ -1,5 +1,5 @@
 """Monta mapa/index.html (página única, sem dependências) a partir de mapa/src. Rodar: python3 mapa/build.py"""
-import base64, json, os
+import base64, json, os, re
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 le = lambda n: open('src/' + n, encoding='utf-8').read()
 b64 = lambda p: base64.b64encode(open(p, 'rb').read()).decode()
@@ -7,14 +7,17 @@ NOMES = [('amalia', 'Amalia'), ('caelrion', 'Caelrion'), ('calliope', 'Calliope'
 herois = 'const HEROIS=' + json.dumps({n: 'data:image/webp;base64,' + b64(f'../heroi/{a}-t.webp') for a, n in NOMES}, ensure_ascii=False) + ';'
 TITULO = "@font-face{font-family:Cinzel;font-weight:700;src:url(data:font/woff2;base64," + b64('../fontes/livro/Cinzel-Bold.woff2') + ") format('woff2')}"
 fonte = TITULO + "@font-face{font-family:Montserrat;font-weight:100 900;src:url(data:font/woff2;base64," + b64('../fontes/montserrat-latin.woff2') + ") format('woff2')}"
-js = "'use strict';\n" + '\n'.join([herois] + [le(n) for n in ('obr.js', 'sksl.js', 'nucleo.js', 'luz.js', 'desenho.js', 'kit.js', 'ferramentas.js', 'ui.js', 'acervo.js', 'alinha.js', 'extensao.js', 'app.js', 'demo.js')])
+ARTES = re.findall(r"'(\w+)'", re.search(r'ARTES = \[(.*?)\]', le('inicio.js'))[1])   # artes do início (heroi/), com o crédito de herois.js
+dono = open('../src/herois.js', encoding='utf-8').read(); cred = {a: c[1] for a in ARTES if (c := re.search(r"f\('" + a + r"'.*?credito: '([^']+)'", dono.replace('\n', ' ').split("f('" + a + "'")[1].split(" f('")[0].join(["f('" + a + "'", '']) if "f('" + a + "'" in dono else ''))}
+js = "'use strict';\n" + '\n'.join([herois, 'window.CREDITOS=' + json.dumps(cred, ensure_ascii=False) + ';'] + [le(n) for n in ('obr.js', 'sksl.js', 'nucleo.js', 'luz.js', 'desenho.js', 'kit.js', 'ferramentas.js', 'ui.js', 'acervo.js', 'alinha.js', 'extensao.js', 'app.js', 'inicio.js', 'demo.js')])
 html = le('molde.html').replace('/*CSS*/', fonte + le('estilo.css')).replace('/*JS*/', js.replace('</script', '<\\/script'))
 open('index.html', 'w', encoding='utf-8').write(html); print('mapa/index.html', len(html) // 1024, 'KB')
 
 # partes do aplicativo que o mapa abre só quando precisa: criador de token (Tokens do APP) e dados 3D. Ficam em mapa/app, fora do git.
-import re, shutil
+import shutil
 A = lambda n: open('../src/' + n, encoding='utf-8').read()
-shutil.rmtree('app', ignore_errors=True); os.makedirs('app/dados')
+shutil.rmtree('app', ignore_errors=True); os.makedirs('app/dados'); os.makedirs('app/arte')
+for a in ARTES: shutil.copy(f'../heroi/{a}.webp', 'app/arte/')
 for f in ('batidas.mp3', 'mesa.webp', 'LEIA-ME.txt'): shutil.copy('../dados/' + f, 'app/dados/' + f)
 shutil.copy('../three.module.min.js', 'app/')
 open('app/token.js', 'w', encoding='utf-8').write("/* gerado por mapa/build.py a partir de src/token.js do aplicativo */\nfunction fazToken(S) {\n'use strict'; const VER = null, $ = q => document.querySelector(q), esc = t => String(t ?? ''), save = () => {}, modal = save, tt = save, salvarArquivo = save, nomeDe = x => (x.f && x.f.nome) || 'Personagem', window = {}; let rfoto = save;\n" + A('token.js') + "\nreturn window.Token;\n}\n")

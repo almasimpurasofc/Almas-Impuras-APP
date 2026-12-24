@@ -13,7 +13,7 @@ with sync_playwright() as pw:
     p.on('pageerror', lambda e: falhas.append('erro: ' + str(e)[:300]) or print('ERRO', str(e)[:300], (e.stack or '')[:300]))
     p.on('console', lambda m: m.type in ('error', 'warning') and 'WebGL' in m.text and 'ReadPixels' not in m.text and (falhas.append('webgl'), print('WEBGL', m.text[:300])))
     p.route('**/*', lambda r: r.fulfill(path='mapa/index.html') if r.request.url == 'https://teste.local/' else r.abort())
-    def abre(): p.goto('https://teste.local/'); p.wait_for_function('window.pronto', timeout=30000); p.wait_for_timeout(300)
+    def abre(): p.goto('about:blank'); p.goto('https://teste.local/#sala'); p.wait_for_function('window.pronto', timeout=30000); p.wait_for_timeout(300)
     abre(); foto = lambda n: FOTOS and p.screenshot(path=f'{FOTOS}/{n}.png')
     js = p.evaluate; tela = lambda x, y: js("([x,y])=>naTela(x,y)", [x, y]); item = lambda et: js("e=>{const i=[...itens().values()].find(i=>i.etq===e||(i.nome||'').startsWith(e));return i&&{...i}}", et)
     conta = lambda t: js("t=>[...itens().values()].filter(i=>i.tipo===t||i.t===t).length", t)

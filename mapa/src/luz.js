@@ -210,7 +210,7 @@ const selVis = () => { const i = itens().get([...E.sel][0]); return i && (i.t ==
 $('#popup').addEventListener('click', e => {
   const b = e.target.closest('button[data-vz]'), i = b && selVis(); if (!i) return; const k = b.dataset.vz, s = [...E.sel];
   muda(s, v => k === 've' ? { visao: i.visao ? undefined : { esc: 0 } } : k === 'luz' ? { luz: { ...LUZES.find(l => l[0] === b.dataset.k)[2], dir: v.luz ? v.luz.dir : 0, tremula: v.luz ? v.luz.tremula : false } } : k === 'cor' ? { luz: { ...v.luz, cor: b.dataset.c } } : { luz: undefined });
-  const abre = () => { const d = $('#menusel [data-a=visao]'), u = selVis(); if (d && u) visaoPop(d, u); }; if (k === 'cor') return abre();
+  const abre = () => { const u = selVis(); if (!u) return; if (u.t !== 'luz') { U.lado = true; menuSel(); } const d = $('#menusel [data-a=visao]'); if (d) visaoPop(d, u); }; if (k === 'cor') return abre();
   // escolher fecha a janelinha e conta o que mudou; Ajustar volta a ela, já com os controles da luz
   fechaPopups(); const n = quem([i]), fim = luzLigada() ? '' : '. Para valer, ligue Visão em Paredes'; if (k === 've') avisa((i.visao ? `Os jogadores deixam de ver por ${n}` : `Os jogadores veem por ${n}`) + (i.visao ? '' : fim)); else if (k === 'luz') avisa(`${n}: ${b.querySelector('b').textContent.toLowerCase()} acesa${fim}`, 'Ajustar', abre); else avisa(`${n}: luz apagada`);
 });

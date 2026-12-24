@@ -17,6 +17,15 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O dono pediu: o mapa próprio ainda não entra no app. `mapa/` e os testes dele ficam só no branch `claude/affectionate-thompson-k7owh8`; nunca levar ao main sem ele pedir.
 
+## Mapa próprio: barra do token, lista na lateral e início com salas · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-24 (fora do APP; só no endereço de teste do VTT)
+
+- Pedido do dono (vídeos D e E em `mapa/REFERENCIA.md`).
+- Tocar num token troca a doca pela barra dele; o ⋮ (Mais) abre a lista na direita com Iniciativa, Ativar a ficha, Visão e luz, Guardar e Estatísticas. O menu que flutuava em cima do token saiu.
+- Início novo (`mapa/src/inicio.js`): arte do livro, logotipo, abas Mestre e Jogador, salas com capa e cenas próprias, criar/editar/apagar, conta, espaço, novidades, ajuda. O que já existia no aparelho vira a sala "Minha mesa".
+- Extensão 0.39.0 (sem Dano e Cura) já está dentro do mapa; no Owlbear, só depois da autorização do dono.
+- Testes: `mapa_proprio`, `mapa_luz`, `mapa_acervo`, `mapa_extensao` e o novo `mapa_inicio` passaram. Não testado: conta de verdade e Redmi Pad 2.
+- Pendente: sala online (a aba Jogador só lista as mesas da conta); confirmar se `-5` no PV gasta antes o PV temp.
+
 ## 2026-12-24 · Claude · branch `claude/affectionate-thompson-k7owh8` · Mapa próprio: botões com nome, avisos, janelinhas que fecham, ímã e endereço de teste
 
 - Pedidos do dono (vídeo e print): tirados do painel do token a quantidade, Dano, Cura e ±PM (só no mapa; a extensão do Owlbear não mudou). PV e PM se mudam tocando no número (aceita −5 e +5).
