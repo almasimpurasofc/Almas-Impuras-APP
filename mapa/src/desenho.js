@@ -121,6 +121,7 @@ function pinta(agora) {
   const mx = V.w / 2 / c.z, my = V.h / 2 / c.z, x0 = c.x - mx, x1 = c.x + mx, y0 = c.y - my, y1 = c.y + my, mestre = E.papel === 'mestre'; const luz = luzLigada(), corte = luz ? NIVEL.acessorio - .01 : 1e99; if (luz) fontes(); let gradeFeita = false, aurasFeitas = false, n = 0, anim = false; const nev = [];
   // desenhos da extensão entram na ordem das camadas, entre os itens da cena
   const loc = locaisEmOrdem(); let ql = 0; V.locais = 0; V.espera = false; const locaisAte = (nv, z) => { for (; ql < loc.length && (loc[ql].n < nv || (loc[ql].n === nv && loc[ql].z <= z)); ql++) if (pintaLocal(loc[ql], x0, y0, x1, y1, agora)) anim = true; };
+  if (GE.size && despede(true, agora)) anim = true;
   for (const i0 of ordenados()) {
     if (NIVEL[i0.camada] > 0 && !gradeFeita) locaisAte(.5, 1e99);
     if (!gradeFeita && NIVEL[i0.camada] > 0) { pintaGrade(x0, y0, x1, y1); gradeFeita = true; }
@@ -129,11 +130,12 @@ function pinta(agora) {
     if (i0.t === 'nev') { nev.push(i0); continue; } if (daParede(i0) || (!i0.vis && !mestre) || (luz && escondido(i0))) continue; locaisAte(Math.min(corte, NIVEL[i0.camada]), i0.z - .5);
     const i = vivo(i0), b = caixaLocal(i), R = Math.hypot(Math.max(-b[0], b[2]), Math.max(-b[1], b[3])) * i.s; if (i.x + R < x0 || i.x - R > x1 || i.y + R * 1.4 < y0 || i.y - R > y1) continue; n++;
     const alfa = (i.vis ? 1 : .42) * (i.camada === 'teto' ? telhado(i) : 1);
-    if (i.t === 'img') { const t = textura(i.im); if (t) { usa(P.img); gl.bindTexture(gl.TEXTURE_2D, t); matriz(P.img, i.x, i.y, i.r, i.w * i.s, i.h * i.s); gl.uniform1f(P.img.k, alfa); gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); } }
+    if (i.t === 'img') { const t = textura(i.im); if (t) { const g = GE.size ? gesto(i.id, i, agora) : null, k = g ? g.k : 1; if (g) { anim = true; ondaDe(g, i); } usa(P.img); gl.bindTexture(gl.TEXTURE_2D, t); matriz(P.img, i.x, i.y, i.r, i.w * i.s * k, i.h * i.s * k); gl.uniform1f(P.img.k, g ? alfa * g.a : alfa); gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); } }
     else if (i.t === 'des') pintaForma(i, alfa); else if (i.t === 'txt') pintaTexto(i.txt, i.cor, i.x, i.y, i.tam * i.s, i.r, '#1a0c0acc', alfa);
     else if (i.t === 'kit' && pintaKit(i.k, i.x, i.y, i.r, i.s, i.s, alfa, agora)) anim = true;
   }
   if (!gradeFeita) { locaisAte(.5, 1e99); pintaGrade(x0, y0, x1, y1); }
+  if (GE.size && despede(false, agora)) anim = true;
   // a luz fica por cima dos tokens e por baixo das barras, das magias e da névoa
   if (luz) { locaisAte(corte, 1e99); if (pintaLuz(x0, y0, x1, y1, agora)) anim = true; tokensInteiros(x0, y0, x1, y1); } locaisAte(NIVEL.nevoa, 1e99);
   V.itens = n;

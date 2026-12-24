@@ -17,8 +17,9 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
-## 2026-12-24 · Ficha 0.29.0.2: foto sem avisos, selo desligado e imagem na pasta aberta (branch `claude/affectionate-thompson-k7owh8`; falta o OK do dono para o `main`)
+## 2026-12-24 · Ficha 0.29.0.2: foto sem avisos, selo desligado, imagem na pasta aberta e gestos no mapa (branch `claude/affectionate-thompson-k7owh8`; falta o OK do dono para o `main`)
 Conta: almasimpurasofc. Pedido do dono.
+- **Gestos no mapa** (`mapa/src/gestos.js`, pedido do dono: "animações simples ao interagir com os ícones, abrir pastas, adicionar mapas e tokens"). Ícone tocado reage conforme o que faz (`GESTO`); pasta desenrola e recolhe, os vizinhos deslizam; aba da doca e pasta do gerenciador entram pelo lado; janelas e janelinhas surgem; imagem pega da doca cresce no dedo; token cai na mesa com uma onda dourada, mapa surge, apagado some, troca de imagem pulsa (também ao desfazer e na sala online). Desliga em ⋯ › Desempenho ou quando o aparelho pede menos movimento. Só o desenho muda, o item não. O brasão da tela de carregar animava invisível o tempo todo: agora só quando aparece. Teste `teste/mapa_gestos.py`.
 - **Nada sobre a foto.** A faixa "Ficha de…, só leitura" saiu de cima da arte (o dono já tinha reclamado da do Mestre). `#verb` agora é uma linha sem caixa embaixo dos orbes, com PDF e Voltar; na ficha completa fica no topo, com Token também. Saíram `--vb` e `com-verb`. `src/retrato.js`, `retrato.css`, `app.js`; `teste/retrato.py` confere que nada fica por cima da foto.
 - **Selo da classe desligado por padrão** no criador de token e no token automático (`src/token.js`). Token salvo com selo continua com ele. O mapa refaz uma vez os tokens automáticos (`v` em `mapa/src/app.js`).
 - Enviar mapa, token ou objeto com uma pasta aberta guarda direto nela. No gerenciador a pasta aberta era ignorada; na doca, com várias abertas, ia para a primeira da lista e agora vai para a última que foi aberta.

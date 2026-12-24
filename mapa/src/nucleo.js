@@ -24,7 +24,7 @@ const topo = () => { let m = 0; for (const i of itens().values()) m = Math.max(m
 const vivo = i => { const a = movido(i.id); return a ? Object.assign({}, i, a) : i; };
 
 /* ---------- mudanças e desfazer ---------- */
-function aplica(pares) { const H = window.__obr, L = RD.papel && pares.map(([id, v]) => [id, itens().get(id) || null, v || null]); if (H) H.acompanha(pares.filter(([id, v]) => itens().has(id)).map(([id, v]) => [id, itens().get(id), v])); for (const [id, v] of pares) { if (v) itens().set(id, v); else { itens().delete(id); E.sel.delete(id); } } ordem = null; if (H) avisaItens(); if (L) redeOp(L); mudou(); }
+function aplica(pares) { const H = window.__obr, L = RD.papel && pares.map(([id, v]) => [id, itens().get(id) || null, v || null]); if (H) H.acompanha(pares.filter(([id, v]) => itens().has(id)).map(([id, v]) => [id, itens().get(id), v])); surge(pares); for (const [id, v] of pares) { if (v) itens().set(id, v); else { itens().delete(id); E.sel.delete(id); } } ordem = null; if (H) avisaItens(); if (L) redeOp(L); mudou(); }
 function registra(antes, depois) { E.feito.push({ antes, depois }); if (E.feito.length > 200) E.feito.shift(); E.refeito = []; aplica(depois); }
 function muda(ids, fn) {
   const antes = [], depois = [];

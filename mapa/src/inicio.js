@@ -17,7 +17,7 @@ function entraSala(s, semEndereco) {
 }
 /* voltar para a casinha: a mesa encolhe até o cartão dela enquanto o início chega. Só uma foto se move (transform, clip-path e opacity) */
 const calmo = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
-function fotoTela() { try { if (!window.pronto || !gl || !P.img || document.hidden || V.teste) return null; pinta(performance.now()); const c = novaTela(innerWidth, innerHeight, x => x.drawImage(tela, 0, 0, innerWidth, innerHeight)); c.id = 'sai'; return c; } catch (e) { return null; } }
+function fotoTela() { try { if (!window.pronto || !gl || !P.img || document.hidden || V.teste) return null; pintaPronto(); const c = novaTela(innerWidth, innerHeight, x => x.drawImage(tela, 0, 0, innerWidth, innerHeight)); c.id = 'sai'; return c; } catch (e) { return null; } }
 function tiraSai() { const d = $('#sai'); if (d) d.remove(); $('#inicio').classList.remove('chega'); }
 function chegaInicio(s, c) {
   const d = $('#inicio'), W = innerWidth, H = innerHeight, b = $(`[data-sala="${s.id}"]`); d.scrollTop = 0; d.classList.add('chega'); setTimeout(() => d.classList.remove('chega'), 1700); if (!c) return; document.body.append(c); const some = () => c.remove();

@@ -146,7 +146,7 @@ table{width:100%;border-collapse:collapse}td{padding:8px 0;border-bottom:1px sol
 @media(min-width:761px){#aviso{top:auto;bottom:90px}}
 #aviso button{margin:-4px -8px -4px 12px;height:36px;padding:0 14px;border-radius:11px;background:linear-gradient(var(--c),var(--c2));color:#fff;font-weight:700}#aviso.on.com{pointer-events:auto}#aviso.com{display:flex;align-items:center}
 #troca{position:fixed;inset:0;z-index:7;display:grid;place-items:center;background:radial-gradient(60% 50% at 50% 46%,#3a0e18,#0d0708 75%);opacity:0;pointer-events:none;transition:opacity .28s}#troca.on{opacity:1;transition:none}
-#troca i{position:absolute;inset:-30px;background:center/cover no-repeat;filter:blur(14px) brightness(.42)}#troca div{text-align:center;position:relative}#troca p{color:var(--m);margin:10px 24px}#troca .orn{width:104px;height:104px;margin:0 auto 18px;animation:brasa 1.6s ease-in-out infinite alternate}#troca h2{margin:0;padding:0 24px;font-size:24px}@keyframes brasa{from{opacity:.55;transform:scale(.96)}to{opacity:1;transform:none}}
+#troca i{position:absolute;inset:-30px;background:center/cover no-repeat;filter:blur(14px) brightness(.42)}#troca div{text-align:center;position:relative}#troca p{color:var(--m);margin:10px 24px}#troca .orn{width:104px;height:104px;margin:0 auto 18px}#troca.on .orn{animation:brasa 1.6s ease-in-out infinite alternate}#troca h2{margin:0;padding:0 24px;font-size:24px}@keyframes brasa{from{opacity:.55;transform:scale(.96)}to{opacity:1;transform:none}}
 .jogador .so-mestre{display:none!important}
 /* dados: coluna na esquerda, painel de montagem, tela dos dados e cartões de resultado */
 #dadosmesa{position:fixed;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;transition:opacity .4s}#dadobtn{display:none!important}
@@ -250,3 +250,10 @@ table{width:100%;border-collapse:collapse}td{padding:8px 0;border-bottom:1px sol
 .pessoas{display:grid;gap:4px;margin-bottom:8px}.pessoas>div{display:flex;align-items:center;gap:10px;min-height:46px}.pessoas i{width:32px;height:32px;flex:none;border-radius:50%;display:grid;place-items:center;font:800 14px/1 Montserrat,sans-serif;color:#140a0a}.pessoas b{flex:1;min-width:0;overflow-wrap:anywhere}.pessoas b small{display:block;font-weight:500;color:var(--m)}
 #janela .cores [data-gc]{width:40px;height:40px;border-radius:50%;border:2px solid transparent;outline-offset:2px}#janela .cores [data-gc].on{outline:2.500px solid #fff}#janela .cores:has([data-gc]){display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:14px 0}
 #dadoscartas q{quotes:none;font-weight:800}
+/* gestos (gestos.js): curtos, só transform, opacity e clip-path; sem-gestos desliga */
+.pilula button svg,.pilula button .xic,.ico svg{transition:transform .12s}.pilula button:active svg,.pilula button:active .xic,.ico:active svg{transform:scale(.84)}#doca .it i,.g-im>button i,.g-pasta{transition:transform .14s}#doca .it:active i,.g-im>button:active i,.g-pasta:active{transform:scale(.93)}.bt:active,.op:active{transform:scale(.98)}
+@media(hover:hover){#doca .it:hover i{transform:translateY(-3px)}#doca .it:active i{transform:scale(.93)}}
+#doca .grade{position:relative}#doca nav button.on::after{transform-origin:0 50%}
+#popup:not(.folha){animation:surge .15s ease-out}#ms-p{animation:surge .16s ease-out}.pergunta{animation:clareia .15s ease-out}.pergunta>.cx,.xjan.acao{animation:surge .18s ease-out}#dadoscol{animation:dalado .16s ease-out}#aviso{transform:translateY(10px);transition:opacity .2s,transform .2s}#aviso.on{transform:none}
+@keyframes surge{from{transform:translateY(10px);opacity:0}}@keyframes clareia{from{opacity:0}}@keyframes dalado{from{transform:translateX(-18px);opacity:0}}
+.sem-gestos :is(#popup,#ms-p,#ms-b,#dadoscol,.pergunta,.pergunta>.cx,.xjan.acao){animation:none}.sem-gestos :is(.pilula button svg,.pilula button .xic,.ico svg,#doca .it i,.g-im>button i,.g-pasta,#aviso){transition:none;transform:none}
