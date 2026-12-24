@@ -22,6 +22,7 @@ with sync_playwright() as pw:
     foto = lambda n: FOTOS and p.screenshot(path=f'{FOTOS}/sc_{n}.png')
     abre(device_scale_factor=2)
     foto('bandeja'); p.click('#ddSaco'); esp(500); foto('saco')
+    prop = lambda: js("(()=>{const c=document.querySelector('#ddMesa canvas');return Math.abs(c.width/c.height/(c.clientWidth/c.clientHeight)-1)})()"); confere('o dado não achata com o saco aberto', prop() < .02, prop())
     confere('o saco abre com a mesa à vista', js("!document.querySelector('#ddSacoCx').hidden&&document.querySelector('#ddMesa').clientHeight>200&&getComputedStyle(document.querySelector('.dd-tipos')).display==='none'"))
     n = js("['el','es'].map(g=>Dados3D.designs.length)&&[...document.querySelectorAll('[data-sc=des]')].length"); confere('todos os designs aparecem', n == js('Dados3D.designs.length') + 1, n)
     confere('um design para cada elemento', js("['Fogo','Água','Terra','Ar','Eletricidade','Luz','Trevas','Criação'].every(e=>document.querySelector(`[data-sc=des][data-v=\"el:${e}\"]`))"))
