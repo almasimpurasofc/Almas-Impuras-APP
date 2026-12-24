@@ -17,7 +17,7 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
-## 2026-12-24 · Ficha 0.31.0: os dados de um caem na tela de todos (branch `claude/affectionate-thompson-k7owh8`; falta o OK do dono para o `main`)
+## 2026-12-24 · Ficha 0.31.0: os dados de um caem na tela de todos (branch `claude/affectionate-thompson-k7owh8`; publicada no `main` com o OK do dono)
 Conta: almasimpurasofc. Pedido do dono.
 - Sala online: ao tocar em Rolar sai o recado `lance` (valores já sorteados + saco de dados); cada tela joga os mesmos valores na própria mesa, com anel e nome na cor da pessoa. O recado `rol` (cartão) espera os dados pararem.
 - Quem rola junto cai no mesmo lance; se eu rolo com dados dos outros no ar, eles caem junto com os meus. Muita gente ao mesmo tempo: os que não cabem mostram só o resultado.
