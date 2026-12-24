@@ -296,13 +296,11 @@ html[data-tema=Retrato] .me-org{background:#ffffff0d;border-color:#ffffff2b;colo
 html[data-tema=Livro] :is(.me-num>*,.me-atr>div,.me-vt button){background:#fffaf0;border-color:#c4a46c}
 html[data-tema=Livro] #resumo i{color:#1c5f9a}
 html[data-tema=Livro] .ini-add input{color:var(--ink)}
-/* ficha de um amigo: a faixa "só leitura" fica sobre a foto */
-body.ver .verb{background-color:var(--rc)}
-/* faixa "Ficha de…" (de outra pessoa) sobre a foto: não ocupa espaço (a foto começa no topo da tela) e o nome desce para baixo dela; --vb = altura (retrato.js) */
-body[data-aba="0"] .verb{position:relative;top:0}   /* fica no topo da ficha e sai com a rolagem (pedido do dono) */
-body[data-aba="0"][data-modo=jogo] .verb{top:calc(var(--st) + 8px);margin:0 54px calc(-1*var(--vb,0px)) 0;flex-wrap:wrap}
-body[data-modo=jogo] #t0.com-verb .rt-nome{top:calc(var(--st) + 18px + var(--vb,0px))}
-body[data-modo=jogo].ver .verb span{flex:1 1 100%}
+/* ficha de outra pessoa (#verb): linha simples embaixo dos orbes, sem caixa. Nada de aviso sobre a foto (pedido do dono, duas vezes) */
+.verb{position:static;margin:14px 0 0;padding:0 4px;border:0;border-radius:0;background:none;box-shadow:none;color:var(--mut)}
+.verb span{line-height:1.35}.verb b{color:var(--ink)}.verb .btn{min-height:44px}
+body[data-modo=editar] .verb{margin:0 0 12px}
+body[data-modo=jogo] #vertk{display:none}   /* já existe em Durante o jogo */
 /* com papel de parede, a foto se desfaz nele em vez de terminar num corte reto */
 body.com-wall .rt-foto{background:none;-webkit-mask-image:linear-gradient(#000 62%,#0000);mask-image:linear-gradient(#000 62%,#0000)}
 /* Livro Oficial: a faixa vinho do livro continua no cabeçalho (menos sobre a foto) */

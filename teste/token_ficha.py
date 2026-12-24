@@ -27,6 +27,8 @@ with sync_playwright() as pw:
     p.click('#tkrc'); p.wait_for_selector('#tksalva'); confere('o criador abre limpo com uma imagem pronta', js("document.querySelector('#tkcv').width") == 512); p.click('#tksalva'); p.wait_for_timeout(300); confere('salvar no criador troca o token', js('!S.tkc.pronta&&S.tkc.salvo') and 'criador' in p.inner_text('#tkrt')); js('fecharModal()')
     js("window.__s=S;S=arruma(novaFicha('Outro'));preencher()"); p.wait_for_timeout(400); confere('personagem novo começa no automático', 'Automático' in p.inner_text('#tkrt')); js("S=__s;preencher()"); p.wait_for_timeout(400); confere('e o primeiro continua com o dele', 'criador' in p.inner_text('#tkrt'))
     js("S.tkc={salvo:true};rfoto()"); p.wait_for_timeout(300); p.click('#tkrx'); confere('voltar ao automático', js('!S.tkc') and p.locator('#tkrx').is_hidden())
+    p.click('#tkrc'); p.wait_for_selector('#tksalva'); confere('selo da classe vem desligado', not p.is_checked('#tksel'))
+    js("document.querySelector('#tksel').click()"); p.click('#tksalva'); p.wait_for_timeout(300); js('fecharModal()'); p.wait_for_timeout(200); p.click('#tkrc'); p.wait_for_selector('#tksalva'); confere('quem ligou o selo continua com ele', p.is_checked('#tksel') and js('S.tkc.selo') is True)
     b.close()
 print('OK · token da ficha' if not falhas else f'{len(falhas)} falha(s): {falhas}')
 if falhas: raise SystemExit(1)

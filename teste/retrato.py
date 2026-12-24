@@ -87,15 +87,16 @@ with sync_playwright() as pw:
     confere('o total do jogador entra no combate do mestre', d == [['Bea', 13, 'j:FBBBBBB:x1']], d)
     # personagem novo abre em editar
     p.evaluate("aba(3)"); p.click('#nova'); p.wait_for_timeout(600); confere('personagem novo abre na ficha completa', p.evaluate("aba.n===0&&document.body.dataset.modo==='editar'"))
-    # NPC (sem faixa) e ficha de outra pessoa (com faixa): a foto começa no topo e nada cobre o nome
-    LIVRE = """()=>{const r=s=>document.querySelector(s).getBoundingClientRect(),v=r('#t0>.verb:not([hidden])'),n=r('.rt-nome'),l=r('#rtlapis'),f=r('.rt-foto');return {foto:f.top,nome:n.top-v.bottom,lapis:l.left-v.right,orbe:r('.orbe').top-n.bottom}}"""
+    # NPC e ficha de outra pessoa: a foto começa no topo e nada cobre o nome
+    LIVRE = """()=>{const r=s=>document.querySelector(s).getBoundingClientRect(),v=r('#verb'),f=r('.rt-foto'),n=r('.rt-nome'),b=[...document.querySelectorAll('#verb .btn')].map(x=>x.offsetWidth?x.textContent:'').filter(Boolean),dentro=e=>{const q=e.getBoundingClientRect();return q.width&&q.height&&q.top<f.bottom-2&&q.bottom>f.top&&!e.closest('#rthero,header')},sobre=[...document.querySelectorAll('#t0 *')].filter(dentro).filter(e=>!e.contains(document.querySelector('#rthero')));return {foto:f.top,nome:n.top,faixa:v.top-r('.rt-num').bottom,abas:r('#rtab').top-v.bottom,sobre:sobre.map(e=>e.className||e.tagName),bot:b}}"""
     p.evaluate("()=>{fecharModal();document.documentElement.style.setProperty('--st','44px');const c=document.createElement('canvas');c.width=c.height=384;const x=c.getContext('2d');x.fillStyle='#4a7';x.fillRect(0,0,384,384);x.fillStyle='#fc8';x.beginPath();x.arc(192,150,90,0,7);x.fill();const f=novaFicha('Hoshi Kagemoto');arruma(f);f.npc=true;f.foto=c.toDataURL();f.f.raca='Meio Elfo';f.cls=[{n:'Samurai',l:'4'}];B.fichas[f.id]=f;S=f;preencher();Retrato.modo('jogo');aba(0);scrollTo(0,0)}"); p.wait_for_timeout(500)
-    r = p.evaluate("()=>({faixa:!!document.querySelector('#t0>.verb:not([hidden])'),txt:/Voltar ao Mestre/.test(document.body.innerText),foto:document.querySelector('.rt-foto').getBoundingClientRect().top})"); confere('NPC: sem faixa sobre a foto', not r['faixa'] and not r['txt'] and abs(r['foto']) < 1, r)
+    r = p.evaluate("()=>({faixa:!!document.querySelector('#t0 .verb:not([hidden])'),txt:/Voltar ao Mestre/.test(document.body.innerText),foto:document.querySelector('.rt-foto').getBoundingClientRect().top})"); confere('NPC: sem faixa sobre a foto', not r['faixa'] and not r['txt'] and abs(r['foto']) < 1, r)
     if __import__('sys').argv[1:]: p.screenshot(path=__import__('sys').argv[1] + '/npc.png')
     p.evaluate("scrollTo(0,400)"); p.wait_for_timeout(400)
     if __import__('sys').argv[1:]: p.screenshot(path=__import__('sys').argv[1] + '/npc2.png')
     p.evaluate("()=>{const f=JSON.parse(JSON.stringify(S));f.npc=false;verFicha(f,'Fulano de Tal',{cod:'FAAAAAA',mid:'m',fid:'x'})}"); p.wait_for_timeout(500)
-    r = p.evaluate(LIVRE); confere('ficha de outro jogador: foto no topo, nome e lápis livres', abs(r['foto']) < 1 and r['nome'] >= 4 and r['lapis'] >= 0 and r['orbe'] >= 0, r)
+    r = p.evaluate(LIVRE); confere('ficha de outro jogador: nada sobre a foto, aviso embaixo dos orbes', abs(r['foto']) < 1 and r['nome'] < 70 and r['faixa'] >= 0 and r['abas'] >= 0 and not r['sobre'] and r['bot'] == ['PDF', 'Voltar'], r)
+    p.evaluate("Retrato.modo('editar')"); p.wait_for_timeout(200); confere('na ficha completa a linha continua, com Token', p.locator('#verb #vertk').is_visible() and p.locator('#verb [data-t="5"]').is_visible()); p.evaluate("Retrato.modo('jogo')"); p.wait_for_timeout(200)
     if __import__('sys').argv[1:]: p.screenshot(path=__import__('sys').argv[1] + '/ver.png')
     p.close(); b.close()
 print('OK · interface Retrato, iniciativa do mapa e convites' if not falhas else f'{len(falhas)} falha(s): {falhas}')

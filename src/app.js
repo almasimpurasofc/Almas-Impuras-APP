@@ -507,7 +507,7 @@ let edT=0;function editaMestre(agora){clearTimeout(edT);const go=()=>{if(!VER||!
     const so=B.social&&B.social.fichas&&B.social.fichas[e.cod];if(so&&so[e.fid]){so[e.fid].f=JSON.parse(JSON.stringify(r));so[e.fid].at=Date.now();gravar()}
     Amigos.envia(e.cod,{t:'mesa',op:'edita',mid:e.mid,fid:e.fid,f:JSON.stringify(r)}).catch(()=>tt('Não deu para enviar a mudança ao jogador agora.'))};agora?go():edT=setTimeout(go,1500)}
 function verFicha(f,de,ed){if(!VER)VER={antes:S};VER.ed=ed||null;VER.cur=S=arruma(JSON.parse(JSON.stringify(f)));S.id='ver';
-  document.body.classList.add('ver');$('#verb').innerHTML=`<span>Ficha de <b>${esc(nomeDe(S))}</b>, de ${esc(de)} · ${ed?'você pode mexer (vai para o jogador)':'só leitura'}</span><button class="btn o" data-pdf="">PDF</button><button class="btn o" id="vertk">Token</button><button class="btn o" data-t="5">Voltar</button>`;
+  document.body.classList.add('ver');$('#verb').innerHTML=`<span>Ficha de <b>${esc(de)}</b> · ${ed?'o que você mudar vai para o jogador':'só leitura'}</span><button class="btn o" data-pdf="">PDF</button><button class="btn o" id="vertk">Token</button><button class="btn o" data-t="5">Voltar</button>`;
   $('#vertk').onclick=()=>{if(window.Token)Token.abrir()};
   $('#verb').hidden=false;preencher();trava(!ed);{const tk=$('#tkbtn');if(tk)tk.disabled=false}$$('#fh details.card').forEach((d,i)=>d.open=(d.dataset.i!=null?+d.dataset.i:i)<9);aba(0);scrollTo(0,0)}
 function sairVer(quieto){if(!VER)return;if(VER.ed&&edT)editaMestre(1);S=VER.antes;VER=null;document.body.classList.remove('ver');$('#verb').hidden=true;trava(false);preencher()}

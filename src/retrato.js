@@ -36,8 +36,10 @@
   t0.insertBefore(rt, document.getElementById('ajbar') || fh);
   const lapis = document.getElementById('rtlapis'), hero = rt.querySelector('#rthero'), abas = rt.querySelector('#rtab'), corpo = rt.querySelector('#rtsec');
 
+  const faixa = document.getElementById('verb');
   function aplicaModo() {
     document.body.dataset.modo = modo;
+    editando() ? t0.insertBefore(faixa, rt) : hero.after(faixa);   // ficha de outra pessoa: nunca sobre a foto (pedido do dono)
     CARDS.forEach(d => d.classList.toggle('rt-fora', !editando() && !GRUPO[sec].includes(nomeCard(d))));
     if (tituloVida) tituloVida.textContent = editando() ? 'Vida, Mana, Defesa e Outros' : 'Barras e contadores';
     lapis.innerHTML = ic(editando() ? 'certo' : 'pena'); lapis.title = editando() ? 'Pronto: voltar à ficha de jogo' : 'Editar a ficha completa'; lapis.setAttribute('aria-label', lapis.title);
@@ -212,9 +214,5 @@
   document.addEventListener('click', e => { const c = e.target.closest('#lp .pers'); if (c && !e.target.closest('button,a,input')) c.querySelector('.acoes button.on')?.click(); });
 
   window.Retrato = { desenha: () => { ultimo = {}; desenha(); }, modo: trocaModo, editando, mostra, secao: trocaSec, cartaoMagia, ic, ref: () => editando() ? vida : hero.querySelector('.rt-num') };
-  /* altura da faixa da ficha de outra pessoa: o nome do personagem fica logo abaixo dela */
-  const sec0 = document.getElementById('t0'), medeFaixa = () => { const f = sec0.querySelector('.verb:not([hidden])'), h = f ? f.offsetHeight : 0; if (f && !h) return; sec0.classList.toggle('com-verb', !!f); sec0.style.setProperty('--vb', h + 'px'); };
-  const obsFaixa = new ResizeObserver(medeFaixa), olhaFaixas = () => { sec0.querySelectorAll(':scope>.verb').forEach(f => obsFaixa.observe(f)); medeFaixa(); };
-  new MutationObserver(olhaFaixas).observe(sec0, { childList: true }); olhaFaixas();
   aplicaModo(); desenha(); solido();
 })();

@@ -1006,7 +1006,7 @@ function fazToken(S) {
   /* S.tkc.pronta = imagem de token já feita (im), usada inteira, sem moldura */
   async function representante(N) {
     const mana = S.f.mana && EL[S.f.mana] ? S.f.mana : 'Sem Mana', b = S.tkc || {};
-    const o = { fam: 'el', est: mana, selo: true, classe: temClasse(), faixa: '', faixaTipo: 'nada', brilho: true, fundo: '#1a0a0e', x: 0, y: 0, z: 1, cel: 1, vida: null, ...b, img: await carregaImg(b.im || S.foto), N };
+    const o = { fam: 'el', est: mana, selo: false, classe: temClasse(), faixa: '', faixaTipo: 'nada', brilho: true, fundo: '#1a0a0e', x: 0, y: 0, z: 1, cel: 1, vida: null, ...b, img: await carregaImg(b.im || S.foto), N };
     if (!b.foto && !b.im) { o.x = o.y = 0; o.z = 1; }
     return { o, b };
   }
@@ -1026,7 +1026,7 @@ function fazToken(S) {
   async function abrir() {
     const mana = S.f.mana && EL[S.f.mana] ? S.f.mana : 'Sem Mana';
     fotoAtual = await carregaImg(S.foto);
-    st = { fam: 'el', est: mana, selo: true, classe: temClasse(), faixa: '', faixaTipo: 'nada', brilho: true, fundo: '#1a0a0e', x: 0, y: 0, z: 1, img: fotoAtual, N: 1024, anim: false, fmt: 'webm', cel: 1, vida: null };
+    st = { fam: 'el', est: mana, selo: false, classe: temClasse(), faixa: '', faixaTipo: 'nada', brilho: true, fundo: '#1a0a0e', x: 0, y: 0, z: 1, img: fotoAtual, N: 1024, anim: false, fmt: 'webm', cel: 1, vida: null };
     /* volta com o token salvo na ficha */
     const sv = S.tkc && S.tkc.salvo && !S.tkc.pronta ? S.tkc : null;
     if (sv) {
@@ -1043,7 +1043,7 @@ function fazToken(S) {
       <label>Zoom</label><input type="range" id="tkz" min="100" max="400" value="100">
       <label>Moldura</label><div class="ch tk-fam">${[['el', 'Elementos'], ['raca', 'Raças'], ['cla', 'Clássicas'], ['arc', 'Arcanas'], ['classe', 'Classes'], ['pal', 'Paladino · Divindades']].map(([k, n]) => `<button data-tkf="${k}" class="${k === 'el' ? 'on' : ''}">${n}</button>`).join('')}</div>
       <div class="tk-ests" id="tkests"></div>
-      <div class="g g2" style="margin-top:8px"><label class="tk-tg"><input type="checkbox" id="tksel" checked> Selo da classe</label><select id="tkcl">${CLASSES.map(c => `<option${c === st.classe ? ' selected' : ''}>${c}</option>`).join('')}</select></div>
+      <div class="g g2" style="margin-top:8px"><label class="tk-tg"><input type="checkbox" id="tksel"> Selo da classe</label><select id="tkcl">${CLASSES.map(c => `<option${c === st.classe ? ' selected' : ''}>${c}</option>`).join('')}</select></div>
       <div class="g g2"><label class="tk-tg"><input type="checkbox" id="tkbri" checked> Brilho</label><select id="tkfx"><option value="nada">Sem faixa</option><option value="nome">Faixa: nome</option><option value="raca">Faixa: raça</option><option value="livre">Faixa: escrever</option></select></div>
       <input id="tkfxt" placeholder="Texto da faixa" hidden>
       <div class="g g2"><label class="tk-tg">Fundo <input type="color" id="tkbg" value="#1a0a0e"></label><select id="tkn"><option value="1024">1024 px (alta resolução)</option><option value="512">512 px</option></select></div>

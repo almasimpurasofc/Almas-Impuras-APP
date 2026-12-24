@@ -8,7 +8,7 @@ const metaDaFicha = e => { if (!APP.m || !e.x) return undefined; try { return { 
 async function montaApp(L, uid) {
   const m = await modConta(); await carrega('app/token.js'); const ids = new Set(); let n = 0;
   for (const x of L) {
-    const nome = m.nomeFicha(x), id = 'app:' + (x.id || chaveTxt(nome).replace(/\W+/g, '-')); ids.add(id); const v = [x.atualizado || 0, nome, x.camp, x.pasta, (x.foto || '').length, JSON.stringify(x.tkc || '').length, uid].join('|'), j = E.imagens.get(id); if (j && j.v === v && !j.fora) continue;
+    const nome = m.nomeFicha(x), id = 'app:' + (x.id || chaveTxt(nome).replace(/\W+/g, '-')); ids.add(id); const v = [x.atualizado || 0, nome, x.camp, x.pasta, (x.foto || '').length, JSON.stringify(x.tkc || '').length, uid, x.tkc && x.tkc.selo !== undefined ? '' : 'sem selo'].join('|'), j = E.imagens.get(id); if (j && j.v === v && !j.fora) continue;
     let cv; try { cv = await fazToken({ ...x, f: x.f || {}, cls: x.cls || [] }).imagem(384); } catch (e) { console.error('token', e); continue; }
     const blob = await new Promise(ok => cv.toBlob(ok, 'image/webp', .9)), { foto, tkc, ...dados } = x, tipo = m.tipoFicha(x), det = [m.classes(x), x.f.raca].filter(Boolean).join(' · ');
     registraImagem({ ...(j || {}), id, nome, camada: 'personagem', blob, anim: undefined, w: 384, h: 384, casas: (tkc && +tkc.cel) || 1, mini: mini(cv), etq: nome, criada: j ? j.criada : Date.now(), app: { fid: x.id, uid, tipo, camp: x.camp || '', pasta: x.pasta || '', det }, x: dados, v, fora: undefined }, true); n++;
