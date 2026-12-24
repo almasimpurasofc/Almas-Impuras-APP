@@ -17,6 +17,16 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
+## 2026-12-24 · Ficha 0.33.0: a sala fica sempre no ar (branch `claude/affectionate-thompson-k7owh8`; falta o OK do dono para o `main`)
+Conta: almasimpurasofc. Pedido do dono: entrar com o aplicativo do mestre fechado, mesmo na primeira vez, "do jeito que outros VTTs fazem". Não precisa de extensão nova.
+- **Depende do dono:** publicar no Firebase as regras de `mapa/firestore.rules` (projeto almas-impuras-tcg › Firestore › Regras). Elas são as de sempre mais o bloco `mapas`. Sem elas, o mapa funciona como na 0.32.0. O `CONTA.md` do TCG ainda mostra as antigas: não publicar aquelas por cima.
+- Novo `mapa/src/nuvem.js` e `mapa/ferramentas/nuvem-conta.js`: o aparelho do mestre guarda a cena atual (só o que os jogadores podem ver) e as imagens; o jogador entra por ali na hora e se liga direto ao mestre por trás, se ele estiver. O que muda sem o mestre fica em `mudancas` e é visto por todos.
+- Quem tem o código entra sem pedido (antes o mestre liberava cada um): opção em Quem está na sala, ligada por padrão. Quem o mestre tira precisa pedir de novo. Sem a faixa "O mestre está fora do mapa" quando a sala está na nuvem.
+- Rede que recusa a linha direta: joga pela nuvem, alguns segundos atrasado. Corrigido: a resposta do mestre podia servir a um pedido velho (`n` no pedido e na resposta).
+- `mapa/build.py` para se dois arquivos têm função com o mesmo nome.
+- Limites: 40 MB de imagens por sala (animados acima de 8 MB vão parados); o plano grátis do Firebase tem 1 GB guardado e 20 mil gravações por dia, somando TCG, Ficha e Forja. Sem o mestre no mapa, rolagens e mouse dos outros não aparecem. As cenas do mestre continuam só no aparelho dele.
+- Testes: regras no emulador oficial (`teste/regras.mjs`), `teste/mapa_rede_nuvem.py` com servidor de mentira e com o emulador, e a bateria do mapa. Não testado com a conta de verdade nem em celulares.
+
 ## 2026-12-24 · Ficha 0.32.0: a mesa continua sem o mestre, janelas que mudam de tamanho e críticos à vista (branch `claude/affectionate-thompson-k7owh8`; publicada no `main` com o OK do dono, junto com a extensão 0.41.2)
 Conta: almasimpurasofc. Pedidos do dono. Precisa da extensão 0.41.2 (já montada em `vtt/`).
 - Jogador ligava a ficha e "aparecia e sumia": ligar também troca o nome do token, e a mesa recusava a mudança inteira. Agora `soJog` tira só o que o jogador não pode mudar, `nome` é permitido, `deKit` manda só o que a extensão mudou e quem ativa a ficha vira editor (`fichaNova`, extensão).

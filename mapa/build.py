@@ -10,7 +10,7 @@ NOMES = [('amalia', 'Amalia'), ('caelrion', 'Caelrion'), ('calliope', 'Calliope'
 EXEMPLOS = 'const HEROIS=' + json.dumps({n: 'data:image/webp;base64,' + b64(f'../heroi/{a}-t.webp') for a, n in NOMES}, ensure_ascii=False) + ';\n' + le('exemplos.js')
 TITULO = "@font-face{font-family:Cinzel;font-weight:700;src:url(data:font/woff2;base64," + b64('../fontes/livro/Cinzel-Bold.woff2') + ") format('woff2')}"
 fonte = TITULO + "@font-face{font-family:Montserrat;font-weight:100 900;src:url(data:font/woff2;base64," + b64('../fontes/montserrat-latin.woff2') + ") format('woff2')}"
-PARTES = [le(n) for n in ('obr.js', 'sksl.js', 'nucleo.js', 'luz.js', 'desenho.js', 'kit.js', 'ferramentas.js', 'icones.js', 'ui.js', 'acervo.js', 'mouse.js', 'animado.js', 'gestos.js', 'alinha.js', 'extensao.js', 'app.js', 'dados.js', 'viva.js', 'casco.js', 'rede.js', 'olhos.js', 'inicio.js', 'sistema.js', 'pathfinder-dados.js', 'pathfinder.js')]
+PARTES = [le(n) for n in ('obr.js', 'sksl.js', 'nucleo.js', 'luz.js', 'desenho.js', 'kit.js', 'ferramentas.js', 'icones.js', 'ui.js', 'acervo.js', 'mouse.js', 'animado.js', 'gestos.js', 'alinha.js', 'extensao.js', 'app.js', 'dados.js', 'viva.js', 'casco.js', 'rede.js', 'nuvem.js', 'olhos.js', 'inicio.js', 'sistema.js', 'pathfinder-dados.js', 'pathfinder.js')]
 def pagina(destino, antes='', extra=()):
     js = "'use strict';\n" + antes + '\n'.join([*PARTES, *extra, le('arranque.js')])
     html = le('molde.html').replace('/*CSS*/', fonte + le('estilo.css')).replace('/*JS*/', js.replace('</script', '<\\/script'))
@@ -59,6 +59,9 @@ for n, troca in (('token.js', ()), ('dados.css', ()), ('exemplos.js', ()), ('viv
     open(V + 'app/' + n, 'w', encoding='utf-8').write(t)
 print('vtt', sum(os.path.getsize(os.path.join(p, f)) for p, _, l in os.walk(V) for f in l) // 1024, 'KB')
 # os arquivos são juntados num só: nome repetido em dois deles derruba o mapa inteiro, então a montagem confere
+# duas funções com o mesmo nome em arquivos diferentes: o navegador aceita e a última apaga a outra, então a montagem barra
+nomes = re.findall(r'^(?:async )?function\*? (\w+)', '\n'.join(open('src/' + n, encoding='utf-8').read() for n in sorted(os.listdir('src')) if n.endswith('.js')), re.M); dobro = sorted({n for n in nomes if nomes.count(n) > 1})
+if dobro: raise SystemExit('ERRO no código do mapa: função repetida: ' + ', '.join(dobro))
 if shutil.which('node'):
     import subprocess, tempfile
     for s in re.findall(r'<script>(.*?)</script>', open(V + 'index.html', encoding='utf-8').read(), re.S):

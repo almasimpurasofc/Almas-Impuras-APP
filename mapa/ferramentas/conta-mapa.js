@@ -11,6 +11,7 @@ export function fichaPara(x, uid, eu) {
    Firestore dos amigos: qualquer conta deposita, só o dono lê e apaga. Por aqui passam só o pedido de entrada e a resposta; o mapa vai direto de
    um aparelho para o outro. */
 import { observarConta } from '@extensao/app-ficha.js';
+import { nuvem } from './nuvem-conta.js';
 let pronto = null;
 export function sinal() {
   return pronto || (pronto = (async () => {
@@ -18,7 +19,7 @@ export function sinal() {
     const [app, a, f] = await Promise.all(['app', 'auth', 'firestore'].map(n => import(/* @vite-ignore */ 'https://www.gstatic.com/firebasejs/10.12.2/firebase-' + n + '.js')));
     const p = app.getApps().find(x => x.name === 'ai-owlbear'), auth = a.getAuth(p), db = f.getFirestore(p), dono = cod => f.doc(db, 'donos', cod), caixa = cod => f.collection(db, 'caixas', cod, 'itens');
     return {
-      uid: () => auth.currentUser?.uid || '', async dono(cod) { const d = await f.getDoc(dono(cod)); return d.exists() ? d.data() : null; },
+      uid: () => auth.currentUser?.uid || '', nuvem: nuvem(f, db, () => auth.currentUser.uid), async dono(cod) { const d = await f.getDoc(dono(cod)); return d.exists() ? d.data() : null; },
       async registra(cod) { const d = await f.getDoc(dono(cod)), uid = auth.currentUser.uid; if (d.exists()) return d.data().uid === uid; await f.setDoc(dono(cod), { uid, criado: Date.now(), app: 'ficha-mapa' }); return true; },
       manda: (cod, x) => f.addDoc(caixa(cod), { ...x, quando: Date.now() }),
       ouve: (cod, tem, falha) => f.onSnapshot(caixa(cod), s => { for (const c of s.docChanges()) if (c.type === 'added') { const d = c.doc.data(); f.deleteDoc(c.doc.ref).catch(() => { }); tem(d); } }, falha)
