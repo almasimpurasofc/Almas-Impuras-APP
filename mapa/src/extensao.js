@@ -27,7 +27,7 @@ function deKit(k, v) {
 let avisaIt = false, listaKit = { o: null, l: [] };
 const Hs = window.__obr = criaObr({
   dpi: G, eu: guardado('mapa:eu', null) || (() => { const n = novoId(); guardar('mapa:eu', n); return n; })(), salaId: 'mapa', sala: {}, jogadores: [], ferrAtiva: 'mapa:mover',
-  get papel() { return E.papel === 'mestre' ? 'GM' : 'PLAYER'; }, get nome() { return E.papel === 'mestre' ? 'Mestre' : 'Jogador'; }, get cena() { return E.cena.meta || {}; }, get sel() { return [...E.sel]; },
+  get papel() { return E.papel === 'mestre' ? 'GM' : 'PLAYER'; }, get nome() { return RD.papel ? RD.nome : E.papel === 'mestre' ? 'Mestre' : 'Jogador'; }, get cena() { return E.cena.meta || {}; }, get sel() { return [...E.sel]; },
   get itens() { const o = ordenados(); if (listaKit.o !== o) listaKit = { o, l: o.filter(i => !daParede(i) && i.camada !== 'teto').map(kitDe) }; return listaKit.l; },
   get escala() { const g = E.cena.grade; return { raw: g.escala + g.un, parsed: { multiplier: g.escala, unit: g.un, digits: (String(g.escala).split('.')[1] || '').length } }; },
   grava(pares) {
@@ -40,10 +40,9 @@ const Hs = window.__obr = criaObr({
     if (depois.length) registra(antes, depois);
   },
   poeSel(ids) { E.sel = new Set(ids.filter(i => itens().has(i))); mudou(); },
-  poeSala(u, sai) { const s = { ...Hs.sala, ...u }; for (const k of sai) delete s[k]; Hs.sala = s; if (E.sala) guardar(E.sala.rid ? 'mapa:sala' : 'mapa:sala:' + E.sala.id, s); Hs.emite('sala', s); },
-  poeCena(u, sai) { const m = { ...Hs.cena, ...u }; for (const k of sai) delete m[k]; const antes = naIni(E.cena.meta); E.cena.meta = m; grava(); contaIni(antes, naIni(m)); Hs.emite('cena', m); },
-  // por enquanto há uma pessoa só na mesa: o que iria só para os outros não tem para onde ir (sala online é a etapa 5)
-  envia(c, data, destino) { if (destino !== 'REMOTE') queueMicrotask(() => Hs.emite('msg:' + c, { data, connectionId: 'eu' })); },
+  poeSala(u, sai) { const s = { ...Hs.sala, ...u }; for (const k of sai) delete s[k]; Hs.sala = s; if (visita()) fala(mestreQ(), { k: 'meta', em: 'sala', u, x: sai }); else { todos({ k: 'sala', u, x: sai }); if (E.sala) guardar(E.sala.rid ? 'mapa:sala' : 'mapa:sala:' + E.sala.id, s); } Hs.emite('sala', s); },
+  poeCena(u, sai) { const m = { ...Hs.cena, ...u }; for (const k of sai) delete m[k]; const antes = naIni(E.cena.meta); E.cena.meta = m; if (visita()) fala(mestreQ(), { k: 'meta', em: 'cena', c: E.cena.id, u, x: sai }); grava(); contaIni(antes, naIni(m)); Hs.emite('cena', m); },
+  envia(c, data, destino) { const eu = Hs.conexao || 'eu'; if (destino !== 'REMOTE') queueMicrotask(() => Hs.emite('msg:' + c, { data, connectionId: eu })); if (destino === 'LOCAL' || !RD.papel) return; const o = { k: 'msg', c, d: data, de: eu }; visita() ? fala(mestreQ(), o) : todos(o); },
   limites(k, ids) { const l = Hs.filtra(Hs.lista(k), ids).map(i => ({ t: 'kit', k: i, x: i.position.x, y: i.position.y, r: i.rotation * LG, s: i.scale.x })); const [a, b, c, d] = l.length ? caixaMundo(l) : [0, 0, 0, 0]; return { min: { x: a, y: b }, max: { x: c, y: d }, width: c - a, height: d - b, center: { x: (a + c) / 2, y: (b + d) / 2 } }; },
   ui: {
     altura: () => innerHeight, largura: () => innerWidth, zoom: () => cam().z, posicao: () => ({ x: V.w / 2 - cam().x * cam().z, y: V.h / 2 - cam().y * cam().z }), enquadra: () => enquadra(caixaMundo([...itens().values()].filter(i => i.t !== 'nev'))),

@@ -5,6 +5,7 @@ const NO_APP = !!window.NO_APP, EMBUTIDO = (() => { try { return NO_APP && paren
 function voltaFicha() { gravaJa(); try { Capacitor.Plugins.TelaMapa.desliga().catch(() => {}); } catch (e) { /* fora do Android */ } if (EMBUTIDO) parent.Mapa.fecha(); else if (window.almasApp && almasApp.ficha) almasApp.ficha(); else location.href = '../index.html'; }
 /* o que o Voltar do aparelho fecha, do mais de cima para o de baixo; false = não havia nada, quem chamou decide */
 function voltaUm() {
+  if ($('#entra') && !visita()) { fechaRede(); inicioSe(); return true; }
   if (!$('#janela').hidden) { fechaJanela(); return true; } if (!$('#popup').hidden) { fechaPopups(); return true; } if (typeof FP !== 'undefined' && FP.el && !FP.el.hidden) { fechaPf(); return true; }
   const j = [...JAN.keys()].pop(); if (j !== undefined) { fechaJan(j); return true; } if (AC.busca !== null) { abreBusca(); return true; } if (E.sel.size) { E.sel.clear(); mudou(); return true; } if (E.sala) { saiSala(); return true; } return false;
 }
@@ -12,6 +13,8 @@ window.Vtt = {
   volta: voltaUm,
   pausa(sim) { V.pausa = !!sim; document.documentElement.classList.toggle('fora', !!sim); if (sim) { gravaJa(); desligaViva(); } else { mede(); suja(); if (window.pronto) { refazApp(); if (!E.sala) ligaViva(); } } },
   margens(m) { for (const k in m) document.documentElement.style.setProperty('--s' + k, m[k]); },
+  /* mapa do mestre de uma mesa em que eu jogo */
+  entra(cod, nome) { const abre = () => { if (RD.cod !== cod || !RD.papel) entraRede(cod, nome); }; window.pronto ? abre() : (Vtt.fila = abre); },
   /* sala ligada a uma mesa do aplicativo: abre a que existe ou cria */
   mesa(id, nome) { const abre = () => { const s = SL.l.find(s => s.mesa === id) || novaSala(nome || 'Mesa', { mesa: id }); if (s !== E.sala) entraSala(s); }; window.pronto ? abre() : (Vtt.fila = abre); }
 };
@@ -20,5 +23,5 @@ if (NO_APP && !EMBUTIDO && window.Capacitor && Capacitor.isNativePlatform && Cap
   const P = Capacitor.Plugins; if (P.TelaMapa) P.TelaMapa.liga().catch(() => {}); if (P.App) P.App.addListener('backButton', () => { if (!voltaUm()) voltaFicha(); });
 }
 /* aberto já para uma mesa (?mesa=…&nome=…), ou pedido depois pela janela do Windows */
-{ const q = new URLSearchParams(location.search), m = q.get('mesa'); if (NO_APP && m) { Vtt.mesa(m, q.get('nome')); history.replaceState(null, '', location.pathname + location.hash); } }
-if (NO_APP && window.almasApp && almasApp.aoMesa) almasApp.aoMesa(m => m && Vtt.mesa(m.id, m.nome));
+{ const q = new URLSearchParams(location.search), m = q.get('mesa'), c = q.get('entra'); if (NO_APP && (m || c)) { c ? Vtt.entra(limpaCod(c), q.get('nome')) : Vtt.mesa(m, q.get('nome')); history.replaceState(null, '', location.pathname + location.hash); } }
+if (NO_APP && window.almasApp && almasApp.aoMesa) almasApp.aoMesa(m => m && (m.entra ? Vtt.entra(limpaCod(m.entra), m.nome) : Vtt.mesa(m.id, m.nome)));

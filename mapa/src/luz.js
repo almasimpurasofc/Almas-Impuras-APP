@@ -82,7 +82,7 @@ const pontoVisto = (x, y) => LZ.olhos.some(o => (Math.hypot(x - o.i.x, y - o.i.y
 /* o que o jogador não vê: tokens fora da vista somem inteiros, com as barras e auras deles */
 function escondido(i) {
   if (E.papel === 'mestre' || !luzLigada() || !i || i.visao || !(i.camada === 'personagem' || i.camada === 'montaria' || i.camada === 'acessorio')) return false; if (i.preso) { const d = itens().get(i.preso); if (d) return escondido(d); }
-  const j = LZ.vistos && LZ.vistos.get(i.id); if (j !== undefined && !E.arrasto) return j; const v = vivo(i), r = Math.min(i.w || G, i.h || G) * i.s * .42; let o = !pontoVisto(v.x, v.y); for (let k = 0; o && k < 8; k++) o = !pontoVisto(v.x + Math.cos(k * .785) * r, v.y + Math.sin(k * .785) * r); if (LZ.vistos) LZ.vistos.set(i.id, o); return o;
+  const j = LZ.vistos && LZ.vistos.get(i.id); if (j !== undefined && !E.arrasto && !MV.size) return j; const v = vivo(i), r = Math.min(i.w || G, i.h || G) * i.s * .42; let o = !pontoVisto(v.x, v.y); for (let k = 0; o && k < 8; k++) o = !pontoVisto(v.x + Math.cos(k * .785) * r, v.y + Math.sin(k * .785) * r); if (LZ.vistos) LZ.vistos.set(i.id, o); return o;
 }
 /* desenho solto da extensão (magia, área) em lugar que ninguém vê */
 function localEscondido(k) { if (E.papel === 'mestre' || !luzLigada()) return false; if (k.attachedTo) return escondido(itens().get(k.attachedTo)); const b = caixaKit(k), x = k.position.x, y = k.position.y, sx = k.scale.x, sy = k.scale.y; return ![[.5, .5], [.2, .5], [.8, .5], [.5, .2], [.5, .8]].some(([a, c]) => pontoVisto(x + (b[0] + (b[2] - b[0]) * a) * sx, y + (b[1] + (b[3] - b[1]) * c) * sy)); }
@@ -142,7 +142,7 @@ function explora() {
   if (luzCena().lembra === false) return; const ch = E.cena.id + '|' + LZ.caixa;
   if (LZ.expDe !== ch) { if (expT) { clearTimeout(expT); guardaExp(); } LZ.expDe = ch; LZ.quadro = LZ.caixa.slice(); LZ.pintado = ''; jogaFora(LZ.exp); jogaFora(LZ.tmp); const [a, b, c, d] = LZ.quadro, k = 1024 / Math.max(c - a, d - b), w = Math.max(8, Math.round((c - a) * k)), h = Math.max(8, Math.round((d - b) * k)); LZ.exp = alvo(w, h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); LZ.tmp = alvo(w, h); naTelaDeNovo(); lembraDe(E.cena.id, ch, LZ.exp); }
   // enquanto um token é arrastado nada se grava: vale onde ele foi solto
-  const s = LZ.olhos.map(o => o.c.ch + (o.i.visao.esc || 0)).join() + LZ.luzes.map(l => l.c.ch + l.r + l.dir + (l.l.ang || 0)).join() + claridade(); if (E.arrasto || s === LZ.pintado || !LZ.olhos.length) return; LZ.pintado = s;
+  const s = LZ.olhos.map(o => o.c.ch + (o.i.visao.esc || 0)).join() + LZ.luzes.map(l => l.c.ch + l.r + l.dir + (l.l.ang || 0)).join() + claridade(); if (E.arrasto || MV.size || s === LZ.pintado || !LZ.olhos.length) return; LZ.pintado = s;
   const [a, b, c, d] = LZ.quadro, kx = KX, ky = KY; KX = 2 / (c - a); KY = 2 / (d - b); LZ.ox = (a + c) / 2; LZ.oy = (b + d) / 2;
   gl.bindFramebuffer(gl.FRAMEBUFFER, LZ.tmp.f); gl.viewport(0, 0, LZ.tmp.w, LZ.tmp.h); mascara(LZ.olhos, false, 0); gl.bindFramebuffer(gl.FRAMEBUFFER, LZ.exp.f); usa(P.guarda); gl.bindTexture(gl.TEXTURE_2D, LZ.tmp.t); gl.uniform1i(P.guarda.t, 0); gl.blendEquation(gl.MAX); gl.blendFunc(gl.ONE, gl.ONE); gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.blendEquation(gl.FUNC_ADD); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   naTelaDeNovo(); KX = kx; KY = ky; clearTimeout(expT); expT = setTimeout(guardaExp, 1500);

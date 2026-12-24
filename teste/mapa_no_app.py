@@ -33,6 +33,10 @@ with sync_playwright() as pw:
         js("()=>{B.mesas={M2:{id:'M2',nome:'Trono',jog:{}}};aba(7);const x=document.createElement('div');x.innerHTML=Mapa.cartaoMesa(B.mesas.M2,true);document.body.append(x);x.querySelector('[data-mp]').click()}"); esp(1200)
         confere(f'{nome}: a mesa abre a sala dela', f.evaluate("E.sala&&[E.sala.nome,E.sala.mesa]") == ['Trono', 'M2'], f.evaluate("E.sala&&[E.sala.nome,E.sala.mesa]")); js('Mapa.fecha()'); esp(200); js("Mapa.abrir({id:'M2',nome:'Trono'})"); esp(500); confere(f'{nome}: e não cria outra', f.evaluate("SL.l.filter(s=>s.mesa==='M2').length") == 1); js('Mapa.fecha()')
         confere(f'{nome}: jogador não recebe cartão de mapa', js("Mapa.cartaoMesa({id:'x'})") == '')
+        # sala online: o código da sala aberta chega à mesa, e quem joga recebe o botão
+        js("window.DIF=[];Mesa.difunde=id=>DIF.push(id);0"); f.evaluate("guardar('mapa:abertas',{M2:'VABCD2345'})"); esp(300); confere(f'{nome}: abrir a sala avisa a mesa', js("DIF.join()==='M2'&&Mapa.codDe('M2')==='VABCD2345'"))
+        confere(f'{nome}: código torto não vira botão', js("Mapa.cartaoMesa({id:'x',e:{mapa:'\"><b>'}})") == ''); f.evaluate("window.ENT=[];entraRede=(c,n)=>ENT.push([c,n]);0"); js("()=>{const x=document.createElement('div');x.innerHTML=Mapa.cartaoMesa({id:'J1',nome:'Trono',e:{mapa:'VABCD2345'}});document.body.append(x);Conta.ligada=()=>true;x.querySelector('[data-mpe]').click()}"); esp(500)
+        confere(f'{nome}: Entrar no mapa chama a sala do mestre', js('Mapa.aberto()') and f.evaluate('ENT') == [['VABCD2345', 'Trono']], f.evaluate('ENT')); js('Mapa.fecha()')
         c.close()
     # a conta da ficha passa para o mapa (com um Firebase de mentira)
     c = b.new_context(viewport={'width': 390, 'height': 800}); p = c.new_page(); js = p.evaluate

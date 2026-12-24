@@ -113,7 +113,7 @@ let LOC = { v: -1, l: [] };
 function locaisEmOrdem() { const H = window.__obr; if (!H) return []; if (LOC.v !== H.versao) LOC = { v: H.versao, l: H.locais.filter(i => i.visible !== false).map(i => ({ i, n: NIVEL[DE_KIT[i.layer]] ?? 5, z: i.zIndex || 0 })).sort((a, b) => a.n - b.n || a.z - b.z) }; return LOC.l; }
 function pintaLocal({ i }, x0, y0, x1, y1, agora) {
   if (localEscondido(i)) return false;
-  let x = i.position.x, y = i.position.y; const p = i.attachedTo && E.arrasto && E.arrasto.get(i.attachedTo); if (p) { const t = itens().get(i.attachedTo); if (t && p.x !== undefined) { x += p.x - t.x; y += p.y - t.y; } }
+  let x = i.position.x, y = i.position.y; const p = i.attachedTo && movido(i.attachedTo); if (p) { const t = itens().get(i.attachedTo); if (t && p.x !== undefined) { x += p.x - t.x; y += p.y - t.y; } }
   const b = caixaKit(i), sx = i.scale.x, sy = i.scale.y; if (!i.rotation) { if (x + b[2] * sx < x0 || x + b[0] * sx > x1 || y + b[3] * sy < y0 || y + b[1] * sy > y1) return false; }
   V.locais++; return pintaKit(i, x, y, i.rotation * Math.PI / 180, sx, sy, 1, agora);
 }

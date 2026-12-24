@@ -3,14 +3,17 @@
    - Windows: segunda janela do aplicativo (almasApp.mapa, app/windows/main.js), na mesma sessão;
    - Modo mapa (tablet), na abertura do Android: só a página do mapa, com a ficha descarregada.
    É a mesma origem: fichas, conta e salas são as mesmas nos dois lados. O outro lado desta conversa é window.Vtt (mapa/src/casco.js).
-   As salas ficam só no aparelho (IndexedDB 'ai-mapa'): entrar no mapa de outra pessoa ainda não existe. */
+   As salas ficam só no aparelho de quem mestra (IndexedDB 'ai-mapa'). Os jogadores entram nelas pela internet, com o mapa do mestre aberto
+   (mapa/src/rede.js). O código das salas abertas fica em localStorage['mapa:abertas'] = {id da mesa: código} e vai no estado da mesa (`mapa`, em
+   mesa.js); quem joga recebe o botão Entrar no mapa. */
 (function () {
   'use strict';
   const NATIVO = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()), PC = () => window.almasApp && almasApp.mapa;
   const TELA = () => NATIVO && Capacitor.Plugins && Capacitor.Plugins.TelaMapa;   // tela cheia e acesa (TelaMapaPlugin.java)
   const cheia = sim => { try { const p = TELA(); if (p) (sim ? p.liga() : p.desliga()).catch(() => {}); } catch (e) { /* aplicativo antigo */ } };
   const raiz = document.documentElement; let q = null, aberto = false, y = 0, foco = null, pc = false;
-  const pagina = m => 'vtt/index.html' + (m ? '?mesa=' + encodeURIComponent(m.id) + '&nome=' + encodeURIComponent(m.nome || '') : '');
+  const cod = t => /^V[A-Z0-9]{8}$/.test(t || '') ? t : '';
+  const pagina = m => 'vtt/index.html' + (m && m.entra ? '?entra=' + m.entra + '&nome=' + encodeURIComponent(m.nome || '') : m ? '?mesa=' + encodeURIComponent(m.id) + '&nome=' + encodeURIComponent(m.nome || '') : '');
   const vtt = () => { try { return q && q.firstChild.contentWindow.Vtt; } catch (e) { return null; } };
 
   /* a conta entra uma vez só: a sessão da ficha passa para o mapa no formato em que o Firebase guarda a dele (aplicativo 'ai-owlbear', que é o
@@ -33,12 +36,12 @@
   const poeMargens = () => { const v = aberto && vtt(); if (v) v.margens(margens()); };
   addEventListener('resize', () => { if (aberto) { poeMargens(); setTimeout(poeMargens, 350); } });
   function abrir(m) {
-    sessao(); if (PC()) { almasApp.mapa(m ? { id: String(m.id), nome: String(m.nome || '') } : null); return; }
+    sessao(); if (PC()) { almasApp.mapa(m ? { id: String(m.id || ''), nome: String(m.nome || ''), entra: m.entra || '' } : null); return; }
     if (aberto) return; aberto = true; y = scrollY; foco = document.activeElement; if (window.fecharModal) fecharModal();
     if (!q) {
       q = document.createElement('div'); q.id = 'vtt'; const f = document.createElement('iframe'); f.title = 'Mapa'; f.allow = 'fullscreen; clipboard-read; clipboard-write; autoplay; accelerometer; gyroscope'; f.src = pagina(m);
       f.onload = () => { q && q.classList.add('ok'); poeMargens(); if (aberto) f.focus(); else { const v = vtt(); if (v) v.pausa(true); } }; q.append(f); q.insertAdjacentHTML('beforeend', '<p>Abrindo o mapa…</p>'); document.body.append(q); void q.offsetWidth;
-    } else { const v = vtt(); if (v) { v.margens(margens()); v.pausa(false); if (m) v.mesa(m.id, m.nome); } q.firstChild.focus(); }
+    } else { const v = vtt(); if (v) { v.margens(margens()); v.pausa(false); if (m) m.entra ? v.entra(m.entra, m.nome) : v.mesa(m.id, m.nome); } q.firstChild.focus(); }
     q.classList.add('on'); raiz.classList.add('mapa-frente'); document.body.classList.add('com-mapa'); cheia(true);
     marca();
   }
@@ -59,8 +62,14 @@
   cheia(false);   // voltou do Modo mapa: as barras do Android aparecem de novo
 
   /* cartão dentro da mesa (mesa.js): a sala do mapa leva o nome da mesa e fica ligada a ela */
-  const cartaoMesa = (m, mestre) => mestre ? `<div class="card mz-sec"><h3>Mapa</h3><p class="nt">A sala do mapa desta mesa fica neste aparelho. Os jogadores ainda não entram nela pelo aparelho deles.</p><button type="button" class="btn main lg" data-mp="${esc(m.id)}">Abrir o mapa</button></div>` : '';
-  document.addEventListener('click', e => { const b = e.target.closest('[data-mp]'); if (b) abrir({ id: b.dataset.mp, nome: ((B.mesas || {})[b.dataset.mp] || {}).nome }); });
+  let abertas = {}; const leAbertas = () => { try { return JSON.parse(localStorage.getItem('mapa:abertas')) || {}; } catch (e) { return {}; } }; abertas = leAbertas();
+  const codDe = id => cod(abertas[id]);
+  addEventListener('storage', e => { if (e.key !== 'mapa:abertas') return; const a = abertas; abertas = leAbertas(); for (const id of new Set([...Object.keys(a), ...Object.keys(abertas)])) if (a[id] !== abertas[id] && (B.mesas || {})[id] && window.Mesa) { Mesa.difunde(id); Mesa.render(); } });
+  const cartaoMesa = (m, mestre) => {
+    if (mestre) return `<div class="card mz-sec"><h3>Mapa</h3><p class="nt">${codDe(m.id) ? 'A sala está aberta: os jogadores desta mesa já têm o botão para entrar.' : 'A sala do mapa desta mesa fica neste aparelho. No mapa, toque em Jogar online para os jogadores entrarem.'}</p><button type="button" class="btn main lg" data-mp="${esc(m.id)}">${codDe(m.id) ? 'Voltar ao mapa' : 'Abrir o mapa'}</button></div>`;
+    const c = cod((m.e || {}).mapa); return c ? `<div class="card mz-sec"><h3>Mapa</h3><p class="nt">O mapa do mestre está aberto.</p><button type="button" class="btn main lg" data-mpe="${c}" data-nome="${esc(m.nome || '')}">Entrar no mapa</button></div>` : '';
+  };
+  document.addEventListener('click', e => { const b = e.target.closest('[data-mp],[data-mpe]'); if (!b) return; if (b.dataset.mpe) { const K = window.Conta; if (K && !K.ligada()) return tt('Entre na sua conta para jogar no mapa.'); abrir({ entra: b.dataset.mpe, nome: b.dataset.nome }); } else abrir({ id: b.dataset.mp, nome: ((B.mesas || {})[b.dataset.mp] || {}).nome }); });
 
-  window.Mapa = { abrir, fecha, volta, cartaoMesa, aberto: () => aberto, temModo: () => NATIVO, modo() { sessao(); location.href = 'vtt/index.html'; } };
+  window.Mapa = { abrir, fecha, volta, cartaoMesa, codDe, valeCod: cod, aberto: () => aberto, temModo: () => NATIVO, modo() { sessao(); location.href = 'vtt/index.html'; } };
 })();

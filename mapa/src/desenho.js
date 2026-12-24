@@ -57,7 +57,7 @@ function sobe(fonte) {
 function textura(id) {
   const e = E.imagens.get(id), q = e && e.anim && texAnim(id, e); if (q) return q; let t = TX.get(id); if (t) return t.t; if (!e) return null; TX.set(id, t = { t: null });
   (async () => {
-    let f = e.tela; if (!f && e.url && !e.blob) { f = new Image(); f.src = e.url; await f.decode(); } if (!f) { const m = MAXTEX(), k = Math.min(1, m / Math.max(e.w, e.h)), b = e.blob; f = await createImageBitmap(b, k < 1 ? { resizeWidth: Math.round(e.w * k), resizeHeight: Math.round(e.h * k), resizeQuality: 'high', premultiplyAlpha: 'premultiply' } : { premultiplyAlpha: 'premultiply' }); }
+    let f = e.tela; const mi = !f && !e.url && !e.blob && e.mini; if (mi) { f = new Image(); f.src = mi; await f.decode(); } if (!f && e.url && !e.blob) { f = new Image(); f.src = e.url; await f.decode(); } if (!f) { const m = MAXTEX(), k = Math.min(1, m / Math.max(e.w, e.h)), b = e.blob; f = await createImageBitmap(b, k < 1 ? { resizeWidth: Math.round(e.w * k), resizeHeight: Math.round(e.h * k), resizeQuality: 'high', premultiplyAlpha: 'premultiply' } : { premultiplyAlpha: 'premultiply' }); }
     if (TX.get(id) !== t) return; t.t = sobe(f); if (f.close) f.close(); suja();
   })().catch(() => { t.falhou = true; });
   return null;
@@ -148,7 +148,7 @@ function pinta(agora) {
   }
   locaisAte(1e99, 1e99);
   if (Ferr.previa && Ferr.previa.t === 'des') pintaForma(Ferr.previa, 1); if (Ferr.traco) { const q = Ferr.traco, u = 1 / c.z; fita(q.pts, 7 * u, q.pts[0][0], q.pts[0][1], '#1a0c0a', .7, q.fechado); fita(q.pts, 3.6 * u, q.pts[0][0], q.pts[0][1], q.cor, 1, q.fechado); for (const p of q.pts) disco(p[0], p[1], 5 * u, q.cor, 1); }
-  pintaParedes(x0, y0, x1, y1); pintaPorCima(agora); if (pintaPonteiro(agora)) anim = true; V.anima = anim || V.espera;
+  pintaParedes(x0, y0, x1, y1); pintaPorCima(agora); if (pintaPonteiro(agora)) anim = true; if (pintaOlhos(agora)) anim = true; V.anima = anim || V.espera;
 }
 const fita = (p, e, x, y, c, a, f) => soltos(traco(p.map(q => [q[0] - x, q[1] - y]), e, f), x, y, 1, c, a);
 function disco(x, y, r, c, a) { const o = []; for (let k = 0; k < 20; k++) { const p = k / 20 * 6.2832, q = (k + 1) / 20 * 6.2832; o.push(0, 0, Math.cos(p) * r, Math.sin(p) * r, Math.cos(q) * r, Math.sin(q) * r); } soltos(o, x, y, 1, c, a); }
@@ -162,7 +162,8 @@ function pintaPorCima() {
   const s = Ferr.area; if (s) { const q = [[s[0], s[1]], [s[2], s[1]], [s[2], s[3]], [s[0], s[3]]]; soltos(preenche(q.map(p => [p[0] - s[0], p[1] - s[1]])), s[0], s[1], 1, '#e9c27a', .14); fita(q, 1.6 * u, s[0], s[1], '#e9c27a', 1, true); }
 }
 function alcas(i) { const q = cantos(i), m = [(q[0][0] + q[1][0]) / 2, (q[0][1] + q[1][1]) / 2], a = i.r - Math.PI / 2, d = 34 / cam().z; return { cantos: q, meio: m, gira: [m[0] + Math.cos(a) * d, m[1] + Math.sin(a) * d] }; }
-function pintaPonteiro(agora) { const p = Ferr.laser; if (!p.length) return false; const u = 1 / cam().z; while (p.length && agora - p[0][2] > 700) p.shift(); for (let k = 1; k < p.length; k++) { if (p[k][3]) continue; const f = 1 - (agora - p[k][2]) / 700; fita([p[k - 1], p[k]], 9 * f * u, p[k][0], p[k][1], '#ff4a5e', .9 * f); } if (p.length) { const f = p[p.length - 1]; disco(f[0], f[1], 7 * u, '#ff4a5e', 1); disco(f[0], f[1], 3 * u, '#ffffff', 1); } return p.length > 0; }
+function pintaPonteiro(agora) { return Ferr.laser.length > 0 && riscaLaser(Ferr.laser, '#ff4a5e', agora); }
+function riscaLaser(p, c, agora) { const u = 1 / cam().z; while (p.length && agora - p[0][2] > 700) p.shift(); for (let k = 1; k < p.length; k++) { if (p[k][3]) continue; const f = 1 - (agora - p[k][2]) / 700; fita([p[k - 1], p[k]], 9 * f * u, p[k][0], p[k][1], c, .9 * f); } if (p.length) { const f = p[p.length - 1]; disco(f[0], f[1], 7 * u, c, 1); disco(f[0], f[1], 3 * u, '#ffffff', 1); } return p.length > 0; }
 
 /* ---------- laço ---------- */
 function suja(mexendo) { if (V.pausa) { sujo = true; return; } if (mexendo) mexeAte = performance.now() + 350; sujo = true; if (!raf) { V.ultimo = 0; raf = requestAnimationFrame(quadro); } }

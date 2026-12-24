@@ -21,10 +21,10 @@ const itens = () => E.cena.itens;
 function ordenados() { return ordem || (ordem = [...itens().values()].sort((a, b) => NIVEL[a.camada] - NIVEL[b.camada] || a.z - b.z)); }
 const topo = () => { let m = 0; for (const i of itens().values()) m = Math.max(m, i.z); return m + 1; };
 /* item como está sendo visto: durante o arrasto, com o deslocamento provisório */
-const vivo = i => { const a = E.arrasto && E.arrasto.get(i.id); return a ? Object.assign({}, i, a) : i; };
+const vivo = i => { const a = movido(i.id); return a ? Object.assign({}, i, a) : i; };
 
 /* ---------- mudanças e desfazer ---------- */
-function aplica(pares) { const H = window.__obr; if (H) H.acompanha(pares.filter(([id, v]) => itens().has(id)).map(([id, v]) => [id, itens().get(id), v])); for (const [id, v] of pares) { if (v) itens().set(id, v); else { itens().delete(id); E.sel.delete(id); } } ordem = null; if (H) avisaItens(); mudou(); }
+function aplica(pares) { const H = window.__obr, L = RD.papel && pares.map(([id, v]) => [id, itens().get(id) || null, v || null]); if (H) H.acompanha(pares.filter(([id, v]) => itens().has(id)).map(([id, v]) => [id, itens().get(id), v])); for (const [id, v] of pares) { if (v) itens().set(id, v); else { itens().delete(id); E.sel.delete(id); } } ordem = null; if (H) avisaItens(); if (L) redeOp(L); mudou(); }
 function registra(antes, depois) { E.feito.push({ antes, depois }); if (E.feito.length > 200) E.feito.shift(); E.refeito = []; aplica(depois); }
 function muda(ids, fn) {
   const antes = [], depois = [];
@@ -33,8 +33,10 @@ function muda(ids, fn) {
 }
 function poe(novos) { novos = [].concat(novos); let z = topo(); const d = novos.map(n => { const i = Object.assign({ id: novoId(), x: 0, y: 0, r: 0, s: 1, vis: true, trav: false, z: z++ }, n); return [i.id, i]; }); registra(d.map(([id]) => [id, null]), d); return d.map(([id]) => id); }
 function tira(ids) { const t = comPresos(ids).filter(id => itens().has(id)); if (t.length) registra(t.map(id => [id, itens().get(id)]), t.map(id => [id, null])); }
-function desfaz() { const p = E.feito.pop(); if (!p) return; E.refeito.push(p); E.sel.clear(); aplica(p.antes); }
-function refaz() { const p = E.refeito.pop(); if (!p) return; E.feito.push(p); E.sel.clear(); aplica(p.depois); }
+function desfaz() { const p = E.feito.pop(); if (!p) return; E.refeito.push(p); E.sel.clear(); aplica(desvira(p.depois, p.antes)); }
+function refaz() { const p = E.refeito.pop(); if (!p) return; E.feito.push(p); E.sel.clear(); aplica(desvira(p.antes, p.depois)); }
+/* com outras pessoas na sala, desfazer devolve só o que esta mudança mexeu, e não o item inteiro: o que os outros fizeram nele depois fica */
+const desvira = (de, para) => !RD.papel ? para : para.map(([id, v], k) => { const a = (de[k] || [])[1], n = itens().get(id); return v && a ? [id, n ? juntaDif(n, difere(a, v)) : null] : [id, v]; });
 /* acessórios presos e personagens em cima da montaria andam junto */
 function comPresos(ids, montaria) {
   const s = new Set(ids);
@@ -107,9 +109,9 @@ const abreBd = () => new Promise(ok => { try { const r = indexedDB.open('ai-mapa
 const pede = (loja, modo, fn) => new Promise(ok => { if (!bd) return ok(null); try { const t = bd.transaction(loja, modo), r = fn(t.objectStore(loja)); t.oncomplete = () => ok(r && r.result); t.onerror = t.onabort = () => ok(null); } catch (e) { ok(null); } });
 const embala = c => ({ ...c, itens: [...c.itens.values()] });
 const desembala = c => ({ ...cenaVazia(c.nome), ...c, itens: new Map(c.itens.map(i => [i.id, i])) });
-function grava() { clearTimeout(gravaT); if (E.sala) gravaT = setTimeout(() => { gravaLembrados(); pede('cenas', 'readwrite', l => l.put(embala(E.cena))); }, 800); }
+function grava() { clearTimeout(gravaT); if (visita()) return; if (hospeda() && !grava.r) { grava.r = true; queueMicrotask(() => { grava.r = false; redeCab(); }); } if (E.sala) gravaT = setTimeout(() => { gravaLembrados(); pede('cenas', 'readwrite', l => l.put(embala(E.cena))); }, 800); }
 const gravaJa = () => { clearTimeout(gravaT); if (!E.cenas.includes(E.cena)) return; gravaLembrados(); pede('cenas', 'readwrite', l => l.put(embala(E.cena))); };
-function abreCena(c) { if (E.cenas.includes(E.cena)) { if (c !== E.cena) fotoDaCena(); gravaJa(); } E.cena = c; if (E.sala) { c.sala = c.sala || E.sala.id; E.sala.cena = c.id; if (window.pronto) gravaSala(E.sala); } telaTroca(c); if (!E.cenas.includes(c)) E.cenas.push(c); E.sel.clear(); E.feito = []; E.refeito = []; E.arrasto = null; ordem = null; limpaAnim(); if (window.__obr) trocouCena(); mudou(); }
+function abreCena(c) { if (E.cenas.includes(E.cena)) { if (c !== E.cena) fotoDaCena(); gravaJa(); } E.cena = c; if (E.sala) { c.sala = c.sala || E.sala.id; E.sala.cena = c.id; if (window.pronto) gravaSala(E.sala); } telaTroca(c); if (!E.cenas.includes(c)) E.cenas.push(c); E.sel.clear(); E.feito = []; E.refeito = []; E.arrasto = null; ordem = null; limpaAnim(); if (window.__obr) trocouCena(); mudou(); redeCena(); }
 
 /* ---------- imagens ---------- */
 /* ent = {id,nome,camada,blob|url,w,h (px da imagem original),casas (largura em casas)} */

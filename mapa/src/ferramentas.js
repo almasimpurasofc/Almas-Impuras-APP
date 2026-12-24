@@ -89,7 +89,7 @@ function comeca(e, p, w) {
     acao = { t: 'vao', a: m === 'sala' ? pontaPerto(w, e) : sobreParede(w, e), m }; return;
   }
   const s = encaixeLivre(e) ? w : encaixaPonto(w[0], w[1]);
-  if (f === 'ponteiro') { Ferr.laser.push([w[0], w[1], performance.now(), true]); acao = { t: 'laser' }; suja(1); return; }
+  if (f === 'ponteiro') { Ferr.laser.push([w[0], w[1], performance.now(), true]); OLHAR.laser.push([w[0], w[1], 0, true]); acao = { t: 'laser' }; suja(1); return; }
   if (f === 'texto') { acao = { t: 'texto', p, w }; return; }
   if (m === 'apagar') { acao = { t: 'apaga', ids: new Set() }; apaga(w, folga); return; }
   if (m === 'pol') { const l = Ferr.pol || (Ferr.pol = []); if (l.length > 2 && Math.hypot(l[0][0] - s[0], l[0][1] - s[1]) < 18 / cam().z) return fimPoligono(true); l.push(s); poligono(s); acao = { t: 'pol' }; avisoPol(); return; }
@@ -146,7 +146,7 @@ tela.addEventListener('pointermove', e => {
     case 'gira': { let r = acao.i.r + Math.atan2(w[1] - acao.i.y, w[0] - acao.i.x) - acao.a0; if (!encaixeLivre(e)) r = Math.round(r / (Math.PI / 12)) * Math.PI / 12; E.arrasto = new Map([[acao.i.id, { r }]]); E.arrastando = true; menuSel(); suja(1); break; }
     case 'escala': { const i = acao.i; let s = i.s * Math.hypot(w[0] - i.x, w[1] - i.y) / acao.d0; if (!encaixeLivre(e) && i.t === 'img' && i.camada !== 'mapa') { const n = Math.max(i.w, i.h) * s / G; s = (n < .75 ? .5 : Math.round(n)) * G / Math.max(i.w, i.h); } E.arrasto = new Map([[i.id, { s: lim(s, .05, 60) }]]); E.arrastando = true; menuSel(); suja(1); break; }
     case 'area': Ferr.area = [...acao.w, ...w]; suja(1); break;
-    case 'laser': Ferr.laser.push([w[0], w[1], performance.now()]); suja(1); break;
+    case 'laser': Ferr.laser.push([w[0], w[1], performance.now()]); OLHAR.laser.push([w[0], w[1]]); suja(1); break;
     case 'apaga': apaga(w, 14 / c.z); break;
     case 'livre': { const l = acao.pts, u = l[l.length - 1]; if (Math.hypot(u[0] - w[0], u[1] - w[1]) > 3 / c.z) { l.push(w); Ferr.previa = base(l.slice(), 'livre'); suja(1); } break; }
     case 'forma': { const b = encaixeLivre(e) ? w : encaixaPonto(...w); acao.b = b; const pts = forma(acao.m, acao.a, b); Ferr.previa = base(pts, acao.m); const n = acao.m === 'ret' ? null : Math.hypot(b[0] - acao.a[0], b[1] - acao.a[1]) / G; Ferr.dica = n == null ? `${textoDist(Math.abs(b[0] - acao.a[0]) / G)} × ${textoDist(Math.abs(b[1] - acao.a[1]) / G)}` : textoDist(n); suja(1); break; }
@@ -182,7 +182,7 @@ function fimArrasto(a) {
     // acessório solto em cima de um personagem fica preso nele; solto fora, desprende
     if (a.t === 'arrasta' && v.camada === 'acessorio' && v.id === a.i.id) { let p = null; const o = ordenados(); for (let k = o.length - 1; k >= 0 && !p; k--) if ((o[k].camada === 'personagem' || o[k].camada === 'montaria') && dentro(o[k], n.x, n.y)) p = o[k].id; return { ...n, preso: p || undefined }; } return n; }); mudou();
 }
-function cancela() { clearTimeout(segura); if (acao && acao.t === 'ext') Toque.cancela(); acao = null; E.arrasto = null; E.arrastando = false; Ferr.previa = Ferr.pol ? Ferr.previa : null; if (!Ferr.pol) Ferr.traco = null; Ferr.area = null; if (Ferr.nome === 'mover') Ferr.regua = null; suja(); }
+function cancela() { clearTimeout(segura); if (E.arrasto && conversa()) olhouDeNovo(); if (acao && acao.t === 'ext') Toque.cancela(); acao = null; E.arrasto = null; E.arrastando = false; Ferr.previa = Ferr.pol ? Ferr.previa : null; if (!Ferr.pol) Ferr.traco = null; Ferr.area = null; if (Ferr.nome === 'mover') Ferr.regua = null; suja(); }
 tela.addEventListener('pointerup', solta); tela.addEventListener('pointercancel', e => { if (dedos.delete(e.pointerId)) { G0 = null; cancela(); menuSel(); } });
 tela.addEventListener('contextmenu', e => e.preventDefault());
 tela.addEventListener('wheel', e => { e.preventDefault(); const p = pos(e), k = e.deltaMode === 1 ? 30 : 1; if (e.ctrlKey || Math.abs(e.deltaY) >= 40 || e.deltaMode) zoomEm(p[0], p[1], Math.exp(-lim(e.deltaY * k, -240, 240) * (e.ctrlKey ? .01 : .0016))); else { cam().x += e.deltaX / cam().z; cam().y += e.deltaY / cam().z; suja(1); } }, { passive: false });

@@ -47,7 +47,7 @@ function criar() {
 let mapa = null;
 const avisaMapa = () => { if (win && !win.isDestroyed()) win.webContents.send('mapa', { ligado: !!mapa, visivel: !!mapa && mapa.isVisible() && !mapa.isMinimized() }); };
 ipcMain.on('mapa', (_e, m) => {
-  const mesa = m && m.id ? { id: String(m.id).slice(0, 80), nome: String(m.nome || '').slice(0, 80) } : null;
+  const mesa = m && (m.id || m.entra) ? { id: String(m.id || '').slice(0, 80), nome: String(m.nome || '').slice(0, 80), entra: String(m.entra || '').slice(0, 12) } : null;
   if (mapa) { if (mesa) mapa.webContents.send('mesa', mesa); if (mapa.isMinimized()) mapa.restore(); mapa.show(); mapa.focus(); return; }
   mapa = new BrowserWindow({ width: 1280, height: 840, minWidth: 380, minHeight: 500, backgroundColor: '#0d0708', title: 'Mapa · Almas Impuras', icon: path.join(__dirname, 'build', 'icon.png'), autoHideMenuBar: true,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, spellcheck: true } });
@@ -57,7 +57,7 @@ ipcMain.on('mapa', (_e, m) => {
   w.on('before-input-event', (ev, i) => { if (i.type !== 'keyDown') return; if (i.key === 'F11') { mapa.setFullScreen(!mapa.isFullScreen()); ev.preventDefault(); } else if (i.key === 'F5') { w.reload(); ev.preventDefault(); } });
   for (const e of ['show', 'hide', 'minimize', 'restore']) mapa.on(e, avisaMapa);
   mapa.on('closed', () => { mapa = null; avisaMapa(); });
-  mapa.loadURL('app://ficha/vtt/index.html' + (mesa ? '?' + new URLSearchParams({ mesa: mesa.id, nome: mesa.nome }) : '')); avisaMapa();
+  mapa.loadURL('app://ficha/vtt/index.html' + (mesa ? '?' + new URLSearchParams({ [mesa.entra ? 'entra' : 'mesa']: mesa.entra || mesa.id, nome: mesa.nome }) : '')); avisaMapa();
 });
 ipcMain.on('ficha', () => { if (win && !win.isDestroyed()) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } });
 

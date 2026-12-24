@@ -15,7 +15,16 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
-> O dono pediu: o mapa próprio ainda não entra no app. `mapa/` e os testes dele ficam só no branch `claude/affectionate-thompson-k7owh8`; nunca levar ao main sem ele pedir.
+> O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
+
+## 2026-12-24 · Ficha 0.29.0: o nosso mapa no lugar do Owlbear, sala online e ver o que os outros fazem (branch `claude/affectionate-thompson-k7owh8`)
+Conta: almasimpurasofc. Pedidos do dono. No branch; falta o OK para publicar no `main`.
+- **O mapa do app é o nosso.** Mapa abre a VTT por cima da ficha (Android e site) ou em outra janela (Windows), já com a conta e as fichas. O Modo mapa (tablet) abre só ele. Saíram do app a tela do Owlbear, os convites de sala dele e o teste de desempenho; a extensão do Owlbear não mudou e continua funcionando lá.
+- **Sala online.** O mestre toca em Jogar online e abre a sala. Jogador da mesa recebe Entrar no mapa; quem não é da mesa usa o código ou o link, e o mestre deixa entrar. Vai direto de um aparelho para o outro, sem custo no Firebase além de dois recados por entrada. O que está escondido não sai do aparelho do mestre. Caiu, volta sozinho.
+- **Ver o que os outros fazem, como no Foundry.** Mouse ou dedo com o nome, token andando enquanto é arrastado com a distância, contorno e nome no token selecionado, ponteiro e rolagens. Cada um escolhe nome e cor e pode desligar.
+- Dados saem da tela 3 s depois de parar; o mouse muda ao arrastar e sobre tokens; oito skins de mouse; personagens animados atrás das salas; nada de teste no mapa publicado.
+- Arquivos novos: `mapa/src/rede.js`, `olhos.js`, `mouse.js`, `viva.js`, `casco.js`, `exemplos.js`, `vtt/`, `TelaMapaPlugin.java`; testes `teste/mapa_rede.py`, `mapa_mouse.py`, `mapa_no_app.py`.
+- Pendente: não foi testado com duas contas de verdade nem entre redes diferentes (aqui o convite é simulado e a ligação é na mesma máquina). Algumas redes móveis podem não deixar os aparelhos se ligarem; se acontecer muito, seria preciso um servidor de passagem (TURN), que tem custo. O jogador ainda não traz o próprio token: quem põe é o mestre.
 
 ## 2026-12-24 · Mapa próprio: Pathfinder 1e e volta animada ao início (branch `claude/affectionate-thompson-k7owh8`)
 Conta: almasimpurasofc. Só o mapa (`mapa/`), que continua fora do aplicativo. Pedidos do dono.

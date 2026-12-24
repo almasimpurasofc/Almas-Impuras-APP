@@ -3,7 +3,7 @@
    Cada cena tem sala:<id>. A sala aberta é E.sala; no início ela é null, a extensão fica desligada e o mapa não desenha.
    Endereço: #sala=<id> abre direto naquela sala; #sala, na última. */
 const SL = { l: [], aba: 'mestre', mesas: lerLocal('mapa:mesas', null) };
-const gravaSala = s => pede('salas', 'readwrite', l => l.put(s)), cenasDaSala = (s = E.sala) => s ? E.cenas.filter(c => c.sala === s.id) : [];
+const gravaSala = s => s.online || pede('salas', 'readwrite', l => l.put(s)), cenasDaSala = (s = E.sala) => s ? E.cenas.filter(c => c.sala === s.id) : [];
 const endereco = (h, novo) => { if (EMBUTIDO) return; try {   // dentro da ficha, o Voltar é dela (src/mapa.js)
     history[novo ? 'pushState' : 'replaceState'](null, '', h || location.pathname + location.search); } catch (e) { /* página sem endereço próprio */ } };
 const quando = t => { if (!t) return ''; const d = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(t).setHours(0, 0, 0, 0)) / 864e5); return d < 1 ? 'hoje' : d < 2 ? 'ontem' : d < 30 ? `há ${d} dias` : new Date(t).toLocaleDateString('pt-BR'); };
@@ -13,7 +13,7 @@ const novaSala = (nome, x) => { const s = { id: novoId(), nome, criada: Date.now
 function entraSala(s, semEndereco) {
   tiraSai();  if (E.sala) saiSala(true); E.sala = s; s.uso = Date.now(); E.papel = 'mestre'; Ferr.nome = 'mover'; if (!semEndereco) endereco('#sala=' + s.id, true);
   Hs.salaId = s.rid || 'mapa:' + s.id; Hs.sala = guardado(s.rid ? 'mapa:sala' : 'mapa:sala:' + s.id, {}); $('#inicio').hidden = true; desligaViva(); fechaJanela(); const L = cenasDaSala(s), c = L.find(c => c.id === s.cena) || L[0];
-  if (c) abreCena(c); else { abreCena(cenaVazia('Cena 1')); enquadra(); U.aba = 'mapa'; U.doca = true; } mede(); docaUi(); desenhaUi(); gravaSala(s); ligaExtensao();
+  if (c) abreCena(c); else { abreCena(cenaVazia('Cena 1')); enquadra(); U.aba = 'mapa'; U.doca = true; } mede(); docaUi(); desenhaUi(); gravaSala(s); ligaExtensao(); if (s.aberta) abreRede(true);
 }
 /* voltar para a casinha: a mesa encolhe até o cartão dela enquanto o início chega. Só uma foto se move (transform, clip-path e opacity) */
 const calmo = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -26,37 +26,38 @@ function chegaInicio(s, c) {
   c.animate([{ transform: 'none', clipPath: 'inset(0px round 0px)' }, { transform: fim, clipPath: `inset(${cy}px ${cx}px round ${16 / k}px)` }], { duration: 660, easing: 'cubic-bezier(.62,.02,.18,1)', fill: 'forwards' }); c.animate([{ opacity: 1 }, { opacity: 1, offset: .72 }, { opacity: 0 }], { duration: 880, fill: 'forwards' }).onfinish = some; if (b) b.classList.add('brilha');
 }
 function saiSala(troca) { fechaDados(); fechaPf();
-  const s = E.sala; if (!s) return; const foto = troca ? null : fotoTela(); MIRA.sai(); fotoDaCena(); s.auto = tiraFoto(780, 340) || s.auto; s.cena = E.cena.id; s.uso = Date.now(); gravaSala(s); gravaJa(); fechaPopups(); fechaJanela(); $('#aviso').classList.remove('on'); fimPoligono(); desligaExtensao(); if ($('#ms-g')) $('#ms-g').remove();
-  E.sala = null; E.sel.clear(); E.feito = []; E.refeito = []; E.arrasto = null; E.cena = cenaVazia(''); limpaAnim(); menuSel(); if (!troca) { endereco(''); inicio(); tiraSai(); chegaInicio(s, foto); }
+  const s = E.sala; if (!s) return; const foto = troca ? null : fotoTela(); if (RD.papel) fechaRede(hospeda()); MIRA.sai(); fotoDaCena(); s.auto = tiraFoto(780, 340) || s.auto; s.cena = E.cena.id; s.uso = Date.now(); gravaSala(s); gravaJa(); fechaPopups(); fechaJanela(); $('#aviso').classList.remove('on'); fimPoligono(); desligaExtensao(); if ($('#ms-g')) $('#ms-g').remove();
+  E.sala = null; E.papel = 'mestre'; E.sel.clear(); E.feito = []; E.refeito = []; E.arrasto = null; E.cena = cenaVazia(''); limpaAnim(); menuSel(); if (!troca) { endereco(''); inicio(); tiraSai(); chegaInicio(s, foto); }
 }
-addEventListener('popstate', () => { if (!window.pronto) return; const s = salaDoEndereco(); if (s && s !== E.sala) entraSala(s, true); else if (!s && E.sala) saiSala(); });
+addEventListener('popstate', () => { if (!window.pronto) return; const cod = codDoEndereco(); if (cod) { if (cod !== RD.cod || !RD.papel) entraRede(cod); return; } const s = salaDoEndereco(); if (s && s !== E.sala) entraSala(s, true); else if (!s && E.sala) saiSala(); });
+const codDoEndereco = () => { const m = location.hash.match(/^#entra=([\w-]+)$/); return m ? limpaCod(m[1]) : ''; };
 const ultimaSala = () => [...SL.l].sort((a, b) => b.uso - a.uso)[0];
 function salaDoEndereco() { const m = location.hash.match(/^#sala(?:=(\w+))?$/); return m ? m[1] ? SL.l.find(s => s.id === m[1]) : ultimaSala() : null; }
 
 /* ---------- tela ---------- */
 const cartaoSala = (s, k) => { const c = capaDe(s), n = cenasDaSala(s).length; return `<div class="sala${k ? '' : ' maior'}"><button type="button" data-sala="${s.id}"${c ? ` style="background-image:url(${c})"` : ''} aria-label="Abrir a sala ${esc(s.nome)}">${c ? '' : ORN}<span><b>${esc(s.nome)}</b><small>${n} ${n === 1 ? 'cena' : 'cenas'}${s.sistema === 'pf' ? ' · Pathfinder 1e' : s.sistema && s.sistema !== 'almas' ? ' · Outro sistema' : ''}${s.uso ? ' · ' + quando(s.uso) : ''}</small></span></button><button type="button" class="lapis" data-editasala="${s.id}" title="Editar a sala" aria-label="Editar a sala ${esc(s.nome)}">${ic('lapis')}</button></div>`; };
-const cartaoMesa = m => `<div class="sala"><button type="button" data-mesa="${esc(m.id)}" aria-label="Ver a mesa ${esc(m.nome)}">${ORN}<span><b>${esc(m.nome)}</b><small>${m.convite ? 'Convite de ' : 'Mestre: '}${esc(m.mestre)}</small></span></button></div>`;
+const cartaoMesa = m => `<div class="sala"><button type="button" data-mesa="${esc(m.id)}" aria-label="Ver a mesa ${esc(m.nome)}">${ORN}<span><b>${esc(m.nome)}</b><small>${m.mapa ? 'Mapa aberto · ' : ''}${m.convite ? 'Convite de ' : 'Mestre: '}${esc(m.mestre)}</small></span></button></div>`;
+const cartaoVisita = v => `<div class="sala"><button type="button" data-visita="${esc(v.cod)}" aria-label="Entrar em ${esc(v.nome)}">${ORN}<span><b>${esc(v.nome)}</b><small>Entrou ${quando(v.at)}</small></span></button><button type="button" class="lapis" data-esquece="${esc(v.cod)}" title="Tirar da lista" aria-label="Tirar ${esc(v.nome)} da lista">${ic('fecha')}</button></div>`;
 function inicio() {
-  const d = $('#inicio'), logado = temConta(), J = (SL.mesas || {}).j || [], S = [...SL.l].sort((a, b) => b.uso - a.uso), M = SL.aba === 'mestre', n = l => l.length ? `<i>${l.length}</i>` : ''; d.hidden = false;
+  const d = $('#inicio'), logado = temConta(), J = (SL.mesas || {}).j || [], VS = guardado('mapa:visitas', []).filter(v => v.cod && !J.some(m => m.mapa === v.cod)), S = [...SL.l].sort((a, b) => b.uso - a.uso), M = SL.aba === 'mestre', n = l => l.length ? `<i>${l.length}</i>` : ''; d.hidden = false;
   if (!d.firstChild) d.innerHTML = `<div class="i-arte"><img alt=""><small></small></div>${NO_APP ? `<button type="button" class="i-volta" data-i="ficha" title="Voltar à ficha" aria-label="Voltar à ficha">${ic('livro')}</button>` : ''}<div class="i-corpo"><h1><img src="ext/logo.webp" alt="Almas Impuras" onerror="this.replaceWith('Almas Impuras')"></h1><div id="i-salas"></div><footer id="i-pe"></footer></div>`; ligaViva();
-  $('#i-salas').innerHTML = `<nav role="tablist" aria-label="Salas"><button type="button" role="tab" data-iaba="mestre" aria-selected="${M}">Mestre${n(S)}</button><button type="button" role="tab" data-iaba="jogador" aria-selected="${!M}">Jogador${n(J)}</button></nav>`
+  $('#i-salas').innerHTML = `<nav role="tablist" aria-label="Salas"><button type="button" role="tab" data-iaba="mestre" aria-selected="${M}">Mestre${n(S)}</button><button type="button" role="tab" data-iaba="jogador" aria-selected="${!M}">Jogador${n(J.concat(VS))}</button></nav>`
     + (M ? `<div class="i-lista">${S.map(cartaoSala).join('')}</div><button type="button" class="bt${S.length ? '' : ' cheio'} criar" data-i="nova">${ic('mais')}Criar uma sala</button>`
-      : `<div class="i-lista">${J.map(cartaoMesa).join('')}</div>${logado ? J.length ? '' : '<p>Você ainda não joga em nenhuma mesa. O mestre convida pelo aplicativo, na aba Mestre.</p>' : '<p>Entre com a conta do aplicativo para ver as mesas em que você joga.</p><button type="button" class="bt cheio criar" data-i="conta">Entrar</button>'}`);
+      : `<div class="i-lista">${J.map(cartaoMesa).join('')}${VS.map(cartaoVisita).join('')}</div>${logado ? J.length + VS.length ? '' : '<p>O mestre abre a sala no mapa dele e manda o código, ou o link. As salas em que você já entrou ficam aqui.</p>' : '<p>Entre com a conta do aplicativo para jogar no mapa do mestre.</p><button type="button" class="bt cheio criar" data-i="conta">Entrar na conta</button>'}${logado ? `<button type="button" class="bt${J.length + VS.length ? '' : ' cheio'} criar" data-i="codigo">${ic('gente')}Entrar com um código</button>` : ''}`);
   $('#i-pe').innerHTML = [['conta', 'conta', logado ? 'Conta' : 'Entrar'], ['espaco', 'arquivo', 'Espaço'], ...(temMouse() ? [['mouse', 'mover', 'Mouse']] : []), ['novo', 'estrela', 'Novidades'], ['ajuda', 'ajuda', 'Ajuda']].map(([k, i, t]) => `<button type="button" data-i="${k}" title="${t}" aria-label="${t}">${ic(i)}</button>`).join('');
 }
 const temConta = () => { try { return !!localStorage.getItem('ai-obr:conta'); } catch (e) { return false; } }, inicioSe = () => { if (window.pronto && !E.sala) inicio(); };
 /* mesas da conta: as que eu mestro (para dar nome às salas) e as em que eu jogo */
 function guardaMesas(B) {
-  const v = o => Object.values(o || {}), x = B && { m: v(B.mesas).map(m => ({ id: m.id, nome: m.nome || 'Mesa' })), j: v(B.mesasJ).filter(m => m && ['jogador', 'convite'].includes(m.estado)).map(m => ({ id: m.id, nome: m.nome || 'Mesa', mestre: m.mnome || 'Mestre', convite: m.estado === 'convite' })) };
-  SL.mesas = x || null; try { x ? localStorage.setItem('mapa:mesas', JSON.stringify(x)) : localStorage.removeItem('mapa:mesas'); } catch (e) { /* sem espaço */ } inicioSe();
+  const v = o => Object.values(o || {}), x = B && { m: v(B.mesas).map(m => ({ id: m.id, nome: m.nome || 'Mesa', jog: Object.entries(m.jog || {}).filter(([, j]) => j.estado === 'jogador').map(([c]) => c) })), cod: (B.social || {}).cod, eu: (B.social || {}).nome, j: v(B.mesasJ).filter(m => m && ['jogador', 'convite'].includes(m.estado)).map(m => ({ id: m.id, nome: m.nome || 'Mesa', mestre: m.mnome || 'Mestre', convite: m.estado === 'convite', mapa: limpaCod((m.e || {}).mapa) })) };
+  SL.mesas = x || null; try { x ? localStorage.setItem('mapa:mesas', JSON.stringify(x)) : localStorage.removeItem('mapa:mesas'); } catch (e) { /* sem espaço */ } inicioSe(); if (RD.quer && temConta() && !E.sala) { const c = RD.quer; RD.quer = ''; fechaJanela(); entraRede(c); }
 }
 $('#inicio').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-  if (d.iaba) { SL.aba = d.iaba; inicio(); $(`[data-iaba=${d.iaba}]`).focus({ preventScroll: true }); } else if (d.sala) entraSala(SL.l.find(s => s.id === d.sala)); else if (d.editasala) salaJan(SL.l.find(s => s.id === d.editasala)); else if (d.mesa) mesaJan(SL.mesas.j.find(m => m.id === d.mesa));
-  else if (d.i) ({ nova: () => salaJan(), conta: contaJan, espaco: espacoJan, mouse: mouseJan, ficha: voltaFicha, novo: novidadesJan, ajuda: ajudaJan })[d.i]();
+  if (d.iaba) { SL.aba = d.iaba; inicio(); $(`[data-iaba=${d.iaba}]`).focus({ preventScroll: true }); } else if (d.sala) entraSala(SL.l.find(s => s.id === d.sala)); else if (d.editasala) salaJan(SL.l.find(s => s.id === d.editasala)); else if (d.visita) entraRede(d.visita, (guardado('mapa:visitas', []).find(v => v.cod === d.visita) || {}).nome); else if (d.esquece) { guardar('mapa:visitas', guardado('mapa:visitas', []).filter(v => v.cod !== d.esquece)); inicio(); } else if (d.mesa) mesaJan(SL.mesas.j.find(m => m.id === d.mesa));
+  else if (d.i) ({ nova: () => salaJan(), codigo: codJan, conta: contaJan, espaco: espacoJan, mouse: mouseJan, ficha: voltaFicha, novo: novidadesJan, ajuda: ajudaJan })[d.i]();
 });
-/* jogar junto depende da sala online, que ainda não existe */
-function mesaJan(m) { janela(`<h2>${esc(m.nome)}</h2><p>Mestre: <b>${esc(m.mestre)}</b></p><p>${m.convite ? 'Aceite o convite no aplicativo, na aba Mestre. ' : ''}Entrar no mapa de outra pessoa ainda não funciona: cada mapa fica no aparelho de quem mestra. A ficha, a cena, os avisos, a conversa e a iniciativa da mesa já funcionam no aplicativo.</p><div class="pes"><button class="bt cheio" data-fecha>Fechar</button></div>`); }
+function mesaJan(m) { if (m.mapa) return entraRede(m.mapa, m.nome); janela(`<h2>${esc(m.nome)}</h2><p>Mestre: <b>${esc(m.mestre)}</b></p><p>${m.convite ? 'Aceite o convite no aplicativo, na aba Mestre. ' : ''}O mapa desta mesa ainda não está aberto. Quando o mestre abrir a sala, ela aparece aqui sozinha; se ele mandar um código, dá para entrar por ele.</p><div class="pes"><button class="bt" data-fecha>Fechar</button><button class="bt cheio" id="mcod">Entrar com um código</button></div>`, j => { $('#mcod', j).onclick = codJan; }); }
 /* criar ou editar: nome, capa e apagar */
 function salaJan(s) {
   let capa = s ? s.capa : ''; const M = s ? [] : ((SL.mesas || {}).m || []).filter(m => !SL.l.some(x => x.mesa === m.id)); let mesa, s2 = 'novo', sis = 'almas', diag = 'alt'; const chs = (at, l, v) => l.map(([k, n]) => `<button type="button" class="ch${k === v ? ' on' : ''}" data-${at}="${k}" aria-pressed="${k === v}">${n}</button>`).join('');

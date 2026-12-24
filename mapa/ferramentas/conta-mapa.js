@@ -7,3 +7,21 @@ export function fichaPara(x, uid, eu) {
   if (x.token) { const t = { ...FICHA_PADRAO(), ...x.token, hist: [] }; if (t.app) { delete t.app.uid; delete t.app.por; } return t; }
   const g = FICHA_PADRAO(), r = paraToken(x, g); Object.assign(g, r); g.app = { ...r.app, uid: uid || '', por: uid ? eu : '', sinc: Date.now() }; return g;
 }
+/* convite da sala online (mapa/src/rede.js): donos/{código} diz de quem é a caixa e caixas/{código}/itens recebe os recados. São as mesmas regras do
+   Firestore dos amigos: qualquer conta deposita, só o dono lê e apaga. Por aqui passam só o pedido de entrada e a resposta; o mapa vai direto de
+   um aparelho para o outro. */
+import { observarConta } from '@extensao/app-ficha.js';
+let pronto = null;
+export function sinal() {
+  return pronto || (pronto = (async () => {
+    const c = conta(); if (!c || !c.live) throw new Error('Entre na conta do aplicativo.'); (await observarConta(c.uid, () => { }, () => { }))();   // liga a sessão guardada
+    const [app, a, f] = await Promise.all(['app', 'auth', 'firestore'].map(n => import(/* @vite-ignore */ 'https://www.gstatic.com/firebasejs/10.12.2/firebase-' + n + '.js')));
+    const p = app.getApps().find(x => x.name === 'ai-owlbear'), auth = a.getAuth(p), db = f.getFirestore(p), dono = cod => f.doc(db, 'donos', cod), caixa = cod => f.collection(db, 'caixas', cod, 'itens');
+    return {
+      uid: () => auth.currentUser?.uid || '', async dono(cod) { const d = await f.getDoc(dono(cod)); return d.exists() ? d.data() : null; },
+      async registra(cod) { const d = await f.getDoc(dono(cod)), uid = auth.currentUser.uid; if (d.exists()) return d.data().uid === uid; await f.setDoc(dono(cod), { uid, criado: Date.now(), app: 'ficha-mapa' }); return true; },
+      manda: (cod, x) => f.addDoc(caixa(cod), { ...x, quando: Date.now() }),
+      ouve: (cod, tem, falha) => f.onSnapshot(caixa(cod), s => { for (const c of s.docChanges()) if (c.type === 'added') { const d = c.doc.data(); f.deleteDoc(c.doc.ref).catch(() => { }); tem(d); } }, falha)
+    };
+  })().catch(e => { pronto = null; throw e; }));
+}
