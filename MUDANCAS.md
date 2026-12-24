@@ -17,6 +17,11 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O dono pediu: o mapa próprio ainda não entra no app. `mapa/` e os testes dele ficam só no branch `claude/affectionate-thompson-k7owh8`; nunca levar ao main sem ele pedir.
 
+## 2026-12-24 · Claude · branch `claude/affectionate-thompson-k7owh8` · Mapa próprio: janelas da extensão presas pela direita ou pela base
+
+- `mapa/src/extensao.js`: respeita `transformOrigin`, `hideBackdrop` e `disablePointerEvents` (usados pelo Painel do turno que se arrasta, extensão 0.38.0). Teste com dedo em `teste/mapa_extensao.py`.
+- Medidas do Redmi Pad 2 no Owlbear anotadas no `MUDANCAS.md` da extensão. São a referência a bater com a "Cena pesada" do mapa próprio.
+
 ## 2026-12-24 · Claude · branch `claude/affectionate-thompson-k7owh8` · Mapa próprio: paredes, portas, luz e visão (teste, não publicado no app)
 
 - Análise do Foundry VTT e do Roll20 em `mapa/ANALISE.md` (tabela, fontes e ordem do que vem).

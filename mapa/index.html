@@ -1203,13 +1203,15 @@ function imagensDaCena() { for (const i of itens().values()) if (i.pxi && !E.ima
 const prontaJan = q => q.addEventListener('load', () => { q.classList.add('ok'); try { q.contentWindow.addEventListener('keydown', e => { if (!(e.ctrlKey || e.metaKey) || !/^[zy]$/i.test(e.key) || e.target.closest?.('input,textarea,select,[contenteditable]')) return; e.preventDefault(); document.body.dispatchEvent(new KeyboardEvent('keydown', { key: e.key, ctrlKey: true, shiftKey: e.shiftKey, bubbles: true })); }); } catch (e) { /* página de outra origem */ } });
 const JAN = new Map(); let ACOES = [];
 const caixaJan = (o, tipo) => { const w = Math.min(o.fullScreen ? innerWidth : o.width || 360, innerWidth - (o.fullScreen ? 0 : 20)), h = Math.min(o.fullScreen ? innerHeight : o.height || 400, innerHeight - (o.fullScreen ? 0 : tipo === 'pop' ? 84 : 16)); return [w, h]; };
+/* presa pela direita ou pela base (transformOrigin), a janela cresce para o outro lado */
+function lugarJan(o, f, w, h) { const a = o.anchorPosition || { left: 10, top: 64 }, t = o.transformOrigin || {}, k = o.anchorPosition && o.transformOrigin ? 0 : 10; f.style.left = lim(a.left - (t.horizontal === 'RIGHT' ? w : 0), 0, Math.max(0, innerWidth - w - k)) + 'px'; f.style.top = lim(a.top - (t.vertical === 'BOTTOM' ? h : 0), 0, Math.max(0, innerHeight - h - k)) + 'px'; }
 function abreJan(o, tipo) {
   fechaJan(o.id); const f = document.createElement('div'), q = document.createElement('iframe'), [w, h] = caixaJan(o, tipo); f.className = 'xjan ' + tipo; q.src = o.url; q.title = o.titulo || 'Almas Impuras'; q.style.width = w + 'px'; q.style.height = h + 'px'; f.append(q); document.body.append(f); JAN.set(o.id, { f, q, o, tipo });
-  if (tipo === 'modal') f.addEventListener('pointerdown', e => { if (e.target === f && !o.disablePointerEvents) fechaJan(o.id); }); else { const a = o.anchorPosition || { left: 10, top: 64 }; f.style.left = lim(a.left, 0, Math.max(0, innerWidth - w - 10)) + 'px'; f.style.top = lim(a.top, 0, Math.max(0, innerHeight - h - 10)) + 'px'; }
+  if (tipo === 'modal') f.addEventListener('pointerdown', e => { if (e.target === f && !o.disablePointerEvents) fechaJan(o.id); }); else lugarJan(o, f, w, h); if (o.disablePointerEvents) f.style.pointerEvents = 'none'; if (o.hideBackdrop) f.style.background = 'none';
   prontaJan(q);
 }
 function fechaJan(id) { const j = JAN.get(id); if (!j) return; JAN.delete(id); j.f.remove(); if (id === 'acao') desenhaUi(); }
-function tamanhoJan(id, w, h) { const j = JAN.get(id); if (!j) return; if (w) j.o.width = w; if (h) j.o.height = h; const [a, b] = caixaJan(j.o, j.tipo); j.q.style.width = a + 'px'; j.q.style.height = b + 'px'; }
+function tamanhoJan(id, w, h) { const j = JAN.get(id); if (!j) return; if (w) j.o.width = w; if (h) j.o.height = h; const [a, b] = caixaJan(j.o, j.tipo); j.q.style.width = a + 'px'; j.q.style.height = b + 'px'; if (j.tipo === 'pop') lugarJan(j.o, j.f, a, b); }
 const acaoDe = w => ACOES.find(a => [a.fundo, JAN.get('acao')?.o.ac === a && JAN.get('acao').q].some(q => q && q.contentWindow === w));
 function abreAcao(a) { const j = JAN.get('acao'); if (j && j.o.ac === a) return fechaJan('acao'); const b = $(`[data-xacao="${ACOES.indexOf(a)}"]`), r = b ? b.getBoundingClientRect() : { left: 10, bottom: 56 }; abreJan({ id: 'acao', ac: a, titulo: a.titulo, url: a.url, width: a.w, height: a.h, anchorPosition: { left: Math.max(10, r.left - 4), top: r.bottom + 10 } }, 'pop'); desenhaUi(); }
 // tocar no mapa fecha a janela do botão (as que a extensão abre sozinha ficam)

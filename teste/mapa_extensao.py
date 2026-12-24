@@ -1,7 +1,8 @@
 """Extensão Almas Impuras dentro do mapa próprio: ficha no token, barras, magia com mira, área, aura, iniciativa, régua e papel de jogador.
 Antes: python3 mapa/build.py && node mapa/ferramentas/extensao.mjs <pasta da extensão>.   python3 teste/mapa_extensao.py [pasta das fotos]"""
 from playwright.sync_api import sync_playwright
-import functools, http.server, sys, threading
+from PIL import Image
+import functools, http.server, io, sys, threading
 falhas = []
 def confere(nome, ok, extra=''):
     print(('✓ ' if ok else '✗ ') + nome + (' — ' + str(extra) if not ok else ''))
@@ -71,6 +72,15 @@ with sync_playwright() as pw:
     espera(500); js("E.sel.clear();mudou()"); foto('luz-mestre'); L = "n=>Hs.locais.filter(i=>i.attachedTo===T2(n).id).map(localEscondido)"; confere('mestre vê as barras de todos no escuro', not any(js(L, 'Bandido 2'))); p.click('[data-a=papel]'); espera(900); foto('luz-jogador')
     r = [js(L, n) for n in ['Dorn', 'Bandido 1', 'Bandido 2']]; confere('jogador: barras só de quem está à vista', r[0] and not any(r[0]) and all(r[2]), r)
     confere('paredes e luzes não chegam à extensão', js("(()=>{const k=ordenados().filter(daParede).length;return k>30&&Hs.itens.length===itens().size-k})()")); confere('ativar a ficha não tira a visão nem a luz do token', js("T2('Dorn').visao?.esc===12&&!!T2('Dorn').meta&&!!T2('Amalia').luz"))
+    # painel do turno: arrastar com o dedo, numa tela de celular
+    js("E.papel='mestre';mudou()"); p.set_viewport_size({'width': 412, 'height': 800}); espera(300); js("E.cena.meta={...E.cena.meta,'br.almasimpuras/ini':{lista:[{id:'a',tok:T2('Dorn').id,n:'Dorn',v:15},{id:'b',tok:T2('Bandido 1').id,n:'Bandido 1',v:9}],rod:1,vez:0,on:true}};Hs.emite('cena',Hs.cena)")
+    TJ = "[...JAN.keys()].find(k=>k.endsWith('/turno'))"; p.wait_for_function(f"!!{TJ}"); espera(900); R = lambda: js(f"(()=>{{const r=JAN.get({TJ}).q.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(Math.round)}})()"); r0 = R(); foto('turno-antes')
+    cd = c.new_cdp_session(p); dedo = lambda t, *q: cd.send('Input.dispatchTouchEvent', {'type': t, 'touchPoints': [{'x': x, 'y': y, 'id': 1} for x, y in q]}); X, Y = r0[0] + 90, r0[1] + 24
+    dedo('touchStart', (X, Y)); espera(120)
+    for k in range(1, 9): dedo('touchMove', (X + k * 8, Y + k * 60)); espera(40)
+    espera(400); foto('turno-guia'); PX = lambda x, y: Image.open(io.BytesIO(p.screenshot())).convert('RGB').getpixel((x, y)); confere('a guia deixa ver o mapa', PX(300, 200) != (13, 6, 8) and sum(PX(362, 184)) > 300, (PX(300, 200), PX(362, 184))); G = [f for f in p.frames if 'guia=1' in f.url]; confere('dedo: a guia aparece enquanto arrasta', len(G) == 1 and G[0].evaluate("document.querySelector('.tn-guia').style.transform") == f'translate({r0[0] + 64}px, {min(r0[1] + 480, 800 - (r0[3] - r0[1]))}px)', [f.url for f in p.frames][-2:])
+    dedo('touchEnd'); espera(900); r1 = R(); foto('turno-depois'); confere('dedo: o painel fica onde foi solto e a guia some', r1[0] == r0[0] + 64 and r1[1] > 400 and r1[3] <= 800 and js("JAN.size") == 1, (r0, r1))
+    T = [f for f in p.frames if 'turno.html' in f.url][0]; T.click('[data-ta=mini]'); espera(500); r2 = R(); confere('embaixo, recolher mantém a base no lugar', r2[3] == r1[3] and r2[1] > r1[1], (r1, r2)); T = [f for f in p.frames if 'turno.html' in f.url][0]; T.click('[data-ta=mini]'); espera(500); confere('e abrir cresce para cima, sem sair da tela', R() == r1, (R(), r1))
     b.close()
 print('OK · extensão no mapa próprio' if not falhas else f'{len(falhas)} falha(s): {falhas}')
 if falhas: raise SystemExit(1)
