@@ -20,7 +20,7 @@
   /* preferências na conta: vão dentro do banco das fichas (B.prefs, o mais novo vence); a imagem do papel de parede vai à parte */
   function sobe() {
     if (typeof B === 'undefined' || !B || sobe.aplicando) return;
-    B.prefs = { cfg: Object.assign({}, cfg), dado: localStorage.getItem('ficha:dado') || 'auto' }; B.prefsAt = Date.now();
+    B.prefs = { cfg: Object.assign({}, cfg), dado: localStorage.getItem('ficha:dado') || 'auto', saco: localStorage.getItem('ficha:saco') || '' }; B.prefsAt = Date.now();
     try { gravar(); } catch (e) { /* ainda carregando */ }
     if (window.Conta) Conta.touch();
   }
@@ -328,7 +328,7 @@
     if (!p) return;
     sobe.aplicando = true;
     const wallAntes = cfg.wallAt || 0;
-    Object.assign(cfg, p.cfg || {}); migraLivro(); try { localStorage.setItem('ficha:cfg', JSON.stringify(cfg)); if (p.dado) localStorage.setItem('ficha:dado', p.dado); } catch (e) { /* sem espaço */ }
+    Object.assign(cfg, p.cfg || {}); migraLivro(); try { localStorage.setItem('ficha:cfg', JSON.stringify(cfg)); if (p.dado) localStorage.setItem('ficha:dado', p.dado); if (p.saco) localStorage.setItem('ficha:saco', p.saco); } catch (e) { /* sem espaço */ }
     aplicar(); atualizarTextos(); render(); document.dispatchEvent(new CustomEvent('ficha:aj'));
     sobe.aplicando = false;
     if ((cfg.wallAt || 0) > wallAntes && window.Conta && Conta.wall) {

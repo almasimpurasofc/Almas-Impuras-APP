@@ -17,6 +17,17 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
+## 2026-12-24 · Ficha 0.30.0: saco de dados, críticos por elemento, token que se ergue e categorias (branch `claude/affectionate-thompson-k7owh8`; falta o OK do dono para o `main`, junto com a extensão 0.41.1)
+Conta: almasimpurasofc. Pedido do dono.
+- **Dados** (ficha e mapa). `src/dados-pele.js` = 16 desenhos feitos por shader (8 elementos com a runa e 8 extras). `src/dados-fx.js` = 15 efeitos de acerto e de falha no 20/1 do d20 e no máximo/mínimo dos outros, funções puras do tempo. Os clarões antigos do mapa (sol e rachadura) saíram, trocados por estes.
+- **Saco de dados**: desenho geral ou por tipo de dado, cor dos números, efeito do acerto e da falha, sacos guardados. `localStorage['ficha:saco']`, vai para a conta em `prefs`. O desenho geral continua em `ficha:dado`. Ver acerto/falha é prévia e não conta como rolagem.
+- `dados/amostras.webp` é GERADO por `python3 ferramentas/dados_amostras.py` (rodar depois do `build.py` quando mudar um desenho).
+- **Mover token** no mapa: ergue, balança de leve e pousa (`noAr`/`sombraDe` em `mapa/src/gestos.js`). Só o desenho muda. Vale para o que outra pessoa move.
+- **Tokens do APP em mais de uma categoria**: `ent.cats`, lápis no gerenciador; o token entra na camada da aba de onde saiu.
+- Extensão 0.41.1 dentro do mapa: esferas de vidro com giroscópio e textos com a pena na janela Ficha.
+- Testes novos: `teste/dados_saco.py`, `teste/mapa_mover.py`; `teste/mapa_dados.py` atualizado.
+- Pendente: na sala online, os outros veem só o cartão da rolagem, não os dados 3D nem o efeito.
+
 ## 2026-12-24 · Ficha 0.29.0.2: foto sem avisos, selo desligado, imagem na pasta aberta e gestos no mapa (branch `claude/affectionate-thompson-k7owh8`; falta o OK do dono para o `main`)
 Conta: almasimpurasofc. Pedido do dono.
 - **Gestos no mapa** (`mapa/src/gestos.js`, pedido do dono: "animações simples ao interagir com os ícones, abrir pastas, adicionar mapas e tokens"). Ícone tocado reage conforme o que faz (`GESTO`); pasta desenrola e recolhe, os vizinhos deslizam; aba da doca e pasta do gerenciador entram pelo lado; janelas e janelinhas surgem; imagem pega da doca cresce no dedo; token cai na mesa com uma onda dourada, mapa surge, apagado some, troca de imagem pulsa (também ao desfazer e na sala online). Desliga em ⋯ › Desempenho ou quando o aparelho pede menos movimento. Só o desenho muda, o item não. O brasão da tela de carregar animava invisível o tempo todo: agora só quando aparece. Teste `teste/mapa_gestos.py`.

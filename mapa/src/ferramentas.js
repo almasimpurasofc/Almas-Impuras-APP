@@ -45,7 +45,7 @@ function encaixado(i, dx, dy, solto, pode) {
 let assenta = null;
 function acabaAssento() { const f = assenta; if (f) { assenta = null; f(); } }
 function pousa(a) {
-  const m = E.arrasto; if (!m || !a.livre) return fimArrasto(a); const [dx, dy] = a.fimD, de = new Map(a.de.map(v => [v.id, m.get(v.id)])), z = new Map(a.de.map(v => [v.id, { x: v.x + dx, y: v.y + dy }])), t0 = performance.now(), D = matchMedia('(prefers-reduced-motion:reduce)').matches ? 1 : 120;
+  const m = E.arrasto; if (!m || !a.livre) return fimArrasto(a); const [dx, dy] = a.fimD, de = new Map(a.de.map(v => [v.id, m.get(v.id)])), z = new Map(a.de.map(v => [v.id, { x: v.x + dx, y: v.y + dy }])), t0 = performance.now(), D = matchMedia('(prefers-reduced-motion:reduce)').matches ? 1 : 170;
   const fim = () => { E.arrasto = z; fimArrasto(a); }; assenta = fim;
   const passo = () => { if (assenta !== fim) return; const t = Math.min(1, (performance.now() - t0) / D), e = 1 - (1 - t) ** 3; if (t >= 1) return acabaAssento(); E.arrasto = new Map([...z].map(([id, q]) => { const p = de.get(id); return [id, { x: p.x + (q.x - p.x) * e, y: p.y + (q.y - p.y) * e }]; })); suja(1); requestAnimationFrame(passo); }; Ferr.regua = null; requestAnimationFrame(passo);
 }

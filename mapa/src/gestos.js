@@ -64,6 +64,23 @@ function gesto(id, i, agora) {
   if (g.tipo === 'chega') { g.a = Math.min(1, t * (mapa ? 1.6 : 3.2)); g.k = mapa ? 1 - .06 * s ** 3 : 1 + .42 * s * s * Math.cos(t * 5); } else if (g.tipo === 'some') { g.a = s; g.k = mapa ? 1 : 1 - .38 * t * t; } else g.k = 1 - .16 * Math.sin(t * Math.PI);
   g.t = t; return g;
 }
+/* andar com um token (pedido do dono, simples): ele se ergue ao ser pego, balança de leve para o lado do movimento e pousa macio.
+   Vale para o próprio arraste e para o que outra pessoa move (MV); nada muda no item, só no desenho. LEV: h = quanto está no ar, g = balanço, p = pouso (1 → 0) */
+const LEV = new Map(), ERGUE = .09;
+function noAr(i, agora) {
+  if (i.camada === 'mapa' || i.camada === 'teto') return null; const m = E.arrasto && !assenta && E.arrasto.get(i.id), leva = !!(m && m.x !== undefined) || (!E.arrasto || !E.arrasto.has(i.id)) && MV.has(i.id); let l = LEV.get(i.id);
+  if (!l) { if (!leva || parado() || GE.foto) return null; LEV.set(i.id, l = { h: 0, v: 0, g: 0, w: 0, p: 0, x: i.x, y: i.y, t: agora, cena: E.cena }); }
+  if (GE.foto || l.cena !== E.cena || agora - l.t > 1500) { if (!GE.foto) LEV.delete(i.id); return null; }
+  const dt = Math.min(.05, Math.max(.001, (agora - l.t) / 1000)), T = i.w * i.s, vx = (i.x - l.x) / dt / T; if (agora > l.t) {
+    const alvo = leva ? 1 : 0, gA = leva ? lim(vx * .035, -.16, .16) : 0;   // molas curtas: sobem e voltam sem tranco
+    l.v += ((alvo - l.h) * 260 - l.v * 25) * dt; l.h += l.v * dt; l.w += ((gA - l.g) * 170 - l.w * 19) * dt; l.g += l.w * dt; if (l.leva && !leva) l.p = 1; l.leva = leva; l.p = Math.max(0, l.p - dt / .42); l.x = i.x; l.y = i.y; l.t = agora; }
+  l.k = 1 + ERGUE * l.h; l.vive = !(Math.abs(l.h - (leva ? 1 : 0)) < .004 && Math.abs(l.v) < .02 && Math.abs(l.g) < .002 && Math.abs(l.w) < .01 && !l.p); if (!l.vive && !leva) LEV.delete(i.id); return l;
+}
+/* sombra macia embaixo do token no ar e, ao pousar, uma onda fina */
+function sombraDe(l, i) {
+  const R = Math.max(i.w, i.h) * i.s * .42, h = Math.max(0, l.h); if (h > .02) for (let k = 0; k < 5; k++) disco(i.x + R * .1 * h, i.y + R * .24 * h, R * (1.16 - k * .1 + .04 * h), '#050102', .11 * h);
+  if (l.p > 0 && !l.leva) { const q = 1 - l.p, r = R * (1.05 + .5 * (1 - (1 - q) ** 2)), p = []; for (let k = 0; k < 36; k++) p.push([i.x + Math.cos(k * .17453) * r, i.y + Math.sin(k * .17453) * r]); fita(p, Math.max(1.5 / cam().z, G * .035 * l.p), i.x, i.y, '#e9c27a', .5 * l.p, true); }
+}
 /* onda dourada onde o token pousa */
 function ondaDe(g, i) { if (g.tipo !== 'chega' || i.camada === 'mapa' || i.camada === 'teto' || g.t < .22) return; const q = (g.t - .22) / .78, R = Math.max(i.w, i.h) * i.s * (.4 + .26 * (1 - (1 - q) ** 2)), p = []; for (let k = 0; k < 40; k++) p.push([i.x + Math.cos(k * .15708) * R, i.y + Math.sin(k * .15708) * R]); fita(p, Math.max(2 / cam().z, G * .05 * (1 - q)), i.x, i.y, '#e9c27a', .75 * (1 - q), true); }
 /* os que estão saindo continuam na tela por um instante: mapas por baixo de tudo, o resto por cima */

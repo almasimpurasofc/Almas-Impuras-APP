@@ -26,7 +26,8 @@ for f in os.listdir('../heroi'):
 viva = A('vivo.js') + '\n' + A('herois-atlas.js') + '\n' + A('herois.js'); assert viva.count('`heroi/') == 4
 open('app/viva.js', 'w', encoding='utf-8').write(viva.replace('`heroi/', '`app/arte/'))
 open('app/exemplos.js', 'w', encoding='utf-8').write(EXEMPLOS)
-for f in ('batidas.mp3', 'mesa.webp', 'LEIA-ME.txt'): shutil.copy('../dados/' + f, 'app/dados/' + f)
+shutil.copy('../fontes/livro/AlmasImpuras-Simbolos.woff2', 'app/runas.woff2')
+for f in ('batidas.mp3', 'mesa.webp', 'amostras.webp', 'LEIA-ME.txt'): shutil.copy('../dados/' + f, 'app/dados/' + f)
 shutil.copy('../three.module.min.js', 'app/')
 # filme do token animado salvo na ficha (o criador do app gera o mesmo arquivo ao baixar); Safari não grava nem toca transparência assim: fica parado
 tk = A('token.js'); assert tk.count('window.Token = { abrir,') == 1
@@ -40,7 +41,7 @@ for de, por in (("T = 3;", "T = o.alto ? N > 12 ? 7 : 4.5 : 3;"), ("if (!b.dentr
       b.p = [lado * X * .3 + (c - (cs - 1) / 2) * 2.7 + r(-.2, .2), y, o.saida + l * .5 + r(0, .5)]; const a = [r(-.6, .6) * X, r(-.35, .55) * Z];
       b.v = [(a[0] - b.p[0]) / t, vy, (a[1] - b.p[2]) / t]; b.w = [r(-20, -9), r(-12, 12), r(-15, 15)]; }); }
     const passos = Math.round(T / DT)''')): assert fis.count(de) == 1, de; fis = fis.replace(de, por)
-open('app/dados.js', 'w', encoding='utf-8').write(fis + '\n' + d3.replace("'dados/", "'app/dados/").replace(FIM, open('src/dados-mesa.js', encoding='utf-8').read() + FIM.replace('{ ', '{ mesa: Mesa, ')))
+open('app/dados.js', 'w', encoding='utf-8').write('\n'.join([fis, A('dados-pele.js'), A('dados-fx.js')]) + '\n' + d3.replace("'dados/", "'app/dados/").replace("'fontes/livro/AlmasImpuras-Simbolos.woff2'", "'app/runas.woff2'").replace(FIM, open('src/dados-mesa.js', encoding='utf-8').read() + FIM.replace('{ ', '{ mesa: Mesa, ')))
 css, falta = [], 0
 for l in A('style.css').splitlines():   # regras da bandeja, inclusive as que ocupam mais de uma linha
     if falta or re.match(r'(@media[^{]*\{)?\s*(\.dd-|#dados)', l): css.append(l); falta += l.count('{') - l.count('}')
@@ -52,7 +53,7 @@ print('mapa/app', sum(os.path.getsize(os.path.join(p, f)) for p, _, l in os.walk
 if not os.path.exists('ext/index.html'): raise SystemExit('Falta a extensão: node mapa/ferramentas/extensao.mjs <pasta da extensão>')
 V = '../vtt/'; shutil.rmtree(V, ignore_errors=True); os.makedirs(V + 'app'); pagina(V + 'index.html', 'window.NO_APP=true;\n')
 shutil.copytree('ext', V + 'ext')
-for n, troca in (('token.js', ()), ('dados.css', ()), ('exemplos.js', ()), ('viva.js', (('`app/arte/', '`../heroi/'),)), ('dados.js', (("'app/dados/", "'../dados/"), ("'./three.module.min.js'", "'../../three.module.min.js'")))):
+for n, troca in (('token.js', ()), ('dados.css', ()), ('exemplos.js', ()), ('viva.js', (('`app/arte/', '`../heroi/'),)), ('dados.js', (("'app/dados/", "'../dados/"), ("'app/runas.woff2'", "'../fontes/livro/AlmasImpuras-Simbolos.woff2'"), ("'./three.module.min.js'", "'../../three.module.min.js'")))):
     t = open('app/' + n, encoding='utf-8').read()
     for de, por in troca: assert de in t, (n, de); t = t.replace(de, por)
     open(V + 'app/' + n, 'w', encoding='utf-8').write(t)

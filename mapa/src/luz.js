@@ -120,7 +120,7 @@ function tokensInteiros(x0, y0, x1, y1) {
   const M = E.papel === 'mestre', T = [...itens().values()].filter(t => t.camada === 'teto' && t.vis); for (const i0 of ordenados()) {
     if (i0.t !== 'img' || i0.camada === 'mapa' || !i0.vis) continue; const dono = i0.visao || i0.luz; if (!dono && (M || (i0.camada !== 'personagem' && i0.camada !== 'montaria')) || escondido(i0)) continue;
     const i = vivo(i0), R = Math.max(i.w, i.h) * i.s; if (i.x + R < x0 || i.x - R > x1 || i.y + R < y0 || i.y - R > y1 || T.some(t => telhado(t) === 1 && dentro(t, i.x, i.y))) continue; const t = textura(i.im); if (!t) continue;
-    usa(P.img); gl.bindTexture(gl.TEXTURE_2D, t); const g = !GE.foto && GE.get(i.id), k = g ? g.k : 1; matriz(P.img, i.x, i.y, i.r, i.w * i.s * k, i.h * i.s * k); gl.uniform1f(P.img.k, (dono ? 1 : .45) * (g ? g.a : 1)); gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    usa(P.img); gl.bindTexture(gl.TEXTURE_2D, t); const g = !GE.foto && GE.get(i.id), ar = !GE.foto && LEV.get(i.id), k = (g ? g.k : 1) * (ar ? ar.k || 1 : 1); matriz(P.img, i.x, i.y, i.r + (ar ? ar.g : 0), i.w * i.s * k, i.h * i.s * k); gl.uniform1f(P.img.k, (dono ? 1 : .45) * (g ? g.a : 1)); gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
 }
 /* ponto de girar a lanterna: aparece com o item sozinho na seleção */
