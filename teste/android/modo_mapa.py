@@ -34,7 +34,15 @@ def toca(t, seg=20, exato=False, ms=0):
 def rola(x=300): h = tam()[1]; sh(f'input swipe {x} {h*3//4} {x} {h//4} 400'); time.sleep(1)   # o painel abre do lado do botão
 def tam():
     m = re.findall(r'cur=(\d+)x(\d+)', sh('dumpsys window displays')); return tuple(map(int, m[0]))
+LOG = subprocess.Popen(['adb', 'logcat', '-v', 'time'], stdout=open('fotos/registro.txt', 'wb'), stderr=subprocess.DEVNULL)
+def caiu():
+    """o aparelho virtual parou de responder: diz isso, com o fim do registro, em vez de culpar cada verificação seguinte"""
+    if 'vivo' in sh('echo vivo'): return
+    r = lambda c: subprocess.run(c, shell=True, capture_output=True, timeout=30).stdout.decode(errors='replace'); LOG.terminate(); fim = open('fotos/registro.txt', errors='replace').read().splitlines()
+    print('O EMULADOR CAIU', '\n-- processos --\n' + r('pgrep -a qemu | cut -c1-120'), '\n-- maquina --\n' + r('free -m; nproc; grep -m1 "model name" /proc/cpuinfo; sudo dmesg | tail -8; ls -la /tmp/android-runner/emu-crash* ~/.android/breakpad 2>/dev/null | tail'), '\n-- personagem --\n' + '\n'.join([l for l in fim if 'heroi' in l][-3:]), '\n-- fim do registro --\n' + '\n'.join(l[:220] for l in fim[-45:]), flush=True)
+    sys.exit(3)
 def confere(n, ok, x=''):
+    if not ok: caiu()
     print('ok ' if ok else 'FALHOU', n, '' if ok else x, flush=True)
     if not ok: falhas.append(n); foto('falhou')
 def render():

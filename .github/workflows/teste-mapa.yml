@@ -18,8 +18,11 @@ jobs:
   tablet:
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    strategy: { fail-fast: false, matrix: { ref: [cd80093, 5c8e22d], n: [1, 2, 3, 4] } }
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - run: git checkout ${{ matrix.ref }} -- src vtt index.html sw.js versao.json build.py
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '21', cache: gradle }
       - uses: actions/setup-node@v4
@@ -42,4 +45,4 @@ jobs:
           script: python3 teste/android/modo_mapa.py app/android/android/app/build/outputs/apk/debug/app-debug.apk
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: fotos-mapa, path: fotos, if-no-files-found: ignore }
+        with: { name: 'fotos-mapa-${{ matrix.ref }}-${{ matrix.n }}', path: fotos, if-no-files-found: ignore }
