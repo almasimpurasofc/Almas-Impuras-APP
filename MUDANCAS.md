@@ -23,7 +23,7 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 - Ícones redesenhados com nome embaixo; o botão muda conforme o estado e o mapa avisa o que houve (iniciativa com contador e "Ver ordem", esconder, travar, luz, camada, duplicar, apagar com Desfazer).
 - Janelinhas (luz, camada, grade e outras) fecham no ✕, ao tocar fora (até no painel), no mesmo botão, ao escolher e ao trocar de token; no celular são folhas embaixo. Janelas da extensão com título e ✕. O painel do token não fica mais vazio ao abrir.
 - Ímã da grade medido no vídeo do Owlbear: centro da casa e cruzamentos, a até 0,25 de casa; longe, fica onde foi solto; dá para desligar.
-- O dono mandou apagar o conteúdo do repositório `Almas-Impuras-VTT` (Codex) e colocar este mapa lá: `mapa/ferramentas/publica.py`. O endereço do Codex no Cloudflare não foi mexido.
+- O dono mandou apagar o conteúdo do repositório `Almas-Impuras-VTT` (Codex) e colocar este mapa lá: `mapa/ferramentas/publica.py`. O endereço do Codex no Cloudflare não foi mexido. A `main` já é nossa; os ramos `codex/mesa-local` e `codex/salas-vtt` continuam lá, porque esta sessão não tem permissão para apagar ramos (o dono recebeu uma cópia de recuperação e pode apagá-los no site).
 - Arquivos: `mapa/src/ui.js`, `extensao.js`, `ferramentas.js`, `luz.js`, `acervo.js`, `estilo.css`, `obr-sdk.js`; testes `mapa_proprio.py` e `mapa_extensao.py`.
 - Pendente: ligar o GitHub Pages no repositório VTT (só o dono consegue); testar a conta de verdade nesse endereço; Redmi Pad 2; perguntar se Dano/Cura saem também da janela Almas e da extensão do Owlbear.
 
