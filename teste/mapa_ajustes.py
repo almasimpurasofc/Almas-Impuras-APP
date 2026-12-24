@@ -14,7 +14,7 @@ with sync_playwright() as pw:
     p = b.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True, device_scale_factor=1).new_page(); p.set_default_timeout(9000); js = p.evaluate; esp = p.wait_for_timeout
     p.on('pageerror', lambda e: erros.append(str(e)[:300])); p.on('console', lambda m: m.type == 'error' and erros.append(m.text[:200])); foto = lambda n: FOTOS and p.screenshot(path=str(FOTOS / f'aj-{n}.png'))
     # numa sala de outro sistema: luz e imagens valem para qualquer jogo
-    p.goto(f'http://127.0.0.1:{srv.server_port}/index.html'); p.wait_for_function('window.pronto', timeout=40000); esp(300); p.tap('[data-i=nova]'); p.fill('#snome', 'Luz'); p.tap('[data-sis=outro]'); p.tap('#sok'); p.wait_for_function('U.ext&&Hs.catalogo'); esp(400)
+    p.goto(f'http://127.0.0.1:{srv.server_port}/teste.html'); p.wait_for_function('window.pronto', timeout=40000); esp(300); p.tap('[data-i=nova]'); p.fill('#snome', 'Luz'); p.tap('[data-sis=outro]'); p.tap('#sok'); p.wait_for_function('U.ext&&Hs.catalogo'); esp(400)
     js("()=>{solte(E.imagens.get('d-masmorra'),0,0);solte(E.imagens.get('d-Lobo'),-850,-450);window.L=[...itens().values()].find(i=>i.camada==='personagem').id;muda([L],()=>({x:-850,y:-450,visao:{esc:0}}));cam().z=.42;cam().x=-850;cam().y=-450;E.cena.luz={on:true,amb:0,lembra:false};E.cena.grade={...E.cena.grade,ver:false};seleciona([L])}"); esp(300)
     luz = lambda: js('itens().get(L).luz'); aviso = lambda: p.inner_text('#aviso')
     def abre():

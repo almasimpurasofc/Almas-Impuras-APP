@@ -165,10 +165,10 @@ function alcas(i) { const q = cantos(i), m = [(q[0][0] + q[1][0]) / 2, (q[0][1] 
 function pintaPonteiro(agora) { const p = Ferr.laser; if (!p.length) return false; const u = 1 / cam().z; while (p.length && agora - p[0][2] > 700) p.shift(); for (let k = 1; k < p.length; k++) { if (p[k][3]) continue; const f = 1 - (agora - p[k][2]) / 700; fita([p[k - 1], p[k]], 9 * f * u, p[k][0], p[k][1], '#ff4a5e', .9 * f); } if (p.length) { const f = p[p.length - 1]; disco(f[0], f[1], 7 * u, '#ff4a5e', 1); disco(f[0], f[1], 3 * u, '#ffffff', 1); } return p.length > 0; }
 
 /* ---------- laço ---------- */
-function suja(mexendo) { if (mexendo) mexeAte = performance.now() + 350; sujo = true; if (!raf) { V.ultimo = 0; raf = requestAnimationFrame(quadro); } }
+function suja(mexendo) { if (V.pausa) { sujo = true; return; } if (mexendo) mexeAte = performance.now() + 350; sujo = true; if (!raf) { V.ultimo = 0; raf = requestAnimationFrame(quadro); } }
 let soma = 0, conta = 0, bons = 0, ritmo = 16.7, espera = 40, subiu = false;
 function quadro(agora) {
-  raf = 0; if (!E.sala) { sujo = false; V.ultimo = 0; return; } // no início não há o que desenhar
+  raf = 0; if (V.pausa) { V.ultimo = 0; return; } if (!E.sala) { sujo = false; V.ultimo = 0; return; } // no início não há o que desenhar
   const mexendo = performance.now() < mexeAte || V.anima, d = V.ultimo ? agora - V.ultimo : 0; V.ultimo = agora;
   if (!sujo && !mexendo && !V.teste) { if (V.qual === 'auto' && V.esc !== escalaAlvo(false)) { poeEscala(escalaAlvo(false)); pinta(agora); } aoParar(); return; }
   if (d) { V.quadros.push(d); if (V.quadros.length > 240) V.quadros.shift(); }

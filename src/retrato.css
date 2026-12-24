@@ -290,10 +290,7 @@ html[data-tema] .cb-lista input{flex:none;width:62px;min-height:44px;padding:4px
 .cx-t{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
 html[data-tema] .cx-t h2{margin:0;padding:0;border:0;background:none;font:600 24px var(--rtit);color:var(--ink);text-transform:none;letter-spacing:0;text-shadow:none}
 
-/* ---- mapa do Owlbear (mapa.js) ---- */
-.mp-l{display:flex;gap:8px;align-items:stretch}.mp-l .rt-l{flex:1;min-width:0}
-.mp-c{flex:none;margin:0 0 9px;padding:0 13px;border:1px solid var(--rl);border-radius:15px;background:none;color:var(--ouro2);font:600 13px var(--rtx)}
-.mp-n{display:grid;grid-template-columns:1fr auto;gap:8px}.mp-n .btn{margin:0}
+/* ---- mapa (mapa.js) ---- */
 .com-mapa #nmapa::after{content:"";width:9px;height:9px;margin-left:auto;border-radius:50%;background:#43c07a}
 html[data-tema=Retrato] .me-org{background:#ffffff0d;border-color:#ffffff2b;color:var(--mut)}
 html[data-tema=Livro] :is(.me-num>*,.me-atr>div,.me-vt button){background:#fffaf0;border-color:#c4a46c}

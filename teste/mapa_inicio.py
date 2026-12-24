@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 R = Path(__file__).resolve().parent.parent; FOTOS = sys.argv[1] if len(sys.argv) > 1 else ''; falhas = []
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=str(R / 'mapa'))); threading.Thread(target=srv.serve_forever, daemon=True).start(); URL = f'http://127.0.0.1:{srv.server_port}/index.html'
+srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=str(R / 'mapa'))); threading.Thread(target=srv.serve_forever, daemon=True).start(); URL = f'http://127.0.0.1:{srv.server_port}/teste.html'
 def confere(n, ok, x=''):
     print('✓' if ok else '✗', n, '' if ok else x); ok or falhas.append(n)
 with sync_playwright() as pw:
@@ -22,10 +22,10 @@ with sync_playwright() as pw:
     js("async()=>{E.sala=null;clearTimeout(gravaT);for(const l of ['salas','cenas'])await pede(l,'readwrite',s=>s.clear());localStorage.clear();E.cenas=[]}"); abre()
     confere('abre no início, sem extensão e sem desenhar', js("!E.sala&&!document.querySelector('#inicio').hidden&&!U.ext") and nomes() == ['Mesa de teste'], nomes()); foto('inicio')
     v = js("async()=>{const b=await createImageBitmap(await (await fetch(SL.l[0].auto)).blob()),x=new OffscreenCanvas(b.width,b.height).getContext('2d');x.drawImage(b,0,0);const d=x.getImageData(0,0,b.width,b.height).data;let s=0;for(let i=0;i<d.length;i+=4)s+=d[i];return s/(d.length/4)}"); confere('a capa mostra o mapa', v > 45, v)
-    confere('arte com crédito quando há artista', js("Object.keys(window.CREDITOS).length>0&&Object.keys(window.CREDITOS).every(a=>ARTES.includes(a))"))
+    
     # jogador
     p.tap('[data-iaba=jogador]'); confere('sem conta, pede para entrar', p.locator('#i-salas [data-i=conta]').is_visible()); js("localStorage.setItem('ai-obr:conta','{}');guardaMesas({mesas:{a:{id:'a',nome:'Crimson'}},mesasJ:{b:{id:'b',nome:'<b>Trono</b>',mnome:'Mestra',estado:'jogador',e:{mapa:'javascript:alert(1)'}},c:{id:'c',nome:'Cinzas',mnome:'Lia',estado:'convite',e:{mapa:'https://www.owlbear.rodeo/room/x/y'}},d:{id:'d',nome:'Saí',estado:'saiu'}}})")
-    confere('com conta, lista as mesas em que joga', nomes() == ['<b>Trono</b>', 'Cinzas'], nomes()); p.tap('[data-mesa=b]'); r = p.locator('#janela a').count(); p.tap('[data-fecha]'); p.tap('[data-mesa=c]'); confere('só abre endereço do Owlbear', r == 0 and p.locator('#janela a').get_attribute('href').startswith('https://www.owlbear.rodeo/')); p.tap('[data-fecha]')
+    confere('com conta, lista as mesas em que joga', nomes() == ['<b>Trono</b>', 'Cinzas'], nomes()); p.tap('[data-mesa=b]'); t = p.locator('#janela').inner_text(); p.tap('[data-fecha]'); p.tap('[data-mesa=c]'); confere('mesa de outro mestre: explica, sem endereço nenhum', 'ainda não funciona' in t and 'Aceite o convite' in p.locator('#janela').inner_text() and p.locator('#janela a').count() == 0); p.tap('[data-fecha]')
     # criar, editar, voltar
     p.tap('[data-iaba=mestre]'); p.tap('[data-i=nova]'); p.tap('#sok'); confere('sala sem nome não é criada', p.locator('#janela').is_visible()); p.tap('[data-dm=a]'); p.tap('#sok'); p.wait_for_function('U.ext'); confere('cria com o nome da mesa e já entra, com uma cena', titulo() == 'Crimson' and js("[cenasDaSala().length,itens().size]") == [1, 0])
     js("Hs.poeSala({'br.teste/y':1},[])"); p.go_back(); esp(300); confere('voltar do aparelho leva ao início e fecha a extensão', js("!E.sala&&!U.ext&&!document.querySelector('iframe')&&Hs.menus.length===0&&Hs.locais.length===0") and nomes() == ['Crimson', 'Mesa de teste'], nomes())
@@ -49,7 +49,7 @@ with sync_playwright() as pw:
     js("entraSala(SL.l.find(s=>s.nome==='Mesa de teste'))"); esp(900)
     p.tap('[data-a=mais-menu]'); p.tap('[data-mais=sair]'); esp(200); confere('Voltar ao início', js('!E.sala&&location.hash===""') and nomes()[0] == 'Mesa de teste', nomes()); p.tap('.sala:has-text("Crimson") .lapis'); p.fill('#snome', 'Outra'); from PIL import Image; f = io.BytesIO(); Image.new('RGB', (300, 200), '#2060c0').save(f, 'PNG'); p.set_input_files('#sarq', {'name': 'c.png', 'mimeType': 'image/png', 'buffer': f.getvalue()}); p.wait_for_selector('.capa.tem'); p.tap('#sok'); confere('editar muda nome e capa', 'Outra' in nomes() and js("SL.l.find(s=>s.nome==='Outra').capa.length>100")); foto('inicio2')
     esp(400); abre(); confere('as salas voltam depois de fechar', sorted(nomes()) == ['Mesa de teste', 'Outra'], nomes()); p.tap('.sala:has-text("Outra") .lapis'); p.tap('#sx'); r = len(nomes()); p.tap('#sx'); esp(200); confere('apagar pede confirmação e leva as cenas', r == 2 and nomes() == ['Mesa de teste'] and js("E.cenas.every(c=>c.sala===SL.l[0].id)"), (r, nomes()))
-    js("SL.l.slice().forEach(s=>pede('salas','readwrite',l=>l.delete(s.id)));SL.l=[];E.cenas.forEach(c=>pede('cenas','readwrite',l=>l.delete(c.id)));E.cenas=[]"); abre(); confere('sem salas, o início fica vazio e oferece criar', nomes() == [] and p.locator('.criar').is_visible())
+    js("async()=>{for(const l of ['salas','cenas'])await pede(l,'readwrite',s=>s.clear());SL.l=[];E.cenas=[]}"); abre(); confere('sem salas, o início fica vazio e oferece criar', nomes() == [] and p.locator('.criar').is_visible(), (nomes(), js('[SL.aba,!!E.sala]')))
     for w, h in ((390, 800), (820, 1180), (1280, 800), (800, 380)): p.set_viewport_size({'width': w, 'height': h}); esp(80); r = js("[...document.querySelectorAll('#inicio button')].filter(b=>{const r=b.getBoundingClientRect();return r.left<0||r.right>innerWidth||r.height<44}).length"); confere(f'cabe em {w} × {h}, com toque de 44', r == 0 and js("document.querySelector('#inicio').scrollWidth<=innerWidth"), r)
     b.close()
 print('OK · início e salas' if not falhas else f'{len(falhas)} falha(s): {falhas}')

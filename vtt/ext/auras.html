@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Auras · Almas Impuras</title>
+  <link rel="stylesheet" href="./fontes.css">
+  <style>
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html,body{margin:0;background:transparent;color:#f3e6d6;font:500 13px Montserrat,system-ui,sans-serif}
+    main{padding:10px 12px 8px;min-height:100vh;background:radial-gradient(120% 46% at 50% 0,#2a1118,#0d0608 80%);border:1px solid #ffffff2b;border-radius:16px}
+    header{display:flex;align-items:center;gap:9px;margin-bottom:6px}
+    header svg{flex:0 0 30px;height:30px}
+    h1{margin:0;font:600 21px/1.15 Cinzel,Marcellus,serif;color:#f3e6d6}
+    header small{display:block;color:#c3aa9c;font-size:11.5px}
+    .sec{font:600 14px/1.2 Cinzel,Marcellus,serif;color:#f3e6d6;margin:8px 0 4px}
+    #alvo{display:flex;flex-direction:column;padding:7px 10px;border:1px solid #ffffff21;border-radius:13px;background:#1a0f12}
+    #alvo b{font-size:13.5px;color:#f3e6d6}#alvo small{color:#c3aa9c;font-size:11.5px}
+    .linha{display:flex;gap:5px}
+    button{font:inherit;font-weight:600;color:inherit;cursor:pointer;border:1px solid #ffffff2b;background:none;border-radius:99px;min-height:32px;padding:4px 8px}
+    button[aria-pressed=true]{background:#f3e6d6;color:#22090e;border-color:#f3e6d6}
+    button:disabled{opacity:.45;cursor:default}
+    button:focus-visible,input:focus-visible{outline:2px solid #e9c27a;outline-offset:1px}
+    #grupos button{flex:1}
+    #efeitos{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+    .ef{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 2px 4px;font-size:11px;line-height:1.1;border-radius:13px;border-color:#ffffff21;background:#1a0f12}
+    .ef i{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--c1) 35%,transparent) 0 45%,var(--c2) 62%,var(--c3) 70%,transparent 74%);
+      box-shadow:0 0 8px var(--c2)}
+    .ef[aria-pressed=true]{background:radial-gradient(70% 70% at 50% 30%,color-mix(in srgb,var(--c2) 45%,transparent),transparent),#1a0f12;color:#fff;border-color:var(--c3);box-shadow:inset 0 0 0 1px var(--c2)}
+    .meio{display:grid;grid-template-columns:118px 1fr;gap:9px;align-items:start}
+    #previa{width:118px;height:118px;border-radius:14px;border:1px solid #ffffff2b;background:#2a1a10;display:block}
+    #formas{display:flex;flex-direction:column;gap:5px}
+    #formas button{display:flex;align-items:center;gap:7px}
+    .fm{width:14px;height:14px;border:2px solid currentColor;display:inline-block}.fm.circulo{border-radius:50%}
+    #alcances{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+    #alcances button{padding:4px 2px;font-size:12px}
+    .custom{display:flex;align-items:center;gap:7px;margin-top:6px}
+    .custom input{width:72px;height:32px;background:#120a0d;color:#e9c27a;border:1px solid #ffffff2b;border-radius:10px;padding:4px 7px;font:600 15px Cinzel,Marcellus,serif;text-align:center}
+    .custom span{color:#c3aa9c;font-size:11.5px}
+    .acoes{display:flex;gap:6px;margin-top:8px}
+    #aplicar{flex:2;background:linear-gradient(#c2203a,#8a0f24);color:#fff;border-color:transparent;border-radius:12px;box-shadow:inset 0 1px #ff9aa844;min-height:40px}
+    #remover{flex:1;min-height:40px;border-radius:12px;background:#2a1419}
+    #aviso{min-height:16px;margin:7px 2px 0;color:#c3aa9c;font-size:11.5px}
+  </style>
+  <script type="module" crossorigin src="./assets/auras-DvcmWD6J.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-B5Qt9EMX.js">
+  <link rel="modulepreload" crossorigin href="./assets/obr-sdk-BmoeR2Ll.js">
+  <link rel="modulepreload" crossorigin href="./assets/vfx-bordas-CDVRz8dx.js">
+  <link rel="modulepreload" crossorigin href="./assets/comum-DHMChy_R.js">
+  <link rel="modulepreload" crossorigin href="./assets/auras-Bv2UJNmf.js">
+</head>
+<body>
+  <main>
+    <header>
+      <svg viewBox="0 0 32 32" aria-hidden="true"><defs><radialGradient id="g"><stop offset=".35" stop-color="#ff8a2a" stop-opacity=".2"/><stop offset=".8" stop-color="#ffd76a"/><stop offset="1" stop-color="#ffd76a" stop-opacity="0"/></radialGradient></defs>
+        <circle cx="16" cy="16" r="15" fill="url(#g)"/><circle cx="16" cy="16" r="11" fill="none" stroke="#ffe7a8" stroke-width="1.6" stroke-dasharray="3 2.2"/><circle cx="16" cy="16" r="5.5" fill="#3a0f1c" stroke="#d9a94e" stroke-width="1.5"/></svg>
+      <div><h1>Auras</h1><small>Almas Impuras · presas aos tokens</small></div>
+    </header>
+    <div class="sec">Alvo</div>
+    <div id="alvo" role="status" aria-live="polite"></div>
+    <div class="sec">Efeito</div>
+    <div class="linha" id="grupos"></div>
+    <div id="efeitos" style="margin-top:6px"></div>
+    <div class="sec">Forma e prévia</div>
+    <div class="meio"><canvas id="previa" width="236" height="236" aria-label="Prévia da aura"></canvas><div id="formas"></div></div>
+    <div class="sec">Alcance a partir do token</div>
+    <div id="alcances"></div>
+    <label class="custom"><input id="casas" type="text" inputmode="decimal" autocomplete="off" aria-label="Alcance personalizado em metros"><span id="unid"></span></label>
+    <div class="acoes"><button type="button" id="aplicar">Aplicar aura</button><button type="button" id="remover">Remover</button></div>
+    <p id="aviso" role="status"></p>
+  </main>
+</body>
+</html>

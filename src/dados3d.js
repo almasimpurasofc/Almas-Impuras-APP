@@ -89,7 +89,7 @@
     carregar().then(() => { prepara(); if (!R.dados.length) vitrine(); else if (R.estilo !== nomeEstilo()) reestiliza(); render(); }).catch(() => { $d('#ddDica').textContent = 'Não consegui carregar os dados 3D neste aparelho.'; });
   }
   function fechar() { Som.para(); caixa.hidden = true; document.body.classList.remove('dados-abertos'); }
-  if (window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.App) Capacitor.Plugins.App.addListener('backButton', () => { if (!caixa.hidden) fechar(); });
+  if (window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.App) Capacitor.Plugins.App.addListener('backButton', () => { if (!caixa.hidden && !(window.Mapa && Mapa.aberto())) fechar(); });
 
   /* ---------- som: batidas gravadas de dados de verdade ----------
      MAPA vem de ferramentas/sons_dados.py: [começo do espaço, duração]; o começo exato de cada batida é achado depois de decodificar */

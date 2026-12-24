@@ -292,7 +292,6 @@ html[data-tema] #abertura .ab-botoes small{color:#d8c3b4;font-family:'Montserrat
 .ab-login .linkbtn{align-self:center}
 .ab-msg{min-height:1.2em;margin:0;font-size:12px;text-align:center;color:#ff9a8a}.ab-msg.ok{color:var(--ouro2)}
 .ab-msg:empty{min-height:0}
-.ab-sala small{display:block;font-weight:500;font-size:12px;opacity:.8}html[data-tema] #abertura .mp-n .btn{min-height:50px;padding:0 18px}
 @media (max-height:560px) and (min-width:560px){#abertura:not(.login) .ab-botoes{flex-direction:row}#abertura:not(.login) .ab-botoes .btn{flex:1}#abertura:not(.login) .ab-in{width:min(680px,100%)}}
 .ab-ou{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.2em}
 .ab-ou::before,.ab-ou::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--tA,#d3a85c),transparent);opacity:.5}
@@ -1333,5 +1332,7 @@ html.leve .efc-prev *{animation:none!important}
 #efcp .nt.c{text-align:center;margin-top:0}
 @keyframes efcGira{to{transform:rotate(360deg)}}
 html.leve .efc-palco *{animation:none!important}
-/* mapa do Owlbear em uso no Windows (mapa.js) */
+/* mapa em uso (mapa.js) */
 html.mapa-frente :is(*,*::before,*::after){animation-play-state:paused!important}
+html:has(#vtt.on){overflow:hidden}html:has(#vtt.on) body>:not(#vtt){visibility:hidden!important}
+#vtt{position:fixed;inset:0;z-index:2000;background:#0d0708;visibility:hidden;opacity:0;transform:scale(.985);transition:opacity .22s,transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s .28s}#vtt.on{visibility:visible;opacity:1;transform:none;transition:opacity .22s,transform .28s cubic-bezier(.2,.8,.2,1)}#vtt iframe{display:block;width:100%;height:100%;border:0}#vtt p{position:absolute;inset:auto 0 48%;text-align:center;color:#e9c98d;font:600 17px Marcellus,serif;margin:0}#vtt.ok p{display:none}

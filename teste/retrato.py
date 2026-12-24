@@ -77,13 +77,11 @@ with sync_playwright() as pw:
       Mesa.recebe({mid:'M1',op:'estado',e:JSON.stringify({nome:'Crimson',mestre:{nome:'Ana'},jog:[{cod:'FAAAAAA',nome:'Eu'}],mapa:'https://www.owlbear.rodeo/room/abc/Cripta',ini:{rod:1,vez:0,lista:[{n:'Naim',v:'',ref:'j:FAAAAAA:'+S.id},{n:'Lobo',v:9}]}})},'FMESTRE','Ana',true);
       Combate.abrir();const i=document.querySelector('#combx [data-iv]');i.value='14';i.dispatchEvent(new Event('change',{bubbles:true}));Combate.fechar();return cartas.map(([c,x])=>[c,x.op,x.v,x.fid===S.id])}""")
     confere('jogador digita o total na mesa do mestre', r == [['FMESTRE', 'ini', 14, True]], r)
-    # mapa e convites
-    m = p.evaluate("""()=>{window.abriu=[];window.open=u=>{abriu.push(u)};Mapa.abrir();const t=document.querySelector('#modal').innerText;document.querySelector('[data-mpe]').click();
-      return {t:/Crimson/.test(t),abriu,ruins:['https://evil.com/','https://owlbear.rodeo.evil.com/room/x','https://www.owlbear.rodeo/','javascript:alert(1)'].map(Mapa.link)}}""")
-    confere('convite da mesa abre a sala certa e só aceita o Owlbear', m['t'] and m['abriu'] == ['https://www.owlbear.rodeo/room/abc/Cripta'] and m['ruins'] == ['', '', '', ''], m)
-    c = p.evaluate("""()=>{cartas.length=0;B.mesas={M2:{id:'M2',nome:'Minha',jog:{FBBBBBB:{nome:'Beto',estado:'jogador'}},iniOn:true}};aba(7);const x=document.createElement('div');x.innerHTML=Mapa.cartaoMesa(B.mesas.M2,true);document.querySelector('#me').append(x);
-      x.querySelector('#mpm').value='owlbear.rodeo/room/zzz/Torre';x.querySelector('[data-mp=salva]').click();return new Promise(ok=>{const t0=Date.now(),ve=()=>{const vai=cartas.filter(([c,x])=>x.op==='estado').map(([c,x])=>[c,JSON.parse(x.e).mapa]);if(vai.length||Date.now()-t0>9000)ok({mapa:B.mesas.M2.mapa,vai});else setTimeout(ve,100)};ve()})}""")
-    confere('o mestre põe o link e os jogadores recebem', c['mapa'] == 'https://owlbear.rodeo/room/zzz/Torre' and c['vai'][:1] == [['FBBBBBB', c['mapa']]], c)
+    # mapa: o nosso (teste/mapa_no_app.py cuida dele por dentro)
+    m = p.evaluate("""()=>{Mapa.abrir();const a=[Mapa.aberto(),document.querySelector('#vtt iframe').getAttribute('src'),getComputedStyle(document.querySelector('header')).visibility];Mapa.fecha();return [...a,Mapa.aberto()]}""")
+    confere('Mapa abre o nosso, por cima da ficha, e fecha', m == [True, 'vtt/index.html', 'hidden', False], m)
+    c = p.evaluate("""()=>{B.mesas={M2:{id:'M2',nome:'Minha',jog:{FBBBBBB:{nome:'Beto',estado:'jogador'}},iniOn:true}};aba(7);const x=document.createElement('div');x.innerHTML=Mapa.cartaoMesa(B.mesas.M2,true);return [x.querySelector('[data-mp]').dataset.mp,/owlbear/i.test(x.innerText)]}""")
+    confere('a mesa do mestre abre a sala dela', c == ['M2', False], c)
     # total digitado pelo jogador chega ao mestre
     d = p.evaluate("""()=>{Mesa.recebe({mid:'M2',op:'ini',fid:'x1',pn:'Bea',v:13,b:2},'FBBBBBB','Beto',true);return B.mestre.ini.lista.map(x=>[x.n,x.v,x.ref])}""")
     confere('o total do jogador entra no combate do mestre', d == [['Bea', 13, 'j:FBBBBBB:x1']], d)

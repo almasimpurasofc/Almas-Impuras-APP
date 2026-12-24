@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Almas Impuras</title>
+  <link rel="stylesheet" href="./fontes.css">
+  <script type="module" crossorigin src="./assets/index-QG4SIOQ3.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-B5Qt9EMX.js">
+  <link rel="modulepreload" crossorigin href="./assets/obr-sdk-BmoeR2Ll.js">
+  <link rel="modulepreload" crossorigin href="./assets/comum-DHMChy_R.js">
+  <link rel="modulepreload" crossorigin href="./assets/vfx-bordas-CDVRz8dx.js">
+  <link rel="modulepreload" crossorigin href="./assets/auras-Bv2UJNmf.js">
+  <link rel="modulepreload" crossorigin href="./assets/areas-BSm8H8lI.js">
+  <link rel="modulepreload" crossorigin href="./assets/condicoes-Bp9hyMIo.js">
+  <link rel="modulepreload" crossorigin href="./assets/aura-CbwfGstg.js">
+  <link rel="modulepreload" crossorigin href="./assets/iniciativa-QVK6Arty.js">
+  <link rel="modulepreload" crossorigin href="./assets/habilidades-DD62uIW2.js">
+  <link rel="modulepreload" crossorigin href="./assets/app-ficha-BsQ37Fz9.js">
+  <link rel="modulepreload" crossorigin href="./assets/mira-DQtj864a.js">
+  <link rel="modulepreload" crossorigin href="./assets/regua-DkEiiUfB.js">
+  <link rel="modulepreload" crossorigin href="./assets/ferida-DkQk5n4s.js">
+  <link rel="modulepreload" crossorigin href="./assets/painel-BONvUW-G.js">
+  <link rel="modulepreload" crossorigin href="./assets/ferramenta-areas-Ca4hCogO.js">
+  <link rel="stylesheet" crossorigin href="./assets/estilo-BiLELydn.css">
+</head>
+<body>
+  <header class="topo"><img src="./logo.webp" alt="Almas Impuras" class="logo"><span id="ver" class="ver"></span></header>
+  <nav class="abas nave">
+    <button data-aba="pers" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.5 2.7v5.6c0 4.6-3 8-7.5 9.7-4.5-1.7-7.5-5.1-7.5-9.7V5.7z"/></svg>Personagem</button><button data-aba="magias"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2.5L5.5 13.5H11l-1 8 8.5-12H13z"/></svg>Magias</button><button data-aba="ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Ajustes</button><button data-aba="mestre" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18.5h16M4.5 15.5L3.5 7l5 3.6L12 5l3.5 5.6 5-3.6-1 8.5z"/></svg>Mestre</button><button data-aba="sobre"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.8v.1"/></svg>Sobre</button>
+  </nav>
+  <main>
+    <section data-sec-aba="pers"><div class="tkrola"><button class="tkseta" data-ts="-1" aria-label="Fichas anteriores" hidden>‹</button><div id="tokens" class="tokens"></div><button class="tkseta dir" data-ts="1" aria-label="Próximas fichas" hidden>›</button></div><div id="painel" class="painel"></div></section>
+    <section data-sec-aba="magias" hidden><div id="magias"></div></section>
+    <section data-sec-aba="ajustes" hidden><div id="ajustes"></div></section>
+    <section data-sec-aba="mestre" hidden><div id="encontros"></div><div id="mestre"></div></section>
+    <section data-sec-aba="sobre" hidden class="sobre">
+      <h3>Como usar</h3>
+      <ol>
+        <li>Toque com o botão direito (no celular, segure) num token e escolha <b>Ativar ficha de Almas Impuras</b>.</li>
+        <li>As barras curvas aparecem nas laterais da moldura: <b>vida à esquerda</b> e <b>mana à direita</b>. Vida temporária e recursos de classe ganham arcos finos por fora.</li>
+        <li>No menu do token, <b>Almas Impuras</b> abre o painel: dano, cura, gastar e recuperar mana, CA, recursos, contadores, mana primordial e histórico com desfazer.</li>
+        <li><b>Condições</b>: no menu do token, toque no ＋ da faixa de condições. Os ícones aparecem ao redor do token com as rodadas que faltam; o mestre conta as rodadas em <b>Mestre › Próxima rodada</b>.</li>
+        <li><b>Áreas de magia</b>: na aba <b>Magias</b>, escolha a magia (ou uma área livre); a ferramenta de áreas abre na forma certa. Reta e cone: arraste do seu personagem na direção da magia. Emanação: toque no personagem. Círculo e quadrado: toque no centro (a linha mostra o alcance). Retângulo: arraste como a reta (largura nas opções). Explosão: toque no centro. Personalizada: toque em cada canto e duplo toque fecha. Em <b>Opções da próxima área</b>: persistente ou temporária, fixa ou presa ao conjurador, medidas à mão. Na lista "Na cena", ⟲ ⟳ giram e − ＋ mudam o tamanho. Dourado = conjurador, verde = aliados, vermelho = inimigos. Duplo toque na área apaga.</li>
+        <li><b>Barra rápida</b>: no menu do token, <b>Mais › Barra rápida</b>, escolha até 6 magias ou efeitos para usar num toque, direto no menu.</li>
+        <li><b>Painel do turno</b>: em combate, um cartão no canto mostra o que está acabando, os usos que restam e o botão de passar a vez. ▴ recolhe, ✕ desliga; volta em <b>Iniciativa › Painel do turno</b>.</li>
+        <li><b>Encontros prontos</b> (mestre): na aba <b>Mestre</b>, salve os tokens selecionados e ponha o grupo inteiro em qualquer cena.</li>
+        <li><b>Marcar ponto</b>: na barra de ferramentas do Owlbear, escolha o losango com setas e toque no mapa. Todos veem o sinal com o seu nome por alguns segundos.</li>
+        <li><b>Números flutuantes</b>: dano, cura e mana sobem sobre o token.</li>
+        <li>Em <b>Ajustes</b> cada pessoa escolhe a qualidade gráfica, os números, o tamanho e as cores, só no próprio aparelho.</li>
+        <li>O mestre decide o que os jogadores veem (aba <b>Mestre</b> ou em cada token) e quem edita cada personagem.</li>
+      </ol>
+      <p class="nt">Extensão oficial de Almas Impuras RPG. Ficha completa no aplicativo: <a href="https://almasimpurasofc.github.io/Almas-Impuras-APP/" target="_blank" rel="noopener">Almas Impuras · Ficha</a>.</p>
+    </section>
+  </main>
+</body>
+</html>

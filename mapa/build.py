@@ -1,23 +1,31 @@
-"""Monta mapa/index.html (página única, sem dependências) a partir de mapa/src. Rodar: python3 mapa/build.py"""
-import base64, json, os, re
+"""Monta o mapa a partir de mapa/src. Rodar: python3 mapa/build.py (e, na 1ª vez ou quando a extensão mudar, node mapa/ferramentas/extensao.mjs <pasta da extensão>)
+   index.html + app/ + ext/   página sozinha: endereço próprio (repositório Almas-Impuras-VTT). Fora do git.
+   teste.html                 a mesma, mais as cenas de teste (exemplos.js, demo.js): só para teste/mapa_*.py. Fora do git.
+   ../vtt/                    a que vai DENTRO do aplicativo da ficha (site, Android e Windows), no git: usa heroi/, dados/ e o three.js da raiz, sem repetir."""
+import base64, json, os, re, shutil
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 le = lambda n: open('src/' + n, encoding='utf-8').read()
 b64 = lambda p: base64.b64encode(open(p, 'rb').read()).decode()
 NOMES = [('amalia', 'Amalia'), ('caelrion', 'Caelrion'), ('calliope', 'Calliope'), ('dorn', 'Dorn'), ('eli', 'Eli'), ('frilah', 'Frilah'), ('jafivh', 'Jafivh'), ('kanzai', 'Kanzai'), ('naim', 'Naim'), ('zinnie', 'Zinnie')]
-herois = 'const HEROIS=' + json.dumps({n: 'data:image/webp;base64,' + b64(f'../heroi/{a}-t.webp') for a, n in NOMES}, ensure_ascii=False) + ';'
+EXEMPLOS = 'const HEROIS=' + json.dumps({n: 'data:image/webp;base64,' + b64(f'../heroi/{a}-t.webp') for a, n in NOMES}, ensure_ascii=False) + ';\n' + le('exemplos.js')
 TITULO = "@font-face{font-family:Cinzel;font-weight:700;src:url(data:font/woff2;base64," + b64('../fontes/livro/Cinzel-Bold.woff2') + ") format('woff2')}"
 fonte = TITULO + "@font-face{font-family:Montserrat;font-weight:100 900;src:url(data:font/woff2;base64," + b64('../fontes/montserrat-latin.woff2') + ") format('woff2')}"
-ARTES = re.findall(r"'(\w+)'", re.search(r'ARTES = \[(.*?)\]', le('inicio.js'))[1])   # artes do início (heroi/), com o crédito de herois.js
-dono = open('../src/herois.js', encoding='utf-8').read(); cred = {a: c[1] for a in ARTES if (c := re.search(r"f\('" + a + r"'.*?credito: '([^']+)'", dono.replace('\n', ' ').split("f('" + a + "'")[1].split(" f('")[0].join(["f('" + a + "'", '']) if "f('" + a + "'" in dono else ''))}
-js = "'use strict';\n" + '\n'.join([herois, 'window.CREDITOS=' + json.dumps(cred, ensure_ascii=False) + ';'] + [le(n) for n in ('obr.js', 'sksl.js', 'nucleo.js', 'luz.js', 'desenho.js', 'kit.js', 'ferramentas.js', 'icones.js', 'ui.js', 'acervo.js', 'animado.js', 'alinha.js', 'extensao.js', 'app.js', 'dados.js', 'inicio.js', 'sistema.js', 'pathfinder-dados.js', 'pathfinder.js', 'demo.js')])
-html = le('molde.html').replace('/*CSS*/', fonte + le('estilo.css')).replace('/*JS*/', js.replace('</script', '<\\/script'))
-open('index.html', 'w', encoding='utf-8').write(html); print('mapa/index.html', len(html) // 1024, 'KB')
+PARTES = [le(n) for n in ('obr.js', 'sksl.js', 'nucleo.js', 'luz.js', 'desenho.js', 'kit.js', 'ferramentas.js', 'icones.js', 'ui.js', 'acervo.js', 'mouse.js', 'animado.js', 'alinha.js', 'extensao.js', 'app.js', 'dados.js', 'viva.js', 'casco.js', 'inicio.js', 'sistema.js', 'pathfinder-dados.js', 'pathfinder.js')]
+def pagina(destino, antes='', extra=()):
+    js = "'use strict';\n" + antes + '\n'.join([*PARTES, *extra, le('arranque.js')])
+    html = le('molde.html').replace('/*CSS*/', fonte + le('estilo.css')).replace('/*JS*/', js.replace('</script', '<\\/script'))
+    open(destino, 'w', encoding='utf-8').write(html); print(destino, len(html) // 1024, 'KB')
+pagina('index.html'); pagina('teste.html', extra=(EXEMPLOS, le('demo.js')))
 
 # partes do aplicativo que o mapa abre só quando precisa: criador de token (Tokens do APP) e dados 3D. Ficam em mapa/app, fora do git.
-import shutil
 A = lambda n: open('../src/' + n, encoding='utf-8').read()
 shutil.rmtree('app', ignore_errors=True); os.makedirs('app/dados'); os.makedirs('app/arte')
-for a in ARTES: shutil.copy(f'../heroi/{a}.webp', 'app/arte/')
+for f in os.listdir('../heroi'):
+    if f.endswith('.webp') and not f.endswith('-t.webp'): shutil.copy('../heroi/' + f, 'app/arte/' + f)
+# personagem vivo do início: o mesmo motor da abertura do aplicativo
+viva = A('vivo.js') + '\n' + A('herois-atlas.js') + '\n' + A('herois.js'); assert viva.count('`heroi/') == 4
+open('app/viva.js', 'w', encoding='utf-8').write(viva.replace('`heroi/', '`app/arte/'))
+open('app/exemplos.js', 'w', encoding='utf-8').write(EXEMPLOS)
 for f in ('batidas.mp3', 'mesa.webp', 'LEIA-ME.txt'): shutil.copy('../dados/' + f, 'app/dados/' + f)
 shutil.copy('../three.module.min.js', 'app/')
 # filme do token animado salvo na ficha (o criador do app gera o mesmo arquivo ao baixar); Safari não grava nem toca transparência assim: fica parado
@@ -39,3 +47,13 @@ for l in A('style.css').splitlines():   # regras da bandeja, inclusive as que oc
 assert len(css) > 25
 open('app/dados.css', 'w', encoding='utf-8').write(open('src/dados.css', encoding='utf-8').read() + '\n'.join(css).replace('dados/mesa.webp', 'app/dados/mesa.webp') + '\n')
 print('mapa/app', sum(os.path.getsize(os.path.join(p, f)) for p, _, l in os.walk('app') for f in l) // 1024, 'KB')
+
+# a montagem de dentro do aplicativo
+if not os.path.exists('ext/index.html'): raise SystemExit('Falta a extensão: node mapa/ferramentas/extensao.mjs <pasta da extensão>')
+V = '../vtt/'; shutil.rmtree(V, ignore_errors=True); os.makedirs(V + 'app'); pagina(V + 'index.html', 'window.NO_APP=true;\n')
+shutil.copytree('ext', V + 'ext')
+for n, troca in (('token.js', ()), ('dados.css', ()), ('exemplos.js', ()), ('viva.js', (('`app/arte/', '`../heroi/'),)), ('dados.js', (("'app/dados/", "'../dados/"), ("'./three.module.min.js'", "'../../three.module.min.js'")))):
+    t = open('app/' + n, encoding='utf-8').read()
+    for de, por in troca: assert de in t, (n, de); t = t.replace(de, por)
+    open(V + 'app/' + n, 'w', encoding='utf-8').write(t)
+print('vtt', sum(os.path.getsize(os.path.join(p, f)) for p, _, l in os.walk(V) for f in l) // 1024, 'KB')

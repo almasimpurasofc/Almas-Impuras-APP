@@ -16,7 +16,7 @@ with sync_playwright() as pw:
     p.on('pageerror', lambda e: falhas.append('erro') or print('ERRO', str(e)[:300]))
     js = p.evaluate; espera = p.wait_for_timeout; foto = lambda n: FOTOS and p.screenshot(path=f'{FOTOS}/jan-{n}.png')
     def abre():
-        p.goto(f'http://127.0.0.1:{srv.server_port}/index.html#sala'); p.wait_for_function('window.pronto', timeout=30000); p.wait_for_function("Hs.menus.length>=3", timeout=20000)
+        p.goto(f'http://127.0.0.1:{srv.server_port}/teste.html#sala'); p.wait_for_function('window.pronto', timeout=30000); p.wait_for_function("Hs.menus.length>=3", timeout=20000)
         js("window.IT=e=>[...itens().values()].find(i=>i.etq===e)")
     abre()
     def caixa(s='.xjan.acao'): r = p.locator(s).bounding_box(); return r and [round(r[k]) for k in ('x', 'y', 'width', 'height')]

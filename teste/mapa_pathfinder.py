@@ -32,7 +32,7 @@ with sync_playwright() as pw:
     conta = lambda x, i='L': js(f"(()=>{{const c=contaPf(fichaG(itens().get({i})));return {x}}})()")
     def aba(k): p.tap(f'#fpf [data-p=aba][data-k={k}]'); esp(80)
     def poe(k, v): q = p.locator(f'#fpf [data-pc="{k}"]'); q.scroll_into_view_if_needed(); q.fill(str(v)); q.press('Enter'); esp(60)
-    p.goto(f'http://127.0.0.1:{srv.server_port}/index.html'); p.wait_for_function('window.pronto', timeout=40000); esp(400)
+    p.goto(f'http://127.0.0.1:{srv.server_port}/teste.html'); p.wait_for_function('window.pronto', timeout=40000); esp(400)
     p.tap('[data-i=nova]'); p.fill('#snome', 'Golarion'); p.tap('[data-sis=outro]'); p.tap('[data-sis2=pf]'); esp(400); foto('criar')
     confere('Diagonal Alternativa já marcada', p.get_attribute('[data-sdiag=alt]', 'aria-pressed') == 'true' and p.get_attribute('[data-sis2=pf]', 'aria-pressed') == 'true'); p.tap('#sok'); p.wait_for_function('U.ext', timeout=20000); esp(500)
     confere('sala de Pathfinder, sem Almas Impuras', js("[E.sala.sistema,diagAtual()]") == ['pf', 'alt'] and not js("/Tokens do APP|Almas|Caelrion/i.test($('#doca').innerText)"))

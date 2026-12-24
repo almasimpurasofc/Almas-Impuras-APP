@@ -3,7 +3,7 @@
 import hashlib, json, os, re, shutil
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
-VERSAO = '0.28.0'
+VERSAO = '0.29.0'
 REVISAO = 0        # correção publicada sem mudar o número (volta a 0 quando VERSAO sobe); vira 0.2.5.1 para o app avisar
 FASE = 'Alpha'
 NUMERO = VERSAO + (f'.{REVISAO}' if REVISAO else '')
@@ -14,7 +14,11 @@ REL = 'https://github.com/almasimpurasofc/Almas-Impuras-APP/releases/latest/down
 js = '\n'.join([src('dados.js'), src('paginas.js'), src('equip.js'), src('inventario.js'), src('flechas.js'), src('entrega.js'), src('conta.js'), src('app.js'), src('compartilhar.js'), src('amigos.js'), src('config.js'), src('dados-fisica.js'), src('dados3d.js'), src('rolagens.js'), src('mestre.js'), src('combate.js'), src('mapa.js'), src('mesa.js'), src('ferramentas.js'), src('sessao.js'), src('usos.js'), src('efeitos-vfx.js'), src('efeitos.js'), src('ajudas.js'), src('pastas.js'), src('atributos.js'), src('npcgen.js'), src('token.js'), src('pdf.js'), src('orbes.js'), src('retrato.js'), src('vivo.js'), src('herois-atlas.js'), src('herois.js'), src('abertura.js')])
 html = src('index.html').replace('/*CSS*/', src('style.css') + '\n' + src('retrato.css')).replace('/*VERSAO*/', NOME).replace('/*JS*/', js.replace('</script', '<\\/script'))
 # BUILD: impressão digital do conteúdo; a tela de abertura compara com o versao.json do site
-BUILD = hashlib.sha1(html.encode()).hexdigest()[:8]
+# o mapa (vtt/) entra na conta: ele é montado à parte (python3 mapa/build.py) e vai pronto no git
+h = hashlib.sha1(html.encode())
+for p, d, l in sorted(os.walk('vtt')):
+    for f in sorted(l): h.update(open(os.path.join(p, f), 'rb').read())
+BUILD = h.hexdigest()[:8]
 html = html.replace('/*BUILD*/', "const BUILD='%s',VERSAO=%s;" % (BUILD, json.dumps({'numero': NUMERO, 'fase': FASE, 'nome': NOME}, ensure_ascii=False)))
 open('index.html', 'w', encoding='utf-8').write(html)
 
@@ -24,7 +28,7 @@ open('sw.js', 'w', encoding='utf-8').write(re.sub(r"const V='[^']*'", f"const V=
 json.dump({'numero': NUMERO, 'fase': FASE, 'nome': NOME, 'build': BUILD, 'apk': REL + 'Almas-Impuras-Ficha.apk', 'exe': REL + 'Almas-Impuras-Ficha-Setup.exe'}, open('versao.json', 'w'), ensure_ascii=False)
 
 # arquivos do site que vão dentro do aplicativo
-WEB = ['index.html', 'manifest.webmanifest', 'sw.js', 'versao.json', 'three.module.min.js', 'jspdf.umd.min.js', 'logo.webp', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'fontes', 'livro', 'heroi', 'dados']
+WEB = ['index.html', 'manifest.webmanifest', 'sw.js', 'versao.json', 'three.module.min.js', 'jspdf.umd.min.js', 'logo.webp', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'fontes', 'livro', 'heroi', 'dados', 'vtt']
 www = 'app/android/www'
 shutil.rmtree(www, ignore_errors=True); os.makedirs(www)
 for f in WEB:

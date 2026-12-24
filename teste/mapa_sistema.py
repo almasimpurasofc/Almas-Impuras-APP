@@ -16,7 +16,7 @@ with sync_playwright() as pw:
     f = lambda i='L': js(f'fichaG(itens().get({i}))')
     def toca(i): q = js(f"()=>{{const i=itens().get({i}),c=cam();return [V.w/2+(i.x-c.x)*c.z,V.h/2+(i.y-c.y)*c.z]}}"); p.touchscreen.tap(*q); esp(700)
     def painel(): js('seleciona([L])'); esp(150); p.tap('#menusel [data-a=lado]') if not js('U.lado') else None; p.wait_for_selector('#ms-g')
-    p.goto(f'http://127.0.0.1:{srv.server_port}/index.html'); p.wait_for_function('window.pronto', timeout=40000); esp(400)
+    p.goto(f'http://127.0.0.1:{srv.server_port}/teste.html'); p.wait_for_function('window.pronto', timeout=40000); esp(400)
     # criação: Almas já vem marcada; Outros sistemas mostra Novo e a diagonal
     p.tap('[data-i=nova]'); confere('Almas Impuras vem marcada', p.get_attribute('[data-sis=almas]', 'aria-pressed') == 'true' and p.locator('#soutro').is_hidden()); p.fill('#snome', 'Mesa genérica'); p.tap('[data-sis=outro]')
     confere('Novo vem marcado, com a diagonal alternativa', p.locator('[data-sis2]').count() == 2 and p.get_attribute('[data-sis2=novo]', 'aria-pressed') == 'true' and p.get_attribute('[data-sdiag=alt]', 'aria-pressed') == 'true'); esp(450); foto('criar'); p.tap('[data-sdiag=tab]'); p.tap('#sok'); p.wait_for_function('U.ext&&Hs.catalogo'); esp(600)

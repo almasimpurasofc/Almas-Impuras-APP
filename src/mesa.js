@@ -43,7 +43,7 @@
       jog: Object.entries(m.jog || {}).filter(([, j]) => j.estado === 'jogador').map(([cod, j]) => ({ cod, nome: j.nome, pres: j.pres && j.pres.ses === m.sessao ? j.pres.s : '' })),
       itens: m.itens || [], magias: m.magias || [], hab: m.hab || [], avisos: (m.avisos || []).slice(-30), sessao: m.sessao || '', local: m.local || '',
       cena: { t: (m.cena || {}).t || '', txt: (m.cena || {}).txt || '', img: !!(m.cena || {}).img, at: (m.cena || {}).at || 0 },
-      mapa: m.mapa || '', npcs: (m.npcs || []).filter(id => B.fichas[id]), ini, log: (m.log || []).slice(-50)
+      npcs: (m.npcs || []).filter(id => B.fichas[id]), ini, log: (m.log || []).slice(-50)
     };
   }
   const jogadoresDe = m => Object.entries(m.jog || {}).filter(([, j]) => j.estado === 'jogador').map(([c]) => c);
@@ -106,13 +106,12 @@
       gravar(); if (window.Conta) Conta.touch();
       if (S === x && !VER) preencher();
       A().avisa(`${nome} (mestre de “${J.nome}”) mexeu na ficha de ${nomeDe(x)}.`, de, 'mesa');
-    } else if (J && J.mestre === de && ['estado', 'npc', 'npcoff', 'img', 'presente', 'tirar', 'teste', 'mapa'].includes(op)) {
-      if (op === 'mapa') A().avisa(`🗺️ ${J.nome}: ${J.mnome} está chamando para o mapa. Toque em “Entrar no mapa” na mesa.`, '', 'conv');
+    } else if (J && J.mestre === de && ['estado', 'npc', 'npcoff', 'img', 'presente', 'tirar', 'teste'].includes(op)) {
       if (op === 'teste') { const x = { id: String(d.tid || '').slice(0, 30), tipo: String(d.tipo || 'livre').slice(0, 12), nome: String(d.tn || '').slice(0, 40), cd: +d.cd || 0, sec: !!d.sec, t: Date.now() }; if (!x.id) return;
         (J.testes = (J.testes || []).filter(y => y.id !== x.id)).push(x); J.testes = J.testes.slice(-10); A().avisa(`🎲 ${J.nome}: ${J.mnome} pede um teste de ${x.nome || nomeTipo(x.tipo)}${x.cd && !x.sec ? ' (CD ' + x.cd + ')' : ''}${x.sec ? ' (secreto)' : ''}.`, '', 'mesa'); }
       if (op === 'estado') {
         let e; try { e = JSON.parse(d.e); } catch (x) { return; } if (!e || typeof e !== 'object') return;
-        const mapaAntes = (J.e || {}).mapa, avAntes = new Set(((J.e || {}).avisos || []).map(a => a.id)), cenaAntes = (J.e || {}).cena || {}, sesAntes = (J.e || {}).sessao, vezAntes = J.e && J.e.ini ? (J.e.ini.lista[J.e.ini.vez] || {}).ref : '';
+        const avAntes = new Set(((J.e || {}).avisos || []).map(a => a.id)), cenaAntes = (J.e || {}).cena || {}, sesAntes = (J.e || {}).sessao, vezAntes = J.e && J.e.ini ? (J.e.ini.lista[J.e.ini.vez] || {}).ref : '';
         J.e = e; J.nome = e.nome || J.nome; J.mnome = (e.mestre || {}).nome || J.mnome; J.estado = 'jogador'; J.log = juntaLog(J.log || [], e.log || []); J.at = Date.now();
         Object.keys(J.npcs || {}).forEach(k => { if (!(e.npcs || []).includes(k)) delete J.npcs[k]; });
         if (!vendo(mid)) {
@@ -121,7 +120,6 @@
           else if ((e.cena || {}).at && (e.cena || {}).at !== cenaAntes.at && e.cena.t) A().avisa(`🎭 ${J.nome}: nova cena — ${e.cena.t}`, '', 'mural');
           if (novo || ((e.cena || {}).at && (e.cena || {}).at !== cenaAntes.at && e.cena.t)) {} else if (e.sessao && e.sessao !== sesAntes) A().avisa(`📅 ${J.nome}: próxima sessão ${quando(e.sessao)}.`, '', 'mural');
         }
-        if (e.mapa && e.mapa !== mapaAntes && Mapa.link(e.mapa) && !vendo(mid)) A().avisa(`🗺️ ${J.nome}: ${J.mnome} convidou você para o mapa. Toque em “Entrar no mapa” na mesa.`, '', 'conv');
         if (e.sessao !== sesAntes) setTimeout(lembretes, 100);
         const vez = e.ini ? (e.ini.lista[e.ini.vez] || {}).ref : '';
         if (vez && vez !== vezAntes && String(vez).startsWith('j:' + eu() + ':')) A().avisa(`⚔️ ${J.nome}: é a sua vez!`, '', 'vez');
@@ -291,7 +289,7 @@
     const e = J.e || {}, nps = Object.entries(J.npcs || {});
     let h = `<button class="linkbtn voltar" data-mz="fecha">‹ Mestre</button><div class="caixa mz-cab"><span class="mz-sel">Mesa de ${esc(J.mnome || '—')}</span><h2>${esc(J.nome)}</h2><small>${e.sessao ? esc(quando(e.sessao)) + ' (' + esc(falta(e.sessao)) + ')' + (e.local ? ' · ' + esc(e.local) : '') : 'sem sessão marcada'}</small></div>${abas(SUB_J)}`;
     if (!J.e) h += '<p class="nt">Esperando o mestre mandar a mesa (chega quando ele abrir o app).</p>';
-    if (sub === 'mesa') h += `${e.desc ? `<p class="nt">${esc(e.desc)}</p>` : ''}${testesJog(J)}${presJog(J)}${Mapa.cartaoMesa(J)}<div class="card mz-sec"><h3>Cena</h3>${cenaHtml(e.cena, J.img)}</div>
+    if (sub === 'mesa') h += `${e.desc ? `<p class="nt">${esc(e.desc)}</p>` : ''}${testesJog(J)}${presJog(J)}<div class="card mz-sec"><h3>Cena</h3>${cenaHtml(e.cena, J.img)}</div>
       <div class="card mz-sec"><h3>Mural de avisos</h3>${(e.avisos || []).slice().reverse().map(a => `<div class="mz-aviso"><p>${esc(a.txt)}</p><small>${hora(a.t)}</small></div>`).join('') || '<p class="nt">Nenhum aviso.</p>'}</div>
       ${(J.pres || []).length ? `<div class="card mz-sec"><h3>🎁 Presentes do mestre</h3>${J.pres.map(p => `<div class="mz-coisa"><div><b>${[p.po ? p.po + ' PO' : '', p.item ? p.item.n : ''].filter(Boolean).join(' + ')}</b>${p.txt ? `<p>${esc(p.txt)}</p>` : ''}</div><div class="mz-bts"><button class="btn main" data-mz="receber" data-id="${esc(p.id)}">Guardar em ${esc(nomeDe(S))}</button></div></div>`).join('')}</div>` : ''}
       <button class="btn o me-x" data-mz="sair" style="width:100%">${confirma === 'sair' ? 'Toque de novo para sair da mesa' : 'Sair da mesa'}</button>`;

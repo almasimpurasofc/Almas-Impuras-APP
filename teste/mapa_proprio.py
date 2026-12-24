@@ -10,7 +10,7 @@ with sync_playwright() as pw:
     b = pw.chromium.launch(executable_path='/usr/bin/chromium', args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'])
     c = b.new_context(viewport={'width': 1280, 'height': 800}, has_touch=True); p = c.new_page(); p.set_default_timeout(6000)
     p.on('pageerror', lambda e: falhas.append('erro: ' + str(e)[:300]) or print('ERRO', str(e)[:300], (e.stack or '')[:300]))
-    p.route('**/*', lambda r: r.fulfill(path='mapa/index.html') if r.request.url == 'https://teste.local/' else r.abort())
+    p.route('**/*', lambda r: r.fulfill(path='mapa/teste.html') if r.request.url == 'https://teste.local/' else r.abort())
     def abre(): p.goto('about:blank'); p.goto('https://teste.local/#sala'); p.wait_for_function('window.pronto', timeout=30000); p.wait_for_timeout(300)
     abre(); foto = lambda n: FOTOS and p.screenshot(path=f'{FOTOS}/{n}.png')
     js = p.evaluate; tela = lambda x, y: js("([x,y])=>naTela(x,y)", [x, y])

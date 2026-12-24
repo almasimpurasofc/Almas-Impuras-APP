@@ -42,26 +42,24 @@ function criar() {
   win.on('resized', guarda); win.on('maximize', guarda); win.on('unmaximize', guarda);
 }
 
-/* mapa do Owlbear (0.22.0): segunda janela do aplicativo. Sem preload: o site não enxerga a ficha. Fica viva mesmo minimizada
-   (a iniciativa do mapa continua chegando à ficha). Links que não são do Owlbear e abrem janela nova vão para o navegador. */
+/* mapa (0.29.0): segunda janela do aplicativo com a página vtt/, na mesma sessão da ficha (mesma conta, mesmas fichas). O botão da ficha,
+   dentro do mapa, só traz a janela dela para a frente. */
 let mapa = null;
-const ehOwl = u => { try { const x = new URL(u); return x.protocol === 'https:' && /(^|\.)owlbear\.(rodeo|app)$/.test(x.hostname); } catch (e) { return false; } };
-const avisaMapa = () => { if (win && !win.isDestroyed()) win.webContents.send('mapa', { ligado: !!mapa, visivel: !!mapa && mapa.isVisible() && !mapa.isMinimized(), url: mapa ? mapa.webContents.getURL() : '' }); };
-const salaDe = u => { try { const p = new URL(u).pathname.split('/').filter(Boolean); return p[0] === 'room' ? p[1] : p.join('/'); } catch (e) { return ''; } };
-ipcMain.on('mapa', (_e, url) => {
-  const u = url && ehOwl(url) ? url : '';
-  if (mapa) { if (u && salaDe(u) !== salaDe(mapa.webContents.getURL())) mapa.loadURL(u); if (mapa.isMinimized()) mapa.restore(); mapa.show(); mapa.focus(); return; }
-  mapa = new BrowserWindow({ width: 1200, height: 820, minWidth: 380, minHeight: 500, backgroundColor: '#0d0608', title: 'Mapa · Owlbear Rodeo', icon: path.join(__dirname, 'build', 'icon.png'), autoHideMenuBar: true,
-    webPreferences: { partition: 'persist:mapa', contextIsolation: true, sandbox: true, backgroundThrottling: false } });
+const avisaMapa = () => { if (win && !win.isDestroyed()) win.webContents.send('mapa', { ligado: !!mapa, visivel: !!mapa && mapa.isVisible() && !mapa.isMinimized() }); };
+ipcMain.on('mapa', (_e, m) => {
+  const mesa = m && m.id ? { id: String(m.id).slice(0, 80), nome: String(m.nome || '').slice(0, 80) } : null;
+  if (mapa) { if (mesa) mapa.webContents.send('mesa', mesa); if (mapa.isMinimized()) mapa.restore(); mapa.show(); mapa.focus(); return; }
+  mapa = new BrowserWindow({ width: 1280, height: 840, minWidth: 380, minHeight: 500, backgroundColor: '#0d0708', title: 'Mapa · Almas Impuras', icon: path.join(__dirname, 'build', 'icon.png'), autoHideMenuBar: true,
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, spellcheck: true } });
   const w = mapa.webContents;
-  w.session.setPermissionRequestHandler((_w, p, ok) => ok(['fullscreen', 'clipboard-sanitized-write', 'pointerLock'].includes(p)));
-  w.setWindowOpenHandler(({ url: x }) => { if (ehOwl(x)) w.loadURL(x); else if (/^https?:/.test(x)) shell.openExternal(x); return { action: 'deny' }; });
-  w.on('will-navigate', (ev, x) => { if (!/^https:/.test(x)) ev.preventDefault(); });
+  w.setWindowOpenHandler(({ url: x }) => { if (/^https?:/.test(x)) shell.openExternal(x); return { action: 'deny' }; });
+  w.on('will-navigate', (ev, x) => { if (!x.startsWith('app://')) { ev.preventDefault(); if (/^https?:/.test(x)) shell.openExternal(x); } });
   w.on('before-input-event', (ev, i) => { if (i.type !== 'keyDown') return; if (i.key === 'F11') { mapa.setFullScreen(!mapa.isFullScreen()); ev.preventDefault(); } else if (i.key === 'F5') { w.reload(); ev.preventDefault(); } });
-  w.on('did-navigate', avisaMapa); w.on('did-navigate-in-page', avisaMapa);
+  for (const e of ['show', 'hide', 'minimize', 'restore']) mapa.on(e, avisaMapa);
   mapa.on('closed', () => { mapa = null; avisaMapa(); });
-  mapa.loadURL(u || 'https://www.owlbear.rodeo/');
+  mapa.loadURL('app://ficha/vtt/index.html' + (mesa ? '?' + new URLSearchParams({ mesa: mesa.id, nome: mesa.nome }) : '')); avisaMapa();
 });
+ipcMain.on('ficha', () => { if (win && !win.isDestroyed()) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } });
 
 ipcMain.on('abrir', (_e, url) => { if (/^https:\/\//.test(url)) shell.openExternal(url); });
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });

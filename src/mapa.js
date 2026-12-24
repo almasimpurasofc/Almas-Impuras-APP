@@ -1,114 +1,66 @@
-/* Mapa do Owlbear (0.22.0). O site do Owlbear não deixa ser mostrado dentro de outra página, então:
-   - Android: segundo navegador dentro do app (MapaPlugin.java, Capacitor.Plugins.MapaOwlbear), que continua ligado quando se volta à ficha;
-   - Windows: segunda janela do aplicativo (almasApp.mapa, app/windows/main.js);
-   - site: aba nova.
-   Convites: o link da sala fica na mesa (m.mapa, vai em `estado` aos jogadores, que recebem o aviso) ou é compartilhado.
-   Só no aparelho: localStorage['ficha:mapas'] = [{u,n,t}] (últimas salas). */
+/* Mapa (0.29.0): a nossa mesa de mapa, pasta vtt/ (montada por mapa/build.py a partir de mapa/src). No lugar do Owlbear, a pedido do dono.
+   - Android e site: num quadro (#vtt) por cima da ficha, que continua carregado quando se volta; a ficha fica escondida e parada enquanto isso;
+   - Windows: segunda janela do aplicativo (almasApp.mapa, app/windows/main.js), na mesma sessão;
+   - Modo mapa (tablet), na abertura do Android: só a página do mapa, com a ficha descarregada.
+   É a mesma origem: fichas, conta e salas são as mesmas nos dois lados. O outro lado desta conversa é window.Vtt (mapa/src/casco.js).
+   As salas ficam só no aparelho (IndexedDB 'ai-mapa'): entrar no mapa de outra pessoa ainda não existe. */
 (function () {
   'use strict';
-  const P = () => window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() && Capacitor.Plugins && Capacitor.Plugins.MapaOwlbear;
-  const PC = () => window.almasApp && almasApp.mapa;
-  let est = { ligado: false, visivel: false, url: '' };
-  /* aceita só endereço de sala do Owlbear (também no meio de um texto colado) */
-  function link(t) {
-    const m = String(t || '').match(/(?:https?:\/\/)?(?:www\.)?owlbear\.(?:rodeo|app)\/[^\s<>"']+/i); if (!m) return '';
-    try { const u = new URL(m[0].replace(/^(https?:\/\/)?/i, 'https://')); return /^(www\.)?owlbear\.(rodeo|app)$/i.test(u.hostname) && u.pathname.length > 1 && !/^\/(profile|login|signin|extensions|docs)?\/?$/.test(u.pathname) ? u.href.slice(0, 300) : ''; } catch (e) { return ''; }
-  }
-  const nomeSala = u => { try { const p = new URL(u).pathname.split('/').filter(Boolean); return decodeURIComponent(p[p.length - 1] || 'Sala').replace(/[-_]+/g, ' ').slice(0, 60); } catch (e) { return 'Sala'; } };
-  const chave = u => { try { const p = new URL(u).pathname.split('/').filter(Boolean); return p[0] === 'room' ? p[1] : p.join('/'); } catch (e) { return u; } };
-  const ultimas = () => { try { return (JSON.parse(localStorage.getItem('ficha:mapas')) || []).filter(x => link(x.u)); } catch (e) { return []; } };
-  function lembra(u, n) { const l = link(u); if (!l) return; const a = ultimas(), velho = a.find(x => chave(x.u) === chave(l)); try { localStorage.setItem('ficha:mapas', JSON.stringify([{ u: l, n: n || (velho && velho.n) || nomeSala(l), t: Date.now() }, ...a.filter(x => x !== velho)].slice(0, 6))); } catch (e) { /* sem espaço */ } }
-  function recebe(e) { est = e || est; if (est.url && /\/room\//.test(est.url)) lembra(est.url); document.body.classList.toggle('com-mapa', !!est.ligado); pausa(); }
-  if (P()) { P().addListener('mudou', recebe); P().estado().then(e => { if (e.ultima) lembra(e.ultima); recebe(e); }).catch(() => {}); } else if (PC()) almasApp.aoMapa(recebe);
+  const NATIVO = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()), PC = () => window.almasApp && almasApp.mapa;
+  const TELA = () => NATIVO && Capacitor.Plugins && Capacitor.Plugins.TelaMapa;   // tela cheia e acesa (TelaMapaPlugin.java)
+  const cheia = sim => { try { const p = TELA(); if (p) (sim ? p.liga() : p.desliga()).catch(() => {}); } catch (e) { /* aplicativo antigo */ } };
+  const raiz = document.documentElement; let q = null, aberto = false, y = 0, foco = null, pc = false;
+  const pagina = m => 'vtt/index.html' + (m ? '?mesa=' + encodeURIComponent(m.id) + '&nome=' + encodeURIComponent(m.nome || '') : '');
+  const vtt = () => { try { return q && q.firstChild.contentWindow.Vtt; } catch (e) { return null; } };
 
-  /* Windows: com o mapa em uso, a janela da ficha (sem foco) para as animações do tema e deixa a placa de vídeo para ele */
-  const pausa = () => document.documentElement.classList.toggle('mapa-frente', !!(PC() && est.visivel && !document.hasFocus()));
-  addEventListener('blur', pausa); addEventListener('focus', pausa);
+  /* a conta entra uma vez só: a sessão da ficha passa para o mapa no formato em que o Firebase guarda a dele (aplicativo 'ai-owlbear', que é o
+     da extensão). Sair da conta na ficha sai no mapa. `app:1` = veio daqui; quem entrou direto no mapa não é mexido */
+  let certa = false;
+  function sessao() {
+    const K = window.Conta; if (!K || !certa || !K.ligada()) return; const CH = 'firebase:authUser:' + K.cfg.apiKey + ':ai-owlbear', u = K.user();
+    try {
+      const c = JSON.parse(localStorage.getItem('ai-obr:conta') || 'null');
+      if (u) { if (c && c.uid === u.uid && localStorage.getItem(CH)) return; localStorage.setItem(CH, JSON.stringify({ ...JSON.parse(JSON.stringify(u.toJSON())), appName: 'ai-owlbear' })); localStorage.setItem('ai-obr:conta', JSON.stringify({ uid: u.uid, email: u.email, live: true, app: 1 })); if (!c || c.uid !== u.uid) solta(); }
+      else if (c && c.app) { localStorage.removeItem('ai-obr:conta'); localStorage.removeItem(CH); solta(); }
+    } catch (e) { console.warn('conta do mapa', e); }
+  }
+  if (window.Conta) { Conta.pronto().then(() => { certa = true; sessao(); }).catch(() => {}); Conta.subscribe(sessao); }
+  /* a conta mudou: o mapa escondido é descarregado e abre de novo com a certa */
+  function solta() { if (!q || aberto) return; const v = vtt(); if (v) v.pausa(true); const f = q; q = null; setTimeout(() => f.remove(), 400); }
 
-  /* ---------- entrar ---------- */
-  function entra(u, n) {
-    if (u) lembra(u, n);
-    if (P()) P().abrir({ url: u || '' }).catch(e => tt((e && e.message) || 'Não deu para abrir o mapa.'));
-    else if (PC()) almasApp.mapa(u || '');
-    else window.open(u || 'https://www.owlbear.rodeo/', '_blank', 'noopener');
+  /* ---------- abrir e voltar ---------- */
+  function margens() { const d = document.createElement('i'); d.style.cssText = 'position:fixed;visibility:hidden;padding:var(--safe-area-inset-top,env(safe-area-inset-top,0px)) var(--safe-area-inset-right,env(safe-area-inset-right,0px)) var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)) var(--safe-area-inset-left,env(safe-area-inset-left,0px))'; document.body.append(d); const c = getComputedStyle(d), m = { t: c.paddingTop, r: c.paddingRight, b: c.paddingBottom, l: c.paddingLeft }; d.remove(); return m; }
+  const poeMargens = () => { const v = aberto && vtt(); if (v) v.margens(margens()); };
+  addEventListener('resize', () => { if (aberto) { poeMargens(); setTimeout(poeMargens, 350); } });
+  function abrir(m) {
+    sessao(); if (PC()) { almasApp.mapa(m ? { id: String(m.id), nome: String(m.nome || '') } : null); return; }
+    if (aberto) return; aberto = true; y = scrollY; foco = document.activeElement; if (window.fecharModal) fecharModal();
+    if (!q) {
+      q = document.createElement('div'); q.id = 'vtt'; const f = document.createElement('iframe'); f.title = 'Mapa'; f.allow = 'fullscreen; clipboard-read; clipboard-write; autoplay; accelerometer; gyroscope'; f.src = pagina(m);
+      f.onload = () => { q && q.classList.add('ok'); poeMargens(); if (aberto) f.focus(); else { const v = vtt(); if (v) v.pausa(true); } }; q.append(f); q.insertAdjacentHTML('beforeend', '<p>Abrindo o mapa…</p>'); document.body.append(q); void q.offsetWidth;
+    } else { const v = vtt(); if (v) { v.margens(margens()); v.pausa(false); if (m) v.mesa(m.id, m.nome); } q.firstChild.focus(); }
+    q.classList.add('on'); raiz.classList.add('mapa-frente'); document.body.classList.add('com-mapa'); cheia(true);
+    marca();
   }
-  /* salas que valem agora: as das mesas e as últimas abertas */
-  function salas() {
-    const r = [], poe = (u, n, s, m) => { u = link(u); if (u && !r.some(x => chave(x.u) === chave(u))) r.push({ u, n, s, m }); };
-    Object.values(B.mesasJ || {}).filter(j => j.estado === 'jogador').forEach(j => poe((j.e || {}).mapa, j.nome, 'mesa de ' + (j.mnome || 'mestre')));
-    Object.values(B.mesas || {}).forEach(m => poe(m.mapa, m.nome, 'você é o mestre', m.id));
-    ultimas().forEach(x => poe(x.u, x.n, 'aberta neste aparelho')); return r;
+  /* o Voltar do navegador precisa de um passo guardado: ele é gasto ao voltar e, se o mapa continuar aberto, guardado de novo */
+  const passo = () => { try { return !!(history.state && history.state.vtt); } catch (e) { return false; } };
+  function marca() { try { if (!NATIVO && !passo()) history.pushState({ vtt: 1 }, ''); } catch (e) { /* sem histórico */ } }
+  function fecha() {
+    if (!aberto) return; aberto = false; if (passo()) history.back(); const v = vtt(); if (v) v.pausa(true); q.classList.remove('on'); raiz.classList.remove('mapa-frente'); cheia(false);
+    scrollTo(0, y); try { if (foco && foco.isConnected) foco.focus({ preventScroll: true }); else window.focus(); } catch (e) { /* sem foco */ }
   }
-  function abrir() {
-    if (est.ligado && (P() || PC())) { entra(''); return; }   // já está carregado: só volta para ele
-    janela();
-  }
-  function janela() {
-    const L = salas(), ms = Object.values(B.mesas || {});
-    modal(`<h2 class="titulo">Mapa do Owlbear</h2>
-      ${L.map((x, i) => `<div class="mp-l"><button type="button" class="rt-l" data-mpe="${i}"><i class="rt-ic">${Retrato.ic('mapa')}</i><span><b>${esc(x.n)}</b><small>${esc(x.s)}</small></span></button><button type="button" class="mp-c" data-mpc="${i}" aria-label="Convidar para ${esc(x.n)}">Convidar</button></div>`).join('') || '<p class="nt c">Cole o convite que o mestre mandou, ou abra o Owlbear para criar a sua sala.</p>'}
-      <label for="mpu">Convite ou link da sala</label><div class="mp-n"><input id="mpu" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="owlbear.rodeo/room/…"><button class="btn main" id="mpok">Entrar</button></div>
-      <button class="btn o lg" id="mpsite">Abrir o Owlbear (criar ou ver salas)</button>
-      <p class="nt">${P() ? 'O mapa abre aqui dentro e continua ligado quando você volta à ficha. Se o login do Google não funcionar aqui, entre com e-mail ou use ↗ para abrir no navegador. Se o mapa travar, toque em Leve na barra dele: fica menos nítido e mais fluido. Quem só joga pode entrar sem conta.' : PC() ? 'O mapa abre em uma janela do aplicativo. Se o login do Google não funcionar nela, entre com e-mail. Quem só joga pode entrar sem conta.' : 'No site, o mapa abre em outra aba. No aplicativo de Android ou Windows ele abre dentro do app. Quem só joga pode entrar sem conta.'}</p>
-      <button class="btn o lg" data-fecha>Fechar</button>`);
-    const cx = document.getElementById('modal'), campo = document.getElementById('mpu');
-    const vai = () => { const u = link(campo.value); if (!u) { tt('Cole o link de uma sala do Owlbear.'); campo.focus(); return; } fecharModal(); entra(u); };
-    document.getElementById('mpok').onclick = vai; campo.onkeydown = e => { if (e.key === 'Enter') vai(); };
-    document.getElementById('mpsite').onclick = () => { fecharModal(); entra(''); };
-    cx.querySelectorAll('[data-mpe]').forEach(b => b.onclick = () => { const x = L[+b.dataset.mpe]; fecharModal(); entra(x.u, x.n); });
-    cx.querySelectorAll('[data-mpc]').forEach(b => b.onclick = () => convida(L[+b.dataset.mpc], ms));
-  }
+  /* Voltar do aparelho com o mapa à frente: primeiro fecha o que estiver aberto nele */
+  function volta() { if (!aberto) return false; const v = vtt(); if (!v || !v.volta()) fecha(); return true; }
+  addEventListener('popstate', e => { if (aberto && !(e.state && e.state.vtt)) { volta(); if (aberto) marca(); } });
 
-  /* ---------- modo mapa (0.25.0, só no Android): a página da ficha é descarregada e fica só o mapa, com as ferramentas de ModoMapa.java.
-     A escolha da sala é na própria abertura (abertura.js); sair do modo abre o aplicativo de novo. ---------- */
-  const temModo = () => !!P();
-  function telaModo(b, volta) {
-    const L = salas();
-    b.innerHTML = `${L.slice(0, 4).map((x, i) => `<button type="button" class="btn${i ? ' o' : ' main'}" data-mpo="${i}"><span class="ab-sala">${esc(x.n)}<small>${esc(x.s)}</small></span></button>`).join('')}
-      <form class="mp-n"><input inputmode="url" autocapitalize="off" autocomplete="off" placeholder="Link ou convite da sala" aria-label="Link ou convite da sala"><button class="btn">Entrar</button></form>
-      <button type="button" class="btn o" data-mpo="site">Abrir o Owlbear</button><button type="button" class="linkbtn" data-mpo="volta">Voltar</button>
-      <small class="ab-msg" role="status"></small><small>Só o mapa, em tela cheia, sem a ficha gastando o tablet. As ferramentas ficam no botão redondo.</small>`;
-    const msg = t => { b.querySelector('.ab-msg').textContent = t; };
-    const vai = (u, n) => { if (u) lembra(u, n); P().modo({ url: u || '', salas: L.map(x => ({ u: x.u, n: x.n })) }).catch(e => msg(/not implemented/i.test((e && e.message) || '') ? 'Atualize o aplicativo para usar o modo mapa.' : (e && e.message) || 'Não deu para abrir o mapa.')); };
-    b.querySelector('form').onsubmit = ev => { ev.preventDefault(); const u = link(b.querySelector('input').value); if (u) vai(u); else msg('Cole o link de uma sala do Owlbear.'); };
-    b.onclick = ev => { const x = ev.target.closest('[data-mpo]'); if (!x) return; const v = x.dataset.mpo; if (v === 'volta') volta(); else if (v === 'site') vai(''); else vai(L[+v].u, L[+v].n); };
-  }
+  /* Windows: com a janela do mapa em uso, a da ficha (sem foco) para as animações e deixa a placa de vídeo para ele */
+  const pausa = () => { if (PC()) raiz.classList.toggle('mapa-frente', pc && !document.hasFocus()); };
+  if (PC()) { almasApp.aoMapa(e => { pc = !!(e && e.visivel); document.body.classList.toggle('com-mapa', !!(e && e.ligado)); pausa(); }); addEventListener('blur', pausa); addEventListener('focus', pausa); }
+  cheia(false);   // voltou do Modo mapa: as barras do Android aparecem de novo
 
-  /* ---------- convidar ---------- */
-  function convida(x, ms) {
-    modal(`<h2 class="titulo">Convidar para o mapa</h2><p class="nt c">${esc(x.n)}</p>
-      ${ms.map(m => `<button class="btn lg" data-mpm="${esc(m.id)}">Avisar os jogadores da mesa ${esc(m.nome)}</button>`).join('')}
-      <button class="btn main lg" id="mpsh">Compartilhar o link</button><button class="btn o lg" id="mpcp">Copiar o link</button><button class="btn o lg" data-fecha>Fechar</button>`);
-    document.querySelectorAll('#modal [data-mpm]').forEach(b => b.onclick = () => { poeMesa(b.dataset.mpm, x.u, true); fecharModal(); });
-    document.getElementById('mpsh').onclick = () => compartilha(x);
-    document.getElementById('mpcp').onclick = () => copiar(x.u).then(() => tt('Link do mapa copiado.')).catch(() => tt('Não deu para copiar.'));
-  }
-  async function compartilha(x) {
-    const text = `Entre no mapa de Almas Impuras${x.n ? ' (' + x.n + ')' : ''}: ${x.u}`, S_ = P() && Capacitor.Plugins.Share;
-    try { if (S_) await S_.share({ title: 'Mapa', text, dialogTitle: 'Convidar para o mapa' }); else if (navigator.share) await navigator.share({ title: 'Mapa', text }); else { await copiar(x.u); tt('Link do mapa copiado: cole na conversa.'); } } catch (e) { /* desistiu */ }
-  }
-  function poeMesa(mid, u, avisa) {
-    const m = (B.mesas || {})[mid], l = link(u); if (!m) return; if (u && !l) { tt('Esse link não é de uma sala do Owlbear.'); return; }
-    const igual = m.mapa === l; m.mapa = l; if (l) lembra(l, m.nome); Mesa.difunde(mid);
-    if (l && igual && avisa) { const js = Object.entries(m.jog || {}).filter(([, j]) => j.estado === 'jogador'); js.forEach(([c]) => Amigos.envia(c, { t: 'mesa', op: 'mapa', mid }).catch(() => {})); }
-    tt(l ? 'Convite enviado: os jogadores da mesa recebem o botão “Entrar no mapa”.' : 'Mapa tirado da mesa.'); Mesa.render();
-  }
-  /* cartão dentro da mesa (mesa.js) */
-  function cartaoMesa(m, mestre) {
-    const u = link(mestre ? m.mapa : (m.e || {}).mapa);
-    if (!mestre) return u ? `<div class="card mz-sec"><h3>Mapa</h3><button class="btn main lg" data-mp="entra" data-u="${esc(u)}" data-n="${esc(m.nome)}">Entrar no mapa</button></div>` : '';
-    const at = est.url && link(est.url);
-    return `<div class="card mz-sec"><h3>Mapa do Owlbear</h3><p class="nt">${u ? 'Os jogadores da mesa veem o botão “Entrar no mapa”.' : 'Cole o link da sala: os jogadores recebem o convite e entram por aqui.'}</p>
-      <div class="mp-n"><input id="mpm" value="${esc(u)}" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="owlbear.rodeo/room/…" aria-label="Link da sala do Owlbear"><button class="btn${u ? ' o' : ' main'}" data-mp="salva" data-id="${esc(m.id)}">${u ? 'Trocar' : 'Convidar'}</button></div>
-      ${u ? `<div class="g g3" style="margin-top:8px"><button class="btn main" data-mp="entra" data-u="${esc(u)}" data-n="${esc(m.nome)}">Entrar</button><button class="btn o" data-mp="avisa" data-id="${esc(m.id)}">Avisar de novo</button><button class="btn o" data-mp="link" data-u="${esc(u)}" data-n="${esc(m.nome)}">Compartilhar</button></div>` : at ? `<button class="btn o lg" data-mp="usa" data-id="${esc(m.id)}">Usar a sala aberta agora</button>` : ''}</div>`;
-  }
-  document.addEventListener('click', e => {
-    const b = e.target.closest('[data-mp]'); if (!b) return; const a = b.dataset.mp, i = b.dataset.id;
-    if (a === 'entra') entra(b.dataset.u, b.dataset.n);
-    if (a === 'link') compartilha({ u: b.dataset.u, n: b.dataset.n });
-    if (a === 'salva') { const v = document.getElementById('mpm').value.trim(); document.activeElement.blur(); poeMesa(i, v); }
-    if (a === 'avisa') poeMesa(i, B.mesas[i].mapa, true);
-    if (a === 'usa') poeMesa(i, est.url);
-  });
-  window.Mapa = { abrir, janela, link, cartaoMesa, estado: () => est, temModo, telaModo };
+  /* cartão dentro da mesa (mesa.js): a sala do mapa leva o nome da mesa e fica ligada a ela */
+  const cartaoMesa = (m, mestre) => mestre ? `<div class="card mz-sec"><h3>Mapa</h3><p class="nt">A sala do mapa desta mesa fica neste aparelho. Os jogadores ainda não entram nela pelo aparelho deles.</p><button type="button" class="btn main lg" data-mp="${esc(m.id)}">Abrir o mapa</button></div>` : '';
+  document.addEventListener('click', e => { const b = e.target.closest('[data-mp]'); if (b) abrir({ id: b.dataset.mp, nome: ((B.mesas || {})[b.dataset.mp] || {}).nome }); });
+
+  window.Mapa = { abrir, fecha, volta, cartaoMesa, aberto: () => aberto, temModo: () => NATIVO, modo() { sessao(); location.href = 'vtt/index.html'; } };
 })();

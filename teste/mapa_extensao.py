@@ -17,7 +17,7 @@ with sync_playwright() as pw:
     c = b.new_context(viewport={'width': 1280, 'height': 800}, has_touch=True); p = c.new_page(); p.set_default_timeout(5000)
     p.on('pageerror', lambda e: falhas.append('erro: ' + str(e)[:300]) or print('ERRO', str(e)[:300], (e.stack or '')[:300]))
     p.on('console', lambda m: m.type == 'error' and 'Failed to load' not in m.text and (falhas.append('console'), print('CONSOLE', m.text[:300])))
-    p.goto(f'http://127.0.0.1:{srv.server_port}/index.html#sala'); p.wait_for_function('window.pronto', timeout=30000); p.wait_for_function("window.U===undefined||true"); p.wait_for_function("Hs.menus.length>=3&&Object.keys(Hs.ferramentas).length>=2", timeout=15000)
+    p.goto(f'http://127.0.0.1:{srv.server_port}/teste.html#sala'); p.wait_for_function('window.pronto', timeout=30000); p.wait_for_function("window.U===undefined||true"); p.wait_for_function("Hs.menus.length>=3&&Object.keys(Hs.ferramentas).length>=2", timeout=15000)
     js = p.evaluate; foto = lambda n: FOTOS and p.screenshot(path=f'{FOTOS}/{n}.png'); espera = p.wait_for_timeout
     js("window.IT=e=>[...itens().values()].find(i=>i.etq===e);window.FI=e=>(IT(e).meta||{})['br.almasimpuras/ficha'];window.EFS=()=>Hs.locais.filter(i=>i.type==='EFFECT')")
     tela = lambda e: js("e=>naTela(IT(e).x,IT(e).y)", e); P = p.frame_locator('.xjan.pop iframe'); M = p.frame_locator('#ms-x iframe:not([hidden])')

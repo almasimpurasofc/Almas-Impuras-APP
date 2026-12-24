@@ -20,7 +20,7 @@ with sync_playwright() as pw:
     b = pw.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'])
     c = b.new_context(viewport={'width': 1280, 'height': 800}); p = c.new_page(); p.set_default_timeout(8000); js = p.evaluate; esp = p.wait_for_timeout
     p.on('pageerror', lambda e: falhas.append('erro: ' + str(e)[:300]) or print('ERRO', str(e)[:300], (e.stack or '')[:300])); p.on('console', lambda m: 'animação' in m.text and print('AVISO', m.text[:200]))
-    def abre(): p.goto('about:blank'); p.goto(f'http://127.0.0.1:{srv.server_port}/index.html#sala'); p.wait_for_function('window.pronto&&U.ext', timeout=40000); esp(400)
+    def abre(): p.goto('about:blank'); p.goto(f'http://127.0.0.1:{srv.server_port}/teste.html#sala'); p.wait_for_function('window.pronto&&U.ext', timeout=40000); esp(400)
     foto = lambda n: FOTOS and p.screenshot(path=f'{FOTOS}/{n}.png')
     cores = lambda n, dx=0, dy=0: js("""async([n,dx,dy])=>{const i=[...itens().values()].find(i=>i.nome===n),R=new Set();for(let k=0;k<30;k++){pinta(performance.now());const q=naTela(i.x+dx,i.y+dy),d=new Uint8Array(4);gl.readPixels(Math.round(q[0]*V.esc),tela.height-Math.round(q[1]*V.esc),1,1,gl.RGBA,gl.UNSIGNED_BYTE,d);R.add([...d].slice(0,3).map(v=>v>>5).join());await new Promise(r=>setTimeout(r,40))}return [...R]}""", [n, dx, dy])
     abre(); js("E.cena.itens.size&&tira([...itens().keys()]);cam().x=0;cam().y=0;cam().z=1;suja();U.aba='personagem';U.doca=true;docaUi()")

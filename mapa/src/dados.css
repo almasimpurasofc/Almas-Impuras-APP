@@ -3,7 +3,7 @@
 #dadobtn{display:none!important}
 #dados .caixa{background:#160d0f;border:1px solid #ffffff1f;border-radius:20px;box-shadow:0 20px 60px #000c}
 #dados .titulo{margin:0;font:700 20px var(--display);color:var(--ouro2)}
-#dados .btn{min-height:46px;padding:0 18px;border:1px solid #ffffff1f;border-radius:13px;background:#ffffff0d;color:var(--ink);font-weight:600;cursor:pointer}
+#dados .btn{min-height:46px;padding:0 18px;border:1px solid #ffffff1f;border-radius:13px;background:#ffffff0d;color:var(--ink);font-weight:600;cursor:var(--m-dedo,pointer)}
 #dados .btn.main{background:linear-gradient(#b81f38,#8a1022);border-color:#0000;color:#fff}
 #dados input{height:38px;border:1px solid #ffffff24;border-radius:10px;background:#0a0506;color:var(--ink);font-size:16px}
 #dados .g{display:flex;gap:8px}#dados .g .btn{flex:1}

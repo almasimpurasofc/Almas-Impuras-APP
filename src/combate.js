@@ -33,7 +33,7 @@
   function pede(op, x) {
     esperando = Date.now();
     const cid = Math.random().toString(36).slice(2, 10); pedidos.add(cid);
-    Conta.combate.manda({ op, ...x, cid, rid: mapaSt.rid || '' }).then(() => { const t = esperando; setTimeout(() => { if (t && esperando === t) { esperando = 0; tt('O mapa não respondeu. Confira se o Owlbear está aberto e conectado à sua conta.'); redesenha(); } }, 9000); })
+    Conta.combate.manda({ op, ...x, cid, rid: mapaSt.rid || '' }).then(() => { const t = esperando; setTimeout(() => { if (t && esperando === t) { esperando = 0; tt('O mapa não respondeu. Confira se ele está aberto e conectado à sua conta.'); redesenha(); } }, 9000); })
       .catch(() => { esperando = 0; tt('Sem conexão: não deu para mudar a iniciativa do mapa.'); redesenha(); });
     redesenha();
   }
@@ -83,7 +83,7 @@
       ${meu ? `<button type="button" class="btn${L.length ? ' o' : ' main'} cb-eu" data-ia="eu">Entrar com ${esc(o.eu ? o.eu.n : nomeDe(S))}</button>` : ''}
       ${v.gm ? `<div class="ini-add"><input data-in placeholder="Adicionar: inimigo, aliado…" aria-label="Nome"><input data-iv2 type="number" inputmode="numeric" placeholder="Inic." aria-label="Iniciativa"><button type="button" class="btn o" data-ia="add">Adicionar</button></div>
       <div class="ini-acoes">${o.mestre ? '<button type="button" class="btn o" data-ia="npcs">Todos os NPCs</button>' : ''}${L.length ? '<button type="button" class="btn o" data-ia="volta">Voltar a vez</button><button type="button" class="btn o" data-ia="fim">Encerrar</button>' : ''}</div>` : ''}
-      <p class="nt">${v.de === 'mapa' ? 'É a iniciativa do mapa: o que mudar aqui muda lá, e o que mudar lá aparece aqui.' : v.de === 'mesa' ? 'O mestre conduz o combate. Role o seu dado e digite o total no seu nome.' : 'Nada é sorteado: cada um rola o seu dado e o total é digitado. Para usar a iniciativa do mapa, conecte a extensão Almas Impuras do Owlbear à sua conta.'}</p>`;
+      <p class="nt">${v.de === 'mapa' ? 'É a iniciativa do mapa: o que mudar aqui muda lá, e o que mudar lá aparece aqui.' : v.de === 'mesa' ? 'O mestre conduz o combate. Role o seu dado e digite o total no seu nome.' : 'Nada é sorteado: cada um rola o seu dado e o total é digitado. Com a sua conta conectada, a iniciativa do mapa aparece aqui.'}</p>`;
   }
   /* o = {st: lista local, grava, mestre, eu:{n,mod}, aoRodada, npcs()} */
   const telas = new Set();

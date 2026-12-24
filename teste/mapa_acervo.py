@@ -27,7 +27,7 @@ with sync_playwright() as pw:
     b = pw.chromium.launch(executable_path='/usr/bin/chromium', args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'])
     c = b.new_context(viewport={'width': 1280, 'height': 800}); p = c.new_page(); p.set_default_timeout(5000); js = p.evaluate; esp = p.wait_for_timeout
     p.on('pageerror', lambda e: falhas.append('erro: ' + str(e)[:300]) or print('ERRO', str(e)[:300], (e.stack or '')[:300]))
-    def abre(): p.goto('about:blank'); p.goto(f'http://127.0.0.1:{srv.server_port}/index.html#sala'); p.wait_for_function('window.pronto&&U.ext', timeout=40000); esp(500)
+    def abre(): p.goto('about:blank'); p.goto(f'http://127.0.0.1:{srv.server_port}/teste.html#sala'); p.wait_for_function('window.pronto&&U.ext', timeout=40000); esp(500)
     foto = lambda n: FOTOS and p.screenshot(path=f'{FOTOS}/{n}.png'); tela = lambda x, y: js('([x,y])=>naTela(x,y)', [x, y]); ent = lambda n: js("n=>{const e=[...E.imagens.values()].find(e=>e.nome===n);return e&&{id:e.id,casas:e.casas,gx:e.gx,como:e.como,pasta:e.pasta,col:e.col,fav:e.fav,etqs:e.etqs,app:e.app,camada:e.camada}}", n)
     item = lambda n: js("n=>{const i=[...itens().values()].find(i=>i.nome===n||i.etq===n);return i&&{...i}}", n)
     abre(); confere('a tela de abertura sai', js("getComputedStyle($('#troca')).pointerEvents") == 'none' and js("$('#troca').className") == '')

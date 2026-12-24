@@ -95,7 +95,7 @@
       for (const d of R.dados) { const n = conta(d);
         if (d.vis !== 'd4') d.g.children.forEach((p, i) => { if (i > 1 && p.material.map) { const vale = i === 2 + d.fi; p.material.opacity = vale ? 1 : .38; p.material.emissiveIntensity = vale ? 1 : .2; if (vale) p.scale.multiplyScalar(1.12); } }); if (n !== d.val) { const m = d.g.children[2 + d.fi].material; m.map = m.emissiveMap = textura(String(n).replace('-', '−'), ESTILOS[R.estilo].num); m.needsUpdate = true; }
         if (d.fora) d.g.children.forEach(m => { m.material.color.multiplyScalar(.3); if (m.material.emissiveIntensity) m.material.emissiveIntensity *= .25; if (m.material.envMapIntensity) m.material.envMapIntensity *= .25; }); }
-      quieto(); render(); extremos(eu); ult = { lista, L }; ocupado = false; some = setTimeout(() => limpa(), 12000); return true;
+      quieto(); render(); extremos(eu); ult = { lista, L }; ocupado = false; some = setTimeout(() => limpa(), 3000); return true;
     }
     const rola = (l, area) => { const t = lista3(l); return t.length ? lanca(t, area) : Promise.resolve(true); };
     addEventListener('resize', () => limpa(true)); document.addEventListener('visibilitychange', () => { if (document.hidden) Som.para(); });

@@ -9,7 +9,7 @@ import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
-        registerPlugin(MapaPlugin.class); // o mapa do Owlbear dentro do app
+        registerPlugin(TelaMapaPlugin.class); // tela cheia e acesa enquanto o mapa está à frente
         super.onCreate(savedInstanceState);
         if (getBridge() != null && getBridge().getWebView() != null) {
             WebSettings s = getBridge().getWebView().getSettings();

@@ -15,7 +15,7 @@ with sync_playwright() as pw:
         global p, js, esp, foto
         c = b.new_context(**k); p = c.new_page(); p.set_default_timeout(8000); js = p.evaluate; esp = p.wait_for_timeout; foto = lambda n: FOTOS and p.screenshot(path=f'{FOTOS}/dz_{nome}_{n}.png')
         p.on('pageerror', lambda e: falhas.append('erro: ' + str(e)[:300]) or print('ERRO', str(e)[:300], (e.stack or '')[:500])); p.on('console', lambda m: m.type == 'error' and print('CONSOLE', m.text[:200]))
-        p.goto(f'http://127.0.0.1:{srv.server_port}/index.html#sala'); p.wait_for_function('window.pronto&&U.ext', timeout=40000); esp(500)
+        p.goto(f'http://127.0.0.1:{srv.server_port}/teste.html#sala'); p.wait_for_function('window.pronto&&U.ext', timeout=40000); esp(500)
     fim = lambda: p.wait_for_function('!DZ.ocupado', timeout=40000)
     dz = lambda k: p.click(f'#dadoscol [data-dz="{k}"]')
     abre('cel', viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True, device_scale_factor=2)
@@ -35,6 +35,7 @@ with sync_playwright() as pw:
     certo = lambda: js("Dados3D.conferir().every(d=>String(d.topo)===String(d.esperado))"); confere('a face de cima é o valor sorteado', certo(), js('Dados3D.conferir()'))
     confere('o painel esvazia depois de rolar', js("!Object.keys(DZ.p).length&&!DZ.mod&&!DZ.modo")); confere('o cartão mostra o total', p.inner_text('#dadoscartas strong') == str(r['total']).replace('-', '−'))
     r = js("(()=>{const c=document.querySelector('#dadoscartas').getBoundingClientRect(),d=document.querySelector('#doca').getBoundingClientRect();return [c.bottom,d.top,c.left,c.right,innerWidth]})()"); confere('o cartão fica acima da doca e dentro da tela', r[0] <= r[1] and r[2] >= 0 and r[3] <= r[4], r)
+    esp(3600); confere('três segundos depois os dados somem e o cartão fica', js("Dados3D.mesa.naMesa()===0&&!document.querySelector('#dadoscartas').hidden"), js('Dados3D.mesa.naMesa()'))
     t = R()['total']; p.click('#dadoscartas [data-dc=rever]'); esp(300); fim(); confere('rever mostra o mesmo lance', js('ROL.length') == 1 and certo() and R()['total'] == t); p.click('#dadoscartas [data-dc=repete]'); esp(300); fim(); confere('rolar de novo faz outro lance', js('ROL.length') == 2 and R()['t'] == '2d20kh1 + 1')
     # regra do dono: 20 natural vale 25, 1 natural vale −5
     js("window.__s=Dados3D.mesa.sorteia;Dados3D.mesa.sorteia=()=>20;rolaTermos([{n:1,l:20,s:1}],4)"); esp(300); fim(); esp(400); confere('20 natural vale 25', R()['total'] == 29 and 'Acerto crítico' in p.inner_text('#dadoscartas')); foto('critico')

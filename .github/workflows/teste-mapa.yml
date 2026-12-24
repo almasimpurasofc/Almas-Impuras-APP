@@ -4,7 +4,7 @@ name: Teste do mapa no Android
 on:
   push:
     branches: ['claude/**']
-    paths: ['app/android/android/app/src/main/java/**', 'app/android/android/app/src/main/res/raw/**', 'teste/android/**', '.github/workflows/teste-mapa.yml']
+    paths: ['app/android/android/app/src/main/java/**', 'vtt/**', 'src/mapa.js', 'teste/android/**', '.github/workflows/teste-mapa.yml']
   workflow_dispatch:
 
 permissions:
