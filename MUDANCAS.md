@@ -15,6 +15,8 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ---
 
+> O dono pediu: o mapa próprio ainda não entra no app. `mapa/` e os testes dele ficam só no branch `claude/affectionate-thompson-k7owh8`; nunca levar ao main sem ele pedir.
+
 ## 2026-12-24 · Claude · branch `claude/affectionate-thompson-k7owh8` · Mapa próprio: a extensão roda dentro dele (teste, não publicado no app)
 
 - Etapa 1 do `mapa/PROMPT.md` (prova dos efeitos): `mapa/src/sksl.js` traduz os efeitos da extensão (SkSL) para WebGL. 301 programas comparados com o Skia, o motor original: nenhum erro de tradução; o pior difere em 0,1% dos pontos. Três saíram vazios nos dois lados com os valores do teste (Névoa Congelante, Kata Falcão, Kata Tigre). Ferramentas: `mapa/ferramentas/programas.mjs` e `teste/efeitos_mapa.mjs`.
@@ -26,7 +28,7 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 - Teste do Android: a última rodada falhou porque a tela inicial do emulador travou e cobriu o app; o teste agora dispensa só essa janela.
 - Falta: medir no Redmi Pad 2; conta do app dentro do mapa não testada; uma pessoa só (sala online é a etapa 5, perguntar custo antes); etapa 3 espera as gravações do dono.
 
-## 2026-12-24 · Claude · branch `claude/affectionate-thompson-k7owh8` · Ficha 0.27.0 Alpha (não publicada; espera o dono)
+## 2026-12-24 · Claude · branch `claude/affectionate-thompson-k7owh8` · Ficha 0.27.0 Alpha (publicada com a autorização do dono em 24/12, sem `mapa/`)
 
 - Decisão do dono: o mapa próprio (`mapa/`) continua só em teste; o app segue com o Owlbear. Ao publicar, não levar `mapa/` para o main (o Pages serve a raiz).
 - Medidas do dono no Redmi Pad 2 (Owlbear no app): Máximo 90 parado / 40–45 movendo; Equilibrado 62 / 33–37; Nítido 25 / 22. Leitura: parado cai com a resolução, logo algo redesenha o mapa sem parar (placa de vídeo). Movendo há uns 19 ms por quadro que não dependem da resolução.
