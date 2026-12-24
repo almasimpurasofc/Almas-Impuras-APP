@@ -17,7 +17,7 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
-## 2026-12-24 · Ficha 0.32.0: a mesa continua sem o mestre, janelas que mudam de tamanho e críticos à vista (branch `claude/affectionate-thompson-k7owh8`; falta o OK do dono para o `main`)
+## 2026-12-24 · Ficha 0.32.0: a mesa continua sem o mestre, janelas que mudam de tamanho e críticos à vista (branch `claude/affectionate-thompson-k7owh8`; publicada no `main` com o OK do dono, junto com a extensão 0.41.2)
 Conta: almasimpurasofc. Pedidos do dono. Precisa da extensão 0.41.2 (já montada em `vtt/`).
 - Jogador ligava a ficha e "aparecia e sumia": ligar também troca o nome do token, e a mesa recusava a mudança inteira. Agora `soJog` tira só o que o jogador não pode mudar, `nome` é permitido, `deKit` manda só o que a extensão mudou e quem ativa a ficha vira editor (`fichaNova`, extensão).
 - O mestre volta à tela inicial ou à ficha sem fechar a sala (`vaiCasa`, `E.casa`, `noInicio()`), e o cartão da sala mostra quantos jogadores há.
