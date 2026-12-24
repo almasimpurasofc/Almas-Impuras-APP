@@ -17,7 +17,7 @@ window.Vtt = {
   /* mapa do mestre de uma mesa em que eu jogo */
   entra(cod, nome) { const abre = () => { cod = limpaCod(cod); if (!cod) return; if (RD.cod !== cod || !RD.papel) entraRede(cod, nome); }; window.pronto ? abre() : (Vtt.fila = abre); },
   /* sala ligada a uma mesa do aplicativo: abre a que existe ou cria */
-  mesa(id, nome) { const abre = () => { const s = SL.l.find(s => s.mesa === id) || novaSala(nome || 'Mesa', { mesa: id }); if (s !== E.sala || E.casa) entraSala(s); }; window.pronto ? abre() : (Vtt.fila = abre); }
+  mesa(id, nome) { const abre = () => { const s = SL.l.find(s => s.mesa === id) || null, c = !s && (GC.lista || []).find(h => !h.x && h.mesa === id); if (c) return chegaSala(null, c.id); if (!s) return entraSala(novaSala(nome || 'Mesa', { mesa: id })); if (s !== E.sala || E.casa) chegaSala(s); }; window.pronto ? abre() : (Vtt.fila = abre); }
 };
 /* Android: tela cheia e acesa enquanto o mapa está à frente (TelaMapaPlugin.java). Embutido, quem pede é a ficha */
 if (NO_APP && !EMBUTIDO && window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() && Capacitor.Plugins) {

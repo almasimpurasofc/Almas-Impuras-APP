@@ -16,3 +16,15 @@ export const nuvem = (f, db, uid) => cod => {
     async apaga(l) { const c = await f.getDocs(C).catch(() => null); await f.deleteDoc(R); await apagaL([...l.map(P), ...(c ? c.docs.map(d => d.ref) : [])]); }
   };
 };
+/* As salas do mestre na conta dele (mapa/src/guarda.js): users/{uid}/mapaSalas/{sala} (cabeça pequena) e …/partes. Só o dono lê e grava. */
+export const salas = (f, db, uid) => {
+  const C = () => f.collection(db, 'users', uid(), 'mapaSalas'), R = s => f.doc(db, 'users', uid(), 'mapaSalas', s), P = (s, p) => f.doc(db, 'users', uid(), 'mapaSalas', s, 'partes', p), ab = d => (d.exists() ? { ...d.data(), id: d.id } : null);
+  return {
+    lista: async () => (await f.getDocs(C())).docs.map(ab), le: async s => ab(await f.getDoc(R(s))), campo: (s, x) => f.updateDoc(R(s), x),
+    /* só grava se ninguém gravou no meio (v = antes); antes null = grava de qualquer jeito. A vez é de quem a tem */
+    poe: (s, h, antes) => f.runTransaction(db, async t => { const d = await t.get(R(s)), o = d.exists() ? d.data() : {}; if (antes !== null && (o.v || '') !== antes) return false; t.set(R(s), { ...h, ...(antes !== null && o.vez && !o.vez.fim ? { vez: o.vez } : {}), larga: o.larga || '' }); return true; }),
+    parte: async (s, p) => { const d = await f.getDoc(P(s, p)); return d.exists() ? d.data().b.toUint8Array() : null; }, sobe: (s, p, u) => f.setDoc(P(s, p), { b: f.Bytes.fromUint8Array(u) }),
+    async tira(s, l) { for (let i = 0; i < l.length; i += 400) { const w = f.writeBatch(db); for (const p of l.slice(i, i + 400)) w.delete(P(s, p)); await w.commit(); } },
+    ouve: (s, tem, falha) => f.onSnapshot(R(s), d => tem(ab(d)), falha)
+  };
+};

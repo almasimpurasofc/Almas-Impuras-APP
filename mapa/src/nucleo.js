@@ -109,7 +109,7 @@ const abreBd = () => new Promise(ok => { try { const r = indexedDB.open('ai-mapa
 const pede = (loja, modo, fn) => new Promise(ok => { if (!bd) return ok(null); try { const t = bd.transaction(loja, modo), r = fn(t.objectStore(loja)); t.oncomplete = () => ok(r && r.result); t.onerror = t.onabort = () => ok(null); } catch (e) { ok(null); } });
 const embala = c => ({ ...c, itens: [...c.itens.values()] });
 const desembala = c => ({ ...cenaVazia(c.nome), ...c, itens: new Map(c.itens.map(i => [i.id, i])) });
-function grava() { clearTimeout(gravaT); if (visita()) return guardaCopia(); if (hospeda() && !grava.r) { grava.r = true; queueMicrotask(() => { grava.r = false; redeCab(); }); } if (E.sala) gravaT = setTimeout(() => { gravaLembrados(); pede('cenas', 'readwrite', l => l.put(embala(E.cena))); }, 800); }
+function grava() { clearTimeout(gravaT); if (visita()) return guardaCopia(); if (hospeda() && !grava.r) { grava.r = true; queueMicrotask(() => { grava.r = false; redeCab(); }); } if (E.sala) mexeu(); if (E.sala) gravaT = setTimeout(() => { gravaLembrados(); pede('cenas', 'readwrite', l => l.put(embala(E.cena))); }, 800); }
 const gravaJa = () => { clearTimeout(gravaT); if (!E.cenas.includes(E.cena)) return; gravaLembrados(); pede('cenas', 'readwrite', l => l.put(embala(E.cena))); };
 function abreCena(c) { if (E.cenas.includes(E.cena)) { if (c !== E.cena) fotoDaCena(); gravaJa(); } E.cena = c; if (E.sala) { c.sala = c.sala || E.sala.id; E.sala.cena = c.id; if (window.pronto) gravaSala(E.sala); } telaTroca(c); if (!E.cenas.includes(c)) E.cenas.push(c); E.sel.clear(); E.feito = []; E.refeito = []; E.arrasto = null; ordem = null; limpaAnim(); if (window.__obr) trocouCena(); mudou(); redeCena(); }
 

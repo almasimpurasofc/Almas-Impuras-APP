@@ -4,7 +4,7 @@ Sem nada, a nuvem é de mentira, com as mesmas permissões. Com EMU=pasta (fireb
 npx firebase emulators:exec --project demo-ai --only firestore "EMU=$PWD python3 …/teste/mapa_rede_nuvem.py" """
 import base64, functools, http.server, json, os, re, sys, threading
 from playwright.sync_api import sync_playwright
-os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); falhas = []; FOTOS = os.environ.get('FOTOS'); EMU = os.environ.get('EMU'); PARTE = os.environ.get('PARTE')   # 1 = mestre fechado, 2 = sem linha direta, tirar e fechar, 3 = jogadores põem mapas e tokens, e sala fechada, 4 = notas e Mostrar aos jogadores, 5 = jogadores se vendo sem o mestre
+os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); falhas = []; FOTOS = os.environ.get('FOTOS'); EMU = os.environ.get('EMU'); PARTE = os.environ.get('PARTE')   # 1 = mestre fechado, 2 = sem linha direta, tirar e fechar, 3 = jogadores põem mapas e tokens, e sala fechada, 4 = notas e Mostrar aos jogadores, 5 = jogadores se vendo sem o mestre, 6 = salas na conta do mestre, em dois aparelhos, 7 = mudança nos dois lados, arquivo da sala e apagar
 
 SEM = {'regras': False}; F = lambda n: 'F' + n.upper() + (PARTE or '')
 CX = {}; DONOS = {}; NU = {}; TR = threading.RLock()
@@ -24,6 +24,21 @@ def nuvem(d):
     if g == 'fecha' and mestre and h: s['h'] = {**h, 'livre': False, 'gente': [], 'barra': [], 'fechada': True}; return {'ok': 1}
     if g == 'apaga' and mestre: s['h'] = None; [s['p'].pop(i, 0) for i in d['l']]; s['m'] = {}; return {'ok': 1}
     return {'nao': 1}
+CS = {}
+def contas(d):
+    s = CS.setdefault(d['u'], {}).setdefault(d.get('s'), {'h': None, 'p': {}}); g = d['g']; h = s['h']
+    if g == 'lista': return [x['h'] for x in CS[d['u']].values() if x['h']]
+    if g == 'le': return h
+    if g == 'campo': h.update(d['x']); return 1
+    if g == 'poe':
+        o = h or {}
+        if d['v'] is not None and o.get('v', '') != d['v']: return False
+        s['h'] = {**d['x'], 'id': d['s'], 'larga': o.get('larga', '')}; v = o.get('vez')
+        if d['v'] is not None and v and not v.get('fim'): s['h']['vez'] = v
+        return True
+    if g == 'parte': return s['p'].get(d['i'])
+    if g == 'sobe': s['p'][d['i']] = d['b']; return 1
+    if g == 'tira': [s['p'].pop(i, 0) for i in d['l']]; return 1
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
     def do_GET(self):
@@ -38,27 +53,30 @@ class H(http.server.SimpleHTTPRequestHandler):
             if d['f'] == 'dono': r = DONOS.get(d['c'])
             if d['f'] == 'registra': r = DONOS.setdefault(d['c'], {'uid': d['u']})['uid'] == d['u']
             if d['f'] == 'nuvem': r = nuvem(d)
+            if d['f'] == 'salas': r = contas(d)
             b = json.dumps(r).encode()
         self.send_response(200); self.send_header('content-length', str(len(b))); self.end_headers(); self.wfile.write(b)
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory='mapa')); threading.Thread(target=srv.serve_forever, daemon=True).start(); URL = f'http://127.0.0.1:{srv.server_port}/'
-SINAL = """(()=>{const u='u-%s',f=(f,c,x)=>fetch('/sinal',{method:'POST',body:JSON.stringify({f,c,x,u,...(f==='nuvem'?x:{})})}).then(r=>r.json()),d64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),e64=b=>{let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(s)};
+SINAL = """(()=>{const u='u-%s',f=(f,c,x)=>fetch('/sinal',{method:'POST',body:JSON.stringify({f,c,x,u,...(f==='nuvem'||f==='salas'?x:{})})}).then(r=>r.json()),d64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),e64=b=>{let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(s)};
 const nuvem=cod=>{const g=async(g,o)=>{const r=await f('nuvem',cod,{g,...o});if(r.nao)throw Object.assign(new Error('negado'),{code:'permission-denied'});return r.ok},abre=h=>h&&(h.b?{...h,b:d64(h.b)}:h);return{le:async()=>abre(await g('le')),poe:(h,b,p)=>g('poe',{h:b?{...h,b:e64(b)}:h,p:(p||[]).map(([i,b])=>[i,e64(b)])}),parte:async i=>{const b=await g('parte',{i});return b&&d64(b)},sobe:(i,b)=>g('sobe',{i,b:e64(b)}),tira:l=>g('tira',{l}),carta:(i,x)=>g('carta',{i,x:{...x,...(x.b?{b:e64(x.b)}:{}),quando:Date.now()}}),tiraCartas:l=>g('tiraCartas',{l}),fecha:()=>g('fecha',{}),apaga:l=>g('apaga',{l}),
  ouve(tem,carta,falha){let v=true,ult='x',M={};(async()=>{while(v){try{if(tem){const h=await g('le'),j=JSON.stringify(h);if(v&&j!==ult){ult=j;tem(abre(h))}}const m=await g('cartas',{ja:Object.keys(M)});if(!v)return;for(const n in M)if(!m[n]){delete M[n];carta('removed',{n})}for(const n in m)if(!M[n]){M[n]=1;carta('added',{...m[n],...(m[n].b?{b:d64(m[n].b)}:{}),n})}}catch(e){if(v){v=false;falha(e)}return}await new Promise(r=>setTimeout(r,150))}})();return()=>{v=false}}}};
-window.SINAL={uid:()=>u,nuvem,dono:c=>f('dono',c),registra:c=>f('registra',c),manda:(c,x)=>f('manda',c,{...x,quando:Date.now()}),ouve(c,tem){let v=true;(async()=>{while(v){for(const d of await f('ouve',c).catch(()=>[]))if(v)tem(d);await new Promise(r=>setTimeout(r,120))}})();return ()=>{v=false}}};
+const g=(g,o)=>f('salas','',{g,...o}),salas={lista:()=>g('lista'),le:s=>g('le',{s}),campo:(s,x)=>g('campo',{s,x}),poe:(s,x,v)=>g('poe',{s,x,v}),parte:async(s,i)=>{const b=await g('parte',{s,i});return b&&d64(b)},sobe:(s,i,b)=>g('sobe',{s,i,b:e64(b)}),tira:(s,l)=>g('tira',{s,l}),
+ ouve(s,tem){let v=true,ult='x';(async()=>{while(v){const h=await g('le',{s}).catch(()=>null),j=JSON.stringify(h);if(v&&h&&j!==ult){ult=j;tem(h)}await new Promise(r=>setTimeout(r,150))}})();return()=>{v=false}}};
+window.SINAL={uid:()=>u,nuvem,...(window.COMCONTA?{salas}:{}),dono:c=>f('dono',c),registra:c=>f('registra',c),manda:(c,x)=>f('manda',c,{...x,quando:Date.now()}),ouve(c,tem){let v=true;(async()=>{while(v){for(const d of await f('ouve',c).catch(()=>[]))if(v)tem(d);await new Promise(r=>setTimeout(r,120))}})();return ()=>{v=false}}};
 if(%s&&location.host){window.SINAL.pronta=(async()=>{const A=await import('/fire/firebase-app.js'),F=await import('/fire/firebase-firestore.js'),N=await import('/fire/nuvem-conta.js'),db=F.getFirestore(A.initializeApp({projectId:'demo-ai',apiKey:'x'}));F.connectFirestoreEmulator(db,'127.0.0.1',8085,{mockUserToken:{sub:u}});const D=c=>F.doc(db,'donos',c),C=c=>F.collection(db,'caixas',c,'itens');
- Object.assign(window.SINAL,{nuvem:N.nuvem(F,db,()=>u),dono:async c=>{const d=await F.getDoc(D(c));return d.exists()?d.data():null},registra:async c=>{const d=await F.getDoc(D(c));if(d.exists())return d.data().uid===u;await F.setDoc(D(c),{uid:u});return true},manda:(c,x)=>F.addDoc(C(c),{...x,quando:Date.now()}),ouve:(c,tem,falha)=>F.onSnapshot(C(c),s=>{for(const x of s.docChanges())if(x.type==='added'){const d=x.doc.data();F.deleteDoc(x.doc.ref).catch(()=>{});tem(d)}},falha)})})()}
+ Object.assign(window.SINAL,{nuvem:N.nuvem(F,db,()=>u),...(window.COMCONTA?{salas:N.salas(F,db,()=>u)}:{}),dono:async c=>{const d=await F.getDoc(D(c));return d.exists()?d.data():null},registra:async c=>{const d=await F.getDoc(D(c));if(d.exists())return d.data().uid===u;await F.setDoc(D(c),{uid:u});return true},manda:(c,x)=>F.addDoc(C(c),{...x,quando:Date.now()}),ouve:(c,tem,falha)=>F.onSnapshot(C(c),s=>{for(const x of s.docChanges())if(x.type==='added'){const d=x.doc.data();F.deleteDoc(x.doc.ref).catch(()=>{});tem(d)}},falha)})})()}
 if(!localStorage['mapa:nome'])localStorage['mapa:nome']='"%s"'})();"""
 with sync_playwright() as pw:
     b = pw.chromium.launch(executable_path='/usr/bin/chromium', args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disable-features=WebRtcHideLocalIpsWithMdns'])
-    def ouve(p, nome): p.set_default_timeout(20000); p.on('pageerror', lambda e: (falhas.append(f'erro {nome}: ' + str(e)[:200]), print('ERRO', nome, str(e)[:300], (e.stack or '')[:500]))); p.on('console', lambda m: m.type in ('warning', 'error') and any(x in m.text for x in ('carta', 'entrar', 'nuvem', 'pedido')) and print('AVISO', nome, m.text[:300])); return p
+    def ouve(p, nome): p.set_default_timeout(20000); p.on('pageerror', lambda e: (falhas.append(f'erro {nome}: ' + str(e)[:200]), print('ERRO', nome, str(e)[:300], (e.stack or '')[:500]))); p.on('console', lambda m: m.type in ('warning', 'error') and any(x in m.text for x in ('carta', 'entrar', 'nuvem', 'pedido', 'conta')) and print('AVISO', nome, m.text[:300])); return p
     PC = {'viewport': {'width': 900, 'height': 620}}; CEL = {'viewport': {'width': 390, 'height': 780}, 'has_touch': True, 'is_mobile': True}
-    def abre(nome, soc='', extra='', **k): c = b.new_context(**(k or PC)); c.add_init_script(SINAL % (nome, 'true' if EMU else 'false', nome) + (f"localStorage['mapa:mesas']=JSON.stringify({{m:[],j:[],cod:'{soc}',eu:'{nome}'}});" if soc else '') + extra); return ouve(c.new_page(), nome)
+    def abre(nome, soc='', extra='', **k): c = b.new_context(**(k or PC)); c.add_init_script(('window.COMCONTA=1;' if PARTE in ('6', '7') else '') + SINAL % (nome, 'true' if EMU else 'false', nome) + (f"localStorage['mapa:mesas']=JSON.stringify({{m:[],j:[],cod:'{soc}',eu:'{nome}'}});" if soc else '') + extra); return ouve(c.new_page(), nome)
     def ate(p, x, ms=12000):
         try: p.wait_for_function(x, timeout=ms); return True
         except Exception: return False
     def vai(p, u): p.goto(URL + u); EMU and p.evaluate('SINAL.pronta')
     foto = lambda p, n: FOTOS and p.screenshot(path=f'{FOTOS}/nuvem_{n}.png'); mexe = lambda p, i, x: p.evaluate("([i,x])=>muda([i],()=>({x}))", [i, x]); onde = lambda i, x: f"itens().get('{i}')?.x==={x}"; ent = lambda p, cod: (vai(p, 'index.html'), p.evaluate("c=>void entraRede(c)", cod)); esp = lambda ms: M.wait_for_timeout(ms)
-    M = abre('Mestra'); MES = "SL.mesas={m:[{id:'T1',nome:'Trono',jog:['FANA%s','FBIA%s','FCAU%s']}],j:[]}" % ((PARTE or '',) * 3)
+    M = abre('Mestra' + ('7' if PARTE == '7' else '')); MES = "SL.mesas={m:[{id:'T1',nome:'Trono',jog:['FANA%s','FBIA%s','FCAU%s']}],j:[]}" % ((PARTE or '',) * 3)
     vai(M, 'index.html'); M.wait_for_function('window.pronto', timeout=30000)
     for n in ('Ana', 'Bia', 'Cau'): p = abre(n); vai(p, 'index.html'); p.evaluate("c=>SINAL.registra(c)", F(n)); p.context.close()
     M.click('[data-i=nova]'); M.fill('#snome', 'Cripta'); M.click('#sok'); M.wait_for_function('U.ext', timeout=30000)
@@ -93,6 +111,25 @@ with sync_playwright() as pw:
         C = abre('Cau', F('Cau')); ent(C, cod); confere('quem entra depois se liga aos dois', all(ate(p, lig % 2, 45000) for p in (A, B, C)), [p.evaluate("[solitario(),RD.eu,CO.meu,[...CO.oi],[...CO.q.values()].map(q=>[q.con,q.viva,q.dentro])]") for p in (A, B, C)]); confere('e vê o que já mudou', C.evaluate("itens().get('H').x") == x); C.context.close(); confere('quem sai some da lista', ate(A, lig % 1, 20000) and ate(B, lig % 1, 20000))
         A.evaluate("aosColegas({k:'op',c:E.cena.id,l:[['m','S',{d:{vis:true},x:[]}],['m','H',{d:{vis:false,s:9},x:[]}],['x','H']]})"); esp(600); confere('um colega não faz o que o jogador não pode', B.evaluate("itens().get('H').vis!==false&&itens().get('H').s!==9"))
         M = ouve(cm.new_page(), 'Mestra'); vai(M, 'index.html'); M.wait_for_function('window.pronto', timeout=30000); M.evaluate(MES); M.click('[data-sala]'); confere('o mestre volta e acha tudo no lugar', ate(M, onde('H', x), 30000), M.evaluate("itens().get('H')?.x")); confere('os jogadores passam para ele e largam a linha entre si', all(ate(p, "mestreQ()?.viva&&mestreQ().dentro&&!CO.q.size&&RD.gente.length===3", 60000) for p in (A, B)), [p.evaluate("[!!mestreQ()?.viva,CO.q.size,RD.gente.length]") for p in (A, B)]); confere('nada sobra na nuvem', ate(M, "!NV.desde&&!NV.vai&&!NV.lidas.size", 20000) and (bool(EMU) or not NU[cod]['m']), '' if EMU else list(NU[cod]['m'].values()))
+    elif PARTE in ('6', '7'):
+        lista = lambda p: p.evaluate("SINAL.salas.lista()"); sid = M.evaluate('E.sala.id'); limpo = "!!E.sala?.conta&&!GC.desde&&E.sala.conta.m===E.sala.mod"
+        M.evaluate("(async()=>{poe({t:'nota',camada:'texto',nome:'Segredo',txt:'o rei é um lobo',x:0,y:0,vis:false,id:'N'});Hs.poeSala({'x/reg':{a:1}},[]);const t=novaTela(300,300,x=>{x.fillStyle='#17a';x.fillRect(0,0,300,300)}),blob=await new Promise(r=>t.toBlob(r));registraImagem({id:'torre',nome:'Torre',camada:'mapa',blob,w:300,h:300,casas:6,mini:mini(t)},true);const c=cenaVazia('Torre'),i={id:'TT',z:0,r:0,s:1,vis:true,...coloca('torre',0,0)};c.itens.set('TT',i);c.sala=E.sala.id;E.cenas.push(c);pede('cenas','readwrite',l=>l.put(embala(c)));mexeu()})()")
+        confere('a sala vai sozinha para a conta', ate(M, limpo, 40000), M.evaluate("[E.sala.conta,E.sala.mod,GC.erro]")); h = lista(M)[0]; confere('com nome, cenas e capa', h['nome'] == 'Cripta' and h['n'] == 2 and h['mb'] > 0, h); v = h['v']; M.evaluate("agendaConta(true)"); esp(700); confere('sem mudança, não grava de novo', lista(M)[0]['v'] == v)
+        # outro aparelho da mesma pessoa
+        if PARTE == '6':
+            T = abre('Mestra', **CEL); vai(T, 'index.html'); T.wait_for_function('window.pronto', timeout=30000); T.evaluate(MES); confere('no outro aparelho a sala aparece no início', ate(T, "!!$('[data-salac]')", 20000)); esp(400); foto(T, 'conta_inicio'); T.click('[data-salac]'); confere('e abre com tudo', ate(T, "E.sala?.nome==='Cripta'&&itens().size===5&&cenasDaSala().length===2", 40000), T.evaluate("[E.sala?.nome,itens().size,!!chegaSala.vai,SL.l.length,GC.erro,JSON.stringify((GC.lista||[]).map(h=>({...h,capa:0}))),$('.cx')?.innerText,$('#aviso').textContent]"))
+            confere('as imagens vêm, também as escondidas e as da outra cena', ate(T, "['chao','heroi','segredo','torre'].every(i=>E.imagens.get(i)?.blob)", 30000)); confere('a nota, só do mestre, também', T.evaluate("itens().get('N').txt+itens().get('N').vis") == 'o rei é um lobofalse' and T.evaluate("Hs.sala['x/reg'].a") == 1 and T.evaluate('Hs.salaId') == M.evaluate("'mapa:'+SL.l[0].id")); confere('o primeiro sai da sala e diz por quê', ate(M, "!E.sala&&document.body.innerText.includes('Aberta em outro aparelho')", 20000)); foto(M, 'conta_saiu')
+            confere('e ela segue aberta aos jogadores, no novo', ate(T, "RD.papel==='mestre'&&NV.estado==='sim'&&!NV.vai&&!E.sala.nuvem.rel", 40000) and T.evaluate('RD.cod') == cod); confere('sem mandar as imagens de novo', T.evaluate("NV.N.le().then(h=>Object.values(JSON.parse(h.nv)).length)") >= 3)
+            A = abre('Ana', F('Ana')); ent(A, cod); confere('jogadora entra pelo mesmo código', ate(A, "mestreQ()?.viva&&itens().size===3", 40000)); confere('sem ver a nota', not A.evaluate("JSON.stringify([...itens().values()]).includes('é um lobo')||itens().has('N')"))
+            mexe(T, 'L', 550); T.evaluate("vaiCasa()"); confere('mudou no segundo, guarda ao sair', ate(T, "E.sala.conta.m===E.sala.mod&&!GC.desde", 30000)); T.context.close(); M.evaluate("fechaJanela()"); M.click('[data-sala]'); confere('de volta ao primeiro, vem a mudança', ate(M, onde('L', 550), 40000), M.evaluate("itens().get('L')?.x")); confere('a jogadora continua', ate(A, "mestreQ()?.viva&&mestreQ().dentro&&" + onde('L', 550), 60000))
+        else:
+            # os dois mudam sem se falar: nada se perde
+            M.evaluate("fechaRede();saiSala()"); confere('fechada e guardada', ate(M, "!sujaSala(SL.l[0])", 30000)); M.evaluate("(async()=>{const c=E.cenas.find(c=>c.nome==='Torre'),i=c.itens.get('TT');const s=SL.l[0],S=await gcS(),h=await S.salas.le(s.id),d=await abreGuardada(S,s.id,h);d.cenas.find(c=>c.nome==='Torre').itens[0].x=777;const [u,z]=await comprime(JSON.stringify(d));await S.salas.sobe(s.id,'zz',u);await S.salas.poe(s.id,{...h,z,p:['zz'],v:'outra',at:Date.now()-9e6},h.v);await S.salas.tira(s.id,h.p);c.itens.set('TT',{...i,x:333});mexeu(s);await guardaConta(s)})()")
+            confere('mudança nos dois lados: fica a mais nova, e a outra vira uma cena a mais', M.evaluate("cenasDaSala(SL.l[0]).map(c=>c.nome+(c.itens.get('TT')?.x??'')).sort().join()") == 'Cena 1,Torre (outro aparelho)777,Torre333', M.evaluate("cenasDaSala(SL.l[0]).map(c=>c.nome+(c.itens.get('TT')?.x??'')).sort().join()")); h = lista(M); confere('e tudo está na conta', h[0]['n'] == 3, [[{**x, 'capa': 0} for x in h], M.evaluate('[GC.erro,JSON.stringify({...SL.l[0].conta,im:0}),SL.l[0].mod]')])
+            # arquivo
+            with M.expect_download(timeout=30000) as dl: M.evaluate("salaArquivo(SL.l[0])")
+            arq = dl.value.path(); confere('o arquivo da sala sai com o nome dela', dl.value.suggested_filename == 'Cripta.almasala'); M.click('[data-i=nova]'); esp(300); foto(M, 'conta_nova'); M.set_input_files('#straz', arq); confere('e volta como sala nova, inteira', ate(M, "SL.l.length===2&&cenasDaSala(SL.l[1]).length===3&&SL.l[1].id!==SL.l[0].id&&!SL.l[1].rede") and M.evaluate("[...E.cenas.find(c=>c.sala===SL.l[1].id&&c.nome==='Cena 1').itens.values()].some(i=>i.txt==='o rei é um lobo')"))
+            M.click('[data-i=espaco]'); ate(M, "document.body.innerText.includes('Na sua conta')"); esp(300); foto(M, 'conta_espaco'); M.evaluate('fechaJanela()'); confere('a importada também vai para a conta', ate(M, "GC.lista?.filter(h=>!h.x).length===2", 40000)); ids = M.evaluate("SL.l.map(s=>s.id)"); M.click(f'[data-editasala="{ids[0]}"]'); esp(300); foto(M, 'conta_editar'); M.click('#sx'); M.click('#sx'); confere('apagar tira daqui e da conta', ate(M, "SL.l.length===1&&GC.lista.filter(h=>!h.x).length===1", 20000), M.evaluate("[SL.l.length,JSON.stringify(GC.lista.map(h=>[h.id,h.nome,h.x])),GC.erro]")); esp(500); confere('sem deixar pedaços', bool(EMU) or not CS['u-Mestra7'][ids[0]]['p'], '' if EMU else list(CS['u-Mestra7'][ids[0]]['p'])[:5])
     elif PARTE == '3':
         POE = "async([n,c,x,cor,l=160])=>{const t=novaTela(l,l,k=>{k.fillStyle=cor;k.fillRect(0,0,l,l);if(l>300){const d=k.getImageData(0,0,l,l);for(let i=0;i<d.data.length;i++)if(i%4<3)d.data[i]=Math.random()*255;k.putImageData(d,0,0)}}),blob=await new Promise(r=>t.toBlob(r)),e=registraImagem({id:n,nome:n,camada:c,blob,w:l,h:l,casas:c==='mapa'?8:1,mini:mini(t)},true);return solte(e,x,50,c)}"
         tem = lambda n, x='': f"[...itens().values()].some(i=>i.im==='{n}'{x})&&!!E.imagens.get('{n}')?.blob"
@@ -126,7 +163,7 @@ with sync_playwright() as pw:
         confere('os jogadores se ligam direto a ele sozinhos', all(ate(p, "mestreQ()?.viva&&mestreQ().dentro", 60000) for p in (A, B)), [p.evaluate("[mestreQ()&&[mestreQ().re,mestreQ().viva,mestreQ().dentro,Date.now()-mestreQ().em],RD.tent,RD.semLinha,!!NV.off,NV.at,NV.h&&NV.h.at,Date.now()]") for p in (A, B)] + [M.evaluate('[RD.q.size,RD.pedidos.length,NV.g,E.sala.deixa,RD.gente.length]')]); mexe(M, 'H', 450); confere('e tudo volta a ser na hora', all(ate(p, onde('H', 450)) for p in (A, B)))
     else:
         A = abre('Ana', F('Ana'), **CEL); B = abre('Bia', F('Bia')); ent(A, cod); ent(B, cod); confere('os jogadores entram', all(ate(p, "mestreQ()?.viva&&itens().size===3", 30000) for p in (A, B))); mexe(M, 'H', 450); mexe(M, 'L', 350)
-    if PARTE not in ('1', '3', '4', '5'):
+    if PARTE not in ('1', '3', '4', '5', '6', '7'):
         # 3. sem linha direta: joga pela nuvem
         B.close(); B = abre('Bia', F('Bia'), "window.RTCPeerConnection=class{constructor(){this.iceGatheringState='complete';this.localDescription={sdp:'x'};this.connectionState='new'}createDataChannel(){return{addEventListener(){},readyState:'connecting',close(){}}}addEventListener(){}async createOffer(){return{}}async setLocalDescription(){}async setRemoteDescription(){setTimeout(()=>{this.connectionState='failed';this.onconnectionstatechange&&this.onconnectionstatechange()},300)}close(){}};"); M.evaluate("()=>{window._a=aceita;aceita=async p=>{if(p.of!=='x')return window._a(p);(await acheSinal()).manda(p.de,{t:'mapa',re:'y'})}}")
         ent(B, cod); confere('rede que não deixa ligar direto: entra pela nuvem', ate(B, "RD.papel==='jogador'&&" + onde('H', 450), 30000), B.evaluate("$('#entra')?.textContent")); confere('sem aviso por cima do mapa', B.evaluate("!$('#fora')&&!$('#entra')") and ate(B, 'RD.semLinha', 20000)); foto(B, 'sem_linha'); mexe(M, 'H', 550); mexe(M, 'L', 450); confere('e vê o que o mestre muda', ate(B, onde('H', 550) + '&&' + onde('L', 450), 20000)); mexe(B, 'H', 650); confere('o que ela muda chega ao mestre', ate(M, onde('H', 650), 15000)); confere('e à outra', ate(A, onde('H', 650))); esp(4500); confere('sem voltar atrás', B.evaluate("itens().get('H').x") == 650 and M.evaluate("itens().get('H').x") == 650)
