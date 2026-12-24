@@ -41,16 +41,16 @@ function mostraPop(o) {
 }
 $('#popup').addEventListener('change', e => { if (e.target.id === 'motodos') $$('[data-mo]', $('#popup')).forEach(x => { x.disabled = e.target.checked; if (e.target.checked) x.checked = true; }); });
 $('#popup').addEventListener('click', e => { if (!e.target.closest('[data-mook]') || !MO) return; const para = $('#motodos').checked ? null : $$('[data-mo]', $('#popup')).filter(x => x.checked).map(x => x.dataset.mo), tit = $('#motit').value.trim(); if (para && !para.length) return avisa('Escolha ao menos uma pessoa'); fechaPopups(); mostra({ ...MO, tit }, para); });
-const recadoMostra = m => ({ k: 'mostra', id: m.id, at: m.at, tit: m.tit, txt: m.txt, im: m.im, ims: m.im ? imsDe([{ im: m.im }]) : undefined });
+const recadoMostra = m => ({ k: 'mostra', id: m.id, at: m.at, tit: m.tit, txt: m.txt, im: m.im, so: m.para ? 1 : 0, ims: m.im ? imsDe([{ im: m.im }]) : undefined });
 function mostra(o, para) {
   if (!hospeda()) return; tiraMostra(true); const m = RD.mostra = { id: novoId(), at: Date.now(), tit: String(o.tit || '').slice(0, TIT_MAX), txt: String(o.txt || '').slice(0, TXT_MAX), im: o.im, para }; for (const q of RD.q.values()) if (q.dentro && mostraPara(m, q)) fala(q, recadoMostra(m)); if (!para) agendaNuvem(); visor(m, true);
 }
 function tiraMostra(calado) { const m = RD.mostra; RD.mostra = null; if (!m || !hospeda()) return; for (const q of RD.q.values()) if (q.dentro) fala(q, { k: 'mostra', id: 0, de: m.id }); if (!m.para) agendaNuvem(); if (!calado) { fechaVisor(); avisa('Saiu da tela dos jogadores'); } }
-/* jogador: chegou algo para ver. O mesmo não abre duas vezes */
+/* jogador: chegou algo para ver. O mesmo não abre duas vezes. null = a nuvem não tem nada para todos; o que é só para você fica */
 const VISTO = new Set();
 function chegaMostra(m) {
-  if (!m || !m.id) { if (VI.m && !VI.meu && (!m || !m.de || m.de === VI.m.id)) fechaVisor(); return; } if (!visita() || VISTO.has(m.id) || !mostraVale({ at: +m.at || 0 })) return; VISTO.add(m.id); const im = typeof m.im === 'string' && /^[\w:. À-ÿ-]{1,140}$/.test(m.im) ? m.im : '';
-  if (im && m.ims) { anotaImagens({ [im]: m.ims[im] }); faltam(); } visor({ id: m.id, tit: String(m.tit || '').slice(0, TIT_MAX), txt: String(m.txt || '').slice(0, TXT_MAX), im });
+  if (!m || !m.id) { if (VI.m && !VI.meu && (m ? !m.de || m.de === VI.m.id : !VI.m.so)) fechaVisor(); return; } if (!visita() || VISTO.has(m.id) || !mostraVale({ at: +m.at || 0 })) return; VISTO.add(m.id); const im = typeof m.im === 'string' && /^[\w:. À-ÿ-]{1,140}$/.test(m.im) ? m.im : '';
+  if (im && m.ims) { anotaImagens({ [im]: m.ims[im] }); faltam(); } visor({ id: m.id, tit: String(m.tit || '').slice(0, TIT_MAX), txt: String(m.txt || '').slice(0, TXT_MAX), im, so: !!m.so });
 }
 const VI = { m: null, meu: false, u: '' };
 const elVisor = () => $('#visor') || (() => { const d = document.createElement('div'); d.id = 'visor'; d.hidden = true; d.setAttribute('role', 'dialog'); document.body.append(d); d.addEventListener('click', e => { if (e.target.closest('[data-vf]')) fechaVisor(); else if (e.target.closest('[data-vt]')) tiraMostra(); }); d.addEventListener('pointerdown', e => { const h = e.target.closest('header'); if (h && !e.target.closest('button')) leva(d, e, h, naPagina, q => guardar('mapa:jan:visor', q)); }); return d; })();
