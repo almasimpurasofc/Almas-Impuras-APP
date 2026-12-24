@@ -24,7 +24,7 @@ const OBR = {
   viewport: { async getHeight() { return H.ui.altura(); }, async getWidth() { return H.ui.largura(); }, async getScale() { return H.ui.zoom(); }, async getPosition() { return H.ui.posicao(); }, async reset() { H.ui.enquadra(); } },
   player: {
     get id() { return H.eu; }, async getId() { return H.eu; }, async getConnectionId() { return H.jogador().connectionId; }, async getName() { return H.nome; }, async getRole() { return H.papel; }, async getColor() { return H.jogador().color; }, async getMetadata() { return {}; }, async setMetadata() { },
-    async getSelection() { return H.sel.slice(); }, async select(ids) { H.poeSel(ids.slice()); }, async deselect(ids) { H.poeSel(ids ? H.sel.filter(i => !ids.includes(i)) : []); }, onChange: f => ouve('player', f)
+    async getSelection() { return copia(await (H.selDe ? H.selDe(window) : H.sel)); }, async select(ids) { H.poeSel(ids.slice()); }, async deselect(ids) { H.poeSel(ids ? H.sel.filter(i => !ids.includes(i)) : []); }, onChange: f => ouve('player', f)
   },
   party: { async getPlayers() { return copia(H.jogadores); }, onChange: f => ouve('party', f) },
   room: { get id() { return H.salaId; }, async getMetadata() { return copia(H.sala); }, async setMetadata(u) { H.poeSala(H.copia(u), Object.keys(u).filter(k => u[k] === undefined)); }, onMetadataChange: f => ouve('sala', f), async getPermissions() { return []; }, onPermissionsChange: () => () => { } },

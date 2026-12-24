@@ -17,6 +17,16 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O dono pediu: o mapa próprio ainda não entra no app. `mapa/` e os testes dele ficam só no branch `claude/affectionate-thompson-k7owh8`; nunca levar ao main sem ele pedir.
 
+## 2026-12-24 · Claude · branch `claude/affectionate-thompson-k7owh8` · Mapa próprio: botões com nome, avisos, janelinhas que fecham, ímã e endereço de teste
+
+- Pedidos do dono (vídeo e print): tirados do painel do token a quantidade, Dano, Cura e ±PM (só no mapa; a extensão do Owlbear não mudou). PV e PM se mudam tocando no número (aceita −5 e +5).
+- Ícones redesenhados com nome embaixo; o botão muda conforme o estado e o mapa avisa o que houve (iniciativa com contador e "Ver ordem", esconder, travar, luz, camada, duplicar, apagar com Desfazer).
+- Janelinhas (luz, camada, grade e outras) fecham no ✕, ao tocar fora (até no painel), no mesmo botão, ao escolher e ao trocar de token; no celular são folhas embaixo. Janelas da extensão com título e ✕. O painel do token não fica mais vazio ao abrir.
+- Ímã da grade medido no vídeo do Owlbear: centro da casa e cruzamentos, a até 0,25 de casa; longe, fica onde foi solto; dá para desligar.
+- O dono mandou apagar o conteúdo do repositório `Almas-Impuras-VTT` (Codex) e colocar este mapa lá: `mapa/ferramentas/publica.py`. O endereço do Codex no Cloudflare não foi mexido.
+- Arquivos: `mapa/src/ui.js`, `extensao.js`, `ferramentas.js`, `luz.js`, `acervo.js`, `estilo.css`, `obr-sdk.js`; testes `mapa_proprio.py` e `mapa_extensao.py`.
+- Pendente: ligar o GitHub Pages no repositório VTT (só o dono consegue); testar a conta de verdade nesse endereço; Redmi Pad 2; perguntar se Dano/Cura saem também da janela Almas e da extensão do Owlbear.
+
 ## 2026-12-24 · Claude · branch `claude/affectionate-thompson-k7owh8` · Ficha 0.28.0 e mapa próprio com acervo, conta e interface nova
 
 - Ficha 0.28.0: escolher o token que representa o personagem (criador, imagem pronta ou automático), com o tamanho em casas. `src/token.js`, `src/style.css`, `src/compartilhar.js`, teste `teste/token_ficha.py`.

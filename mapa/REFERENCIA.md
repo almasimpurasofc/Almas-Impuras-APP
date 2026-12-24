@@ -19,5 +19,16 @@ Serve para comportamento e posição. Código, ícones e arte são nossos.
 | A, menu ⋯ | armazenamento, ajustes, extensões, novidades, ajuda | conta do app, dados, cenas, desempenho, armazenamento, novidades, ajuda |
 | A, outras extensões | Dados; Persistent Tokens (único ou modelo) | dados 3D do app, só no toque; "Lembrar este token" único ou modelo |
 
+## Ímã da grade
+**C** = `1000447695.mp4` (30 s), 2026-12-24, medido quadro a quadro (casa = 164 px na medida usada):
+- gruda em dois tipos de ponto: centro da casa e cruzamento das linhas. No meio de uma linha, não;
+- grudou quando foi solto a até 0,20 de casa (C 28 s: 33 px) e ficou onde estava a 0,27 (C 3,9 s: 44 px). Usamos 0,25 (`IMA` em `ferramentas.js`);
+- segurando, segue o dedo; no fim, pula para o ponto;
+- o painel da grade tem a chave que desliga (C 17 s): desligado, fica sempre onde foi solto.
+Na nossa: botão Ímã na barra de modos e no painel da grade. Mapas e paredes continuam encaixando sempre.
+
+## Nossa VTT no celular (gravação do dono, 37 s, 2026-12-24)
+Janelinhas de Luz e de Camada não fechavam: cobriam o botão que as abriu, e o toque no painel de estatísticas (um quadro à parte) não chegava ao mapa. O painel ficava vazio por cerca de 1 s a cada token. Corrigido: folha embaixo com ✕, fecha ao tocar em qualquer lugar, e o painel fica pronto antes do toque.
+
 ## Tamanho do mapa (`src/alinha.js`)
 Ordem: número no nome do arquivo que combine com a proporção → linhas desenhadas na imagem → pontos por polegada do arquivo → medida em pixels por casa de costume → estimativa (avisa "confira").

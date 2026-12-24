@@ -42,13 +42,13 @@ const Hs = window.__obr = criaObr({
   },
   poeSel(ids) { E.sel = new Set(ids.filter(i => itens().has(i))); mudou(); },
   poeSala(u, sai) { const s = { ...Hs.sala, ...u }; for (const k of sai) delete s[k]; Hs.sala = s; guardar('mapa:sala', s); Hs.emite('sala', s); },
-  poeCena(u, sai) { const m = { ...Hs.cena, ...u }; for (const k of sai) delete m[k]; E.cena.meta = m; grava(); Hs.emite('cena', m); },
+  poeCena(u, sai) { const m = { ...Hs.cena, ...u }; for (const k of sai) delete m[k]; const antes = naIni(E.cena.meta); E.cena.meta = m; grava(); contaIni(antes, naIni(m)); Hs.emite('cena', m); },
   // por enquanto há uma pessoa só na mesa: o que iria só para os outros não tem para onde ir (sala online é a etapa 5)
   envia(c, data, destino) { if (destino !== 'REMOTE') queueMicrotask(() => Hs.emite('msg:' + c, { data, connectionId: 'eu' })); },
   limites(k, ids) { const l = Hs.filtra(Hs.lista(k), ids).map(i => ({ t: 'kit', k: i, x: i.position.x, y: i.position.y, r: i.rotation * LG, s: i.scale.x })); const [a, b, c, d] = l.length ? caixaMundo(l) : [0, 0, 0, 0]; return { min: { x: a, y: b }, max: { x: c, y: d }, width: c - a, height: d - b, center: { x: (a + c) / 2, y: (b + d) / 2 } }; },
   ui: {
     altura: () => innerHeight, largura: () => innerWidth, zoom: () => cam().z, posicao: () => ({ x: V.w / 2 - cam().x * cam().z, y: V.h / 2 - cam().y * cam().z }), enquadra: () => enquadra(caixaMundo([...itens().values()].filter(i => i.t !== 'nev'))),
-    redesenha: () => suja(), avisa: m => avisa(m), menus() { if (!Hs.ui.m) { Hs.ui.m = 1; setTimeout(() => { Hs.ui.m = 0; desenhaUi(); }, 30); } },
+    redesenha: () => suja(), avisa: m => avisa(m.startsWith('Ficha de Almas Impuras ativada') ? 'Ficha ativada. As estatísticas já estão abertas.' : m), menus() { if (!Hs.ui.m) { Hs.ui.m = 1; setTimeout(() => { Hs.ui.m = 0; desenhaUi(); }, 30); } },
     ferramenta(id) { const n = id.startsWith('mapa:') ? id.slice(5) : 'ext:' + id; if (Ferr.nome !== n) { fimPoligono(); Ferr.regua = null; Ferr.nome = n; } desenhaUi(); },
     previa(l) { E.arrastando = !!l; if (!l) { E.arrasto = null; menuSel(); return suja(); } const m = new Map(); for (const k of l) { const v = itens().get(k.id); if (!v) continue; const n = deKit(k, v); for (const f of comPresos([k.id], true)) { const p = itens().get(f); m.set(f, { x: p.x + n.x - v.x, y: p.y + n.y - v.y }); } m.set(k.id, { x: n.x, y: n.y, r: n.r, s: n.s }); } E.arrasto = m; $('#menusel').hidden = true; suja(1); },
     abrePopover: o => abreJan(o, 'pop'), fechaPopover: fechaJan, tamanhoPopover: tamanhoJan, abreModal: o => abreJan(o, 'modal'), fechaModal: fechaJan,
@@ -59,25 +59,25 @@ const avisaItens = () => { if (avisaIt) return; avisaIt = true; queueMicrotask((
 let selAntes = '', papelAntes = 'mestre', gradeAntes = null;
 /* chamado por mudou(): conta à extensão o que mudou na seleção, no papel e na grade */
 function avisaExtensao() { const s = [...E.sel].join(); if (s !== selAntes || papelAntes !== E.papel) { selAntes = s; papelAntes = E.papel; queueMicrotask(Hs.avisaJogador); } if (gradeAntes !== E.cena.grade) { const j = gradeAntes; gradeAntes = E.cena.grade; if (j) Hs.emite('grade', { dpi: G, scale: Hs.escala.raw }); } }
-function trocouCena() { imagensDaCena(); Hs.locais = []; Hs.versao++; gradeAntes = E.cena.grade; Hs.emite('pronta', false); setTimeout(() => { Hs.emite('pronta', true); Hs.emite('cena', Hs.cena); }, 60); } // sem avisar os itens junto: a extensão já os lê ao receber "pronta", e os dois avisos no mesmo instante se atropelam
+function trocouCena() { for (const q of [...PN]) if (q.tok) soltaQuadro(q); imagensDaCena(); Hs.locais = []; Hs.versao++; gradeAntes = E.cena.grade; Hs.emite('pronta', false); setTimeout(() => { Hs.emite('pronta', true); Hs.emite('cena', Hs.cena); }, 60); } // sem avisar os itens junto: a extensão já os lê ao receber "pronta", e os dois avisos no mesmo instante se atropelam
 
 /* imagem que a extensão pôs por endereço: volta a ser conhecida quando a cena gravada abre */
 function imagensDaCena() { for (const i of itens().values()) if (i.pxi && !E.imagens.has(i.im)) imagemUrl({ url: i.im.slice(4), width: i.pxi[0], height: i.pxi[1] }); }
 
 /* ---------- janelas da extensão ---------- */
 /* o toque no painel leva o teclado para ele: desfazer e refazer continuam valendo para o mapa, menos dentro de um campo */
-const prontaJan = q => q.addEventListener('load', () => { q.classList.add('ok'); try { q.contentWindow.addEventListener('keydown', e => { if (!(e.ctrlKey || e.metaKey) || !/^[zy]$/i.test(e.key) || e.target.closest?.('input,textarea,select,[contenteditable]')) return; e.preventDefault(); document.body.dispatchEvent(new KeyboardEvent('keydown', { key: e.key, ctrlKey: true, shiftKey: e.shiftKey, bubbles: true })); }); } catch (e) { /* página de outra origem */ } });
-const JAN = new Map(); let ACOES = [];
-const caixaJan = (o, tipo) => { const w = Math.min(o.fullScreen ? innerWidth : o.width || 360, innerWidth - (o.fullScreen ? 0 : 20)), h = Math.min(o.fullScreen ? innerHeight : o.height || 400, innerHeight - (o.fullScreen ? 0 : tipo === 'pop' ? 84 : 16)); return [w, h]; };
+const prontaJan = q => q.addEventListener('load', () => { q.classList.add('ok'); try { q.contentWindow.addEventListener('keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented) { fechaPopups(); return fechaJan('acao'); } if (!(e.ctrlKey || e.metaKey) || !/^[zy]$/i.test(e.key) || e.target.closest?.('input,textarea,select,[contenteditable]')) return; e.preventDefault(); document.body.dispatchEvent(new KeyboardEvent('keydown', { key: e.key, ctrlKey: true, shiftKey: e.shiftKey, bubbles: true })); }); } catch (e) { /* página de outra origem */ } });
+const JAN = new Map(); let acT = 0; let ACOES = [];
+const caixaJan = (o, tipo) => { const w = Math.min(o.fullScreen || o.ac && innerWidth <= 760 ? innerWidth : o.width || 360, innerWidth - (o.fullScreen ? 0 : 20)), h = Math.min(o.fullScreen ? innerHeight : o.height || 400, innerHeight - (o.fullScreen ? 0 : o.ac ? 140 : tipo === 'pop' ? 84 : 16)); return [w, h]; };
 /* presa pela direita ou pela base (transformOrigin), a janela cresce para o outro lado */
 function lugarJan(o, f, w, h) { const a = o.anchorPosition || { left: 10, top: 64 }, t = o.transformOrigin || {}, k = o.anchorPosition && o.transformOrigin ? 0 : 10; f.style.left = lim(a.left - (t.horizontal === 'RIGHT' ? w : 0), 0, Math.max(0, innerWidth - w - k)) + 'px'; f.style.top = lim(a.top - (t.vertical === 'BOTTOM' ? h : 0), 0, Math.max(0, innerHeight - h - k)) + 'px'; }
 function abreJan(o, tipo) {
-  fechaJan(o.id); const f = document.createElement('div'), q = document.createElement('iframe'), [w, h] = caixaJan(o, tipo); f.className = 'xjan ' + tipo; q.src = o.url; q.title = o.titulo || 'Almas Impuras'; q.style.width = w + 'px'; q.style.height = h + 'px'; f.append(q); document.body.append(f); JAN.set(o.id, { f, q, o, tipo });
-  if (tipo === 'modal') f.addEventListener('pointerdown', e => { if (e.target === f && !o.disablePointerEvents) fechaJan(o.id); }); else lugarJan(o, f, w, h); if (o.disablePointerEvents) f.style.pointerEvents = 'none'; if (o.hideBackdrop) f.style.background = 'none';
+  fechaJan(o.id); const f = document.createElement('div'), q = document.createElement('iframe'), [w, h] = caixaJan(o, tipo); f.className = 'xjan ' + tipo; q.src = o.url; q.title = o.titulo || 'Almas Impuras'; q.style.width = w + 'px'; q.style.height = h + 'px'; if (o.ac) { f.classList.add('acao'); clearTimeout(acT); document.body.classList.add('com-acao'); } if (o.ac && !o.ac.semTitulo) { f.innerHTML = `<header><b>${esc(o.titulo)}</b><button type="button" class="ico" title="Fechar" aria-label="Fechar">${ic('fecha')}</button></header>`; $('button', f).onclick = () => fechaJan('acao'); } f.append(q); document.body.append(f); JAN.set(o.id, { f, q, o, tipo });
+  if (tipo === 'modal') f.addEventListener('pointerdown', e => { if (e.target === f && !o.disablePointerEvents) fechaJan(o.id); }); else lugarJan(o, f, w, h + (o.ac && !o.ac.semTitulo ? 46 : 0)); if (o.disablePointerEvents) f.style.pointerEvents = 'none'; if (o.hideBackdrop) f.style.background = 'none';
   prontaJan(q);
 }
-function fechaJan(id) { const j = JAN.get(id); if (!j) return; JAN.delete(id); j.f.remove(); if (id === 'acao') desenhaUi(); }
-function tamanhoJan(id, w, h) { const j = JAN.get(id); if (!j) return; if (w) j.o.width = w; if (h) j.o.height = h; const [a, b] = caixaJan(j.o, j.tipo); j.q.style.width = a + 'px'; j.q.style.height = b + 'px'; if (j.tipo === 'pop') lugarJan(j.o, j.f, a, b); }
+function fechaJan(id) { const j = JAN.get(id); if (!j) return; JAN.delete(id); j.f.remove(); if (id !== 'acao') return; clearTimeout(acT); acT = setTimeout(() => document.body.classList.remove('com-acao'), 400); $$('[data-xacao]').forEach(b => { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); }); } // sem redesenhar a barra: o toque que fecha pode estar num botão dela
+function tamanhoJan(id, w, h) { const j = JAN.get(id); if (!j) return; if (w) j.o.width = w; if (h) j.o.height = h; const [a, b] = caixaJan(j.o, j.tipo); j.q.style.width = a + 'px'; j.q.style.height = b + 'px'; if (j.tipo === 'pop') lugarJan(j.o, j.f, a, b + (j.o.ac && !j.o.ac.semTitulo ? 46 : 0)); }
 const acaoDe = w => ACOES.find(a => [a.fundo, JAN.get('acao')?.o.ac === a && JAN.get('acao').q].some(q => q && q.contentWindow === w));
 function abreAcao(a) { const j = JAN.get('acao'); if (j && j.o.ac === a) return fechaJan('acao'); const b = $(`[data-xacao="${ACOES.indexOf(a)}"]`), r = b ? b.getBoundingClientRect() : { left: 10, bottom: 56 }; abreJan({ id: 'acao', ac: a, titulo: a.titulo, url: a.url, width: a.w, height: a.h, anchorPosition: { left: Math.max(10, r.left - 4), top: r.bottom + 10 } }, 'pop'); desenhaUi(); }
 // tocar no mapa fecha a janela do botão (as que a extensão abre sozinha ficam)
@@ -85,13 +85,42 @@ tela.addEventListener('pointerdown', () => fechaJan('acao'), true);
 
 /* ---------- botões, menu e ferramentas ---------- */
 const icx = (u, t) => `<i class="xic" style="--u:url('${esc(u)}')" aria-hidden="true"></i>${t || ''}`;
-const botoesAcoes = () => ACOES.map((a, n) => `<button type="button" data-xacao="${n}" title="${esc(a.titulo)}" aria-label="${esc(a.titulo)}" class="${JAN.get('acao')?.o.ac === a ? 'on' : ''}">${icx(a.icone)}</button>`).join('');
-const botoesFerr = () => Object.values(Hs.ferramentas).map(t => [t, Hs.iconeFerr(t)]).filter(x => x[1]).map(([t, i]) => `<button type="button" data-xferr="${esc(t.id)}" title="${esc(i.label)}" aria-label="${esc(i.label)}" class="${Hs.ferrAtiva === t.id ? 'on' : ''}">${icx(i.icon)}</button>`).join('');
-function botoesModos() { if (!Ferr.nome.startsWith('ext:')) return ''; const M = Object.values(Hs.modos).map(m => [m, Hs.iconeFerr(m)]).filter(x => x[1]), A = Object.values(Hs.acoesF).map(a => [a, Hs.iconeFerr(a)]).filter(x => x[1]), b = (k, o, i, x) => `<button type="button" data-${k}="${esc(o.id)}" title="${esc(i.label)}" aria-label="${esc(i.label)}" ${x}>${icx(i.icon)}</button>`; return M.map(([m, i]) => b('xmodo', m, i, m.id === Hs.modoAtivo ? 'class="on" aria-pressed="true"' : '')).join('') + (A.length ? '<hr>' + A.map(([a, i]) => b('xacf', a, i, '')).join('') : ''); }
+/* nome curto e desenho nosso para o que a extensão põe nas barras; o que não estiver aqui usa o ícone dela */
+const XR = { 'Almas Impuras': ['Almas', 'escudo'], 'Iniciativa': ['Iniciativa', 'espadas'], 'Auras': ['Auras', 'aura'], 'Ficha': ['Ficha', 'ficha'], 'areas': ['Áreas', 'magia'], 'regua': ['Metros', 'metros'], 'ponto': ['Marcar', 'marca'] };
+const xbt = (k, id, tit, icone, on, r) => `<button type="button" data-${k}="${esc(id)}" title="${esc(tit)}" aria-label="${esc(tit)}" class="rt${on ? ' on' : ''}"${on === undefined ? '' : ` aria-pressed="${!!on}"`}>${r ? ic(r[1]) : icx(icone)}<small>${esc(r ? r[0] : tit.split(/[ :·,(]/)[0])}</small></button>`;
+const INI = 'br.almasimpuras/ini', naIni = m => ((m || {})[INI] || {}).lista || [];
+const botoesAcoes = () => ACOES.map((a, n) => xbt('xacao', n, a.titulo, a.icone, JAN.get('acao')?.o.ac === a, XR[a.titulo]).replace('</button>', a.titulo === 'Iniciativa' && naIni(E.cena.meta).length ? `<b class="selo">${naIni(E.cena.meta).length}</b></button>` : '</button>')).join('');
+const botoesFerr = () => Object.values(Hs.ferramentas).map(t => [t, Hs.iconeFerr(t)]).filter(x => x[1]).map(([t, i]) => xbt('xferr', t.id, i.label, i.icon, Hs.ferrAtiva === t.id, XR[t.id.split('/').pop()])).join('');
+function botoesModos() { if (!Ferr.nome.startsWith('ext:')) return ''; const M = Object.values(Hs.modos).map(m => [m, Hs.iconeFerr(m)]).filter(x => x[1]), A = Object.values(Hs.acoesF).map(a => [a, Hs.iconeFerr(a)]).filter(x => x[1]); return M.map(([m, i]) => xbt('xmodo', m.id, i.label, i.icon, m.id === Hs.modoAtivo)).join('') + (A.length ? '<hr>' + A.map(([a, i]) => xbt('xacf', a.id, i.label, i.icon)).join('') : ''); }
+/* quem entrou ou saiu da iniciativa, seja pelo menu do token, pela janela dela ou pelo aplicativo */
+function contaIni(antes, agora) {
+  const n = l => l.length === 1 ? l[0].n : l.length + ' personagens', s = l => l.length > 1, E1 = agora.filter(x => !antes.some(y => y.id === x.id)), S1 = antes.filter(x => !agora.some(y => y.id === x.id)); if (!E1.length && !S1.length) return;
+  const a = ACOES.find(a => a.titulo === 'Iniciativa'), ver = a && JAN.get('acao')?.o.ac !== a && E1.length; avisa(E1.length ? `${n(E1)} ${s(E1) ? 'entraram' : 'entrou'} na iniciativa` : !agora.length && s(S1) ? 'Iniciativa encerrada' : `${n(S1)} ${s(S1) ? 'saíram' : 'saiu'} da iniciativa`, ver ? 'Ver ordem' : '', () => abreAcao(a)); desenhaUi();
+}
 let menusVivos = [];
-function botoesMenu(L) { const S = L.map(kitDe); menusVivos = Hs.menus.map(m => [m, Hs.iconeMenu(m, S)]).filter(x => x[1]); return menusVivos.filter(([m]) => !m.embed).map(([m, i]) => `<button type="button" data-xmenu="${esc(m.id)}" title="${esc(i.label)}" aria-label="${esc(i.label)}">${icx(i.icon)}</button>`).join(''); }
-/* página presa ao menu do token: recarrega ao trocar de token, só muda de altura quando a extensão pede */
-function embutido(L) { const cx = $('#ms-x'), e = U.painel && menusVivos.find(([m]) => m.embed), ch = e && L.map(i => i.id).join() + '|' + e[0].id + '|' + E.papel; if (!e) { if (cx.firstChild) cx.replaceChildren(); cx.dataset.ch = ''; return false; } let q = cx.firstChild; if (cx.dataset.ch !== ch) { cx.dataset.ch = ch; q = document.createElement('iframe'); q.title = e[1].label; q.src = e[0].embed.url; prontaJan(q); cx.replaceChildren(q); } const h = Math.min(e[0].embed.height || 200, innerHeight - 190) + 'px'; if (q.style.height !== h) q.style.height = h; return true; }
+function botoesMenu(L) { const S = L.map(kitDe); menusVivos = Hs.menus.map(m => [m, Hs.iconeMenu(m, S)]).filter(x => x[1]); return menusVivos.filter(([m]) => !m.embed).sort(([a], [b]) => b.id.endsWith('/ativar') - a.id.endsWith('/ativar')).map(([m, i]) => { const k = m.id.split('/').pop(), l = naIni(E.cena.meta), den = k === 'ini-menu' && L.every(i => l.some(x => x.tok === i.id)); return k === 'ini-menu' ? xbt('xmenu', m.id, den ? 'Tirar da iniciativa' : 'Entrar na iniciativa', '', den, [den ? 'Em combate' : 'Iniciativa', 'espadas']) : xbt('xmenu', m.id, i.label, i.icon, undefined, k === 'ativar' ? ['Ativar ficha', 'ativar'] : null); }).join(''); }
+/* Painel da extensão preso ao menu do token. Cada token usa um quadro próprio e os dois últimos ficam guardados; mais um fica pronto, parado
+   na pergunta "qual token?" (selDe), e só recebe a resposta quando o próximo token é tocado: assim a ficha abre sem tela vazia. */
+const PN = [];
+function novoQuadro(url) {
+  const q = document.createElement('iframe'); q.title = 'Estatísticas'; q.hidden = true; q.dono = url; q.src = url; prontaJan(q);
+  q.addEventListener('load', () => {
+    const d = q.contentDocument, p = d && d.getElementById('painel'); if (!p) return; const s = d.createElement('style'); s.textContent = 'body.embed:not(.av){overflow:hidden auto}body.embed:not(.av) .painel{min-height:0;border:0;background:none;padding:4px 3px 2px}.rap2{display:none!important}.bl.mais:last-child:nth-child(odd){grid-column:1/-1}'; d.head.append(s); // quantidade, Dano, Cura e ±PM saíram daqui a pedido do dono: PV e PM se mudam tocando no número
+    new q.contentWindow.ResizeObserver(() => { q.alt = p.offsetHeight; if (!q.vivo && p.querySelector('.bls')) { q.vivo = true; $('#ms-x').classList.remove('espera'); } if (!q.hidden) altoPainel(q); }).observe(p);
+  });
+  $('#ms-x').append(q); PN.push(q); return q;
+}
+const soltaQuadro = q => { PN.splice(PN.indexOf(q), 1); q.remove(); };
+Hs.selDe = w => { const q = w.frameElement; return !q || !q.dono ? Hs.sel.slice() : q.tok ? [q.tok] : new Promise(r => { q.dado = r; }); };
+function altoPainel(q) { const h = Math.max(120, Math.min(q.alt || 220, innerHeight - $('#ms-b').offsetHeight - (V.w < 700 ? 150 : 170))) + 'px'; if (q.style.height !== h) { q.style.height = h; if (!$('#menusel').hidden) posMenu(escolhidos()); } }
+let preparo = 0;
+function preparaQuadro() { clearTimeout(preparo); preparo = setTimeout(() => { const m = Hs.menus.find(m => m.embed); if (m && U.painel && !PN.some(q => !q.tok)) novoQuadro(m.embed.url); }, 1200); }
+function embutido(L) {
+  const cx = $('#ms-x'), e = U.painel && menusVivos.find(([m]) => m.embed); cx.hidden = !e; if (!e) return false; const id = L[0].id;
+  for (const q of [...PN]) if (q.tok && !itens().has(q.tok)) soltaQuadro(q);
+  let q = PN.find(q => q.tok === id); if (!q) { q = PN.find(q => !q.tok) || novoQuadro(e[0].embed.url); q.tok = id; if (q.dado) q.dado([id]); const v = PN.filter(p => p.tok); if (v.length > 2) soltaQuadro(v[0]); preparaQuadro(); }
+  PN.push(...PN.splice(PN.indexOf(q), 1)); for (const p of PN) p.hidden = p !== q; cx.classList.toggle('espera', !q.vivo); altoPainel(q); return true;
+}
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-xacao],[data-xferr],[data-xmodo],[data-xacf],[data-xmenu]'); if (!b) return; const d = b.dataset;
   if (d.xacao) abreAcao(ACOES[+d.xacao]); else if (d.xferr) { const t = Hs.ferramentas[d.xferr]; if (!t.onClick || t.onClick(Hs.contexto(), t.id) !== false) Hs.ativa(t.id); } else if (d.xmodo) { const m = Hs.modos[d.xmodo]; if (!m.onClick || m.onClick(Hs.contexto(), m.id) !== false) Hs.ativa(Hs.ferrAtiva, m.id); } else if (d.xacf) Hs.acoesF[d.xacf].onClick?.(Hs.contexto(), d.xacf);
@@ -113,6 +142,7 @@ const Toque = {
 async function ligaExtensao() {
   const M = (await Promise.all(['manifest', 'manifest-iniciativa', 'manifest-auras', 'manifest-ficha'].map(n => fetch(EXT + n + '.json').then(r => r.ok ? r.json() : null).catch(() => null)))).filter(Boolean); if (!M.length) return false;
   const local = u => EXT + u.split('/').pop(), icone = u => EXT + u.split('/Almas-Impuras-Owlbear/')[1];
-  ACOES = M.map(m => { const a = { titulo: m.action.title, icone: new URL(icone(m.action.icon), location.href).href, url: local(m.action.popover), w: m.action.width, h: m.action.height }; if (m.background_url) { const q = a.fundo = document.createElement('iframe'); q.className = 'xfundo'; q.tabIndex = -1; q.setAttribute('aria-hidden', 'true'); q.src = local(m.background_url); document.body.append(q); } return a; });
-  U.ext = true; desenhaUi(); return true;
+  ACOES = M.map(m => { const a = { titulo: m.action.title, semTitulo: m.action.title === 'Iniciativa', // esta página já traz título e ✕
+     icone: new URL(icone(m.action.icon), location.href).href, url: local(m.action.popover), w: m.action.width, h: m.action.height }; if (m.background_url) { const q = a.fundo = document.createElement('iframe'); q.className = 'xfundo'; q.tabIndex = -1; q.setAttribute('aria-hidden', 'true'); q.src = local(m.background_url); document.body.append(q); } return a; });
+  U.ext = true; desenhaUi(); setTimeout(preparaQuadro, 1500); return true;
 }
