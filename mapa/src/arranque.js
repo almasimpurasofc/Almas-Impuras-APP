@@ -10,7 +10,7 @@ async function usaExemplos() {
 document.addEventListener('visibilitychange', () => { if (document.hidden) gravaJa(); else suja(); });
 (async () => {
   if (!gl) { janela('<h2>Sem placa de vídeo</h2><p>Este navegador não liberou o WebGL 2, de que o mapa precisa. Tente no Chrome atualizado.</p>'); return; }
-  try { V.qual = localStorage.getItem('mapa:q') || 'auto'; } catch (e) { /* sem espaço */ }
+  poeIndicada();
   monta(); new ResizeObserver(mede).observe(tela.parentNode); mede(); await abreBd();
   for (const e of await pede('imagens', 'readonly', l => l.getAll()) || []) registraImagem(e); const C = await pede('cenas', 'readonly', l => l.getAll()) || [];
 E.cenas = C.map(desembala); if (typeof cenaInicial === 'function') await material(); else await usaExemplos(); let u = ''; try { u = localStorage.getItem('mapa:cena') || ''; } catch (e) { /* sem espaço */ } await preparaSalas(await pede('salas', 'readonly', l => l.getAll()) || [], u); U.painel = lerLocal('mapa:painel', true); docaUi(); desenhaUi(); document.fonts && document.fonts.ready.then(() => { TT.clear(); MT.clear(); suja(); }); window.pronto = true; const s = salaDoEndereco(); const cod = codDoEndereco(); if (cod) { inicio(); $('#troca').className = ''; entraRede(cod); } else if (s) entraSala(s, true); else { inicio(); $('#troca').className = ''; } if (Vtt.fila) Vtt.fila(); ligaApp(); varreRede();

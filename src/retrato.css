@@ -291,6 +291,8 @@ html[data-tema] .cb-lista input{flex:none;width:62px;min-height:44px;padding:4px
 html[data-tema] .cx-t h2{margin:0;padding:0;border:0;background:none;font:600 24px var(--rtit);color:var(--ink);text-transform:none;letter-spacing:0;text-shadow:none}
 
 /* ---- mapa (mapa.js) ---- */
+/* com o mapa aberto, o botão dele fica à mão na barra de baixo, ao lado do Mestre (na tela larga, o da barra já aparece) */
+#nmapa2{display:none}.com-mapa #nmapa2{display:flex;color:var(--ouro2);animation:rtSobe .25s ease-out}#nmapa2 i{width:9px;height:9px;min-width:0;padding:0;border:0;border-radius:50%;background:#43c07a;position:absolute;top:8px;right:calc(50% - 17px)}@media(min-width:900px){.com-mapa #nmapa2{display:none}}
 .com-mapa #nmapa::after{content:"";width:9px;height:9px;margin-left:auto;border-radius:50%;background:#43c07a}
 html[data-tema=Retrato] .me-org{background:#ffffff0d;border-color:#ffffff2b;color:var(--mut)}
 html[data-tema=Livro] :is(.me-num>*,.me-atr>div,.me-vt button){background:#fffaf0;border-color:#c4a46c}

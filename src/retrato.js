@@ -208,7 +208,7 @@
   function fechaMais() { nav.classList.remove('aberto'); bm.setAttribute('aria-expanded', 'false'); }
   bm.addEventListener('click', e => { e.stopPropagation(); const a = nav.classList.toggle('aberto'); bm.setAttribute('aria-expanded', String(a)); });
   document.addEventListener('click', e => { if (nav.classList.contains('aberto') && !e.target.closest('nav')) fechaMais(); });
-  nav.addEventListener('click', e => { const b = e.target.closest('#nmapa'); if (b) { fechaMais(); Mapa.abrir(); } else if (e.target.closest('.nx button')) fechaMais(); });
+  nav.addEventListener('click', e => { const b = e.target.closest('#nmapa,#nmapa2'); if (b) { fechaMais(); Mapa.abrir(); } else if (e.target.closest('.nx button')) fechaMais(); });
 
   /* Personagens: tocar no cartão (fora dos botões) abre o personagem */
   document.addEventListener('click', e => { const c = e.target.closest('#lp .pers'); if (c && !e.target.closest('button,a,input')) c.querySelector('.acoes button.on')?.click(); });

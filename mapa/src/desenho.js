@@ -34,6 +34,22 @@ function monta() {
 
 /* ---------- resolução ---------- */
 const NIVEIS = [2, 1.6, 1.3, 1, .8];
+/* qualidade indicada para o aparelho (pedido do dono): a força da placa de vídeo diz quantos pontos ela desenha com folga, e a tela diz quantos seriam em cada qualidade.
+   Quem escolheu na janela fica com a escolha ('mapa:qual'); a indicação guardada ('mapa:qpre') só desce, uma vez por qualidade, se o mapa ficar lento de verdade */
+const ESC_Q = { nitido: 2.5, equilibrado: 1.5, maximo: 1 };
+function forcaDaPlaca(n, mem = 8, nucleos = 8) {
+  n = String(n || ''); let f, m; const teto = v => mem <= 3 ? Math.min(v, 1) : v;
+  if (/swiftshader|llvmpipe|softpipe|basic render/i.test(n)) return 0;
+  if ((m = n.match(/adreno\D*(\d{3})/i))) { const v = +m[1]; f = v >= 725 || (v >= 640 && v < 700 && ![642, 643, 644].includes(v)) ? 3 : v >= 700 || v >= 618 || v === 540 || v === 530 ? 2 : 1; }
+  else if (/immortalis/i.test(n)) f = 3; else if ((m = n.match(/mali-?([gt])(\d+)(?:\D+mc?p?(\d+))?/i))) { const v = +m[2], c = +m[3] || 0; f = /t/i.test(m[1]) ? 1 : v >= 710 || v === 78 || v === 77 || (v === 615 && c > 4) ? 3 : [57, 68, 72, 76, 610, 615].includes(v) ? 2 : 1; }
+  else if ((m = n.match(/xclipse\D*(\d{3})/i))) f = +m[1] >= 900 ? 3 : 2; else if (/powervr|videocore|tegra/i.test(n)) f = 1; else if (/apple|nvidia|geforce|rtx|radeon rx|radeon pro|\barc\b/i.test(n)) f = 3; else if (/intel|radeon|amd/i.test(n)) f = 2;
+  else f = mem >= 8 && nucleos >= 8 ? 3 : mem >= 4 ? 2 : 1; return teto(f);
+}
+function indicada(n = nomeDaPlaca(), w = innerWidth, h = innerHeight, dpr = devicePixelRatio || 1, mem = navigator.deviceMemory, nucleos = navigator.hardwareConcurrency) { const teto = [1e6, 1.3e6, 2.7e6, 7e6][forcaDaPlaca(n, mem, nucleos)]; return ['nitido', 'equilibrado'].find(k => w * h * Math.min(dpr, ESC_Q[k]) ** 2 <= teto) || 'maximo'; }
+let placa; function nomeDaPlaca() { if (placa !== undefined) return placa; try { const x = gl.getExtension('WEBGL_debug_renderer_info'); placa = gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || ''; } catch (e) { placa = ''; } return placa; }
+function poeIndicada() { const q = guardado('mapa:qual', ''); V.minha = q === 'auto' || q in ESC_Q; if (V.minha) return void (V.qual = q); const p = guardado('mapa:qpre', ''); V.qual = p in ESC_Q ? p : indicada(); }
+let lentos = [];
+function vigiaIndicada(d) { lentos.push(d); if (lentos.length < 150) return; const m = lentos.reduce((a, b) => a + b, 0) / lentos.length; lentos = []; if (m < 27) return; V.qual = V.qual === 'nitido' ? 'equilibrado' : 'maximo'; guardar('mapa:qpre', V.qual); }
 function escalaAlvo(mexendo) {
   const d = Math.min(devicePixelRatio || 1, 2.5); if (V.qual === 'nitido') return d; if (V.qual === 'equilibrado') return Math.min(d, 1.5); if (V.qual === 'maximo') return Math.min(d, 1);
   return mexendo ? Math.min(d, NIVEIS[V.nivel]) : Math.min(d, 2);
@@ -178,6 +194,7 @@ function quadro(agora) {
   // automática: mira no ritmo da própria tela (60, 90, 120 Hz). Média de 12 quadros acima dele baixa um nível; abaixo de 1 ponto por ponto,
   // só se não chegar nem a 55 quadros. Muito tempo folgado sobe um nível, e o que falhou logo depois de subir demora mais a tentar de novo.
   if (V.qual === 'auto' && mexendo && d && d < 250) { soma += d; if (d < ritmo) ritmo = Math.max(d, 8); if (++conta >= 12) { const m = soma / conta, pede = lim(ritmo * 1.35, 11.5, 18.2); soma = conta = 0; ritmo += .25; if (m > (NIVEIS[V.nivel] > 1 ? pede : 18.2) && V.nivel < NIVEIS.length - 1) { V.nivel++; espera = Math.min(400, bons < 12 && subiu ? espera * 2 : espera); subiu = false; bons = 0; } else if (m < pede && ++bons > espera && V.nivel > 0) { V.nivel--; bons = 0; subiu = true; } } }
+  if (!V.minha && V.qual !== 'maximo' && V.qual !== 'auto' && mexendo && d && d < 250) vigiaIndicada(d);
   const alvo = escalaAlvo(mexendo); if (alvo !== V.esc && (mexendo || !V.anima)) poeEscala(alvo);
   if (V.teste) V.teste(agora, d);
   sujo = false; const t = performance.now(); pinta(agora); V.cpu = V.cpu * .9 + (performance.now() - t) * .1; aoQuadro(agora); raf = requestAnimationFrame(quadro);
