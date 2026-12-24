@@ -14,7 +14,7 @@ function entraSala(s, semEndereco) {
   Hs.salaId = s.rid || 'mapa:' + s.id; Hs.sala = guardado(s.rid ? 'mapa:sala' : 'mapa:sala:' + s.id, {}); $('#inicio').hidden = true; fechaJanela(); const L = cenasDaSala(s), c = L.find(c => c.id === s.cena) || L[0];
   if (c) abreCena(c); else { abreCena(cenaVazia('Cena 1')); enquadra(); U.aba = 'mapa'; U.doca = true; } mede(); docaUi(); desenhaUi(); gravaSala(s); ligaExtensao();
 }
-function saiSala(troca) {
+function saiSala(troca) { fechaDados();
   const s = E.sala; if (!s) return; fotoDaCena(); s.auto = tiraFoto(780, 340) || s.auto; s.cena = E.cena.id; s.uso = Date.now(); gravaSala(s); gravaJa(); fechaPopups(); fechaJanela(); $('#aviso').classList.remove('on'); fimPoligono(); desligaExtensao();
   E.sala = null; E.sel.clear(); E.feito = []; E.refeito = []; E.arrasto = null; E.cena = cenaVazia(''); limpaAnim(); menuSel(); if (!troca) { endereco(''); inicio(); }
 }

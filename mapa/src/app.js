@@ -38,6 +38,3 @@ function mostraApp() { fechaJanela(); AC.busca = null; AC.col = 'todas'; U.aba =
 document.addEventListener('visibilitychange', () => { if (!document.hidden && APP.uid && Date.now() - APP.at > 60000) puxaApp(); });
 /* com conta neste aparelho (ou tokens já trazidos), a ligação fica pronta desde o começo */
 function ligaApp() { let c = null; try { c = localStorage.getItem('ai-obr:conta'); } catch (e) { /* sem espaço */ } if (c) puxaApp(); else if (visiveis().some(e => e.app)) modConta().catch(() => {}); }
-
-/* ---------- dados 3D do aplicativo: só quando alguém toca e escolhe ---------- */
-async function dados() { try { if (!$('#cssdados')) { const l = document.createElement('link'); l.id = 'cssdados'; l.rel = 'stylesheet'; l.href = 'app/dados.css'; document.head.append(l); await new Promise(ok => { l.onload = l.onerror = ok; }); } await carrega('app/dados.js'); window.Dados3D.abrir(); } catch (e) { avisa('Não consegui abrir os dados'); } }

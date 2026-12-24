@@ -17,6 +17,14 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O dono pediu: o mapa próprio ainda não entra no app. `mapa/` e os testes dele ficam só no branch `claude/affectionate-thompson-k7owh8`; nunca levar ao main sem ele pedir.
 
+## 2026-12-24 · Mapa próprio: ícones no estilo do brasão e dados sobre o mapa (branch `claude/affectionate-thompson-k7owh8`)
+Conta: almasimpurasofc. Só o mapa (`mapa/`), que continua fora do aplicativo. Pedidos do dono.
+- **Ícones**: todos refeitos no estilo do botão que abre a janela Almas Impuras, contorno dourado e miolo carmim (`mapa/src/icones.js`). Inclui as formas de magia, a régua, o marcar ponto e as abas da janela da extensão dentro do mapa.
+- **Dados** como no Owlbear: botão no alto, coluna na esquerda, painel com vantagem, desvantagem, explosão e modificador, escrita (2d20kh1+5), lance por cima do mapa e cartão de resultado com rolar de novo e rever (`mapa/src/dados.js`, `mapa/src/dados-mesa.js`). Só rola ao tocar. 20 natural vale 25 e 1 natural vale −5.
+- O motor é o do aplicativo e `src/dados3d.js` não mudou.
+- Testes: `teste/mapa_dados.py` (novo) e os seis do mapa.
+- Pendências: medir o lance no Redmi Pad 2; escolher quem vê a rolagem depende da sala online.
+
 ## 2026-12-24 · Mapa próprio: só ícones, sem nome no token, tokens animados e casa (branch `claude/affectionate-thompson-k7owh8`)
 Conta: almasimpurasofc. Só o mapa (`mapa/`), que continua fora do aplicativo. Pedidos do dono.
 - **Barras só com desenhos**: saíram os nomes embaixo dos ícones. Desenhos refeitos no estilo do aplicativo: espadas, aura, ficha, coroa (mestre), pessoa (jogador), baú (acervo), mão (apontar), cone (áreas), régua de pontos (metros), ímã cortado (desligado). Segurar o dedo mostra o nome sem apertar.

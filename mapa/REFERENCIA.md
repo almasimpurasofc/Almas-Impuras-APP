@@ -40,6 +40,16 @@ Na nossa: arte do livro (com o crédito do artista), logotipo, abas Mestre e Jog
 - o painel da grade tem a chave que desliga (C 17 s): desligado, fica sempre onde foi solto.
 Na nossa: botão Ímã na barra de modos e no painel da grade. Mapas e paredes continuam encaixando sempre.
 
+## Dados
+**F** = `1000447725.mp4` (44 s), 2026-12-24:
+- um dado no fim da barra do alto abre e fecha uma coluna estreita na esquerda, logo abaixo dela: d20, d12, d10, d100, d8, d6, d4, escrita e bolsa;
+- tocar num dado abre o painel ao lado da coluna, com a quantidade no próprio dado, vantagem e desvantagem, modificador, explosão e a barra de rolar embaixo (quem vê e a conta, "2d20 + 4"); tocar de novo soma outro dado, ✕ limpa;
+- ao rolar, o painel volta a ser coluna e os dados caem por cima do mapa, na tela inteira, sem mesa, só com a sombra; param em qualquer lugar;
+- o resultado aparece num cartão embaixo, à direita, acima da doca: valores, conta e total, com rolar de novo e rever. Os anteriores ficam empilhados em cartões menores; dá para recolher e limpar tudo;
+- a escrita aceita 2d20kh1+5 e dados fora do comum (2d5), avisa o erro e guarda as usadas, com opção de fixar;
+- a bolsa é uma página inteira: conjuntos de dados, estatísticas, registro e ajustes.
+Na nossa (`src/dados.js`, `src/dados-mesa.js`): mesma posição e mesmo funcionamento, com as resinas, os sons gravados e a física do aplicativo. A face que vale fica acesa e as outras apagadas; o dado que não conta escurece; no d20, 20 natural vale 25 e 1 natural vale −5 (regra do dono); dado que não existe de verdade (d5) entra só no cartão. "Quem vê" fica para a sala online. Bolsa = estilo, som e rolagens; sem estatísticas.
+
 ## Nossa VTT no celular (gravação do dono, 37 s, 2026-12-24)
 Janelinhas de Luz e de Camada não fechavam: cobriam o botão que as abriu, e o toque no painel de estatísticas (um quadro à parte) não chegava ao mapa. O painel ficava vazio por cerca de 1 s a cada token. Corrigido: folha embaixo com ✕, fecha ao tocar em qualquer lugar, e o painel fica pronto antes do toque.
 
