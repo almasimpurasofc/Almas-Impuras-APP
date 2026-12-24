@@ -14,11 +14,13 @@ function kitDe(i) {
   else k = { ...c, type: 'CURVE', points: i.pts.map(([x, y]) => ({ x, y })), style: { fillColor: i.cor || '#000', fillOpacity: i.preen || 0, strokeColor: i.cor || '#000', strokeOpacity: 1, strokeWidth: i.esp || 0, strokeDash: [], tension: 0, closed: !!i.fechado } };
   for (const n in k) if (k[n] === undefined) delete k[n]; KD.set(i, k); return k;
 }
+const igualK = (a, b) => a === b || Hs.igual(a, b);
 function deKit(k, v) {
   const c = { id: k.id, nome: k.name, vis: k.visible !== false, trav: !!k.locked, z: k.zIndex, camada: DE_KIT[k.layer] || 'acessorio', r: (k.rotation || 0) * LG, s: k.scale.x, x: k.position.x, y: k.position.y, meta: k.metadata, preso: k.attachedTo, quem: k.createdUserId, semToque: k.disableHit || undefined, sem: k.disableAttachmentBehavior, desc: k.description, lm: k.lastModified, lmq: k.lastModifiedUserId };
+  if (v) { const a = kitDe(v), g = (n, x) => { if (igualK(k[n], a[n])) { if (v[x] === undefined) delete c[x]; else c[x] = v[x]; } }; g('name', 'nome'); g('locked', 'trav'); g('disableHit', 'semToque'); g('disableAttachmentBehavior', 'sem'); g('description', 'desc'); g('attachedTo', 'preso'); g('createdUserId', 'quem'); }   // só vai o que a extensão mudou
   if (k.type === 'IMAGE') {
     const q = G / k.grid.dpi, lx = (k.image.width / 2 - k.grid.offset.x) * q * k.scale.x, ly = (k.image.height / 2 - k.grid.offset.y) * q * k.scale.y, C = Math.cos(c.r), S = Math.sin(c.r);
-    return { ...v, ...c, t: 'img', im: v && v.t === 'img' && urlDe(v) === k.image.url ? v.im : imagemUrl(k.image), pxi: [k.image.width, k.image.height], w: k.image.width * q, h: k.image.height * q, x: c.x + lx * C - ly * S, y: c.y + lx * S + ly * C };
+    return { ...v, ...c, t: 'img', ...(v && v.t === 'img' && urlDe(v) === k.image.url ? { im: v.im } : { im: imagemUrl(k.image), pxi: [k.image.width, k.image.height] }), w: k.image.width * q, h: k.image.height * q, x: c.x + lx * C - ly * S, y: c.y + lx * S + ly * C };
   }
   if (v && v.t !== 'kit') return { ...v, ...c }; return { ...c, t: 'kit', k };
 }
@@ -40,9 +42,9 @@ const Hs = window.__obr = criaObr({
     if (depois.length) registra(antes, depois);
   },
   poeSel(ids) { E.sel = new Set(ids.filter(i => itens().has(i))); mudou(); },
-  poeSala(u, sai) { const s = { ...Hs.sala, ...u }; for (const k of sai) delete s[k]; Hs.sala = s; if (visita()) fala(mestreQ(), { k: 'meta', em: 'sala', u, x: sai }); else { todos({ k: 'sala', u, x: sai }); if (E.sala) guardar(E.sala.rid ? 'mapa:sala' : 'mapa:sala:' + E.sala.id, s); } Hs.emite('sala', s); },
-  poeCena(u, sai) { const m = { ...Hs.cena, ...u }; for (const k of sai) delete m[k]; const antes = naIni(E.cena.meta); E.cena.meta = m; if (visita()) fala(mestreQ(), { k: 'meta', em: 'cena', c: E.cena.id, u, x: sai }); grava(); contaIni(antes, naIni(m)); Hs.emite('cena', m); },
-  envia(c, data, destino) { const eu = Hs.conexao || 'eu'; if (destino !== 'REMOTE') queueMicrotask(() => Hs.emite('msg:' + c, { data, connectionId: eu })); if (destino === 'LOCAL' || !RD.papel) return; const o = { k: 'msg', c, d: data, de: eu }; visita() ? fala(mestreQ(), o) : todos(o); },
+  poeSala(u, sai) { const s = { ...Hs.sala, ...u }; for (const k of sai) delete s[k]; Hs.sala = s; if (visita()) { if (!RD.de) contaMeta({ k: 'meta', em: 'sala', u, x: sai }); } else { todos({ k: 'sala', u, x: sai }); if (E.sala) guardar(E.sala.rid ? 'mapa:sala' : 'mapa:sala:' + E.sala.id, s); } Hs.emite('sala', s); },
+  poeCena(u, sai) { const m = { ...Hs.cena, ...u }; for (const k of sai) delete m[k]; const antes = naIni(E.cena.meta); E.cena.meta = m; if (visita() && !RD.de) contaMeta({ k: 'meta', em: 'cena', c: E.cena.id, u, x: sai }); grava(); contaIni(antes, naIni(m)); Hs.emite('cena', m); },
+  envia(c, data, destino) { const eu = Hs.conexao || 'eu'; if (/\/efx$/.test(c)) recolheLado(); if (destino !== 'REMOTE') queueMicrotask(() => Hs.emite('msg:' + c, { data, connectionId: eu })); if (destino === 'LOCAL' || !RD.papel) return; const o = { k: 'msg', c, d: data, de: eu }; visita() ? fala(mestreQ(), o) : todos(o); },
   limites(k, ids) { const l = Hs.filtra(Hs.lista(k), ids).map(i => ({ t: 'kit', k: i, x: i.position.x, y: i.position.y, r: i.rotation * LG, s: i.scale.x })); const [a, b, c, d] = l.length ? caixaMundo(l) : [0, 0, 0, 0]; return { min: { x: a, y: b }, max: { x: c, y: d }, width: c - a, height: d - b, center: { x: (a + c) / 2, y: (b + d) / 2 } }; },
   ui: {
     altura: () => innerHeight, largura: () => innerWidth, zoom: () => cam().z, posicao: () => ({ x: V.w / 2 - cam().x * cam().z, y: V.h / 2 - cam().y * cam().z }), enquadra: () => enquadra(caixaMundo([...itens().values()].filter(i => i.t !== 'nev'))),
@@ -71,36 +73,39 @@ const JAN = new Map(); let acT = 0; let ACOES = [];
 /* tamanho: a largura e a altura que a extensão pede, como no Owlbear, sem nunca tomar a tela (pedido do dono). Onde a tela é estreita, a janela
    inteira diminui (k), em vez de espremer o conteúdo */
 const TIT = 42, titJan = o => o.ac && !o.ac.semTitulo ? TIT : 0, fixaJan = () => !!JAN.get('acao')?.fixa;
-function caixaJan(o, tipo) {
+function caixaJan(o, tipo, tam) {
   if (o.fullScreen) return [innerWidth, innerHeight, 1]; const W = o.width || 360, H = o.height || 400, cel = innerWidth <= 760;
+  if (tam) { const w = tam[0] - (o.ac ? 2 : 0), h = tam[1] - titJan(o) - (o.ac ? 2 : 0); return [w, h, Math.min(1, Math.max(.55, w / W))]; } // o jogador escolheu o tamanho: mais estreita que o pedido, encolhe inteira
   if (!o.ac && tipo === 'pop') return [Math.min(W, innerWidth - 20), Math.min(H, innerHeight - 84), 1];
   const k = Math.min(1, Math.max(.72, innerWidth * .8 / W)), w = Math.min(W * k, innerWidth - 20); return [Math.round(w), Math.round(Math.min(H * k, innerHeight * (cel ? .66 : .82) - titJan(o))), k];
 }
-function medeJan(j) { const [w, h, k] = caixaJan(j.o, j.tipo), s = j.q.style; s.width = w / k + 'px'; s.height = h / k + 'px'; s.transform = k < 1 ? `scale(${k})` : ''; s.marginRight = w - w / k + 'px'; s.marginBottom = h - h / k + 'px'; if (j.o.ac) j.f.style.width = w + 2 + 'px'; return [w, h + titJan(j.o)]; }
+const chaveJan = j => j.o.ac ? j.o.ac.titulo : j.tipo === 'modal' && !j.o.fullScreen ? j.o.id : '';
+function medeJan(j) { const n = chaveJan(j), [w, h, k] = caixaJan(j.o, j.tipo, n && (j.tam === undefined ? tamDe(n) : j.tam && cabeTam(...j.tam))), s = j.q.style; s.width = w / k + 'px'; s.height = h / k + 'px'; s.transform = k < 1 ? `scale(${k})` : ''; s.marginRight = w - w / k + 'px'; s.marginBottom = h - h / k + 'px'; if (j.o.ac) j.f.style.width = w + 2 + 'px'; if (j.cx) { j.cx.style.width = w + 'px'; j.cx.style.height = h + 'px'; } return [w, h + titJan(j.o)]; }
 /* presa pela direita ou pela base (transformOrigin), a janela cresce para o outro lado */
 function lugarJan(j, w, h) { const o = j.o, f = j.f, p = j.pos || (o.ac && guardado(lugarDe(o), null)); if (p) return void poeEm(f, ...p); const a = o.anchorPosition || { left: 10, top: 64 }, t = o.transformOrigin || {}, k = o.anchorPosition && o.transformOrigin ? 0 : 10; f.style.left = lim(a.left - (t.horizontal === 'RIGHT' ? w : 0), 0, Math.max(0, innerWidth - w - k)) + 'px'; f.style.top = lim(a.top - (t.vertical === 'BOTTOM' ? h : 0), 0, Math.max(0, innerHeight - h - k)) + 'px'; }
 function abreJan(o, tipo) {
   fechaJan(o.id); const f = document.createElement('div'), q = document.createElement('iframe'), j = { f, q, o, tipo }; f.className = 'xjan ' + tipo; q.src = o.url; q.title = o.titulo || 'Almas Impuras'; if (o.ac) { f.classList.add('acao'); clearTimeout(acT); document.body.classList.add('com-acao'); }
   if (titJan(o)) { f.innerHTML = `<header title="Arraste para mover"><b>${esc(o.titulo)}</b><button type="button" class="ico" title="Fechar" aria-label="Fechar">${ic('fecha')}</button></header>`; $('button', f).onclick = () => fechaJan('acao'); $('header', f).addEventListener('pointerdown', e => { if (!e.target.closest('button')) leva(f, e, f, naPagina, p => moveu(j, p)); }); }
-  f.append(q); document.body.append(f); JAN.set(o.id, j); const [w, h] = medeJan(j);
+  if (tipo === 'modal' && !o.fullScreen) { j.cx = document.createElement('div'); j.cx.className = 'cxj'; j.cx.append(q); f.append(j.cx); } else f.append(q); if (chaveJan(j)) (j.cx || f).insertAdjacentHTML('beforeend', PEGAS); document.body.append(f); JAN.set(o.id, j); const [w, h] = medeJan(j);
   if (tipo === 'modal') f.addEventListener('pointerdown', e => { if (e.target === f && !o.disablePointerEvents) fechaJan(o.id); }); else lugarJan(j, w, h); if (o.disablePointerEvents) f.style.pointerEvents = 'none'; if (o.hideBackdrop) f.style.background = 'none';
   prontaJan(q); q.addEventListener('load', () => alcaJan(j));
 }
 /* a janela levada para outro lugar fica aberta enquanto se mexe no mapa, até o ✕ ou o botão dela, e volta a abrir ali */
 const lugarDe = o => 'mapa:jan:' + o.ac.titulo;
+function soltaCx(j) { const r = j.cx.getBoundingClientRect(); Object.assign(j.cx.style, { position: 'fixed', left: r.left + 'px', top: r.top + 'px' }); }
 function moveu(j, p) { j.pos = p; if (!j.o.ac) return; j.fixa = true; document.body.classList.remove('com-acao'); guardar(lugarDe(j.o), p); }
 /* páginas que já trazem o próprio título: arrasta-se por ele. O Painel do Turno tem o arraste dele */
 function alcaJan(j) {
   try {
     const d = j.q.contentDocument, sel = j.o.ac ? '.ini-topo' : j.tipo === 'modal' ? 'header.tk' : /conjurar\.html/.test(j.o.url) ? 'main' : ''; if (!sel || j.o.fullScreen || titJan(j.o)) return;
     const s = d.createElement('style'); s.textContent = `${sel}{touch-action:none;cursor:var(--m-aberta,grab);-webkit-user-select:none;user-select:none}`; d.head.append(s);
-    const el = j.tipo === 'modal' ? j.q : j.f, em = v => { const r = j.q.getBoundingClientRect(), k = r.width / j.q.offsetWidth; return [r.left + v.clientX * k, r.top + v.clientY * k]; };
-    d.addEventListener('pointerdown', e => { if (!e.target.closest(sel) || e.target.closest('button,input,select,label,form,a,summary')) return; if (el === j.q) { const r = el.getBoundingClientRect(); el.style.position = 'fixed'; el.style.left = r.left + 'px'; el.style.top = r.top + 'px'; } leva(el, e, d.documentElement, em, p => moveu(j, p)); });
+    const el = j.cx || j.f, em = v => { const r = j.q.getBoundingClientRect(), k = r.width / j.q.offsetWidth; return [r.left + v.clientX * k, r.top + v.clientY * k]; };
+    d.addEventListener('pointerdown', e => { if (!e.target.closest(sel) || e.target.closest('button,input,select,label,form,a,summary')) return; if (j.cx) soltaCx(j); leva(el, e, d.documentElement, em, p => moveu(j, p)); });
   } catch (e) { /* página de outra origem */ }
 }
 function fechaJan(id) { const j = JAN.get(id); if (!j) return; JAN.delete(id); j.f.remove(); if (id !== 'acao') return; clearTimeout(acT); acT = setTimeout(() => document.body.classList.remove('com-acao'), 400); $$('[data-xacao]').forEach(b => { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); }); } // sem redesenhar a barra: o toque que fecha pode estar num botão dela
 function tamanhoJan(id, w, h) { const j = JAN.get(id); if (!j) return; if (w) j.o.width = w; if (h) j.o.height = h; const [a, b] = medeJan(j); if (j.tipo === 'pop') lugarJan(j, a, b); }
-addEventListener('resize', () => { for (const [id, j] of JAN) if (j.o.ac || j.pos && j.tipo === 'pop') tamanhoJan(id); });
+addEventListener('resize', () => { for (const [id, j] of JAN) if (j.o.ac || j.cx || j.pos && j.tipo === 'pop') { tamanhoJan(id); if (j.cx && j.cx.style.position) poeEm(j.cx, j.cx.offsetLeft, j.cx.offsetTop); } });
 const acaoDe = w => ACOES.find(a => [a.fundo, JAN.get('acao')?.o.ac === a && JAN.get('acao').q].some(q => q && q.contentWindow === w));
 function abreAcao(a) { const j = JAN.get('acao'); if (j && j.o.ac === a) return fechaJan('acao'); const b = $(`[data-xacao="${ACOES.indexOf(a)}"]`), r = b ? b.getBoundingClientRect() : { left: 10, bottom: 56 }; abreJan({ id: 'acao', ac: a, titulo: a.titulo, url: a.url, width: a.w, height: a.h, anchorPosition: { left: innerWidth <= 760 ? 10 : Math.max(10, r.left - 4), top: r.bottom + 10 } }, 'pop'); desenhaUi(); }
 /* tocar num token troca o alvo e arrastar anda pelo mapa, com a janela aberta; tocar num lugar vazio fecha a que não foi movida (as que a extensão

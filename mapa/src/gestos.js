@@ -53,7 +53,7 @@ function depoisDe(raiz, l, f, vista, sentido) {
 const GE = new Map(), DUR = { chega: 420, some: 200, troca: 240 };
 /* chamada por aplica() antes de valer; vale também para o que chega da sala online e para desfazer */
 function surge(pares) {
-  if (parado() || V.pausa || !E.sala || document.hidden || V.teste) return; let n = 0;
+  if (parado() || V.pausa || noInicio() || document.hidden || V.teste) return; let n = 0;
   for (const [id, v] of pares) { const a = itens().get(id), i = v || a; if (!i || i.t !== 'img' || n > 15) continue; const tipo = !a ? 'chega' : !v ? 'some' : v.im !== a.im ? 'troca' : ''; if (!tipo) continue; n++;
     if (tipo === 'some') { if ((!a.vis && E.papel !== 'mestre') || escondido(a)) continue; } GE.set(id, { tipo, i: tipo === 'some' ? vivo(a) : null, cena: E.cena, em: performance.now(), k: 1, a: 1 }); }
 }

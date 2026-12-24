@@ -7,16 +7,16 @@ function voltaFicha() { gravaJa(); try { Capacitor.Plugins.TelaMapa.desliga().ca
 function voltaUm() {
   if ($('#entra') && !visita()) { fechaRede(); inicioSe(); return true; }
   if (!$('#janela').hidden) { fechaJanela(); return true; } if (!$('#popup').hidden) { fechaPopups(); return true; } if (typeof FP !== 'undefined' && FP.el && !FP.el.hidden) { fechaPf(); return true; }
-  const j = [...JAN.keys()].pop(); if (j !== undefined) { fechaJan(j); return true; } if (AC.busca !== null) { abreBusca(); return true; } if (E.sel.size) { E.sel.clear(); mudou(); return true; } if (E.sala) { saiSala(); return true; } return false;
+  const j = [...JAN.keys()].pop(); if (j !== undefined) { fechaJan(j); return true; } if (AC.busca !== null) { abreBusca(); return true; } if (E.sel.size) { E.sel.clear(); mudou(); return true; } if (!noInicio()) { saiSala(); return true; } return false;
 }
 window.Vtt = {
   volta: voltaUm,
-  pausa(sim) { V.pausa = !!sim; document.documentElement.classList.toggle('fora', !!sim); if (sim) { gravaJa(); desligaViva(); } else { mede(); suja(); if (window.pronto) { refazApp(); if (!E.sala) ligaViva(); } } },
+  pausa(sim) { V.pausa = !!sim; document.documentElement.classList.toggle('fora', !!sim); if (sim) { gravaJa(); desligaViva(); } else { mede(); suja(); if (window.pronto) { refazApp(); if (noInicio()) ligaViva(); } } },
   margens(m) { for (const k in m) document.documentElement.style.setProperty('--s' + k, m[k]); },
   /* mapa do mestre de uma mesa em que eu jogo */
   entra(cod, nome) { const abre = () => { if (RD.cod !== cod || !RD.papel) entraRede(cod, nome); }; window.pronto ? abre() : (Vtt.fila = abre); },
   /* sala ligada a uma mesa do aplicativo: abre a que existe ou cria */
-  mesa(id, nome) { const abre = () => { const s = SL.l.find(s => s.mesa === id) || novaSala(nome || 'Mesa', { mesa: id }); if (s !== E.sala) entraSala(s); }; window.pronto ? abre() : (Vtt.fila = abre); }
+  mesa(id, nome) { const abre = () => { const s = SL.l.find(s => s.mesa === id) || novaSala(nome || 'Mesa', { mesa: id }); if (s !== E.sala || E.casa) entraSala(s); }; window.pronto ? abre() : (Vtt.fila = abre); }
 };
 /* Android: tela cheia e acesa enquanto o mapa está à frente (TelaMapaPlugin.java). Embutido, quem pede é a ficha */
 if (NO_APP && !EMBUTIDO && window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() && Capacitor.Plugins) {

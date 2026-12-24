@@ -190,7 +190,7 @@ tela.addEventListener('dblclick', e => { if (Ferr.pol) return fimPoligono(true);
 
 /* ---------- teclado ---------- */
 addEventListener('keydown', e => {
-  if (!E.sala) { if (e.key === 'Escape' && !$('#janela').hidden) fechaJanela(); return; }
+  if (noInicio()) { if (e.key === 'Escape' && !$('#janela').hidden) fechaJanela(); return; }
   if (e.target.closest('input,textarea,select')) { if (e.key === 'Escape' && e.target.id === 'busca') abreBusca(); return; } if (!$('#janela').hidden) { if (e.key === 'Escape' && !$('#janela').dataset.preso) fechaJanela(); return; } const c = e.ctrlKey || e.metaKey, k = e.key.toLowerCase(), s = [...E.sel], M = E.papel === 'mestre'; let ok = true;
   if (Ferr.nome.startsWith('ext:')) { Hs.chama('onKeyDown', { key: e.key, code: e.code, altKey: e.altKey, shiftKey: e.shiftKey, ctrlKey: e.ctrlKey, metaKey: e.metaKey, repeat: e.repeat }); if (k === 'escape' || k === 'enter') return e.preventDefault(); }
   if (k === ' ') { espaco = true; if (!acao) tela.style.cursor = curs(cursAgora = 'grab'); } else if (c && k === 'z') e.shiftKey ? refaz() : desfaz(); else if (c && k === 'y') refaz();

@@ -3,8 +3,11 @@
    Três canais por pessoa: c = mudanças, em ordem; r = presença (olhos.js), pode perder; i = imagens.
    Recados: ola, cena, op (itens), eco (resposta a quem mudou), cab (dados da cena), sala, msg (avisos da extensão), gente, quero (imagens), olho/sel (presença), rol (dados), vem, fim.
    Toda mudança de item sai de aplica() (nucleo.js) como diferença, nunca como objeto inteiro: assim ninguém apaga o que o outro acabou de mudar.
-   RD.papel: '' (só neste aparelho) · 'mestre' (sala aberta) · 'jogador' (na sala de outra pessoa; nada da cena é guardado aqui). */
-const RD = { papel: '', cod: '', eu: '', q: new Map(), gente: [], pend: new Map(), partes: new Map(), pedidos: [], cab: null, de: null, off: null, sinal: null, estado: '', nome: '', tent: 0, vez: 0 };
+   RD.papel: '' (só neste aparelho) · 'mestre' (sala aberta) · 'jogador' (na sala de outra pessoa; da cena, fica só uma cópia do que o mestre mandou, na loja 'copias').
+   O mestre na tela inicial ou na ficha continua sendo a mesa (E.casa, inicio.js). Sem o aparelho dele, o jogador segue no mapa e tenta de novo sozinho:
+   RD.solto = o que ele mudou e o mestre ainda não confirmou (id → como era), reaplicado em chegaCena quando a linha volta. Enquanto ela não
+   volta, vai como carta (mandaCarta) para a caixa da sala, onde a nuvem guarda até o mapa do mestre abrir, e para a de quem joga junto. */
+const RD = { papel: '', cod: '', eu: '', q: new Map(), gente: [], pend: new Map(), solto: new Map(), copia: null, foraT: 0, metas: [], pares: [], cartas: [], carta: null, ate: 0, partes: new Map(), pedidos: [], cab: null, de: null, off: null, sinal: null, estado: '', nome: '', tent: 0, vez: 0 };
 const hospeda = () => RD.papel === 'mestre', visita = () => RD.papel === 'jogador', limpaCod = t => { const m = String(t || '').toUpperCase().replace(/[^A-Z0-9]/g, '').match(/V[A-Z0-9]{8}$/); return m ? m[0] : ''; };
 const novoCod = () => 'V' + [...crypto.getRandomValues(new Uint8Array(8))].map(b => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join(''), codBonito = c => c.slice(0, 5) + '-' + c.slice(5);
 const CORES_G = ['#e9c27a', '#6fb7ff', '#ff7f8a', '#8ee08a', '#c79bff', '#ffa65c', '#5fe0d0', '#ff8fd0'], corBoa = (c, d) => /^#[0-9a-f]{6}$/i.test(c || '') ? c : d;
@@ -41,7 +44,7 @@ const daVer = v => !!v && (daParede(v) || v.vis !== false);
 function opsDe(L, todas) { const l = []; for (const [id, a, v] of L) { const A = todas ? !!a : daVer(a), B = todas ? !!v : daVer(v); if (B && !A) l.push(['p', id, v]); else if (A && !B) l.push(['x', id]); else if (A && B) { const o = difere(a, v); if (!nada(o)) l.push(['m', id, o]); } } return l; }
 /* chamada por aplica(), depois de valer aqui. L = [[id, antes, depois]] */
 function redeOp(L) {
-  if (visita()) { if (RD.de) return; const l = opsDe(L, true); if (!l.length) return; for (const o of l) RD.pend.set(o[1], (RD.pend.get(o[1]) || 0) + 1); return fala(mestreQ(), { k: 'op', l }); }
+  if (visita()) { if (RD.de) return; const l = opsDe(L, true); if (!l.length) return; for (const o of l) RD.pend.set(o[1], (RD.pend.get(o[1]) || 0) + 1); for (const [id, a] of L) if (RD.pend.has(id) && !RD.solto.has(id)) RD.solto.set(id, a); agendaCarta(); return fala(mestreQ(), { k: 'op', l }); }
   const l = opsDe(L); if (l.length) todos({ k: 'op', l }, RD.de); if (!RD.de) for (const q of RD.q.values()) mandaImagens(q);
 }
 const mestreQ = () => RD.q.get('mestre');
@@ -51,7 +54,18 @@ function chegaOps(l) {
   const P = []; for (const [t, id, o] of l) { if (RD.pend.get(id)) continue; const v = itens().get(id); if (t === 'x') { if (v) P.push([id, null]); } else if (t === 'p') P.push([id, itemBom(o, id)]); else if (v) P.push([id, itemBom(juntaDif(v, o), id)]); }
   desliza(P); poeRede(P.filter(p => p[1] !== undefined), mestreQ()); faltam();
 }
-function chegaEco(l) { const P = []; for (const [id, v] of l) { const n = (RD.pend.get(id) || 1) - 1; n > 0 ? RD.pend.set(id, n) : RD.pend.delete(id); if (n > 0) continue; const a = itens().get(id) || null; if (v ? !a || !Hs.igual(JSON.parse(JSON.stringify(a)), v) : a) P.push([id, v ? itemBom(v, id) : null]); } if (P.length) poeRede(P.filter(p => p[1] !== undefined), mestreQ()); }
+function chegaEco(l) { const P = []; for (const [id, v] of l) { const n = (RD.pend.get(id) || 1) - 1; n > 0 ? RD.pend.set(id, n) : RD.pend.delete(id); if (n > 0) continue; RD.solto.delete(id); const a = itens().get(id) || null; if (v ? !a || !Hs.igual(JSON.parse(JSON.stringify(a)), v) : a) P.push([id, v ? itemBom(v, id) : null]); } if (P.length) poeRede(P.filter(p => p[1] !== undefined), mestreQ()); }
+/* a linha voltou: o que mudei longe do mestre vale por cima da cena dele, menos no que ele também mudou. Ele confere como qualquer outra mudança */
+const comoEra = (a, o) => { const d = {}, m = {}; for (const k of [...Object.keys(o.d), ...o.x]) if (a[k] !== undefined) d[k] = a[k]; if (o.m) for (const k of [...Object.keys(o.m.d), ...o.m.x]) if ((a.meta || {})[k] !== undefined) m[k] = a.meta[k]; return { d, m }; };
+/* tira da diferença o que já não está como era (a = {d, m} de antes): quem mudou primeiro na mesa vale */
+function semConflito(o, n, a) {
+  const I = Hs.igual, D = a.d || {}, A = a.m || {}, N = n.meta || {}, d = { ...o.d }; if (('x' in d && !I(n.x, D.x)) || ('y' in d && !I(n.y, D.y))) { delete d.x; delete d.y; } for (const k in d) if (!I(n[k], D[k])) delete d[k]; let m = o.m; if (m) { m = { d: {}, x: (m.x || []).filter(k => I(N[k], A[k])) }; for (const k in o.m.d) if (I(N[k], A[k])) m.d[k] = o.m.d[k]; if (!Object.keys(m.d).length && !m.x.length) m = undefined; }
+  return { d, x: (o.x || []).filter(k => I(n[k], D[k])), m };
+}
+function devolve(L) {
+  const P = []; for (const [id, a, v] of L) { const n = itens().get(id) || null; if (!a) { if (v && !n) P.push([id, v]); continue; } if (!n) continue; if (!v) { P.push([id, null]); continue; } const o = difere(a, v), s = semConflito(o, n, comoEra(a, o)); if (!nada(s)) P.push([id, juntaDif(n, s)]); }
+  if (P.length) aplica(P);
+}
 /* item vindo de fora: só entra se tiver a forma que o desenho espera */
 /* nada do que chega pela rede pode virar código na página: fora os textos, que as telas já escapam (e os dados da extensão, que escapa os dela),
    nenhuma palavra leva < > " ` */
@@ -62,14 +76,23 @@ const limpoTopo = o => { let n = null; for (const k in o) if (!TEXTOS[k]) { cons
 const numero = v => typeof v === 'number' && isFinite(v);
 function itemBom(v, id) { if (!v || typeof v !== 'object' || v.id !== id || !NIVEL.hasOwnProperty(v.camada) || !['img', 'des', 'nev', 'txt', 'par', 'luz', 'kit'].includes(v.t) || !['x', 'y', 'r', 's', 'z'].every(k => v[k] === undefined || numero(v[k]))) return undefined; if (['des', 'nev', 'par'].includes(v.t) && !(Array.isArray(v.pts) && v.pts.length && v.pts.every(p => numero(p[0]) && numero(p[1])))) return undefined; if (v.t === 'kit' && !(v.k && v.k.type)) return undefined; return { r: 0, s: 1, z: 0, x: 0, y: 0, vis: true, ...limpoTopo(v) }; }
 /* o que um jogador pode mudar: andar e girar tokens, a ficha e os efeitos deles, abrir porta sem tranca, e criar ou apagar o que é seu */
-const GENTE_C = ['personagem', 'montaria', 'acessorio'], LIVRES = ['x', 'y', 'r', 'z', 'preso', 'lm', 'lmq', 'im', 'w', 'h', 'ims'];
+const GENTE_C = ['personagem', 'montaria', 'acessorio'], LIVRES = ['x', 'y', 'r', 'z', 'preso', 'lm', 'lmq', 'im', 'w', 'h', 'ims', 'nome'], NOMES = { nome: 1, etq: 1 };
+/* num token, o que o jogador não pode mudar é deixado de lado e o resto vale: uma ficha ligada não se perde por causa de um campo a mais */
+function soJog(q, [t, id, o], v) {
+  if (t !== 'm' || !v || !o || !o.d || !GENTE_C.includes(v.camada) || (v.quem === q.id && v.t !== 'img')) return [t, id, o]; const d = {}; for (const k in o.d) if (LIVRES.includes(k) && !(v.trav && (k === 'x' || k === 'y' || k === 'r')) && !(NOMES[k] && !(typeof o.d[k] === 'string' && o.d[k].length <= 120))) d[k] = o.d[k];
+  return [t, id, { d, x: (Array.isArray(o.x) ? o.x : []).filter(k => k === 'preso'), m: o.m }];
+}
 function podeJog(q, [t, id, o], v) {
   if (t === 'p') return !v && ['kit', 'des', 'txt'].includes(o && o.t) && !['mapa', 'nevoa', 'parede', 'teto'].includes(o.camada); if (!v || !daVer(v)) return false; if (t === 'x') return v.quem === q.id && v.t !== 'img';
   if (v.t === 'par') return v.tipo === 'porta' && !v.tranca && Object.keys(o.d).every(k => k === 'aberta' || (k === 'tranca' && !o.d[k])) && !o.x.length && !o.m;
   if (daParede(v) || v.t === 'nev' || v.camada === 'mapa' || v.camada === 'teto') return false; if (v.quem === q.id && v.t !== 'img') return true; if (!GENTE_C.includes(v.camada)) return false; const anda = ['x', 'y', 'r'].some(k => k in o.d); return !(anda && v.trav) && Object.keys(o.d).every(k => LIVRES.includes(k)) && o.x.every(k => k === 'preso');
 }
+function confereOps(q, l, I) {
+  const P = [], agora = new Map(); for (const o0 of l) { if (!Array.isArray(o0)) continue; const id = o0[1], v = agora.has(id) ? agora.get(id) : I.get(id) || null, o = soJog(q, o0, v); if (o[0] === 'm' && v && o0[3]) o[2] = semConflito(o[2], v, o0[3]); if (!podeJog(q, o, v) || (o[0] === 'm' && nada(o[2]))) continue; const n = o[0] === 'x' ? null : itemBom(o[0] === 'p' ? { ...o[2], quem: q.id } : juntaDif(v, o[2]), id); if (n !== undefined) { agora.set(id, n); P.push([id, n]); } }
+  return P;
+}
 function pedeOps(q, l) {
-  const P = [], agora = new Map(); for (const o of l) { const id = o[1], v = agora.has(id) ? agora.get(id) : itens().get(id) || null; if (!podeJog(q, o, v)) continue; const n = o[0] === 'x' ? null : itemBom(o[0] === 'p' ? { ...o[2], quem: q.id } : juntaDif(v, o[2]), id); if (n !== undefined) { agora.set(id, n); P.push([id, n]); } }
+  const P = confereOps(q, l, itens());
   desliza(P); if (P.length) poeRede(P, q); fala(q, { k: 'eco', l: l.map(([, id]) => { const v = itens().get(id); return [id, daVer(v) ? v : null]; }) }); for (const o of RD.q.values()) mandaImagens(o);
 }
 
@@ -80,8 +103,8 @@ function chegaCab(o) { o = { x: Array.isArray(o.x) ? o.x : [], d: limpoTopo(o.d 
 const cenaPara = () => { const c = { ...cabDe(E.cena), itens: [...itens().values()].filter(daVer) }; return { k: 'cena', c, ims: imsDe(c.itens) }; };
 function redeCena() { if (hospeda()) { RD.cab = cabDe(E.cena); for (const q of RD.q.values()) if (q.dentro) { q.tem = new Set(); fala(q, cenaPara()); } } }
 function chegaCena(m) {
-  const c = limpoTopo(m.c || {}), nova = E.cena.id !== c.id, cam0 = E.cena.cam; RD.pend.clear(); VZ.clear(); anotaImagens(m.ims); const I = new Map(); for (const i of c.itens || []) { const v = itemBom(i, i && i.id); if (v) I.set(v.id, v); } const n = { ...cenaVazia(c.nome || 'Cena'), ...c, itens: I, cam: nova ? { x: 0, y: 0, z: 1 } : cam0 };
-  E.cena = n; if (nova) telaTroca(n); E.sel.clear(); E.feito = []; E.refeito = []; E.arrasto = null; ordem = null; limpaAnim(); trocouCena(); if (nova) enquadra(caixaMundo([...I.values()].filter(i => i.camada === 'mapa').concat([...I.values()].filter(i => i.t === 'img').slice(0, 40)))); mudou(); faltam();
+  const c = limpoTopo(m.c || {}), nova = E.cena.id !== c.id, cam0 = E.cena.cam, cop = !m.copia && !RD.temCena && RD.copia && RD.copia.c.id === c.id ? RD.copia : null, meus = cop ? (cop.solto || []).map(([id, a]) => [id, a, cop.c.itens.find(i => i.id === id) || null]) : m.copia || nova ? [] : [...RD.solto].map(([id, a]) => [id, a, itens().get(id) || null]); if (cop) { RD.metas = cop.metas || []; RD.pares = cop.pares || []; } if (!m.copia) RD.copia = null; if (!m.copia) RD.solto.clear(); RD.temCena = true; if (!m.copia) { RD.ate = Date.now(); RD.cartas = []; const me = RD.metas.splice(0); for (const o of me) fala(mestreQ(), o); } RD.pend.clear(); VZ.clear(); anotaImagens(m.ims); const I = new Map(); for (const i of c.itens || []) { const v = itemBom(i, i && i.id); if (v) I.set(v.id, v); } const n = { ...cenaVazia(c.nome || 'Cena'), ...c, itens: I, cam: nova ? { x: 0, y: 0, z: 1 } : cam0 };
+  E.cena = n; if (nova) telaTroca(n); E.sel.clear(); E.feito = []; E.refeito = []; E.arrasto = null; ordem = null; limpaAnim(); trocouCena(); if (nova) enquadra(caixaMundo([...I.values()].filter(i => i.camada === 'mapa').concat([...I.values()].filter(i => i.t === 'img').slice(0, 40)))); mudou(); faltam(); if (meus.length) devolve(meus);
 }
 
 /* ---------- imagens ---------- */
@@ -107,12 +130,12 @@ function chegaImagem(q, d) {
 }
 function andaCarga() { const l = [...RD.partes.values()], T = l.reduce((a, p) => a + p.m.t + p.m.a, 0), q = $('#carga'); if (!visita() || !l.length) { if (q) q.remove(); return; } const d = q || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'carga' })); d.textContent = `Recebendo ${l.length === 1 ? 'uma imagem' : l.length + ' imagens'}${T ? ` · ${(l.reduce((a, p) => a + Math.max(0, p.m.t + p.m.a - (p.tem || 0)), 0) / 1048576).toFixed(1).replace('.', ',')} MB` : ''}`; }
 /* imagens que vieram de salas de outras pessoas e não são vistas há um mês saem do aparelho */
-function varreRede() { for (const e of [...E.imagens.values()]) if (e.rede && Date.now() - (e.visto || 0) > 30 * 864e5) apagaImagem(e.id); }
+function varreRede() { pede('copias', 'readonly', l => l.getAll()).then(l => { for (const c of (l || []).sort((a, b) => b.at - a.at).filter((c, k) => k > 9 || Date.now() - c.at > 30 * 864e5)) esqueceCopia(c.id); }); for (const e of [...E.imagens.values()]) if (e.rede && Date.now() - (e.visto || 0) > 30 * 864e5) apagaImagem(e.id); }
 
 /* ---------- recados ---------- */
 function gente() { const l = [{ id: Hs.eu, con: 'mestre', papel: 'GM', nome: RD.nome, cor: RD.cor, sk: MOU.at.s }]; for (const q of RD.q.values()) if (q.dentro) l.push({ id: q.id, con: q.con, papel: 'PLAYER', nome: q.nome, cor: q.cor, sk: q.sk }); return l; }
 const botaoGente = () => { const n = RD.papel ? RD.gente.length : 0; return btr('gente', 'gente', RD.papel ? 'Pessoas' : 'Jogar online', RD.papel ? 'Quem está na sala' : 'Jogar online', RD.papel ? true : undefined).replace('</button>', n > 1 ? `<b class="selo">${n}</b></button>` : '</button>'); };
-function poeGente(l) { if (!Array.isArray(l)) return; RD.gente = l.filter(p => p && p.con).map(p => ({ ...p, nome: nomeBom(p.nome) || 'Jogador', cor: corBoa(p.cor, '#e9c27a') })); l = RD.gente; Hs.cor = (l.find(p => p.con === RD.eu) || {}).cor; Hs.jogadores = l.filter(p => p.con !== RD.eu).map(p => ({ id: p.id, connectionId: p.con, role: p.papel, name: p.nome, color: p.cor, selection: [], syncView: false, metadata: {} })); Hs.emite('party', Hs.jogadores); olhosGente(); desenhaUi(); atualizaGente(); }
+function poeGente(l) { if (!Array.isArray(l)) return; if (visita() && l.length > 1) { const P = new Map(RD.pares.filter(p => Date.now() - p.at < 3 * 864e5).map(p => [p.con, p])); for (const p of l) if (p && p.con !== RD.eu && limpaCod(p.con) === p.con) P.set(p.con, { con: p.con, at: Date.now() }); RD.pares = [...P.values()].sort((a, b) => b.at - a.at).slice(0, 8); } RD.gente = l.filter(p => p && p.con).map(p => ({ ...p, nome: nomeBom(p.nome) || 'Jogador', cor: corBoa(p.cor, '#e9c27a') })); l = RD.gente; Hs.cor = (l.find(p => p.con === RD.eu) || {}).cor; Hs.jogadores = l.filter(p => p.con !== RD.eu).map(p => ({ id: p.id, connectionId: p.con, role: p.papel, name: p.nome, color: p.cor, selection: [], syncView: false, metadata: {} })); Hs.emite('party', Hs.jogadores); olhosGente(); desenhaUi(); atualizaGente(); if (E.casa) inicioSe(); }
 const contaGente = () => { const l = gente(); poeGente(l); todos({ k: 'gente', l }); };
 function noMestre(q, m) {
   if (!q.dentro) return; switch (m.k) {
@@ -145,8 +168,9 @@ async function abreRede(calado) {
   atualizaGente(); desenhaUi();
 }
 /* diz ao aplicativo da ficha que a sala desta mesa está aberta: ele manda o código aos jogadores da mesa (src/mesa.js) */
-function contaMesa() { const s = E.sala, m = guardado('mapa:abertas', {}); if (!s || !s.mesa) return; if (hospeda()) m[s.mesa] = RD.cod; else delete m[s.mesa]; guardar('mapa:abertas', m); }
+function contaMesa() { const s = E.sala, m = guardado('mapa:abertas', {}); if (!s || !s.mesa) return; if (hospeda()) m[s.mesa] = RD.cod; else if (s.aberta && s.rede) m[s.mesa] = s.rede; else delete m[s.mesa]; guardar('mapa:abertas', m); }
 async function chegaPedido(d) {
+  if (d.t === 'muda') return chegaCarta(d);
   if (!hospeda() || d.t !== 'mapa' || !d.of || Math.abs(Date.now() - (d.quando || 0)) > 75000) return; const S = await acheSinal(), de = String(d.de || ''), s = E.sala; if (limpaCod(de) !== de || !de) return; const p = { de, of: d.of, nome: nomeBom(d.nome) || 'Jogador', id: String(d.id || de).slice(0, 40), cor: d.cor, sk: String(d.sk || '').slice(0, 12), soc: String(d.soc || '') };
   if ((s.deixa || []).includes(de)) return aceita(p); if (s.mesa && p.soc && ((SL.mesas || {}).m || []).some(m => m.id === s.mesa && (m.jog || []).includes(p.soc))) { const [a, b] = await Promise.all([S.dono(p.soc), S.dono(de)]); if (a && b && a.uid === b.uid) return aceita(p); }
   RD.pedidos = RD.pedidos.filter(x => x.de !== de).concat(p); pedidosUi();
@@ -164,44 +188,80 @@ const tiraGente = con => { const q = RD.q.get(con); if (!q) return; E.sala.deixa
 /* ---------- jogador: entrar ---------- */
 async function entraRede(cod, nome) {
   cod = limpaCod(cod); if (!cod) return avisa('Esse código não é de uma sala'); if (!window.SINAL && !temConta()) { RD.quer = cod; contaJan(); return avisa('Entre na conta do aplicativo para jogar online'); } if (SL.l.some(s => s.rede === cod)) return entraSala(SL.l.find(s => s.rede === cod));
-  if (!meuNome()) return pedeEu(() => entraRede(cod, nome)); if (E.sala) saiSala(true); fechaJanela(); Object.assign(RD, { cod, tent: 0, fim: '', alvo: nome || '' }); tenta();
+  if (!meuNome()) return pedeEu(() => entraRede(cod, nome)); if (E.sala) saiSala(true); fechaJanela(); Object.assign(RD, { cod, tent: 0, fim: '', alvo: nome || '', copia: null }); const vez = ++RD.vez, c = await pede('copias', 'readonly', l => l.get(cod)); if (vez !== RD.vez) return; RD.copia = c && c.c && Array.isArray(c.c.itens) ? c : null; tenta();
 }
+/* ---------- cartas: a mesa sem o mestre ---------- */
+const solitario = () => visita() && !(mestreQ() && mestreQ().viva); let recadoT = 0;
+/* dados da cena e da sala (iniciativa, regras) mudados por um jogador */
+function contaMeta(o) { if (!solitario()) return fala(mestreQ(), o); RD.metas.push(o); if (RD.metas.length > 60) RD.metas.shift(); agendaCarta(); }
+function agendaCarta() { if (recadoT || !solitario()) return; recadoT = setTimeout(() => { recadoT = 0; mandaCarta().catch(e => { console.warn('carta', e); RD.carta = null; }); }, 1500); }
+async function mandaCarta() {
+  if (RD.carta || !solitario() || !(RD.solto.size + RD.metas.length)) return; const eu = RD.carta = {}, cod = RD.cod, c = E.cena.id, foi = [], L = [], me = RD.metas.slice(), vale = () => RD.carta === eu && RD.cod === cod && E.cena.id === c;
+  for (const [id, a] of RD.solto) { const v = itens().get(id) || null; foi.push([id, v]); if (!a) { if (v) L.push(['p', id, v]); } else if (!v) L.push(['x', id]); else { const o = difere(a, v); if (!nada(o)) L.push(['m', id, o, comoEra(a, o)]); } }
+  const G = [[]]; let n = 0; for (const o of L) { const t = JSON.stringify(o).length; if (t > 6e5) continue; if (n + t > 6e5) { G.push([]); n = 0; } G[G.length - 1].push(o); n += t; }
+  const S = await acheSinal(); for (const [k, l] of G.entries()) { const x = { t: 'muda', de: RD.eu, id: Hs.eu, sala: cod, c, l: JSON.stringify(l), me: k ? '[]' : JSON.stringify(me) }; await S.manda(cod, x); for (const p of RD.pares) S.manda(p.con, x).catch(() => { }); if (!vale()) return; }
+  for (const [id, v] of foi) { const n = itens().get(id) || null; if (n === v) RD.solto.delete(id); else RD.solto.set(id, v); } RD.metas = RD.metas.filter(m => !me.includes(m)); RD.carta = null; guardaCopia(true); if (RD.solto.size + RD.metas.length) agendaCarta();
+}
+/* chegam todas de uma vez e fora de ordem: juntas, na ordem em que foram escritas */
+function chegaCarta(d) { RD.cartas.push(d); if (RD.cartas.length > 400) RD.cartas.shift(); if (!RD.lendo) { RD.lendo = true; setTimeout(leCartas, 0); } }
+function leCartas() {
+  RD.lendo = false; const M = hospeda(), s = E.sala; if (!M && !(visita() && RD.temCena)) return; const L = RD.cartas.splice(0).sort((a, b) => (a.quando || 0) - (b.quando || 0)); let mudei = false;
+  for (const d of L) try {
+    const de = String(d.de || ''); if (M ? !(s.deixa || []).includes(de) : d.sala !== RD.cod || d.quando < RD.ate || !RD.pares.some(p => p.con === de)) continue; const q = { id: String(d.id || de).slice(0, 40), con: de, r: {}, c: {} }, C = d.c === E.cena.id ? E.cena : M ? cenasDaSala(s).find(c => c.id === d.c) : null; if (!C) continue;
+    const P = confereOps(q, JSON.parse(d.l).slice(0, 500), C.itens); if (C === E.cena) { if (P.length) { desliza(P); poeRede(P, q); } } else for (const [id, v] of P) v ? C.itens.set(id, v) : C.itens.delete(id);
+    for (const m of JSON.parse(d.me || '[]').slice(0, 60)) { const u = limpoMeta(m.u), x = Array.isArray(m.x) ? m.x : []; RD.de = q; try { if (m.em === 'sala') Hs.poeSala(u, x); else if (C === E.cena) Hs.poeCena(u, x); else { C.meta = { ...C.meta, ...u }; for (const k of x) delete C.meta[k]; } } finally { RD.de = null; } }
+    if (C !== E.cena) pede('cenas', 'readwrite', l => l.put(embala(C))); mudei = mudei || P.length > 0;
+  } catch (e) { console.warn('carta', e); }
+  if (M && mudei) { gravaJa(); for (const q of RD.q.values()) mandaImagens(q); avisa('Chegou o que os jogadores mudaram enquanto você estava fora'); }
+}
+/* cópia da sala, para quem já entrou uma vez: com o mapa do mestre fechado, a mesa abre do jeito que estava e as mudanças esperam por ele */
+let copiaT = 0; const esqueceCopia = cod => pede('copias', 'readwrite', l => l.delete(cod));
+function guardaCopia(ja) { if (!visita() || !RD.temCena || RD.fim) return; if (!ja) { const so = solitario(); if (so) clearTimeout(copiaT); if (so || !copiaT) copiaT = setTimeout(() => guardaCopia(true), so ? 400 : 3000); return; } clearTimeout(copiaT); copiaT = 0; const c = { id: RD.cod, at: Date.now(), nome: E.sala.nome, sid: Hs.salaId, eu: RD.eu, cor: RD.cor, regras: regrasDe(E.sala), meta: Hs.sala, c: { ...cabDe(E.cena), itens: [...itens().values()] }, solto: [...RD.solto], metas: RD.metas, pares: RD.pares, ate: RD.ate }; pede('copias', 'readwrite', l => l.put(c)); }
+function entraCopia() {
+  const c = RD.copia, off = RD.off, tent = RD.tent; if (!c || visita()) return; RD.off = null; entrou({ con: c.eu, cor: c.cor, meta: c.meta, sala: { nome: c.nome, id: c.sid, ...c.regras } }); RD.off = off; RD.tent = tent; RD.solto = new Map(c.solto || []); RD.metas = c.metas || []; RD.pares = c.pares || []; RD.ate = c.ate || 0; chegaCena({ c: c.c, copia: 1 }); euSo(); foraUi(true); leCartas(); agendaCarta();
+}
+const euSo = () => poeGente([{ id: Hs.eu, con: RD.eu, papel: 'PLAYER', nome: RD.nome, cor: RD.cor }]);
+/* o mestre está fora: uma linha embaixo da barra do alto, que se fecha e não tampa nada */
+function foraUi(ja) { if (!visita() || RD.semAviso || $('#fora')) return; if (!ja) { if (!RD.foraT) RD.foraT = setTimeout(() => { RD.foraT = 0; if (!mestreQ() || !mestreQ().viva) foraUi(true); }, 3500); return; } const d = document.createElement('div'); d.id = 'fora'; d.setAttribute('role', 'status'); d.innerHTML = `<span><b>O mestre está fora do mapa.</b> Continue jogando: o que você mudar chega a ele quando voltar.</span><button type="button" class="ico" title="Fechar" aria-label="Fechar o aviso">${ic('fecha')}</button>`; $('button', d).onclick = () => { RD.semAviso = 1; d.remove(); }; document.body.append(d); }
+const foraSai = () => { clearTimeout(RD.foraT); RD.foraT = 0; RD.semAviso = 0; $('#fora')?.remove(); };
 async function tenta() {
   const vez = ++RD.vez, cod = RD.cod; RD.tent++; esperaRede(RD.tent > 1 ? 'Chamando de novo…' : 'Chamando o mestre…');
   try {
     const S = await acheSinal(), k = 'mapa:cod:' + S.uid(); let eu = guardado(k, ''); if (!eu || !await S.registra(eu)) { eu = novoCod(); await S.registra(eu); guardar(k, eu); } const d = await S.dono(cod); if (vez !== RD.vez) return; if (!d) return esperaRede('Não achei essa sala. Confira o código.', true);
-    const q = linha(noJogador, caiuMestre); q.con = 'mestre'; q.vez = vez; if (RD.off) RD.off(); RD.off = S.ouve(eu, d => { if (vez !== RD.vez || d.t !== 'mapa' || Math.abs(Date.now() - (d.quando || 0)) > 75000) return; if (d.nao) { RD.vez++; q.fecha(); return esperaRede('O mestre não liberou a entrada.', true); } if (d.re && !q.re) { q.re = 1; esperaRede('Ligando os aparelhos…'); q.pc.setRemoteDescription({ type: 'answer', sdp: d.re }).catch(() => q.fecha('rede')); } }, () => esperaRede('A conta não respondeu.', true));
+    const q = linha(noJogador, caiuMestre); q.con = 'mestre'; q.vez = vez; if (RD.off) RD.off(); RD.off = S.ouve(eu, d => { if (d.t === 'muda') return chegaCarta(d); if (vez !== RD.vez || d.t !== 'mapa' || Math.abs(Date.now() - (d.quando || 0)) > 75000) return; if (d.nao) { if (visita()) { RD.fim = 'O mestre não liberou a entrada.'; return q.fecha(); } esqueceCopia(cod); RD.copia = null; RD.vez++; q.fecha(); return esperaRede('O mestre não liberou a entrada.', true); } if (d.re && !q.re) { q.re = 1; esperaRede('Ligando os aparelhos…'); q.pc.setRemoteDescription({ type: 'answer', sdp: d.re }).catch(() => q.fecha('rede')); } }, () => esperaRede('A conta não respondeu.', true));
     await q.pc.setLocalDescription(await q.pc.createOffer()); await enderecos(q.pc); if (vez !== RD.vez) return q.fecha(); RD.q.set('mestre', q); RD.meu = eu; await S.manda(cod, { t: 'mapa', de: eu, id: Hs.eu, nome: meuNome(), cor: corBoa(guardado('mapa:cor', ''), ''), sk: temMouse() ? MOU.at.s : '', soc: (SL.mesas || {}).cod || '', of: q.pc.localDescription.sdp });
-    esperaRede('Esperando o mestre deixar você entrar…'); setTimeout(() => { if (vez === RD.vez && !q.viva) { q.semEco = 1; q.fecha(q.re ? 'rede' : 'mudo'); } }, 60000);
-  } catch (e) { console.warn('entrar', e); RD.sinal = null; if (vez === RD.vez) esperaRede(navigator.onLine === false ? 'Sem internet.' : e.message || 'Não consegui entrar.', true); }
+    esperaRede('Esperando a resposta do mestre…'); setTimeout(() => { if (vez === RD.vez && !q.re) entraCopia(); }, 5000); setTimeout(() => { if (vez === RD.vez && !q.viva) { q.semEco = 1; q.fecha(q.re ? 'rede' : 'mudo'); } }, 60000);
+  } catch (e) { console.warn('entrar', e); RD.sinal = null; if (vez !== RD.vez) return; if (visita() || RD.copia) { entraCopia(); foraUi(); return denovo(20000); } esperaRede(navigator.onLine === false ? 'Sem internet.' : e.message || 'Não consegui entrar.', true); }
 }
 function entrou(m) {
-  const S = m.sala || {}; if (RD.off) { RD.off(); RD.off = null; } const volta = visita(); Object.assign(RD, { papel: 'jogador', eu: m.con, nome: meuNome(), cor: m.cor, tent: 0, estado: 'dentro' }); Hs.conexao = m.con; $('#entra')?.remove(); RD.pend.clear();
+  const S = m.sala || {}; if (mestreQ()) mestreQ().dentro = true; if (RD.off) { RD.off(); RD.off = null; } const volta = visita(); Object.assign(RD, { papel: 'jogador', eu: m.con, nome: meuNome(), cor: m.cor, tent: 0, estado: 'dentro' }); Hs.conexao = m.con; $('#entra')?.remove(); foraSai(); RD.pend.clear(); if (!volta) { RD.solto.clear(); RD.metas = []; RD.pares = []; RD.ate = 0; RD.temCena = false; }
   const V0 = guardado('mapa:visitas', []).filter(v => v.cod !== RD.cod); guardar('mapa:visitas', [{ cod: RD.cod, nome: String(S.nome || 'Sala').slice(0, 60), at: Date.now() }, ...V0].slice(0, 12)); Hs.sala = m.meta || {}; if (volta) { Object.assign(E.sala, regrasDe(S)); return Hs.emite('sala', Hs.sala); }
   E.sala = { id: 'rede-' + RD.cod, nome: S.nome || 'Sala', online: true, ...regrasDe(S) }; E.papel = 'jogador'; Ferr.nome = 'mover'; Hs.salaId = String(S.id || 'rede'); endereco('#entra=' + RD.cod, true); $('#inicio').hidden = true; desligaViva(); fechaJanela(); U.doca = false; mede(); docaUi(); desenhaUi(); ligaExtensao();
 }
 /* a linha com o mestre caiu: a mesa continua na tela e o aparelho chama de novo sozinho */
 function caiuMestre(q, m) {
-  if (RD.q.get('mestre') === q) RD.q.delete('mestre'); if (q.vez !== RD.vez) return; olhosLimpa(); if (RD.fim) { const t = RD.fim; if (visita()) saiSala(); return void janela(`<h2>Fim da sala</h2><p>${esc(t)}</p><div class="pes"><button class="bt cheio" data-fecha>Certo</button></div>`); }
-  if (visita()) { E.arrasto = null; if (RD.tent >= 6) return esperaRede('O mestre não está respondendo.', true); esperaRede('A ligação caiu. Chamando de novo…'); const v = RD.vez; return void setTimeout(() => { if (v === RD.vez) tenta(); }, RD.tent ? 4000 : 600); }
-  if (m === 'rede') return esperaRede('Os dois aparelhos não conseguiram se ligar. Costuma ser a rede: tente o Wi-Fi no lugar dos dados móveis, ou o contrário.', true); if (m === 'mudo' && RD.tent < 3) return void tenta(); esperaRede('O mestre não respondeu. A sala precisa estar aberta no aparelho dele.', true);
+  if (RD.q.get('mestre') === q) RD.q.delete('mestre'); if (q.vez !== RD.vez) return; olhosLimpa(); if (RD.fim) { const t = RD.fim; esqueceCopia(RD.cod); if (visita()) saiSala(); return void janela(`<h2>Fim da sala</h2><p>${esc(t)}</p><div class="pes"><button class="bt cheio" data-fecha>Certo</button></div>`); }
+  if (!visita()) entraCopia(); if (visita()) { if (q.dentro) RD.ate = Date.now(); euSo(); foraUi(); guardaCopia(); agendaCarta(); return denovo(RD.tent > 60 ? 180000 : RD.tent ? 5000 : 600); }
+  if (m === 'rede') return esperaRede('Os dois aparelhos não conseguiram se ligar. Costuma ser a rede: tente o Wi-Fi no lugar dos dados móveis, ou o contrário.', true); if (m === 'mudo' && RD.tent < 3) return void tenta(); esperaRede('O mestre não respondeu. Na primeira vez, ele precisa estar com a sala aberta no aparelho dele.', true);
 }
+/* chama de novo daqui a pouco; com a tela apagada, espera ela acender */
+function denovo(ms) { const v = RD.vez; setTimeout(() => { if (v !== RD.vez) return; if (!document.hidden) return void tenta(); const f = () => { if (document.hidden) return; document.removeEventListener('visibilitychange', f); if (v === RD.vez) tenta(); }; document.addEventListener('visibilitychange', f); }, ms); }
 /* cartão de espera, com o que está acontecendo e a saída sempre à mão */
-function esperaRede(t, parou) { let d = $('#entra'); if (!d) { d = document.createElement('div'); d.id = 'entra'; d.setAttribute('role', 'status'); document.body.append(d); } d.classList.toggle('dentro', visita()); d.innerHTML = `<div>${visita() ? '' : ORN}<h2>${esc(visita() ? E.sala.nome : RD.alvo || 'Entrar na sala')}</h2><p>${esc(t)}</p>${parou ? '' : '<i class="roda"></i>'}<div class="pes"><button class="bt" data-en="sai">${visita() ? 'Sair' : 'Cancelar'}</button>${parou ? '<button class="bt cheio" data-en="de">Tentar de novo</button>' : ''}</div></div>`; $('[data-en=sai]', d).onclick = () => { if (visita()) saiSala(); else { fechaRede(); inicioSe(); } }; const b = $('[data-en=de]', d); if (b) b.onclick = () => { RD.tent = 0; tenta(); }; }
+function esperaRede(t, parou) { if (visita()) return; let d = $('#entra'); if (!d) { d = document.createElement('div'); d.id = 'entra'; d.setAttribute('role', 'status'); document.body.append(d); } d.innerHTML = `<div>${ORN}<h2>${esc(RD.alvo || 'Entrar na sala')}</h2><p>${esc(t)}</p>${parou ? '' : '<i class="roda"></i>'}<div class="pes"><button class="bt" data-en="sai">Cancelar</button>${RD.copia ? '<button class="bt" data-en="copia">Entrar sem esperar</button>' : ''}${parou ? '<button class="bt cheio" data-en="de">Tentar de novo</button>' : ''}</div></div>`; $('[data-en=sai]', d).onclick = () => { fechaRede(); inicioSe(); }; const k = $('[data-en=copia]', d); if (k) k.onclick = entraCopia; const b = $('[data-en=de]', d); if (b) b.onclick = () => { RD.tent = 0; tenta(); }; }
 
 /* sair (jogador) ou fechar a sala (mestre). fica = o mestre saiu do mapa, e a sala abre sozinha quando ele voltar */
 function fechaRede(fica) {
-  const era = RD.papel; RD.vez++; if (RD.off) RD.off(); for (const q of [...RD.q.values()]) { if (era === 'mestre') { if (!fica) fala(q, { k: 'fim' }); } else fala(q, { k: 'tchau' }); RD.q.delete(q.con); setTimeout(() => q.fecha(), 250); }
-  Object.assign(RD, { papel: '', off: null, gente: [], pedidos: [], estado: '', cab: null, eu: '' }); RD.pend.clear(); RD.partes.clear(); Hs.jogadores = []; Hs.conexao = undefined; if (era === 'mestre') { if (!fica && E.sala) { E.sala.aberta = false; gravaSala(E.sala); } contaMesa(); } olhosLimpa(); $('#entra')?.remove(); $('#carga')?.remove(); pedidosUi(); if (U.ext) Hs.emite('party', []);
+  const era = RD.papel; if (era === 'jogador') guardaCopia(true); RD.vez++; if (RD.off) RD.off(); for (const q of [...RD.q.values()]) { if (era === 'mestre') { if (!fica) fala(q, { k: 'fim' }); } else fala(q, { k: 'tchau' }); RD.q.delete(q.con); setTimeout(() => q.fecha(), 250); }
+  Object.assign(RD, { papel: '', off: null, gente: [], pedidos: [], estado: '', cab: null, eu: '' }); RD.pend.clear(); RD.solto.clear(); RD.copia = null; RD.temCena = false; RD.metas = []; RD.pares = []; RD.cartas = []; RD.carta = null; clearTimeout(recadoT); recadoT = 0; clearTimeout(copiaT); copiaT = 0; foraSai(); RD.partes.clear(); Hs.jogadores = []; Hs.conexao = undefined; if (era === 'mestre') { if (!fica && E.sala) { E.sala.aberta = false; gravaSala(E.sala); } contaMesa(); } olhosLimpa(); $('#entra')?.remove(); $('#carga')?.remove(); pedidosUi(); if (U.ext) Hs.emite('party', []);
 }
-addEventListener('pagehide', () => { for (const q of RD.q.values()) if (visita()) fala(q, { k: 'tchau' }); });
+addEventListener('pagehide', () => { guardaCopia(true); for (const q of RD.q.values()) if (visita()) fala(q, { k: 'tchau' }); });
 
 /* ---------- telas ---------- */
 function pedidosUi() { let d = $('#pedidos'); if (!RD.pedidos.length) { if (d) d.remove(); return; } if (!d) { d = document.createElement('div'); d.id = 'pedidos'; document.body.append(d); d.addEventListener('click', e => { const b = e.target.closest('[data-pe]'); if (!b) return; const p = RD.pedidos.find(x => x.de === b.dataset.id); if (!p) return; if (b.dataset.pe === 'sim') return aceita(p).catch(e => { console.warn(e); avisa('Não consegui ligar com ' + p.nome); }); RD.pedidos = RD.pedidos.filter(x => x !== p); pedidosUi(); acheSinal().then(S => S.manda(p.de, { t: 'mapa', nao: 1 })).catch(() => {}); }); }
   d.innerHTML = RD.pedidos.map(p => `<div><b>${esc(p.nome)}</b> quer entrar<span><button type="button" class="bt" data-pe="nao" data-id="${p.de}">Não</button><button type="button" class="bt cheio" data-pe="sim" data-id="${p.de}">Deixar entrar</button></span></div>`).join(''); }
 const linkSala = c => (NO_APP ? 'https://almasimpurasofc.github.io/Almas-Impuras-APP/vtt/' : location.origin + location.pathname) + '#entra=' + c;
 function genteHtml() {
-  const eu = RD.eu, M = hospeda(); if (!RD.papel) return RD.estado === 'abrindo' ? '<p class="gp">Abrindo a sala…</p>' : `<p class="gp">A sala está só neste aparelho. Aberta, os jogadores entram com um código e todos veem as mudanças na hora. Ela funciona enquanto este mapa estiver aberto aqui.</p><button type="button" class="bt cheio largo" data-ge="abre">Abrir para os jogadores</button>`;
+  const eu = RD.eu, M = hospeda(); if (!RD.papel) return RD.estado === 'abrindo' ? '<p class="gp">Abrindo a sala…</p>' : `<p class="gp">A sala está só neste aparelho. Aberta, os jogadores entram com um código e todos veem as mudanças na hora. Você pode voltar à tela inicial ou à ficha: a sala continua aberta. Com o aplicativo fechado, quem já entrou segue no mapa, e o que mudar chega a você quando voltar.</p><button type="button" class="bt cheio largo" data-ge="abre">Abrir para os jogadores</button>`;
   return (M ? `<div class="cod"><small>Código da sala</small><b>${codBonito(RD.cod)}</b><button type="button" class="ico" data-ge="copia" title="Copiar o convite" aria-label="Copiar o convite">${ic('copia')}</button></div>${RD.estado === 'sem' ? '<p class="gp">Sem internet: quem já entrou continua, mas ninguém novo entra.</p>' : ''}` : '')
     + `<div class="pessoas">${RD.gente.map(p => `<div><i style="background:${corBoa(p.cor, '#888')}">${esc((p.nome || '?')[0].toUpperCase())}</i><b>${esc(p.nome)}${p.con === eu ? '<small>você</small>' : p.papel === 'GM' ? '<small>mestre</small>' : ''}</b>${M && p.con !== eu ? `<button type="button" class="ico" data-ge="tira" data-id="${esc(p.con)}" title="Tirar da sala" aria-label="Tirar ${esc(p.nome)} da sala">${ic('fecha')}</button>` : p.con === eu ? `<button type="button" class="ico" data-ge="nome" title="Nome e cor" aria-label="Nome e cor">${ic('lapis')}</button>` : ''}</div>`).join('')}</div>`
     + (M && RD.gente.length < 2 ? '<p class="gp">Ninguém entrou ainda.</p>' : '') + `<label>Mostrar o que eu faço<input type="checkbox" data-gm${OLHAR.meu ? ' checked' : ''}></label><label>Ver o que os outros fazem<input type="checkbox" data-gv${OLHAR.ver ? ' checked' : ''}></label><label>${M ? 'Mostrar as minhas rolagens' : 'Mostrar as minhas rolagens a todos'}<input type="checkbox" data-gr${OLHAR.rol ? ' checked' : ''}></label><label>Ver os dados dos outros caindo<input type="checkbox" data-gl${OLHAR.dad ? ' checked' : ''}></label>`

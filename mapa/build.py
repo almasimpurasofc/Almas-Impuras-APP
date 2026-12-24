@@ -58,3 +58,10 @@ for n, troca in (('token.js', ()), ('dados.css', ()), ('exemplos.js', ()), ('viv
     for de, por in troca: assert de in t, (n, de); t = t.replace(de, por)
     open(V + 'app/' + n, 'w', encoding='utf-8').write(t)
 print('vtt', sum(os.path.getsize(os.path.join(p, f)) for p, _, l in os.walk(V) for f in l) // 1024, 'KB')
+# os arquivos são juntados num só: nome repetido em dois deles derruba o mapa inteiro, então a montagem confere
+if shutil.which('node'):
+    import subprocess, tempfile
+    for s in re.findall(r'<script>(.*?)</script>', open(V + 'index.html', encoding='utf-8').read(), re.S):
+        with tempfile.TemporaryDirectory() as d:
+            open(d + '/m.js', 'w', encoding='utf-8').write(s); r = subprocess.run(['node', '--check', d + '/m.js'], capture_output=True, text=True)
+            if r.returncode: raise SystemExit('ERRO no código do mapa: ' + ' '.join(l for l in r.stderr.splitlines() if 'Error' in l))

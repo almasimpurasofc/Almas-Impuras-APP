@@ -48,6 +48,12 @@ $('#dadoscol').addEventListener('keydown', e => { e.stopPropagation(); if (e.key
 /* área livre entre as barras, em pixels: é onde os dados param */
 /* no celular, o lance para acima do cartão do resultado, que fica por cima da doca */
 function areaDados() { const col = $('#dadoscol').getBoundingClientRect(), zoom = $('#canto').getBoundingClientRect(), c = !col.width && zoom.width && zoom.right < 100 && zoom.top < innerHeight * .5 ? zoom : col, d = $('#doca').getBoundingClientRect(), fino = innerWidth <= 760, x = Math.max(12, c.width ? (fino ? 66 : c.right + 14) : 12), y = fino ? 136 : 84, x2 = innerWidth - (fino ? 74 : 88), y2 = Math.max(y + 200, (d.top > innerHeight * .4 ? d.top : innerHeight) - (fino ? 186 : 16)); return { x, y, w: Math.max(180, x2 - x), h: y2 - y }; }
+/* prévia do saco: a janela sai da frente enquanto o efeito passa e volta sozinha (ou num toque); só o desenho, o dado fica na parte livre */
+let verT = 0; const verFim = () => { clearTimeout(verT); document.body.classList.remove('vendo-dado'); removeEventListener('pointerdown', verToque, true); }, verPara = e => { e.stopPropagation(); e.preventDefault(); }, verToque = e => { verPara(e); verFim(); for (const k of ['pointerup', 'click']) { addEventListener(k, verPara, true); setTimeout(() => removeEventListener(k, verPara, true), 380); } }; // o mesmo toque não pode fechar a janela pelo véu
+function verNoSaco(t, modo) {
+  if (DZ.ocupado) return; const a = areaDados(); verFim(); if (modo && !calmo()) { document.body.classList.add('vendo-dado'); verT = setTimeout(verFim, 2750); setTimeout(() => { if (document.body.classList.contains('vendo-dado')) addEventListener('pointerdown', verToque, true); }, 60); return Mz().mostra(t, modo, a); }
+  const p = $('#popup').getBoundingClientRect(), cima = p.top - a.y, lado = p.left - a.x; if (p.width) { if (cima > 130 && cima * a.w > lado * a.h) a.h = Math.min(a.h, cima - 8); else if (lado > 130) a.w = Math.min(a.w, lado - 8); } return Mz().mostra(t, modo, a);
+}
 async function rolaTermos(T, mod, daColuna) {
   if (DZ.ocupado || !T.length) return; DZ.ocupado = true; dadosUi(); fechaPopups(); const M = () => Mz();
   try { await motorDados(); } catch (e) { DZ.ocupado = false; dadosUi(); return avisa('Não consegui abrir os dados 3D'); }
@@ -121,7 +127,7 @@ async function bolsaPop(de) {
   try { await motorDados(); } catch (e) { return avisa('Não consegui abrir os dados 3D'); } const s = Mz().som();
   popup(de, `<div id="dsaco"></div><button type="button" class="op" data-dn="som">${ic(s ? 'som' : 'somno')}<span><b>${s ? 'Som ligado' : 'Som desligado'}</b><small>Toque para ${s ? 'desligar' : 'ligar'}</small></span></button><button type="button" class="op" data-dn="todas" ${ROL.length ? '' : 'disabled'}>${ic('relogio')}<span><b>Rolagens anteriores</b><small>${ROL.length ? ROL.length + ' guardadas neste aparelho' : 'Nenhuma ainda'}</small></span></button>${geral() ? `<h3>Animação do máximo e do mínimo</h3>${DADOS.map(l => `<label class="dreage">${ic('d' + l)}<b>d${l}</b><select data-dreage="${l}" aria-label="Animação do d${l}">${[['max', 'Máximo é bom'], ['min', 'Mínimo é bom'], ['nada', 'Sem animação']].map(([k, n]) => `<option value="${k}"${((E.sala.dados || {})[l] || 'max') === k ? ' selected' : ''}>${n}</option>`).join('')}</select></label>`).join('')}` : ''}`, 'Saco de dados');
   // a mesma tela do aplicativo; a prévia mostra um dado parado no mapa (não é rolagem)
-  Dados3D.saco.monta($('#dsaco'), { auto: 'Carmesim', mudou() {}, ver: (t, modo) => { if (!DZ.ocupado) Mz().mostra(t, modo, areaDados()); } });
+  Dados3D.saco.monta($('#dsaco'), { auto: 'Carmesim', mudou() {}, ver: verNoSaco });
 }
 $('#popup').addEventListener('change', e => { const l = e.target.dataset.dreage; if (!l) return; E.sala.dados = { ...E.sala.dados, [l]: e.target.value }; gravaSala(E.sala); cartasUi(); });
 $('#popup').addEventListener('submit', e => { if (!e.target.dataset.dn) return; e.preventDefault(); rolaNota($('#dnota').value); });

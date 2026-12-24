@@ -16,7 +16,7 @@ function olhou(p, toque) { OLHAR.p = p; OLHAR.toque = toque; if (conversa() && !
 const paraOlho = () => { if (OLHAR.p) olhou(null, OLHAR.toque); };
 const N1 = v => Math.round(v * 10) / 10;
 function contaOlho() {
-  OLHAR.t = 0; OLHAR.ult = performance.now(); if (!conversa() || !E.sala) return; const m = { k: 'olho', c: E.cena.id }, w = OLHAR.meu && OLHAR.p && daTela(...OLHAR.p); if (w) { m.p = w.map(N1); if (OLHAR.toque) m.t = 1; }
+  OLHAR.t = 0; OLHAR.ult = performance.now(); if (!conversa() || noInicio()) return; const m = { k: 'olho', c: E.cena.id }, w = OLHAR.meu && OLHAR.p && daTela(...OLHAR.p); if (w) { m.p = w.map(N1); if (OLHAR.toque) m.t = 1; }
   if (OLHAR.meu && E.arrasto && !assenta) { m.a = [...E.arrasto].filter(([, q]) => q.x !== undefined || q.r !== undefined).slice(0, 60).map(([id, q]) => [id, q.x === undefined ? null : N1(q.x), q.y === undefined ? null : N1(q.y), q.r === undefined ? null : Math.round(q.r * 1e3) / 1e3]); if (Ferr.regua) m.g = { p: Ferr.regua.pts.map(q => q.map(N1)), t: Ferr.regua.txt }; }
   if (OLHAR.meu && OLHAR.laser.length) m.l = OLHAR.laser.splice(0).slice(-12).map(q => [N1(q[0]), N1(q[1]), q[3] ? 1 : 0]); else OLHAR.laser.length = 0;
   const s = JSON.stringify(m), some = !m.p && !m.a; if (s === OLHAR.foi && !m.a) return; OLHAR.foi = s; m.n = ++OLHAR.n; todosOlho({ ...m, de: RD.eu }, null, some); if (E.arrasto && OLHAR.meu) olhouDeNovo();
@@ -99,7 +99,7 @@ function mandaRol(m) { if (!conversa()) return; m.de = RD.eu; if (visita()) { if
 const contaLance = (id, G, saco) => mandaRol({ k: 'lance', id, G: G.map(g => ({ s: g.s, v: g.v.map(d => [d.l, d.val, d.c, d.fora ? 1 : 0, d.ex ? 1 : 0]) })), p: saco });
 const gruposBons = G => Array.isArray(G) && G.length <= 12 && G.every(g => g && (g.s === 1 || g.s === -1) && Array.isArray(g.v) && g.v.length <= 80 && g.v.every(d => Array.isArray(d) && d.length >= 3 && d.slice(0, 5).every(x => numero(x)))), chaveL = (de, id) => de + '|' + String(id).slice(0, 24);
 function chegaLance(m) {
-  if (m.de === RD.eu || !OLHAR.dad || !E.sala || document.hidden || V.pausa || !m.id || LANCES.has(chaveL(m.de, m.id)) || !gruposBons(m.G) || !m.G.every(g => g.v.every(d => Number.isInteger(d[0]) && Number.isInteger(d[1]) && d[1] >= 1 && d[1] <= d[0]))) return;
+  if (m.de === RD.eu || !OLHAR.dad || noInicio() || document.hidden || V.pausa || !m.id || LANCES.has(chaveL(m.de, m.id)) || !gruposBons(m.G) || !m.G.every(g => g.v.every(d => Number.isInteger(d[0]) && Number.isInteger(d[1]) && d[1] >= 1 && d[1] <= d[0]))) return;
   const p = RD.gente.find(p => p.con === m.de); poeLance(chaveL(m.de, m.id), m.G, { id: m.de, nome: p ? p.nome : 'Alguém', cor: corBoa(p && p.cor, '#e9c27a'), saco: m.p });
 }
 function contaRol(r) { mandaRol({ k: 'rol', r: { id: r.id, T: r.T, mod: r.mod, G: r.G, total: r.total, t: r.t } }); }

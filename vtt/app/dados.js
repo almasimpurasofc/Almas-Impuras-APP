@@ -980,6 +980,10 @@ if (typeof window !== 'undefined') window.DadosFx = DadosFx;
     // nome de quem rolou em cima do dado mais alto de cada pessoa, e um anel da cor dela embaixo de cada dado
     const nomes = document.createElement('div'); nomes.id = 'dadosnomes'; nomes.setAttribute('aria-hidden', 'true'); document.body.append(nomes);
     let topo = 0;   // o nome não vai para trás da barra do alto: perto dela, fica embaixo do dado
+    // no acerto e na falha crítica o mapa escurece em volta do dado: num mapa claro, o efeito sumia
+    const veu = document.createElement('div'); veu.id = 'dadosveu'; veu.setAttribute('aria-hidden', 'true'); document.body.append(veu); let veuT = 0;
+    const semVeu = () => { clearTimeout(veuT); veu.classList.remove('on'); };
+    function poeVeu(L) { const v = new T.Vector3(); let x = 0, y = 0; for (const { g } of L) { v.set(g.position.x, 0, g.position.z).project(R.camera); x += (v.x + 1) / 2 * innerWidth / L.length; y += (1 - v.y) / 2 * innerHeight / L.length; } veu.style.setProperty('--x', x.toFixed(0) + 'px'); veu.style.setProperty('--y', y.toFixed(0) + 'px'); veu.classList.add('on'); clearTimeout(veuT); veuT = setTimeout(semVeu, 2350); }
     const semNomes = () => { nomes.textContent = ''; };
     function assina() {
       semNomes(); const P = new Map(), v = new T.Vector3(); for (const d of R.dados) { if (!d.de) continue; const m = new T.Mesh(aneis[0].geometry, new T.MeshBasicMaterial({ map: aneis[0].material.map, transparent: true, depthWrite: false, color: new T.Color(d.de.cor) })); m.rotation.x = -Math.PI / 2; m.position.set(d.g.position.x, .016, d.g.position.z); m.scale.setScalar(d.g.userData.m.sol.raio * 1.38); m.renderOrder = -1; R.scene.add(m); d.g.userData.marca = m;
@@ -989,7 +993,7 @@ if (typeof window !== 'undefined') window.DadosFx = DadosFx;
     const lista3 = l => { const o = []; for (const d of l) { if (!FIS[d.l] || o.length + FIS[d.l] > MAX) continue; const rot = t => modelo(t).rot, v = d.val;
       if (d.l === 100) o.push({ t: 'd100', vis: 'd10x', fi: rot('d10').indexOf(String(Math.floor(v % 100 / 10))), val: v, fora: d.fora, de: d.de }, { t: 'd100', vis: 'd10', fi: rot('d10').indexOf(String(v % 10)), val: v, fora: d.fora, de: d.de });
       else o.push({ t: 'd' + d.l, vis: 'd' + d.l, fi: d.l === 10 ? rot('d10').indexOf(String(v % 10)) : rot('d' + d.l).indexOf(v), val: v, fora: d.fora, de: d.de }); } return o; };
-    function limpa(ja) { clearTimeout(some); semNomes(); if (!R || !R.dados.length) return; const v = vez, fim = () => { if (v !== vez) return; paraFx(); R.dados.forEach(d => limpaDado(d.g)); R.dados = []; render(); }; tela.style.opacity = 0; if (ja) fim(); else setTimeout(fim, 420); }
+    function limpa(ja) { clearTimeout(some); semNomes(); semVeu(); if (!R || !R.dados.length) return; const v = vez, fim = () => { if (v !== vez) return; paraFx(); R.dados.forEach(d => limpaDado(d.g)); R.dados = []; render(); }; tela.style.opacity = 0; if (ja) fim(); else setTimeout(fim, 420); }
     /* ---------- batidas que se veem ---------- */
     function faz() {
       const cv = document.createElement('canvas'); cv.width = cv.height = 128; const x = cv.getContext('2d'), g = x.createRadialGradient(64, 64, 20, 64, 64, 63); g.addColorStop(0, '#fff0'); g.addColorStop(.62, '#fff2'); g.addColorStop(.86, '#ffff'); g.addColorStop(1, '#fff0'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); const tx = new T.CanvasTexture(cv), geo = new T.PlaneGeometry(2, 2);
@@ -1015,17 +1019,17 @@ if (typeof window !== 'undefined') window.DadosFx = DadosFx;
     function cena(eu, L) {
       L = L.filter(x => x.r && x.k !== 'nada'); if (!L.length || calmo()) return; const cor = x => DadosFx.TIPOS[x.k][x.r === 'bom' ? 'luz' : 'sombra'];
       const G = L.flatMap((x, n) => DadosFx.pouso(x.k, x.r).map((t, i) => ({ t, x: x.g.position.x, z: x.g.position.z, f: x.r === 'bom' ? .8 : .55, s: n * 2 + i, cor: cor(x) }))).slice(0, 14); if (treme && navigator.vibrate && Som.ligado()) navigator.vibrate(L.some(x => x.r === 'bom') ? [30, 50, 60] : 120);
-      encena(L, { raio: 3.3, vivo: () => eu === vez, cada: (t, fim) => { golpes(G, t, 0xffd45a, 1.5); if (fim) quieto(); } });
+      poeVeu(L); encena(L, { raio: L.length > 3 ? 3.4 : 4.5, vivo: () => eu === vez, cada: (t, fim) => { golpes(G, t, 0xffd45a, 1.5); if (fim) quieto(); } });
     }
     const extremos = eu => cena(eu, R.dados.map(d => { const r = d.fora ? '' : reage(+d.t.slice(1), d.val); return { g: d.g, r, k: r && com(d.de && d.de.saco, () => efeito(d.t, r)) }; }));
     // prévia do saco de dados: um dado parado no meio da área livre, com ou sem o efeito. Não é rolagem: nada é sorteado nem anotado
     async function mostra(t, modo, area) {
-      if (ocupado) return; const eu = ++vez; clearTimeout(some); await liga(); if (eu !== vez) return; paraFx(); R.dados.forEach(d => limpaDado(d.g)); R.dados = []; if (R.estilo !== marcaSaco()) aquece(); arruma(area, 1); quieto(); semNomes(); treme = true;
+      if (ocupado) return; const eu = ++vez; clearTimeout(some); await liga(); if (eu !== vez) return; paraFx(); R.dados.forEach(d => limpaDado(d.g)); R.dados = []; if (R.estilo !== marcaSaco()) aquece(); arruma(area, 1); quieto(); semNomes(); semVeu(); treme = true;
       const o = alvoDe(t, modo), g = dado(o.vis, o.t), m = g.userData.m, fi = m.rot.findIndex(v => String(v) === String(o.vis === 'd10x' ? String(o.v)[0] : o.v)); g.quaternion.copy(qFinal(m, fi, o.vis === 'd4')); g.position.set(0, m.raio, 0); const d = { t: o.t, vis: o.vis, val: +o.v, fi, g }; if (o.t === 'd20') trocaNum(d); R.dados = [d];
       tela.style.opacity = 1; ordena(); render(); if (modo) cena(eu, [{ g, r: modo, k: efeito(t, modo) }]); some = setTimeout(() => limpa(), 3000);
     }
     async function lanca(lista, area, L) {
-      const eu = ++vez, meu = lista.some(d => !d.de); ocupado = true; clearTimeout(some); semNomes(); mapa.style.transform = ''; treme = meu; const somP = Som.prepara(); await liga(); paraFx(); R.dados.forEach(d => limpaDado(d.g)); R.dados = []; if (R.estilo !== marcaSaco()) aquece();
+      const eu = ++vez, meu = lista.some(d => !d.de); ocupado = true; clearTimeout(some); semNomes(); semVeu(); mapa.style.transform = ''; treme = meu; const somP = Som.prepara(); await liga(); paraFx(); R.dados.forEach(d => limpaDado(d.g)); R.dados = []; if (R.estilo !== marcaSaco()) aquece();
       arruma(area, lista.length); render(); tela.style.transition = 'none'; tela.style.opacity = 1; void tela.offsetWidth; tela.style.transition = '';
       const rel0 = await Promise.race([somP, new Promise(ok => setTimeout(ok, 500))]) && (meu || Som.vivo()) ? Som.relogio() : null, ini = performance.now(), maos = lista.length > 1 ? .45 : .25; if (rel0) Som.toca('mao', { g: Math.min(.5, .2 + lista.length * .05), dur: maos + .05 });
       if (!L) { const o = { dados: lista.map(d => ({ sol: modelo(d.vis === 'd10x' ? 'd10' : d.vis).sol })), x: R.X, z: R.Z, alto: R.alto, saida: R.saida, sorte: () => sorte(4294967295) / 4294967296 };
@@ -1053,7 +1057,7 @@ if (typeof window !== 'undefined') window.DadosFx = DadosFx;
     addEventListener('resize', () => limpa(true)); document.addEventListener('visibilitychange', () => { if (document.hidden) Som.para(); });
     // para os testes: só a conta do lance, sem mostrar
     const prova = (n, a) => { arruma(a, n); return FisicaDados.simula({ dados: Array(n).fill({ sol: modelo('d6').sol }), x: R.X, z: R.Z, alto: R.alto, saida: R.saida }); };
-    return { meuSaco, sacoBom, regra(v, f) { regra20 = v; reage = f; }, prova, MAX, FIS, liga, sorteia: n => sorte(n) + 1, conta: (l, v) => conta({ t: 'd' + l, val: v }), rola: async (l, a) => { await liga(); return rola(l, a); }, rever: a => ult ? lanca(ult.lista, a, ult.L) : Promise.resolve(false), limpa, mostra, para() { vez++; ocupado = false; if (R) paraFx(); Som.para(); quieto(); limpa(true); semNomes(); }, get ocupado() { return ocupado; }, naMesa: () => R ? R.dados.length : 0, olha: () => R.dados.map(d => ({ t: d.t, val: d.val, nome: d.de && d.de.nome, saco: d.de && d.de.saco })),
+    return { meuSaco, sacoBom, regra(v, f) { regra20 = v; reage = f; }, prova, MAX, FIS, liga, sorteia: n => sorte(n) + 1, conta: (l, v) => conta({ t: 'd' + l, val: v }), rola: async (l, a) => { await liga(); return rola(l, a); }, rever: a => ult ? lanca(ult.lista, a, ult.L) : Promise.resolve(false), limpa, mostra, para() { vez++; ocupado = false; if (R) paraFx(); Som.para(); quieto(); limpa(true); semNomes(); semVeu(); }, get ocupado() { return ocupado; }, naMesa: () => R ? R.dados.length : 0, olha: () => R.dados.map(d => ({ t: d.t, val: d.val, nome: d.de && d.de.nome, saco: d.de && d.de.saco })),
       som(v) { if (v === undefined) return Som.ligado(); try { localStorage.setItem('ficha:som', v ? '1' : '0'); } catch (e) { /* sem espaço */ } if (v) Som.prepara().then(() => Som.toca('mesa', { g: .7 })); else Som.para(); } };
   })();
   window.Dados3D = { mesa: Mesa, abrir, fechar, conferir, rolarCom, ver: verDado, saco: Saco, designs: ORDEM, retrato, som: { ligado: Som.ligado } };

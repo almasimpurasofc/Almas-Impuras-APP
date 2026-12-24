@@ -17,6 +17,18 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
+## 2026-12-24 · Ficha 0.32.0: a mesa continua sem o mestre, janelas que mudam de tamanho e críticos à vista (branch `claude/affectionate-thompson-k7owh8`; falta o OK do dono para o `main`)
+Conta: almasimpurasofc. Pedidos do dono. Precisa da extensão 0.41.2 (já montada em `vtt/`).
+- Jogador ligava a ficha e "aparecia e sumia": ligar também troca o nome do token, e a mesa recusava a mudança inteira. Agora `soJog` tira só o que o jogador não pode mudar, `nome` é permitido, `deKit` manda só o que a extensão mudou e quem ativa a ficha vira editor (`fichaNova`, extensão).
+- O mestre volta à tela inicial ou à ficha sem fechar a sala (`vaiCasa`, `E.casa`, `noInicio()`), e o cartão da sala mostra quantos jogadores há.
+- Com o aplicativo do mestre fechado: quem já entrou tem uma cópia da sala (loja `copias` do IndexedDB, v4) e entra por ela depois de 5 s sem resposta. As mudanças vão como carta (`t:'muda'`) para a caixa da sala, onde ficam até ele abrir, e para a caixa de quem joga junto. Se o mestre mudou o mesmo campo antes, vale o dele (`semConflito`). Carta de quem não está em `sala.deixa` não vale.
+- Limite: a primeira entrada ainda precisa do mestre com a sala aberta, porque nas regras atuais do Firestore não há onde guardar a cena para os outros lerem. Para isso o dono teria de publicar regras novas.
+- Janelas: cantos `.pega` (`PEGAS`, `jeitoDe`, `poeTam` em `ui.js`; `caixaJan` e `medeJan` em `extensao.js`), tamanho em `mapa:tam:<nome>`, dois toques voltam ao normal. Mais estreita que o pedido, a página da extensão encolhe inteira.
+- Críticos: véu escuro `#dadosveu` em volta do dado, efeito maior e a janela do saco some durante a prévia (`vendo-dado`).
+- Lançar um efeito recolhe as Opções do token (`recolheLado`, no canal `/efx`).
+- `mapa/build.py` confere o código montado com `node --check`: nome repetido em dois arquivos derrubava o mapa inteiro.
+- Testes novos: `teste/mapa_rede_ficha.py`, `teste/mapa_rede_fora.py` (`PARTE=2` roda só o fim). A conta de verdade não foi usada: os recados passam por um servidor de teste.
+
 ## 2026-12-24 · Ficha 0.31.0: os dados de um caem na tela de todos (branch `claude/affectionate-thompson-k7owh8`; publicada no `main` com o OK do dono)
 Conta: almasimpurasofc. Pedido do dono.
 - Sala online: ao tocar em Rolar sai o recado `lance` (valores já sorteados + saco de dados); cada tela joga os mesmos valores na própria mesa, com anel e nome na cor da pessoa. O recado `rol` (cartão) espera os dados pararem.

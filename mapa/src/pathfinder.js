@@ -98,7 +98,7 @@ function costura(a, b) {
 const podePf = i => i && temFichaG(i) && (E.papel === 'mestre' || fichaG(i).ver === 'usa');
 function abrePf(id, aba) {
   if (!FP.el) { const d = FP.el = document.createElement('section'); d.id = 'fpf'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Ficha de Pathfinder 1e'); d.hidden = true; $('#doca').after(d); ligaPf(d); }
-  fechaPopups(); FP.id = id; FP.aba = aba || FP.aba; FP.rec = false; FP.visto = ''; FP.el.hidden = false; U.lado = false; fichaPfSe(); menuSel(); const d = FP.el, w = d.offsetWidth, h = d.offsetHeight; poeEm(d, ...(FP.em || (innerWidth <= 760 ? [(innerWidth - w) / 2, innerHeight - h - 84] : [innerWidth - w - 84, 80])));
+  fechaPopups(); FP.id = id; FP.aba = aba || FP.aba; FP.rec = false; FP.visto = ''; FP.el.hidden = false; U.lado = false; fichaPfSe(); menuSel(); const d = FP.el; poeTam(d, tamDe('pf')); const w = d.offsetWidth, h = d.offsetHeight; poeEm(d, ...(FP.em || (innerWidth <= 760 ? [(innerWidth - w) / 2, innerHeight - h - 84] : [innerWidth - w - 84, 80])));
 }
 function fechaPf() { FP.id = null; if (FP.el) FP.el.hidden = true; }
 const cb = (rot, k, v, x = '') => `<label class="pc"><small>${rot}</small><input type="text" inputmode="text" data-pc="${k}" value="${v === undefined || v === '' ? '' : menosT(v)}" ${x}></label>`;
@@ -138,7 +138,7 @@ const PF_H = {
 function fichaPfSe() {
   if (!FP.id) return; const i = itens().get(FP.id); if (!E.sala || !ehPf() || !podePf(i)) return fechaPf(); const f = fichaG(i); if (!f.pf) return fechaPf(); const m = i.meta[FG], ch = [FP.aba, E.papel, FP.rec, FP.cds, i.nome].join(); if (FP.visto === ch && FP.de === m) return; FP.visto = ch; FP.de = m;
   const c = contaPf(f), e = E.imagens.get(i.im), sub = [c.p.tx.raca, c.C.filter(x => x.n).map(x => `${x.d.n} ${x.n}`).join(' / '), c.p.tx.nd && 'ND ' + c.p.tx.nd].filter(Boolean).join(' · '), t = document.createElement('section');
-  t.innerHTML = `<header><i class="ft"${e && e.mini ? ` style="background-image:url(${e.mini})"` : ''}></i><b>${esc(i.nome || i.etq || 'Token')}<small>${esc(sub)}</small></b>${pfb('rec', FP.rec ? 'cima' : 'seta', FP.rec ? 'Abrir a ficha' : 'Recolher a ficha')}${pfb('fecha', 'fecha', 'Fechar')}</header><nav role="tablist"${FP.rec ? ' hidden' : ''}>${PF_ABAS.map(([k, n]) => `<button type="button" role="tab" data-p="aba" data-k="${k}" aria-selected="${k === FP.aba}">${n}</button>`).join('')}</nav><div class="pfc" data-aba="${FP.aba}"${FP.rec ? ' hidden' : ''}>${PF_H[FP.aba](f, c)}</div>`;
+  t.innerHTML = `<header><i class="ft"${e && e.mini ? ` style="background-image:url(${e.mini})"` : ''}></i><b>${esc(i.nome || i.etq || 'Token')}<small>${esc(sub)}</small></b>${pfb('rec', FP.rec ? 'cima' : 'seta', FP.rec ? 'Abrir a ficha' : 'Recolher a ficha')}${pfb('fecha', 'fecha', 'Fechar')}</header><nav role="tablist"${FP.rec ? ' hidden' : ''}>${PF_ABAS.map(([k, n]) => `<button type="button" role="tab" data-p="aba" data-k="${k}" aria-selected="${k === FP.aba}">${n}</button>`).join('')}</nav><div class="pfc" data-aba="${FP.aba}"${FP.rec ? ' hidden' : ''}>${PF_H[FP.aba](f, c)}</div>${PEGAS}`;
   const de = $('.pfc', FP.el), outra = de && de.dataset.aba !== FP.aba; if (!FP.el.firstChild || outra) FP.el.replaceChildren(...t.childNodes); else { const A = [...FP.el.childNodes], B = [...t.childNodes]; B.forEach((n, k) => costura(A[k], n)); } FP.el.classList.toggle('rec', FP.rec);
 }
 const mudaPf = fn => mudaG(FP.id, (f, i) => fn(f.pf, f, i));
