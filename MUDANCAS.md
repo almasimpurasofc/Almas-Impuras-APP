@@ -17,6 +17,16 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
+## 2026-12-24 · Ficha 0.34.0: criar personagem passo a passo, salas na conta, jogadores sem o mestre, Mostrar e notas (branch `claude/affectionate-thompson-k7owh8`; ESPERANDO o OK do dono para publicar)
+Conta: almasimpurasofc. Pedidos do dono. Não precisa de extensão nova nem de regras novas no Firebase.
+- **Criar passo a passo** (`src/criar.js`, botão `#novapp` na aba Início): raça, origem, classe, atributos, perícias, talento, magias, equipamento e resumo, com o texto do livro ao lado. O rascunho fica só no aparelho (`ficha:criando`) até criar. "Novo personagem" continua igual. Riqueza inicial pela Tabela 5–1 (média ou dados, só no toque). A Habilidade Exclusiva vai para Regras importantes, porque a ficha não tem um campo próprio para ela.
+- **Salas na conta** (`mapa/src/guarda.js`): `users/{uid}/mapaSalas/{sala}` e `partes`; só sobe o que mudou, um aparelho por vez, até 100 MB por conta. Arquivo `.almasala` para salvar e trazer.
+- **Jogadores sem o mestre** (`mapa/src/colegas.js`): ligam-se entre si e veem mouse, arraste e rolagens. Entram sempre, a não ser que o mestre feche a sala. Podem pôr mapas e tokens (o mestre desliga em Quem está na sala).
+- **Notas e Mostrar aos jogadores** (`mapa/src/notas.js`). "Ver como jogador" já existia e não foi mexido.
+- **Convite** por link e por dentro do aplicativo (aba Amigos); **atalho do mapa** na barra da ficha; **qualidade** indicada por aparelho (o Poco F6 vinha no Máximo desempenho).
+- Testes novos: `teste/criar.py`, `teste/mapa_convite.py`, `teste/mapa_rede_nuvem.py` com `PARTE=3` a `7` (servidor de mentira e emulador), `teste/regras.mjs` com as salas na conta. Não testado com a conta de verdade nem em celulares.
+- Pendente: teste do dono em dois aparelhos; o plano grátis do Firebase continua sendo 1 GB no total, somando TCG, Ficha e Forja.
+
 ## 2026-12-24 · Ficha 0.33.0: a sala fica sempre no ar (branch `claude/affectionate-thompson-k7owh8`; publicada no `main` com o OK do dono)
 Conta: almasimpurasofc. Pedido do dono: entrar com o aplicativo do mestre fechado, mesmo na primeira vez, "do jeito que outros VTTs fazem". Não precisa de extensão nova.
 - **Regras:** o dono avisou que já colou no Firebase as regras de `mapa/firestore.rules` (projeto almas-impuras-tcg › Firestore › Regras). Elas são as de sempre mais o bloco `mapas`. Sem elas, o mapa funciona como na 0.32.0. O `CONTA.md` do TCG ainda mostra as antigas: não publicar aquelas por cima.
