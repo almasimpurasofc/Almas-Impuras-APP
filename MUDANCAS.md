@@ -17,9 +17,9 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
-## 2026-12-24 · Ficha 0.33.0: a sala fica sempre no ar (branch `claude/affectionate-thompson-k7owh8`; falta o OK do dono para o `main`)
+## 2026-12-24 · Ficha 0.33.0: a sala fica sempre no ar (branch `claude/affectionate-thompson-k7owh8`; publicada no `main` com o OK do dono)
 Conta: almasimpurasofc. Pedido do dono: entrar com o aplicativo do mestre fechado, mesmo na primeira vez, "do jeito que outros VTTs fazem". Não precisa de extensão nova.
-- **Depende do dono:** publicar no Firebase as regras de `mapa/firestore.rules` (projeto almas-impuras-tcg › Firestore › Regras). Elas são as de sempre mais o bloco `mapas`. Sem elas, o mapa funciona como na 0.32.0. O `CONTA.md` do TCG ainda mostra as antigas: não publicar aquelas por cima.
+- **Regras:** o dono avisou que já colou no Firebase as regras de `mapa/firestore.rules` (projeto almas-impuras-tcg › Firestore › Regras). Elas são as de sempre mais o bloco `mapas`. Sem elas, o mapa funciona como na 0.32.0. O `CONTA.md` do TCG ainda mostra as antigas: não publicar aquelas por cima.
 - Novo `mapa/src/nuvem.js` e `mapa/ferramentas/nuvem-conta.js`: o aparelho do mestre guarda a cena atual (só o que os jogadores podem ver) e as imagens; o jogador entra por ali na hora e se liga direto ao mestre por trás, se ele estiver. O que muda sem o mestre fica em `mudancas` e é visto por todos.
 - Quem tem o código entra sem pedido (antes o mestre liberava cada um): opção em Quem está na sala, ligada por padrão. Quem o mestre tira precisa pedir de novo. Sem a faixa "O mestre está fora do mapa" quando a sala está na nuvem.
 - Rede que recusa a linha direta: joga pela nuvem, alguns segundos atrasado. Corrigido: a resposta do mestre podia servir a um pedido velho (`n` no pedido e na resposta).
