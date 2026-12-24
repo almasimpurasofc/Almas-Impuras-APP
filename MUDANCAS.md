@@ -17,14 +17,14 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
-## 2026-12-24 · Ficha 0.29.0.1: tela de confirmar ao enviar mapa (branch `claude/affectionate-thompson-k7owh8`; falta o OK do dono para o `main`)
+## 2026-12-24 · Ficha 0.29.0.1: tela de confirmar ao enviar mapa (branch `claude/affectionate-thompson-k7owh8`; publicada no `main` com o OK do dono)
 Conta: almasimpurasofc. Pedido do dono, com vídeo do Owlbear.
 - Enviar imagem (mapa, token, objeto) abre uma tela com miniatura, tamanho em casas (? = estimado), peso, lixeira e ＋ para juntar mais. Importar guarda no acervo; nada entra na mesa sozinho. A tela anda pelo título.
 - Mapa só entra na mesa arrastando: o toque nele lembra disso e oferece Ajustar. Tokens e objetos continuam entrando também com um toque. Arquivo solto do computador em cima da mesa entra ali depois de confirmar.
 - Universal VTT: paredes, portas e luzes ficam guardadas com o mapa (`ent.vtt`, em casas) e entram junto quando ele é arrastado.
 - `mapa/src/acervo.js` (`confirmaEnvio`, `importa`, `preparaIm`), `luz.js` (`leUvtt`, `itensVtt`), `estilo.css`; teste novo `teste/mapa_envio.py`.
 - Extensão do Owlbear 0.40.0 publicada a pedido do dono.
-- Montado de novo com a extensão 0.41.0 (na branch dela, falta o OK): efeito criado é de cada personagem e aparece em Magias e Habilidades; ★ e ✕ lado a lado. Detalhes no `MUDANCAS.md` da extensão.
+- Montado de novo com a extensão 0.41.0 (publicada junto): efeito criado é de cada personagem e aparece em Magias e Habilidades; ★ e ✕ lado a lado. Detalhes no `MUDANCAS.md` da extensão.
 
 ## 2026-12-24 · Ficha 0.29.0: o nosso mapa no lugar do Owlbear, sala online e ver o que os outros fazem (branch `claude/affectionate-thompson-k7owh8`)
 Conta: almasimpurasofc. Pedidos do dono. Publicada no `main` com o OK dele (2026-12-24).
