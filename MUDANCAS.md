@@ -25,6 +25,7 @@ Conta: almasimpurasofc. Pedidos do dono. Publicada no `main` com o OK dele (2026
 - Dados saem da tela 3 s depois de parar; o mouse muda ao arrastar e sobre tokens; oito skins de mouse; personagens animados atrás das salas; nada de teste no mapa publicado.
 - **Opções do token.** A lateral ganhou título e ✕, anda por ele e abre onde foi deixada (`mapa:jan:lado`, só no aparelho); longe da barra de ferramentas, as ferramentas continuam à vista. Ícones de condições e efeitos com 44 px (vêm da extensão 0.40.0, já montada aqui).
 - Arquivos novos: `mapa/src/rede.js`, `olhos.js`, `mouse.js`, `viva.js`, `casco.js`, `exemplos.js`, `vtt/`, `TelaMapaPlugin.java`; testes `teste/mapa_rede.py`, `mapa_mouse.py`, `mapa_no_app.py`.
+- Teste do mapa no Android (GitHub): o emulador fecha sozinho em parte das rodadas, pouco depois de a abertura carregar o personagem animado. Comparado em 8 rodadas: caiu em 2 de 4 com a montagem anterior e em 3 de 4 com a publicada, sem erro do aplicativo no registro. O teste agora diz quando foi o emulador e só então tenta de novo (até 3 vezes).
 - Pendente: não foi testado com duas contas de verdade nem entre redes diferentes (aqui o convite é simulado e a ligação é na mesma máquina). Algumas redes móveis podem não deixar os aparelhos se ligarem; se acontecer muito, seria preciso um servidor de passagem (TURN), que tem custo. O jogador ainda não traz o próprio token: quem põe é o mestre.
 
 ## 2026-12-24 · Mapa próprio: Pathfinder 1e e volta animada ao início (branch `claude/affectionate-thompson-k7owh8`)

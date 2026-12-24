@@ -17,12 +17,9 @@ concurrency:
 jobs:
   tablet:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
-    strategy: { fail-fast: false, matrix: { ref: [cd80093, 5c8e22d], n: [1, 2, 3, 4] } }
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-        with: { fetch-depth: 0 }
-      - run: git checkout ${{ matrix.ref }} -- src vtt index.html sw.js versao.json build.py
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '21', cache: gradle }
       - uses: actions/setup-node@v4
@@ -32,7 +29,11 @@ jobs:
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-      - uses: reactivecircus/android-emulator-runner@v2
+      # o emulador às vezes fecha sozinho (visto em duas montagens diferentes, sem erro do aplicativo): só nesse caso (fotos/caiu.txt) tenta de novo
+      - name: Tablet virtual, tentativa 1
+        id: t1
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
           target: google_apis
@@ -43,6 +44,38 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
           script: python3 teste/android/modo_mapa.py app/android/android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Tablet virtual, tentativa 2
+        if: hashFiles('fotos/caiu.txt') != ''
+        id: t2
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_tablet
+          ram-size: 4096M
+          cores: 4
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: python3 teste/android/modo_mapa.py app/android/android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Tablet virtual, tentativa 3
+        if: hashFiles('fotos/caiu.txt') != ''
+        id: t3
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_tablet
+          ram-size: 4096M
+          cores: 4
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: python3 teste/android/modo_mapa.py app/android/android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Resultado
+        run: test "${{ steps.t3.outcome }}" = success -o "${{ steps.t2.outcome }}" = success -o "${{ steps.t1.outcome }}" = success
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: 'fotos-mapa-${{ matrix.ref }}-${{ matrix.n }}', path: fotos, if-no-files-found: ignore }
+        with: { name: fotos-mapa, path: fotos, if-no-files-found: ignore }

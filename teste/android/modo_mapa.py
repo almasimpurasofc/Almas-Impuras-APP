@@ -3,6 +3,7 @@ Fotos em fotos/. Uso local: um aparelho no adb e python3 teste/android/modo_mapa
 import re, subprocess, sys, time, os
 import xml.etree.ElementTree as ET
 APP = 'com.almasimpuras.ficha'; falhas = []; os.makedirs('fotos', exist_ok=True); num = 0
+if os.path.exists('fotos/caiu.txt'): os.remove('fotos/caiu.txt')
 def adb(*a, b=False):
     r = subprocess.run(['adb', *a], capture_output=True, timeout=90); return r.stdout if b else r.stdout.decode(errors='replace')
 def sh(c): return adb('shell', c)
@@ -40,7 +41,7 @@ def caiu():
     if 'vivo' in sh('echo vivo'): return
     r = lambda c: subprocess.run(c, shell=True, capture_output=True, timeout=30).stdout.decode(errors='replace'); LOG.terminate(); fim = open('fotos/registro.txt', errors='replace').read().splitlines()
     print('O EMULADOR CAIU', '\n-- processos --\n' + r('pgrep -a qemu | cut -c1-120'), '\n-- maquina --\n' + r('free -m; nproc; grep -m1 "model name" /proc/cpuinfo; sudo dmesg | tail -8; ls -la /tmp/android-runner/emu-crash* ~/.android/breakpad 2>/dev/null | tail'), '\n-- personagem --\n' + '\n'.join([l for l in fim if 'heroi' in l][-3:]), '\n-- fim do registro --\n' + '\n'.join(l[:220] for l in fim[-45:]), flush=True)
-    sys.exit(3)
+    open('fotos/caiu.txt', 'w').write('caiu'); sys.exit(3)
 def confere(n, ok, x=''):
     if not ok: caiu()
     print('ok ' if ok else 'FALHOU', n, '' if ok else x, flush=True)
@@ -80,6 +81,6 @@ if toca('Mapa', 5, True):
     confere('o mapa abre por cima da ficha, com as mesmas salas', bool(acha('Cripta', 40)), [t for t, _ in nos()]); time.sleep(2); foto('mapa-na-ficha'); print('   navegador (MB): mapa por cima da ficha', render(), flush=True)
     sh('input keyevent BACK'); time.sleep(2); confere('Voltar do aparelho fecha o mapa e mostra a ficha', bool(acha('Personagens', 8)) and not acha('Criar uma sala', 1), [t for t, _ in nos()]); foto('fim')
 else: confere('achar o Mapa na ficha', False, [t for t, _ in nos()])
-L = adb('logcat', '-d', '-s', 'AndroidRuntime:E').splitlines(); e = [x for i, l in enumerate(L) if 'Process: ' + APP in l for x in L[i:i + 6]]   # só o aplicativo: o uiautomator também registra erros dele
+LOG.terminate(); L = adb('logcat', '-d', '-s', 'AndroidRuntime:E').splitlines(); e = [x for i, l in enumerate(L) if 'Process: ' + APP in l for x in L[i:i + 6]]   # só o aplicativo: o uiautomator também registra erros dele
 confere('nenhum fechamento inesperado', not e, e[:10])
 print('OK · modo mapa no Android' if not falhas else f'{len(falhas)} falha(s): {falhas}'); sys.exit(bool(falhas))
