@@ -26,7 +26,7 @@ const olhouDeNovo = () => { if (!OLHAR.t) OLHAR.t = setTimeout(contaOlho, 250); 
 function contaSel(sempre) { if (!conversa()) return; const l = OLHAR.meu ? [...E.sel].slice(0, 60) : [], s = l.join(); if (s === OLHAR.sel && !sempre) return; OLHAR.sel = s; todosOlho({ k: 'sel', l, de: RD.eu }, null, true); }
 /* quem manda: o jogador, ao mestre; o mestre, a todos, sem o que está escondido */
 function todosOlho(m, menos, certo) {
-  if (visita()) return certo ? fala(mestreQ(), m) : sopra(mestreQ(), JSON.stringify(m)); if (!hospeda()) return; const vale = id => daVer(itens().get(id)), o = { ...m };
+  if (visita()) return solitario() ? aosColegas(m, !certo) : certo ? fala(mestreQ(), m) : sopra(mestreQ(), JSON.stringify(m)); if (!hospeda()) return; const vale = id => daVer(itens().get(id)), o = { ...m };
   if (menos && !Array.isArray(o.a)) delete o.a; if (o.a) { o.a = o.a.slice(0, 60).filter(a => Array.isArray(a) && vale(a[0]) && (!menos || podeJog(menos, ['m', a[0], { d: { x: 0 }, x: [] }], itens().get(a[0])))); if (!o.a.length) { delete o.a; delete o.g; } } if (menos) m.a = o.a; if (o.k === 'sel') { o.l = (Array.isArray(o.l) ? o.l : []).slice(0, 60).filter(vale); if (menos) m.l = o.l; }
   const t = JSON.stringify(o); certo = certo || o.k === 'sel' || !o.p && !o.a; for (const q of RD.q.values()) if (q.dentro && q !== menos) certo ? fala(q, o) : sopra(q, t);
 }
@@ -94,7 +94,7 @@ function pintaOlhos(agora) {
 }
 
 /* ---------- rolagens dos outros ---------- */
-function mandaRol(m) { if (!conversa()) return; m.de = RD.eu; if (visita()) { if (!OLHAR.rol) m.so = 1; fala(mestreQ(), m); } else if (OLHAR.rol) todos(m); }
+function mandaRol(m) { if (!conversa()) return; m.de = RD.eu; if (visita()) { if (!OLHAR.rol) m.so = 1; fala(mestreQ(), m); if (OLHAR.rol) aosColegas(m); } else if (OLHAR.rol) todos(m); }
 /* o lance começou: os outros veem os mesmos dados caindo, com o saco de quem rolou */
 const contaLance = (id, G, saco) => mandaRol({ k: 'lance', id, G: G.map(g => ({ s: g.s, v: g.v.map(d => [d.l, d.val, d.c, d.fora ? 1 : 0, d.ex ? 1 : 0]) })), p: saco });
 const gruposBons = G => Array.isArray(G) && G.length <= 12 && G.every(g => g && (g.s === 1 || g.s === -1) && Array.isArray(g.v) && g.v.length <= 80 && g.v.every(d => Array.isArray(d) && d.length >= 3 && d.slice(0, 5).every(x => numero(x)))), chaveL = (de, id) => de + '|' + String(id).slice(0, 24);

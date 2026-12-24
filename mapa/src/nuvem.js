@@ -70,7 +70,7 @@ const mostraNuvem = d => chegaMostra(d.mostra ? { ...d.mostra, ims: d.ims } : nu
 function ouveNuvem() {
   const n = NV; if (!n.N || n.off || !visita()) return; n.off = n.N.ouve(h => { if (n === NV) chegaNuvem(n, h).catch(e => console.warn('nuvem', e)); }, (t, d) => {
     if (n !== NV) return; if (t === 'removed') { n.vivas.delete(d.n); return poeNuvem(); } let l = []; try { l = JSON.parse(d.l).map(o => o[1]); } catch (e) { /* sem itens */ } n.vivas.set(d.n, { l, me: d.me && d.me !== '[]' }); if (t === 'added') chegaCarta({ ...d, nv: 1 });
-  }, e => { if (n !== NV) return; n.off = null; if (negou(e) && (n.h || RD.nvCopia)) acabaSala('O mestre fechou a sala, ou tirou você dela.'); });
+  }, e => { if (n !== NV) return; n.off = null; if (negou(e) && (n.h || RD.nvCopia)) acabaSala('O mestre fechou a sala, ou tirou você dela.'); }); dizOi();
 }
 const calaNuvem = () => { if (NV.off) NV.off(); NV.off = null; NV.vivas.clear(); NV.pri = true; NV.tudo = false; NV.d = null; };
 async function chegaNuvem(n, h) {

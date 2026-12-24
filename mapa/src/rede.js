@@ -44,7 +44,7 @@ const daVer = v => !!v && (daParede(v) || v.vis !== false);
 function opsDe(L, todas) { const l = []; for (const [id, a, v] of L) { const A = todas ? !!a : daVer(a), B = todas ? !!v : daVer(v); if (B && !A) l.push(['p', id, v]); else if (A && !B) l.push(['x', id]); else if (A && B) { const o = difere(a, v); if (!nada(o)) l.push(['m', id, o]); } } return l; }
 /* chamada por aplica(), depois de valer aqui. L = [[id, antes, depois]] */
 function redeOp(L) {
-  if (visita()) { if (RD.de) return; const l = opsDe(L, true); if (!l.length) return; for (const o of l) RD.pend.set(o[1], (RD.pend.get(o[1]) || 0) + 1); for (const [id, a] of L) if (RD.pend.has(id) && !RD.solto.has(id)) RD.solto.set(id, a); agendaCarta(); ofereceImagens(L.filter(([, a, v]) => v && v.im && (!a || a.im !== v.im || a.ims !== v.ims)).map(x => x[2])); return fala(mestreQ(), { k: 'op', l }); }
+  if (visita()) { if (RD.de) return; const l = opsDe(L, true); if (!l.length) return; for (const o of l) RD.pend.set(o[1], (RD.pend.get(o[1]) || 0) + 1); for (const [id, a] of L) if (RD.pend.has(id) && !RD.solto.has(id)) RD.solto.set(id, a); agendaCarta(); aosColegas({ k: 'op', c: E.cena.id, l }); ofereceImagens(L.filter(([, a, v]) => v && v.im && (!a || a.im !== v.im || a.ims !== v.ims)).map(x => x[2])); return fala(mestreQ(), { k: 'op', l }); }
   const l = opsDe(L); if (l.length) todos({ k: 'op', l }, RD.de); if (!RD.de) for (const q of RD.q.values()) mandaImagens(q);
 }
 const mestreQ = () => RD.q.get('mestre');
@@ -206,7 +206,7 @@ async function entraRede(cod, nome) {
 /* ---------- cartas: a mesa sem o mestre ---------- */
 const solitario = () => visita() && !(mestreQ() && mestreQ().viva); let recadoT = 0;
 /* dados da cena e da sala (iniciativa, regras) mudados por um jogador */
-function contaMeta(o) { if (!solitario()) return fala(mestreQ(), o); RD.metas.push(o); if (RD.metas.length > 60) RD.metas.shift(); agendaCarta(); }
+function contaMeta(o) { if (!solitario()) return fala(mestreQ(), o); o.i = novoId(); CO.me.add(o.i); aosColegas(o); RD.metas.push(o); if (RD.metas.length > 60) RD.metas.shift(); agendaCarta(); }
 function agendaCarta() { if (recadoT || !solitario()) return; recadoT = setTimeout(() => { recadoT = 0; mandaCarta().catch(e => { console.warn('carta', e); RD.carta = null; }); }, 1500); }
 async function mandaCarta() {
   if (RD.carta || !solitario() || !(RD.solto.size + RD.metas.length)) return; const eu = RD.carta = {}, cod = RD.cod, c = E.cena.id, foi = [], L = [], me = RD.metas.slice(), vale = () => RD.carta === eu && RD.cod === cod && E.cena.id === c;
@@ -216,13 +216,13 @@ async function mandaCarta() {
   for (const [id, v] of foi) { const n = itens().get(id) || null; if (n === v) RD.solto.delete(id); else RD.solto.set(id, v); } RD.metas = RD.metas.filter(m => !me.includes(m)); RD.carta = null; guardaCopia(true); if (RD.solto.size + RD.metas.length) agendaCarta();
 }
 /* chegam todas de uma vez e fora de ordem: juntas, na ordem em que foram escritas */
-function chegaCarta(d) { if (d.t === 'im') return void chegaImCarta(d).catch(e => console.warn('nuvem', e)); RD.cartas.push(d); if (RD.cartas.length > 400) RD.cartas.shift(); if (!RD.lendo) { RD.lendo = true; setTimeout(leCartas, 0); } }
+function chegaCarta(d) { if (d.t === 'oi') return chegaOi(d); if (d.t === 'im') return void chegaImCarta(d).catch(e => console.warn('nuvem', e)); RD.cartas.push(d); if (RD.cartas.length > 400) RD.cartas.shift(); if (!RD.lendo) { RD.lendo = true; setTimeout(leCartas, 0); } }
 function leCartas() {
   RD.lendo = false; const M = hospeda(), s = E.sala; if (!M && !(visita() && RD.temCena)) return; const L = RD.cartas.splice(0).sort((a, b) => (a.quando || 0) - (b.quando || 0)); let mudei = false, antes = false;
   for (const d of L) try {
     const de = String(d.de || ''); if (d.n && NV.vistas.has(d.n)) continue; if (M && d.nv) NV.lidas.add(d.n); if (M ? !(d.nv ? !(NV.b || []).includes(d.uid) && (livreDe(s) || NV.g.includes(d.uid)) : (s.deixa || []).includes(de)) : d.nv ? !NV.tudo && d.quando < RD.ate : d.sala !== RD.cod || d.quando < RD.ate || !RD.pares.some(p => p.con === de)) continue; if (d.n) NV.vistas.add(d.n); if (d.quando < RD.abriu) antes = true; const q = { id: String(d.id || de).slice(0, 40), con: de, r: {}, c: {} }, C = d.c === E.cena.id ? E.cena : M ? cenasDaSala(s).find(c => c.id === d.c) : null; if (!C) continue;
     const P = confereOps(q, JSON.parse(d.l).slice(0, 500), C.itens); if (C === E.cena) { if (P.length) { desliza(P); poeRede(P, q); } } else for (const [id, v] of P) v ? C.itens.set(id, v) : C.itens.delete(id);
-    for (const m of JSON.parse(d.me || '[]').slice(0, 60)) { const u = limpoMeta(m.u), x = Array.isArray(m.x) ? m.x : []; RD.de = q; try { if (m.em === 'sala') Hs.poeSala(u, x); else if (C === E.cena) Hs.poeCena(u, x); else { C.meta = { ...C.meta, ...u }; for (const k of x) delete C.meta[k]; } } finally { RD.de = null; } }
+    for (const m of JSON.parse(d.me || '[]').slice(0, 60)) { if (m.i && CO.me.has(m.i)) continue; if (m.i) CO.me.add(m.i); const u = limpoMeta(m.u), x = Array.isArray(m.x) ? m.x : []; RD.de = q; try { if (m.em === 'sala') Hs.poeSala(u, x); else if (C === E.cena) Hs.poeCena(u, x); else { C.meta = { ...C.meta, ...u }; for (const k of x) delete C.meta[k]; } } finally { RD.de = null; } }
     if (C !== E.cena) pede('cenas', 'readwrite', l => l.put(embala(C))); mudei = mudei || P.length > 0;
   } catch (e) { console.warn('carta', e); }
   if (M && L.length) agendaNuvem(); if (M && mudei) { gravaJa(); for (const q of RD.q.values()) mandaImagens(q); if (antes) avisa('Chegou o que os jogadores mudaram enquanto você estava fora'); }
@@ -233,7 +233,6 @@ function guardaCopia(ja) { if (!visita() || !RD.temCena || RD.fim) return; if (!
 function entraCopia() {
   const c = RD.copia, off = RD.off, tent = RD.tent; if (!c || visita()) return; RD.off = null; entrou({ con: c.eu, cor: c.cor, meta: c.meta, sala: { nome: c.nome, id: c.sid, ...c.regras } }); RD.off = off; RD.tent = tent; RD.solto = new Map(c.solto || []); RD.metas = c.metas || []; RD.pares = c.pares || []; RD.ate = c.ate || 0; RD.nvCopia = !!c.nv; chegaCena({ c: c.c, copia: 1 }); euSo(); foraUi(true); leCartas(); agendaCarta();
 }
-const euSo = () => poeGente([{ id: Hs.eu, con: RD.eu, papel: 'PLAYER', nome: RD.nome, cor: RD.cor }]);
 /* o mestre está fora: uma linha embaixo da barra do alto, que se fecha e não tampa nada */
 function foraUi(ja) { if (!visita() || RD.semAviso || $('#fora')) return; if (NV.h) { if (RD.semLinha && !RD.disseLinha) { RD.disseLinha = 1; avisa('Ligado pela internet: as mudanças dos outros levam alguns segundos'); } return; } if (!ja) { if (!RD.foraT) RD.foraT = setTimeout(() => { RD.foraT = 0; if (!mestreQ() || !mestreQ().viva) foraUi(true); }, 3500); return; } const d = document.createElement('div'); d.id = 'fora'; d.setAttribute('role', 'status'); d.innerHTML = `<span><b>O mestre está fora do mapa.</b> Continue jogando: o que você mudar chega a ele quando voltar.</span><button type="button" class="ico" title="Fechar" aria-label="Fechar o aviso">${ic('fecha')}</button>`; $('button', d).onclick = () => { RD.semAviso = 1; d.remove(); }; document.body.append(d); }
 const foraSai = () => { clearTimeout(RD.foraT); RD.foraT = 0; RD.semAviso = 0; $('#fora')?.remove(); };
@@ -241,19 +240,19 @@ async function tenta() {
   const vez = ++RD.vez, cod = RD.cod; RD.tent++; esperaRede(RD.tent > 1 ? 'Chamando de novo…' : 'Entrando…');
   try {
     const S = await acheSinal(), k = 'mapa:cod:' + S.uid(); let eu = guardado(k, ''); if (!eu || !await S.registra(eu)) { eu = novoCod(); await S.registra(eu); guardar(k, eu); } const d = await S.dono(cod); if (vez !== RD.vez) return; if (!d) return esperaRede('Não achei essa sala. Confira o código.', true); RD.meu = eu; espiaNuvem(S, cod);
-    const q = linha(noJogador, caiuMestre); q.con = 'mestre'; q.vez = vez; q.em = Date.now(); q.n = novoId(); if (RD.off) RD.off(); RD.off = S.ouve(eu, d => { if (d.t === 'muda') return chegaCarta(d); if (vez !== RD.vez || d.t !== 'mapa' || Math.abs(Date.now() - (d.quando || 0)) > 75000) return; if (d.nao) { if (visita()) { RD.fim = 'O mestre não liberou a entrada.'; return q.fecha(); } esqueceCopia(cod); RD.copia = null; RD.vez++; q.fecha(); return esperaRede('O mestre não liberou a entrada.', true); } if (d.re && !q.re && (!d.n || d.n === q.n)) { q.re = 1; esperaRede('Ligando os aparelhos…'); q.pc.setRemoteDescription({ type: 'answer', sdp: d.re }).catch(() => q.fecha('rede')); } }, () => esperaRede('A conta não respondeu.', true));
+    const q = linha(noJogador, caiuMestre); q.con = 'mestre'; q.vez = vez; q.em = Date.now(); q.n = novoId(); if (RD.off) RD.off(); RD.off = S.ouve(eu, d => { if (d.t === 'muda') return chegaCarta(d); if (d.t === 'par') return void chegaPar(d).catch(e => console.warn('par', e)); if (vez !== RD.vez || d.t !== 'mapa' || Math.abs(Date.now() - (d.quando || 0)) > 75000) return; if (d.nao) { if (visita()) { RD.fim = 'O mestre não liberou a entrada.'; return q.fecha(); } esqueceCopia(cod); RD.copia = null; RD.vez++; q.fecha(); return esperaRede('O mestre não liberou a entrada.', true); } if (d.re && !q.re && (!d.n || d.n === q.n)) { q.re = 1; esperaRede('Ligando os aparelhos…'); q.pc.setRemoteDescription({ type: 'answer', sdp: d.re }).catch(() => q.fecha('rede')); } }, () => esperaRede('A conta não respondeu.', true));
     await q.pc.setLocalDescription(await q.pc.createOffer()); await enderecos(q.pc); if (vez !== RD.vez) return q.fecha(); RD.q.set('mestre', q); RD.meu = eu; await S.manda(cod, { t: 'mapa', n: q.n, de: eu, id: Hs.eu, nome: meuNome(), cor: corBoa(guardado('mapa:cor', ''), ''), sk: temMouse() ? MOU.at.s : '', soc: (SL.mesas || {}).cod || '', of: q.pc.localDescription.sdp });
     esperaRede('Esperando a resposta do mestre…'); setTimeout(() => { if (vez === RD.vez && !q.re) entraSem(); }, 5000); setTimeout(() => { if (vez === RD.vez && !q.viva) { q.semEco = 1; q.fecha(q.re ? 'rede' : 'mudo'); } }, 60000);
   } catch (e) { console.warn('entrar', e); RD.sinal = null; if (vez !== RD.vez) return; if (visita() || RD.copia) { entraCopia(); foraUi(); return denovo(20000); } esperaRede(navigator.onLine === false ? 'Sem internet.' : e.message || 'Não consegui entrar.', true); }
 }
 function entrou(m) {
-  const S = m.sala || {}; if (mestreQ()) { mestreQ().dentro = true; calaNuvem(); RD.semLinha = false; RD.falhou = 0; } if (RD.off) { RD.off(); RD.off = null; } const volta = visita(); Object.assign(RD, { papel: 'jogador', eu: m.con, nome: meuNome(), cor: m.cor, tent: 0, estado: 'dentro' }); Hs.conexao = m.con; $('#entra')?.remove(); foraSai(); RD.pend.clear(); if (!volta) { RD.solto.clear(); RD.metas = []; RD.pares = []; RD.ate = 0; RD.temCena = false; }
+  const S = m.sala || {}; if (mestreQ()) { mestreQ().dentro = true; calaNuvem(); fechaCo(); RD.semLinha = false; RD.falhou = 0; } if (RD.off) { RD.off(); RD.off = null; } const volta = visita(); Object.assign(RD, { papel: 'jogador', eu: m.con, nome: meuNome(), cor: m.cor, tent: 0, estado: 'dentro' }); Hs.conexao = m.con; $('#entra')?.remove(); foraSai(); RD.pend.clear(); if (!volta) { RD.solto.clear(); RD.metas = []; RD.pares = []; RD.ate = 0; RD.temCena = false; }
   const V0 = guardado('mapa:visitas', []).filter(v => v.cod !== RD.cod); guardar('mapa:visitas', [{ cod: RD.cod, nome: String(S.nome || 'Sala').slice(0, 60), at: Date.now() }, ...V0].slice(0, 12)); Hs.sala = m.meta || {}; if (volta) { Object.assign(E.sala, regrasDe(S)); return Hs.emite('sala', Hs.sala); }
   E.sala = { id: 'rede-' + RD.cod, nome: S.nome || 'Sala', online: true, ...regrasDe(S) }; E.papel = 'jogador'; Ferr.nome = 'mover'; Hs.salaId = String(S.id || 'rede'); endereco('#entra=' + RD.cod, true); $('#inicio').hidden = true; desligaViva(); fechaJanela(); U.doca = false; mede(); docaUi(); desenhaUi(); ligaExtensao();
 }
 /* a linha com o mestre caiu: a mesa continua na tela e o aparelho chama de novo sozinho */
 async function caiuMestre(q, m) {
-  if (RD.q.get('mestre') === q) RD.q.delete('mestre'); if (q.vez !== RD.vez) return; olhosLimpa(); if (RD.fim) { const t = RD.fim; return acabaSala(t); }
+  if (RD.q.get('mestre') === q) RD.q.delete('mestre'); if (q.vez !== RD.vez) return; if (q.dentro) olhosLimpa(); if (RD.fim) { const t = RD.fim; return acabaSala(t); }
   if (!visita()) await entraSem(); if (q.vez !== RD.vez) return; if (!visita() && NV.neg) return esperaRede(FECHADA, true); if (visita()) { RD.falhou = q.re && !q.dentro ? RD.falhou + 1 : 0; RD.semLinha = RD.falhou > 1; if (q.dentro) RD.ate = Date.now(); euSo(); foraUi(); guardaCopia(); agendaCarta(); ouveNuvem(); return denovo(RD.semLinha ? 120000 : RD.tent > 60 ? 180000 : RD.tent ? 5000 : 600); }
   if (m === 'rede') return esperaRede('Os dois aparelhos não conseguiram se ligar. Costuma ser a rede: tente o Wi-Fi no lugar dos dados móveis, ou o contrário.', true); if (m === 'mudo' && RD.tent < 3) return void tenta(); esperaRede('O mestre não respondeu e ainda não liberou a sua entrada. Tente de novo quando ele estiver com o mapa aberto.', true);
 }
@@ -265,7 +264,7 @@ function esperaRede(t, parou) { if (visita()) return; let d = $('#entra'); if (!
 
 /* sair (jogador) ou fechar a sala (mestre). fica = o mestre saiu do mapa, e a sala abre sozinha quando ele voltar */
 function fechaRede(fica) {
-  const era = RD.papel; if (era === 'jogador') guardaCopia(true); RD.vez++; largaNuvem(era, fica); if (RD.off) RD.off(); for (const q of [...RD.q.values()]) { if (era === 'mestre') { if (!fica) fala(q, { k: 'fim' }); } else fala(q, { k: 'tchau' }); RD.q.delete(q.con); setTimeout(() => q.fecha(), 250); }
+  const era = RD.papel; fechaCo(true); if (era === 'jogador') guardaCopia(true); RD.vez++; largaNuvem(era, fica); if (RD.off) RD.off(); for (const q of [...RD.q.values()]) { if (era === 'mestre') { if (!fica) fala(q, { k: 'fim' }); } else fala(q, { k: 'tchau' }); RD.q.delete(q.con); setTimeout(() => q.fecha(), 250); }
   Object.assign(RD, { papel: '', off: null, gente: [], pedidos: [], estado: '', cab: null, eu: '' }); RD.semLinha = false; RD.disseLinha = RD.falhou = 0; RD.ped.clear(); RD.pend.clear(); RD.solto.clear(); RD.copia = null; RD.temCena = false; RD.nvCopia = false; RD.metas = []; RD.pares = []; RD.cartas = []; RD.carta = null; clearTimeout(recadoT); recadoT = 0; clearTimeout(copiaT); copiaT = 0; foraSai(); RD.partes.clear(); Hs.jogadores = []; Hs.conexao = undefined; if (era === 'mestre') { if (!fica && E.sala) { E.sala.aberta = false; gravaSala(E.sala); } contaMesa(); } olhosLimpa(); $('#entra')?.remove(); $('#carga')?.remove(); pedidosUi(); if (U.ext) Hs.emite('party', []);
 }
 addEventListener('pagehide', () => { guardaCopia(true); for (const q of RD.q.values()) if (visita()) fala(q, { k: 'tchau' }); });
