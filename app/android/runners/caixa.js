@@ -19,6 +19,7 @@ function texto(f, cfg, vez) {
   if (t === 'pedido') return on('am') ? `${nome} quer ser seu amigo.` : '';
   if (t === 'aceito') return on('am') ? `${nome} aceitou o seu pedido de amizade.` : '';
   if (t === 'msg') return on('msg') ? `${nome}: ${s('txt').slice(0, 140)}` : '';
+  if (t === 'sala') return on('sala') ? `${nome} chama você para o mapa “${s('mn') || 'Sala'}”.` : '';
   if (t !== 'mesa') return '';
   if (op === 'convite') return on('conv') ? `${nome} convidou você para a mesa “${s('mn') || 'Mesa'}”.` : '';
   if (op === 'fala') return s('k') === 'chat' && on('chat') ? `💬 ${nome}: ${s('txt').slice(0, 140)}` : '';

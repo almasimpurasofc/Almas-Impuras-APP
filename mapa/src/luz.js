@@ -124,7 +124,7 @@ function tokensInteiros(x0, y0, x1, y1) {
   }
 }
 /* ponto de girar a lanterna: aparece com o item sozinho na seleção */
-function alcaLuz(i) { if (!i || i.trav || !i.luz || !(i.luz.ang < 360) || E.papel !== 'mestre' || E.sel.size !== 1 || !(Ferr.nome === 'mover' || paredeSel())) return null; const a = (i.luz.dir || 0) + (i.t === 'img' ? i.r : 0), b = i.t === 'img' ? Math.max(i.w, i.h) * i.s / 2 : 0, d = b + 80 / cam().z; return { de: [i.x + Math.cos(a) * b, i.y + Math.sin(a) * b], p: [i.x + Math.cos(a) * d, i.y + Math.sin(a) * d], a }; }
+function alcaLuz(i) { if (!i || i.trav || !i.luz || !(i.luz.ang < 360) || !mexeEm(i) || E.sel.size !== 1 || !(Ferr.nome === 'mover' || paredeSel())) return null; const a = (i.luz.dir || 0) + (i.t === 'img' ? i.r : 0), b = i.t === 'img' ? Math.max(i.w, i.h) * i.s / 2 : 0, d = b + 80 / cam().z; return { de: [i.x + Math.cos(a) * b, i.y + Math.sin(a) * b], p: [i.x + Math.cos(a) * d, i.y + Math.sin(a) * d], a }; }
 /* chamado por pinta(): devolve verdadeiro se há chama tremulando */
 function pintaLuz(x0, y0, x1, y1, agora) {
   const M = E.papel === 'mestre', w = Math.max(2, tela.width >> 1), h = Math.max(2, tela.height >> 1); if (!LZ.fbo || LZ.fbo.w !== w || LZ.fbo.h !== h) { jogaFora(LZ.fbo); LZ.fbo = alvo(w, h); }

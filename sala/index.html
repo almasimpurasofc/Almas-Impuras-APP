@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Convite para o mapa · Almas Impuras</title><meta name="robots" content="noindex"><meta name="theme-color" content="#160d0f">
+<meta property="og:title" content="Convite para o mapa"><meta property="og:description" content="Toque para entrar na sala. Almas Impuras."><meta property="og:image" content="https://almasimpurasofc.github.io/Almas-Impuras-APP/icon-512.png">
+<link rel="icon" href="../icon-192.png">
+<!-- Link de convite da sala do mapa: sala/#VXXXXXXXX (mapa/src/rede.js, linkSala). No Android pergunta se abre no aplicativo (almasimpuras://sala/CÓDIGO,
+     AndroidManifest.xml → src/mapa.js); nos outros aparelhos entra direto pelo navegador. -->
+<style>
+@font-face{font-family:Cinzel;font-weight:700;src:url(../fontes/livro/Cinzel-Bold.woff2)}@font-face{font-family:Montserrat;font-weight:400 700;src:url(../fontes/montserrat-latin.woff2)}
+*{box-sizing:border-box}html{background:#160d0f}body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:24px 20px;background:radial-gradient(90% 60% at 50% 0,#4a1220 0,#160d0f 70%);color:#f2e6d8;font:400 16px/1.500 Montserrat,system-ui,sans-serif;text-align:center}
+main{width:min(380px,100%);display:grid;gap:12px}img{width:min(260px,76%);margin:0 auto 6px}h1{margin:0;font:700 25px/1.200 Cinzel,serif;color:#e9c98d}p{margin:0;color:#cdbcab}#cod{font:700 22px/1.300 ui-monospace,Consolas,monospace;letter-spacing:.06em;color:#e9c98d;margin-bottom:8px}
+a{display:grid;place-items:center;min-height:52px;padding:0 18px;border-radius:14px;color:#f2e6d8;font-weight:600;text-decoration:none;background:#ffffff14}a.on{background:linear-gradient(#b52f40,#8c1f2e);color:#fff}a:focus-visible{outline:2px solid #e9c98d;outline-offset:3px}[hidden]{display:none!important}
+</style></head><body><main hidden><img src="../logo.webp" alt="Almas Impuras"><h1 id="tit">Convite para o mapa</h1><p id="cod"></p><p id="txt" hidden></p>
+<a id="app" class="on">Abrir no aplicativo</a><a id="baixa" hidden href="https://github.com/almasimpurasofc/Almas-Impuras-APP/releases/latest/download/Almas-Impuras-Ficha.apk">Baixar o aplicativo</a><a id="nav">Entrar pelo navegador</a></main>
+<script>
+(function () {
+  function abre() {
+    var $ = function (i) { return document.getElementById(i); }, m = location.hash.toUpperCase().replace(/[^A-Z0-9]/g, '').match(/^V[A-Z0-9]{8}$/), c = m && m[0], nav = '../vtt/index.html#entra=' + c, mostra = function () { document.querySelector('main').hidden = false; };
+    if (!c) { $('tit').textContent = 'Este link está incompleto'; $('txt').textContent = 'Peça ao mestre para mandar de novo.'; $('txt').hidden = false; $('app').hidden = $('nav').hidden = $('cod').hidden = true; return mostra(); }
+    if (!/Android/i.test(navigator.userAgent)) return location.replace(nav);
+    var sem = /[?&]sem=1/.test(location.search), volta = location.origin + location.pathname + '?sem=1#' + c;
+    $('cod').textContent = c.slice(0, 5) + '-' + c.slice(5); $('nav').href = nav;
+    $('app').href = 'intent://sala/' + c + '#Intent;scheme=almasimpuras;package=com.almasimpuras.ficha;S.browser_fallback_url=' + encodeURIComponent(volta) + ';end';
+    if (sem) { $('txt').textContent = 'O aplicativo não está neste aparelho, ou está numa versão antiga. Baixe e toque em Abrir no aplicativo, ou entre pelo navegador.'; $('txt').hidden = $('baixa').hidden = false; }
+    mostra();
+  }
+  addEventListener('hashchange', abre); abre();
+})();
+</script></body></html>

@@ -31,7 +31,7 @@ function muda(ids, fn) {
   for (const id of ids) { const v = itens().get(id); if (!v) continue; const n = fn(v); if (!n) continue; antes.push([id, v]); depois.push([id, Object.assign({}, v, n)]); }
   if (depois.length) registra(antes, depois);
 }
-function poe(novos) { novos = [].concat(novos); let z = topo(); const d = novos.map(n => { const i = Object.assign({ id: novoId(), x: 0, y: 0, r: 0, s: 1, vis: true, trav: false, z: z++ }, n); return [i.id, i]; }); registra(d.map(([id]) => [id, null]), d); return d.map(([id]) => id); }
+function poe(novos) { novos = [].concat(novos); let z = topo(); const d = novos.map(n => { const i = Object.assign({ id: novoId(), x: 0, y: 0, r: 0, s: 1, vis: true, trav: false, z: z++ }, n, visita() ? { quem: Hs.eu } : null); return [i.id, i]; }); registra(d.map(([id]) => [id, null]), d); return d.map(([id]) => id); }
 function tira(ids) { const t = comPresos(ids).filter(id => itens().has(id)); if (t.length) registra(t.map(id => [id, itens().get(id)]), t.map(id => [id, null])); }
 function desfaz() { const p = E.feito.pop(); if (!p) return; E.refeito.push(p); E.sel.clear(); aplica(desvira(p.depois, p.antes)); }
 function refaz() { const p = E.refeito.pop(); if (!p) return; E.feito.push(p); E.sel.clear(); aplica(desvira(p.antes, p.depois)); }

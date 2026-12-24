@@ -135,6 +135,7 @@
 
   /* tudo pronto: "Continuar a aventura" leva aos Personagens (o jogador escolhe com quem jogar); a Mesa do Mestre vai direto */
   function continuar() {
+    if (window.Mapa && Mapa.espera()) { status('Abrindo o convite', true); aba(3); return Promise.resolve(); }   // veio por um link de convite do mapa
     tela.classList.add('pronta', 'espera'); tela.classList.remove('login'); legenda();
     const b = q('.ab-botoes'), modo = window.Mapa && Mapa.temModo();
     b.innerHTML = '<button type="button" class="btn main" data-abx="continuar">Continuar a aventura</button><button type="button" class="btn o" data-abx="mestre">Mesa do Mestre</button>' + (modo ? '<button type="button" class="btn o" data-abx="mapa">Modo mapa (tablet)</button>' : '');

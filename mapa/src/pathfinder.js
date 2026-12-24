@@ -95,7 +95,7 @@ function costura(a, b) {
   const A = [...a.childNodes], B = [...b.childNodes]; B.forEach((n, i) => A[i] ? costura(A[i], n) : a.append(n)); A.slice(B.length).forEach(n => n.remove());
   if (a === document.activeElement) return; if (a.nodeName === 'INPUT') { if (a.type === 'checkbox') a.checked = b.hasAttribute('checked'); else a.value = b.getAttribute('value') || ''; } else if (a.nodeName === 'TEXTAREA' || a.nodeName === 'SELECT') a.value = b.value;
 }
-const podePf = i => i && temFichaG(i) && (E.papel === 'mestre' || fichaG(i).ver === 'usa');
+const podePf = i => i && temFichaG(i) && (mexeEm(i) || fichaG(i).ver === 'usa');
 function abrePf(id, aba) {
   if (!FP.el) { const d = FP.el = document.createElement('section'); d.id = 'fpf'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Ficha de Pathfinder 1e'); d.hidden = true; $('#doca').after(d); ligaPf(d); }
   fechaPopups(); FP.id = id; FP.aba = aba || FP.aba; FP.rec = false; FP.visto = ''; FP.el.hidden = false; U.lado = false; fichaPfSe(); menuSel(); const d = FP.el; poeTam(d, tamDe('pf')); const w = d.offsetWidth, h = d.offsetHeight; poeEm(d, ...(FP.em || (innerWidth <= 760 ? [(innerWidth - w) / 2, innerHeight - h - 84] : [innerWidth - w - 84, 80])));

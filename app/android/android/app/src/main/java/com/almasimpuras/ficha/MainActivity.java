@@ -1,5 +1,6 @@
 package com.almasimpuras.ficha;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.webkit.WebSettings;
 import com.getcapacitor.BridgeActivity;
@@ -10,6 +11,8 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(TelaMapaPlugin.class); // tela cheia e acesa enquanto o mapa está à frente
+        // reaberto pelos aplicativos recentes, ou refeito pelo Android: o link de convite antigo não entra na sala outra vez
+        if (savedInstanceState != null || (getIntent() != null && (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0)) setIntent(new Intent(Intent.ACTION_MAIN));
         super.onCreate(savedInstanceState);
         if (getBridge() != null && getBridge().getWebView() != null) {
             WebSettings s = getBridge().getWebView().getSettings();

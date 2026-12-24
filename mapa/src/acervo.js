@@ -40,10 +40,10 @@ function faixa() {
   const { P, solto } = arvore(U.aba); return `<div class="grade"><button type="button" class="it nova" data-a="enviar"><i>${ic('mais')}</i><span>Enviar ${DOABA[U.aba]}</span></button>${P.map(cartaoPasta).join('')}${solto.map(e => cartaoIm(e)).join('')}</div>`;
 }
 function docaUi() {
-  const d = $('#doca'), v = $('.grade', d), x = v && d.dataset.k === U.aba + AC.col ? v.scrollLeft : 0, ab = U.doca || AC.busca !== null, c = colecoes().find(c => c.id === AC.col) || colecoes()[0]; if (!NOMEABA[U.aba]) U.aba = 'personagem'; d.className = 'pilula so-mestre' + (ab ? ' aberta' : ''); d.dataset.k = U.aba + AC.col;
+  const d = $('#doca'), v = $('.grade', d), x = v && d.dataset.k === U.aba + AC.col ? v.scrollLeft : 0, ab = U.doca || AC.busca !== null, c = colecoes().find(c => c.id === AC.col) || colecoes()[0]; if (!NOMEABA[U.aba] || (visita() && U.aba === 'cena')) U.aba = 'personagem'; d.className = 'pilula so-mestre' + (ab ? ' aberta' : ''); d.dataset.k = U.aba + AC.col;
   const ks = ABAS.map(([k]) => k), va = d.dataset.aba0; antesDe(d, '.grade', [U.aba, AC.col, AC.busca !== null].join(), va && va !== U.aba ? Math.sign(ks.indexOf(U.aba) - ks.indexOf(va)) : 0); d.dataset.aba0 = U.aba;
-  d.innerHTML = (ab ? faixa() : '') + (U.doca && AC.busca === null ? `<nav><button type="button" class="col" data-a="colecao" title="Coleção: ${esc(c.nome)}" aria-label="Coleção: ${esc(c.nome)}"><i style="background:${c.cor}"></i></button>${ABAS.map(([k, n]) => `<button type="button" data-aba="${k}" class="${k === U.aba ? 'on' : ''}">${n}</button>`).join('')}</nav>` : '')
-    + `<div class="pe">${bt('mais-menu', 'pontos', 'Mais opções')}${bt('buscar', 'buscar', 'Buscar (Ctrl+K)', AC.busca !== null ? 'class="on"' : '')}<button type="button" data-a="acervo" class="ac${U.doca && AC.busca === null ? ' on' : ''}" aria-expanded="${U.doca}" title="Acervo">${ic('acervo')}${ic(ab ? 'seta' : 'cima')}</button>${bt('gerente', 'gerente', 'Gerenciador de imagens (Ctrl+I)')}${bt('grade', 'grade', 'Grade e visão')}</div>`;
+  d.innerHTML = (ab ? faixa() : '') + (U.doca && AC.busca === null ? `<nav><button type="button" class="col" data-a="colecao" title="Coleção: ${esc(c.nome)}" aria-label="Coleção: ${esc(c.nome)}"><i style="background:${c.cor}"></i></button>${ABAS.filter(([k]) => k !== 'cena' || !visita()).map(([k, n]) => `<button type="button" data-aba="${k}" class="${k === U.aba ? 'on' : ''}">${n}</button>`).join('')}</nav>` : '')
+    + `<div class="pe">${bt('mais-menu', 'pontos', 'Mais opções')}${bt('buscar', 'buscar', 'Buscar (Ctrl+K)', AC.busca !== null ? 'class="on"' : '')}<button type="button" data-a="acervo" class="ac${U.doca && AC.busca === null ? ' on' : ''}" aria-expanded="${U.doca}" title="Acervo">${ic('acervo')}${ic(ab ? 'seta' : 'cima')}</button>${bt('gerente', 'gerente', 'Gerenciador de imagens (Ctrl+I)')}${visita() ? '' : bt('grade', 'grade', 'Grade e visão')}</div>`;
   const g = $('.grade', d); if (g && x) g.scrollLeft = x;
 }
 /* miniatura da cena: o que os mapas mostram, sem seleção */
@@ -62,7 +62,8 @@ function solte(ent, x, y, cam0) {
   const cl = cam0 && !ent.modelo && naAba(ent, cam0) ? cam0 : catsDe(ent)[0];
   ent.uso = Date.now(); if (ent.modelo) return poeLembrado(ent, x, y); const w = ent.casas * G, h = w * ent.h / ent.w; let i = { t: 'img', camada: cl, im: ent.id, nome: ent.nome, w, h, x, y, s: 1, trav: ent.trav ?? ent.camada === 'mapa', ...(ent.oculto ? { vis: false } : {}), ...(ent.etq ? { etq: ent.etq } : {}) };
   if (ent.camada === 'mapa') i = poeNaGrade({ ...i, gx: ent.gx || [0, 0] }); else if (E.cena.grade.encaixe) [i.x, i.y] = encaixa(x, y, w / G, h / G); if (ent.app) i.meta = metaDaFicha(ent); else if (ent.camada === 'personagem' && geral()) i.meta = metaModelo();
-  const VT = ent.vtt && itensVtt(ent, i.x - i.w / 2, i.y - i.h / 2), [id] = poe(VT ? [i, ...VT.L] : i); if (VT) VT.luz(); Ferr.nome = 'mover'; if (ent.camada === 'mapa') { enquadra(caixaMundo([itens().get(id)])); E.sel.clear(); mudou(); } else seleciona([id], true); if (!ent.fixa) registraImagem(ent, true); if (VT) avisa(VT.txt); if (ent.app) avisa(i.meta ? `${ent.nome} entrou com a ficha` : `${ent.nome} entrou sem a ficha: abra a conta para vincular`); return id;
+  if (visita() && i.camada === 'personagem' && luzLigada()) i.visao = { esc: 0 };
+  const VT = ent.vtt && !visita() && itensVtt(ent, i.x - i.w / 2, i.y - i.h / 2), [id] = poe(VT ? [i, ...VT.L] : i); if (VT) VT.luz(); Ferr.nome = 'mover'; if (ent.camada === 'mapa') { enquadra(caixaMundo([itens().get(id)])); E.sel.clear(); mudou(); } else seleciona([id], true); if (!ent.fixa) registraImagem(ent, true); if (VT) avisa(VT.txt); if (ent.app) avisa(i.meta ? `${ent.nome} entrou com a ficha` : `${ent.nome} entrou sem a ficha: abra a conta para vincular`); return id;
 }
 const noCentro = (ent, cam0) => { let [x, y] = [cam().x, cam().y]; if (ent.camada !== 'mapa') for (let k = 0; k < 30 && [...itens().values()].some(i => i.t === 'img' && i.camada === (naAba(ent, cam0) ? cam0 : catsDe(ent)[0]) && Math.hypot(i.x - x, i.y - y) < G * .6); k++) x += G; return solte(ent, x, y, cam0); };
 let pega = null;
@@ -117,7 +118,7 @@ function importa(v) {
 }
 const guardado1 = (e, t) => e.camada === 'mapa' && !e.fixa ? avisa(t, 'Ajustar', () => editaImagem(e)) : avisa(t);
 $('#arq').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; recebe(f, ENV ? ENV.camada : AC.ger ? AC.ger.aba : U.aba); });
-addEventListener('dragover', e => e.preventDefault()); addEventListener('drop', e => { e.preventDefault(); if (E.sala && e.dataTransfer.files.length && E.papel === 'mestre') recebe(e.dataTransfer.files, AC.ger ? AC.ger.aba : U.aba, e.target.closest?.('#doca,#janela') ? undefined : daTela(e.clientX, e.clientY)); });
+addEventListener('dragover', e => e.preventDefault()); addEventListener('drop', e => { e.preventDefault(); if (E.sala && e.dataTransfer.files.length && podePor()) recebe(e.dataTransfer.files, AC.ger ? AC.ger.aba : U.aba, e.target.closest?.('#doca,#janela') ? undefined : daTela(e.clientX, e.clientY)); });
 
 /* ---------- tokens lembrados: o token inteiro (tamanho, etiqueta, ficha, aura, luz, acessórios), para usar em outra cena ---------- */
 const semId = ({ id, z, preso, lembra, ...i }) => i;

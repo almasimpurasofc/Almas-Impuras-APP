@@ -26,6 +26,7 @@ window.mesclarSocial=function(a,b){const r={cod:a.cod||b.cod||'',nome:a.nomeAt>=
   const am=Object.assign({},b.amigos||{});Object.entries(a.amigos||{}).forEach(([k,v])=>{if(!am[k]||(v.at||0)>=(am[k].at||0))am[k]=v});r.amigos=am;
   new Set([...Object.keys(a.conv||{}),...Object.keys(b.conv||{})]).forEach(k=>{const m=new Map;[...((b.conv||{})[k]||[]),...((a.conv||{})[k]||[])].forEach(x=>{if(x&&x.id)m.set(x.id,Object.assign({},m.get(x.id),x))});r.conv[k]=[...m.values()].sort((x,y)=>x.t-y.t).slice(-100)});
   new Set([...Object.keys(a.fichas||{}),...Object.keys(b.fichas||{})]).forEach(k=>{const o=Object.assign({},(b.fichas||{})[k]);Object.entries((a.fichas||{})[k]||{}).forEach(([f,v])=>{if(!o[f]||(v.at||0)>=(o[f].at||0))o[f]=v});r.fichas[k]=o});
+  const sl=Object.assign({},b.salas||{});Object.entries(a.salas||{}).forEach(([k,v])=>{if(!sl[k]||(v.at||0)>=(sl[k].at||0))sl[k]=v});r.salas=sl;
   return r};
 
 /* ---------- envio ---------- */
@@ -71,6 +72,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-vs],[data-
   x.visp=T?'todos':L;x.vism=M;x.vis=T||L.length>0||M.length>0;save();visUI(x);visMudou(x,antes);
   const n=alvos(x).length;tt(!x.vis?'Ninguém vê esta ficha.':n?'Esta ficha aparece para '+n+(n>1?' pessoas.':' pessoa.'):'Quando houver amigos, eles vão ver esta ficha.')});
 
+/* convites para uma sala do mapa: B.social.salas={código:{de,nome,mn,at}|{off,at}}; quem manda é o mapa (conviteJan, mapa/src/rede.js) */
+const VALE=3*864e5,convites=()=>Object.entries(So().salas||{}).filter(([,v])=>v&&!v.off&&Date.now()-v.at<VALE).map(([c,v])=>({c,...v})).sort((x,y)=>y.at-x.at);
+
 /* ---------- recebimento ---------- */
 /* avisos: na tela (toast) e, com o app em segundo plano, notificação do sistema. No aplicativo Android usa LocalNotifications;
    com o app fechado quem avisa é o Background Runner (runners/caixa.js), que confere a caixa de entrada a cada ~15 min. */
@@ -79,7 +83,7 @@ function sistema(m,cod){try{const P=plug('LocalNotifications');
   if(P){P.schedule({notifications:[{id:1+Math.floor(Math.random()*2e9),title:'Almas Impuras · Ficha',body:m,smallIcon:'ic_stat_ficha',iconColor:'#d3a85c',extra:{cod:cod||''}}]}).catch(()=>{});return}
   if('Notification' in window&&Notification.permission=='granted'){const n=new Notification('Almas Impuras · Ficha',{body:m,icon:'icon-192.png'});n.onclick=()=>{window.focus();if(cod)abrirAmigo(cod);n.close()}}}catch(e){}}
 /* tipos de aviso: cada um pode ser desligado (só no aparelho; o Background Runner recebe a mesma escolha) */
-const AV={am:'Pedidos de amizade e aceites',msg:'Mensagens dos amigos',fichas:'Amigo liberou uma ficha',conv:'Convites de mesa',mural:'Mural de avisos, cena nova e sessão marcada',chat:'Conversa da mesa',vez:'Sua vez no combate',pres:'Presentes do mestre',mesa:'Jogador entrou ou saiu da sua mesa',lemb:'Lembrete 1 hora antes da sessão'};
+const AV={am:'Pedidos de amizade e aceites',msg:'Mensagens dos amigos',fichas:'Amigo liberou uma ficha',conv:'Convites de mesa',sala:'Convites para o mapa',mural:'Mural de avisos, cena nova e sessão marcada',chat:'Conversa da mesa',vez:'Sua vez no combate',pres:'Presentes do mestre',mesa:'Jogador entrou ou saiu da sua mesa',lemb:'Lembrete 1 hora antes da sessão'};
 const avPref=()=>{try{return JSON.parse(localStorage.getItem('ficha:avisos')||'{}')||{}}catch(e){return {}}},avOn=c=>!c||avPref()[c]!==false;
 function avisa(m,cod,cat){tt(m);if(!avOn(cat))return;try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}if(document.visibilityState!='visible')sistema(m,cod)}
 let notif='?';
@@ -96,6 +100,9 @@ function runner(){const P=plug('BackgroundRunner');if(!P)return;const u=window.C
 function recebe(d){const s=So(),de=limpaCod(d.de);if(!de||de==s.cod)return;const a=s.amigos[de],nome=String(d.nome||'Amigo').slice(0,30).trim()||'Amigo',ag=Date.now();
   if(a&&a.estado!='removido'&&nome!=a.nome&&d.t!='remove'){a.nome=nome;if(window.Mesa)Mesa.nomeAmigo(de,nome)}
   if(String(d.t||'').startsWith('mesa')){if(window.Mesa)Mesa.recebe(d,de,nome,!!(a&&a.estado=='amigo'));guarda();render();return}
+  if(d.t=='sala'){const c=String(d.sala||''),am=a&&a.estado=='amigo',ms=Object.values(B.mesasJ||{}).some(j=>j.estado=='jogador'&&j.mestre==de);
+    if(!/^V[A-Z0-9]{8}$/.test(c)||!am&&!ms)return;const mn=String(d.mn||'').slice(0,60).trim()||'Sala',at=Math.min(+d.quando||ag,ag);if(ag-at>VALE)return;
+    s.salas=s.salas||{};s.salas[c]={de,nome,mn,at};guarda();render();const t=nome+' chama você para o mapa “'+mn+'”.';avisa(t+' O convite está na aba Amigos.','','sala');if(window.Mapa)Mapa.fala(t);return}
   switch(d.t){
     case 'nome':break; // o nome novo já foi trocado acima
     case 'pedido':
@@ -135,10 +142,10 @@ if(window.Conta){Conta.subscribe(()=>setTimeout(liga,0));setTimeout(liga,2500)}
 
 /* ---------- tela ---------- */
 const av=n=>`<span class="av">${esc((n||'?').trim().charAt(0).toUpperCase()||'?')}</span>`;
-function badge(){const n=amigos().filter(a=>a.estado=='recebido').length+Object.values(NL).reduce((s,v)=>s+v,0);["#amb","#amb2"].forEach(q=>{const b=$(q);if(b){b.hidden=!n;b.textContent=n>9?"9+":n}})}
+function badge(){const n=amigos().filter(a=>a.estado=='recebido').length+convites().length+Object.values(NL).reduce((s,v)=>s+v,0);["#amb","#amb2"].forEach(q=>{const b=$(q);if(b){b.hidden=!n;b.textContent=n>9?"9+":n}})}
 function fichasDe(cod){return Object.entries(So().fichas[cod]||{}).filter(([,v])=>v&&v.f).map(([fid,v])=>({fid,...v}))}
 function lista_(){const s=So(),L=amigos(),rec=L.filter(a=>a.estado=='recebido'),env=L.filter(a=>a.estado=='enviado'),am=L.filter(a=>a.estado=='amigo').sort((a,b)=>(a.nome||'').localeCompare(b.nome||'','pt'));
-  return `<div class="caixa"><div class="meucod"><div><label>Seu código de amigo</label><b>${esc(s.cod||'…')}</b></div><button class="btn o" id="amcp"${s.cod?'':' disabled'}>Copiar</button></div>
+  const cv=convites();return `${cv.length?`<h3>Convites para o mapa</h3>${cv.map(v=>`<div class="amg">${av(v.nome)}<div class="ami"><b>${esc(v.mn)}</b><small>${esc(v.nome)} chamou você · ${hora(v.at)}</small></div><button class="btn main" data-cvok="${esc(v.c)}">Entrar</button><button class="btn o" data-cvno="${esc(v.c)}">Recusar</button></div>`).join('')}`:''}<div class="caixa"><div class="meucod"><div><label>Seu código de amigo</label><b>${esc(s.cod||'…')}</b></div><button class="btn o" id="amcp"${s.cod?'':' disabled'}>Copiar</button></div>
     <label>Seu nome para os amigos</label><input id="amnome" maxlength="30" value="${esc(s.nome||'')}" placeholder="Aventureiro" ${TX}>
     <label style="margin-top:12px">Adicionar amigo</label><div class="amadd"><input id="amcod" placeholder="Código do amigo (ex.: F7K3QX9)" autocapitalize="characters" autocomplete="off" value="${esc(txt)}"><button class="btn main" id="amadd">Pedir</button></div>
     <p class="nt">Mande o seu código para o amigo e peça o dele. A amizade vale quando um aceita o pedido do outro. O amigo não precisa estar com o app aberto: o pedido fica guardado e chega quando ele abrir (ou como notificação, se ele ligou os avisos).</p>${erroCaixa?`<p class="msg">${esc(erroCaixa)}</p>`:''}</div>
@@ -175,6 +182,7 @@ document.addEventListener('change',e=>{const c=e.target.dataset&&e.target.datase
 document.addEventListener('keydown',e=>{if(e.target.id=='amtxt'&&e.key=='Enter'&&!e.shiftKey&&!matchMedia('(pointer: coarse)').matches){e.preventDefault();$('#amenv').click()}
   if(e.target.id=='amcod'&&e.key=='Enter'){e.preventDefault();$('#amadd').click()}});
 document.addEventListener('click',async e=>{const t=e.target.closest('button,.bal');if(!t)return;const d=t.dataset,s=So();
+  if(d.cvok||d.cvno){const c=d.cvok||d.cvno,v=(s.salas||{})[c];if(!v)return;s.salas[c]={off:1,at:Date.now()};guarda();render();if(d.cvok&&window.Mapa)Mapa.entrar(c,v.mn);return}
   if(d.amv!=null){abrirAmigo(d.amv);return}
   if(t.id=='amnot'){notifPede();return}
   if(t.id=='amcp'){try{await copiar(s.cod);tt('Código copiado: '+s.cod)}catch(x){tt('Seu código: '+s.cod)}return}

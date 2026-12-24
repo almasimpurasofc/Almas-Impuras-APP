@@ -2,6 +2,12 @@
 import { conta, entra, sai, leConta, leTexto, fichasConta, paraToken, tipoFicha, nomeFicha, classes } from '@extensao/app-ficha.js';
 import { FICHA_PADRAO } from '@extensao/comum.js';
 export { conta, entra, sai, leConta, leTexto, fichasConta, tipoFicha, nomeFicha, classes };
+/* quem chega por um link pode criar a conta ali mesmo. Se ela já existe com esta senha, só entra */
+export async function cria(email, senha) {
+  try { return await entra(email, senha); } catch (e) { if (!/invalid-credential|user-not-found|wrong-password|invalid-login/.test(e.code || '')) throw e; }
+  const [app, a] = await Promise.all(['app', 'auth'].map(n => import(/* @vite-ignore */ 'https://www.gstatic.com/firebasejs/10.12.2/firebase-' + n + '.js')));
+  await a.createUserWithEmailAndPassword(a.getAuth(app.getApps().find(x => x.name === 'ai-owlbear')), email, senha); return entra(email, senha);
+}
 /* igual ao "vincular" da janela Ficha do app (app-pagina.js, aplica) */
 export function fichaPara(x, uid, eu) {
   if (x.token) { const t = { ...FICHA_PADRAO(), ...x.token, hist: [] }; if (t.app) { delete t.app.uid; delete t.app.por; } return t; }

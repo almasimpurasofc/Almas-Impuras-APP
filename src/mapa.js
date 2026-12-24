@@ -37,7 +37,7 @@
   addEventListener('resize', () => { if (aberto) { poeMargens(); setTimeout(poeMargens, 350); } });
   function abrir(m) {
     sessao(); if (PC()) { almasApp.mapa(m ? { id: String(m.id || ''), nome: String(m.nome || ''), entra: m.entra || '' } : null); return; }
-    if (aberto) return; aberto = true; y = scrollY; foco = document.activeElement; if (window.fecharModal) fecharModal();
+    if (aberto) { if (m && m.entra) { const v = vtt(); if (v) v.entra(m.entra, m.nome); } return; } aberto = true; y = scrollY; foco = document.activeElement; if (window.fecharModal) fecharModal();
     if (!q) {
       q = document.createElement('div'); q.id = 'vtt'; const f = document.createElement('iframe'); f.title = 'Mapa'; f.allow = 'fullscreen; clipboard-read; clipboard-write; autoplay; accelerometer; gyroscope'; f.src = pagina(m);
       f.onload = () => { q && q.classList.add('ok'); poeMargens(); if (aberto) f.focus(); else { const v = vtt(); if (v) v.pausa(true); } }; q.append(f); q.insertAdjacentHTML('beforeend', '<p>Abrindo o mapa…</p>'); document.body.append(q); void q.offsetWidth;
@@ -71,5 +71,12 @@
   };
   document.addEventListener('click', e => { const b = e.target.closest('[data-mp],[data-mpe]'); if (!b) return; if (b.dataset.mpe) { const K = window.Conta; if (K && !K.ligada()) return tt('Entre na sua conta para jogar no mapa.'); abrir({ entra: b.dataset.mpe, nome: b.dataset.nome }); } else abrir({ id: b.dataset.mp, nome: ((B.mesas || {})[b.dataset.mp] || {}).nome }); });
 
-  window.Mapa = { abrir, fecha, volta, cartaoMesa, codDe, valeCod: cod, aberto: () => aberto, temModo: () => NATIVO, modo() { sessao(); location.href = 'vtt/index.html'; } };
+  /* convite: link (página sala/ do site → almasimpuras://sala/CÓDIGO) ou chamado de um amigo (amigos.js). Espera a abertura e a conta */
+  let pend = null, solto = false; const logado = () => !!(window.Conta && Conta.user());
+  function entrar(c, nome) { c = cod(c); if (!c) return; pend = { entra: c, nome: nome || '' }; if (solto) segue(); else { const b = document.querySelector('[data-abx=continuar]'); if (b) b.click(); } }
+  function segue() { solto = true; if (!pend) return false; if (!logado()) { if (window.aba) aba(4); tt('Entre na sua conta, ou crie uma, para entrar na sala.'); return true; } const m = pend; pend = null; abrir(m); return true; }
+  if (window.Conta) Conta.subscribe(() => { if (solto && pend && logado()) setTimeout(() => { certa = true; if (pend) segue(); }, 300); });
+  if (NATIVO && Capacitor.Plugins && Capacitor.Plugins.App) Capacitor.Plugins.App.addListener('appUrlOpen', e => { const l = String(e && e.url || '').match(/^almasimpuras:\/\/sala\/(V[A-Z0-9]{8})$/i); if (l) entrar(l[1].toUpperCase()); });
+
+  window.Mapa = { entrar, segue, espera: () => !!pend, fala: t => { const v = aberto && vtt(); if (v && v.avisa) v.avisa(t); },  abrir, fecha, volta, cartaoMesa, codDe, valeCod: cod, aberto: () => aberto, temModo: () => NATIVO, modo() { sessao(); location.href = 'vtt/index.html'; } };
 })();
