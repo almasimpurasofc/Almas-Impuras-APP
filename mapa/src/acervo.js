@@ -58,30 +58,56 @@ const ORN = '<svg class="orn" viewBox="0 0 120 120" aria-hidden="true"><path d="
 function solte(ent, x, y) {
   ent.uso = Date.now(); if (ent.modelo) return poeLembrado(ent, x, y); const w = ent.casas * G, h = w * ent.h / ent.w; let i = { t: 'img', camada: ent.camada, im: ent.id, nome: ent.nome, w, h, x, y, s: 1, trav: ent.trav ?? ent.camada === 'mapa', ...(ent.oculto ? { vis: false } : {}), ...(ent.etq ? { etq: ent.etq } : {}) };
   if (ent.camada === 'mapa') i = poeNaGrade({ ...i, gx: ent.gx || [0, 0] }); else if (E.cena.grade.encaixe) [i.x, i.y] = encaixa(x, y, w / G, h / G); if (ent.app) i.meta = metaDaFicha(ent); else if (ent.camada === 'personagem' && geral()) i.meta = metaModelo();
-  const [id] = poe(i); Ferr.nome = 'mover'; if (ent.camada === 'mapa') { enquadra(caixaMundo([itens().get(id)])); E.sel.clear(); mudou(); } else seleciona([id], true); if (!ent.fixa) registraImagem(ent, true); if (ent.app) avisa(i.meta ? `${ent.nome} entrou com a ficha` : `${ent.nome} entrou sem a ficha: abra a conta para vincular`); return id;
+  const VT = ent.vtt && itensVtt(ent, i.x - i.w / 2, i.y - i.h / 2), [id] = poe(VT ? [i, ...VT.L] : i); if (VT) VT.luz(); Ferr.nome = 'mover'; if (ent.camada === 'mapa') { enquadra(caixaMundo([itens().get(id)])); E.sel.clear(); mudou(); } else seleciona([id], true); if (!ent.fixa) registraImagem(ent, true); if (VT) avisa(VT.txt); if (ent.app) avisa(i.meta ? `${ent.nome} entrou com a ficha` : `${ent.nome} entrou sem a ficha: abra a conta para vincular`); return id;
 }
 const noCentro = ent => { let [x, y] = [cam().x, cam().y]; if (ent.camada !== 'mapa') for (let k = 0; k < 30 && [...itens().values()].some(i => i.t === 'img' && i.camada === ent.camada && Math.hypot(i.x - x, i.y - y) < G * .6); k++) x += G; return solte(ent, x, y); };
 let pega = null;
 $('#doca').addEventListener('pointerdown', e => { const b = e.target.closest('[data-im]'); if (b) pega = { ent: E.imagens.get(b.dataset.im), x: e.clientX, y: e.clientY, id: e.pointerId, toque: e.pointerType === 'touch' }; });
 addEventListener('pointermove', e => { if (!pega || e.pointerId !== pega.id) return; if (!pega.f && (pega.toque ? pega.y - e.clientY > 10 : Math.hypot(e.clientX - pega.x, e.clientY - pega.y) > 6)) { pega.f = document.createElement('div'); pega.f.className = 'fantasma'; pega.f.style.backgroundImage = `url(${pega.ent.mini})`; const n = pega.ent.camada === 'mapa' ? 150 : lim(pega.ent.casas * G * cam().z, 34, 260); pega.f.style.width = pega.f.style.height = n + 'px'; document.body.append(pega.f); document.body.classList.add('levando'); } if (pega.f) { pega.f.style.left = e.clientX + 'px'; pega.f.style.top = e.clientY + 'px'; } });
 const largou = () => document.body.classList.remove('levando');
-addEventListener('pointerup', e => { const p = pega; if (!p || e.pointerId !== p.id) return; pega = null; if (p.f) { p.f.remove(); const fora = !document.elementFromPoint(e.clientX, e.clientY)?.closest('#doca') || e.clientY < $('#doca').getBoundingClientRect().top; largou(); if (fora) solte(p.ent, ...daTela(e.clientX, e.clientY)); } else if (Math.hypot(e.clientX - p.x, e.clientY - p.y) < 8) noCentro(p.ent); });
+addEventListener('pointerup', e => { const p = pega; if (!p || e.pointerId !== p.id) return; pega = null; if (p.f) { p.f.remove(); const fora = !document.elementFromPoint(e.clientX, e.clientY)?.closest('#doca') || e.clientY < $('#doca').getBoundingClientRect().top; largou(); if (fora) solte(p.ent, ...daTela(e.clientX, e.clientY)); } else if (Math.hypot(e.clientX - p.x, e.clientY - p.y) < 8) p.ent.camada === 'mapa' ? guardado1(p.ent, `Arraste o mapa para a mesa (${casasTxt(p.ent)} casas)`) : noCentro(p.ent); });
 addEventListener('pointercancel', () => { if (pega && pega.f) pega.f.remove(); pega = null; largou(); });
 
 /* ---------- enviar imagens (ficam só neste aparelho) ---------- */
-async function recebe(arqs, camada, onde) {
-  if (camada === 'cena') camada = 'mapa'; const J = [...arqs]; for (const f of J.filter(f => /\.(dd2vtt|uvtt|df2vtt)$/i.test(f.name))) await recebeUvtt(f, onde);
-  const F = J.filter(paraVer), novos = [];
-  for (const f of F) {
-    if (F.length > 1 || f.size > 3e6) avisa(`Preparando ${f.name}…`); let b, q; try { q = await abreArquivo(f); b = q.bmp; } catch (x) { avisa('Não consegui abrir ' + f.name); continue; }
-    const c = document.createElement('canvas'), k = 176 / Math.max(b.width, b.height); c.width = Math.max(1, b.width * k); c.height = Math.max(1, b.height * k); const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(b, 0, 0, c.width, c.height);
-    const w = b.width, h = b.height, base = f.name.replace(/\.\w+$/, ''); let t; if (camada === 'mapa') t = await tamanhoDoMapa(b, base, f); else { const m = base.match(/(?:^|\D)([1-6])\s*[x×]\s*([1-6])(?!\d)/i), d = await dpiDe(f), n = d > 40 ? w / d : 0; t = { casas: m ? +m[1] : n >= .4 && n < 7 && Math.abs(n * 2 - Math.round(n * 2)) < .06 ? Math.round(n * 2) / 2 : 1, como: 'token' }; } b.close();
-    novos.push(registraImagem({ nome: base, camada, col: AC.cols.some(c => c.id === AC.col) ? AC.col : 'meu', pasta: AC.pastas.find(p => p.camada === camada && AC.abertas.has(p.id))?.id, blob: q.blob, anim: q.anim, w, h, mini: c.toDataURL('image/webp', .8), criada: Date.now(), ...t }, true));
-  }
-  if (onde === false) { docaUi(); return novos; } if (!novos.length) { docaUi(); return; } if (AC.ger) return gerente(); docaUi(); if (novos.length > 1) { avisa(novos.length + ' imagens no acervo'); return; }
-  const e = novos[0], id = solte(e, ...(onde || [cam().x, cam().y])); if (camada === 'mapa') avisa(`Mapa de ${casasTxt(e)} casas (${COMO[e.como]})`, 'Ajustar', () => editaImagem(e, itens().get(id)));
+/* prepara o arquivo sem guardar: miniatura e tamanho. Universal VTT traz as paredes junto (ent.vtt) */
+async function preparaIm(f, camada) {
+  if (EHVTT.test(f.name)) return leUvtt(f); const q = await abreArquivo(f), b = q.bmp, k = 176 / Math.max(b.width, b.height), mini = novaTela(Math.max(1, b.width * k), Math.max(1, b.height * k), (x, w, h) => { x.imageSmoothingQuality = 'high'; x.drawImage(b, 0, 0, w, h); }).toDataURL('image/webp', .8);
+  const w = b.width, h = b.height, base = f.name.replace(/\.\w+$/, ''); let t; if (camada === 'mapa') t = await tamanhoDoMapa(b, base, f); else { const m = base.match(/(?:^|\D)([1-6])\s*[x×]\s*([1-6])(?!\d)/i), d = await dpiDe(f), n = d > 40 ? w / d : 0; t = { casas: m ? +m[1] : n >= .4 && n < 7 && Math.abs(n * 2 - Math.round(n * 2)) < .06 ? Math.round(n * 2) / 2 : 1, como: 'token' }; } b.close();
+  return { nome: base, camada, blob: q.blob, anim: q.anim, w, h, mini, ...t };
 }
-$('#arq').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; recebe(f, AC.ger ? AC.ger.aba : U.aba); });
+const EHVTT = /\.(dd2vtt|uvtt|df2vtt)$/i, guardaIm = d => registraImagem({ col: AC.cols.some(c => c.id === AC.col) ? AC.col : 'meu', pasta: AC.pastas.find(p => p.camada === d.camada && AC.abertas.has(p.id))?.id, criada: Date.now(), ...d }, true);
+/* onde: falso = guarda sem perguntar e devolve as imagens (Trocar imagem); lugar = arquivo solto na mesa, entra ali depois de confirmar */
+async function recebe(arqs, camada, onde) {
+  if (camada === 'cena') camada = 'mapa'; const F = [...arqs].filter(f => EHVTT.test(f.name) || paraVer(f)); if (onde !== false) return F.length ? confirmaEnvio(F, camada, onde) : undefined;
+  const novos = []; for (const f of F) { if (F.length > 1 || f.size > 3e6) avisa(`Preparando ${f.name}…`); try { novos.push(guardaIm(await preparaIm(f, camada))); } catch (x) { avisa('Não consegui abrir ' + f.name); } } docaUi(); return novos;
+}
+/* tela de confirmar (pedido do dono, como no Owlbear): nada vai para a mesa ao enviar. Importar guarda no acervo; para pôr na mesa, é só arrastar */
+let ENV = null;
+const pesoTxt = n => n < 1e6 ? Math.max(1, Math.round(n / 1e3)) + ' kB' : (n / 1e6).toFixed(1).replace('.', ',') + ' MB';
+function envioUi() {
+  const v = ENV; if (!v) return; const ok = v.L.filter(l => l.d).length, espera = v.L.some(l => !l.d), n = v.L.length;
+  $('.e-lista', v.el).innerHTML = v.L.map((l, k) => `<div class="e-im ${v.camada}${l.d ? '' : ' esp'}"><i${l.d ? ` style="background-image:url(${l.d.mini})"` : ''}></i>${l.d ? `<em>${casasTxt(l.d)}${l.d.como === 'chute' ? ' ?' : ''}</em>` : '<em>Preparando…</em>'}<p><b>${esc(l.f.name.replace(/\.\w+$/, ''))}</b><small>${pesoTxt(l.f.size)}</small></p><button type="button" class="ico" data-etira="${k}" title="Tirar" aria-label="Tirar ${esc(l.f.name)}">${ic('apaga')}</button></div>`).join('') + `<button type="button" class="e-mais" data-emais title="Enviar mais" aria-label="Enviar mais">${ic('mais')}</button>`;
+  $('.e-nota', v.el).textContent = v.L.some(l => l.d && l.d.como === 'chute') ? 'O ? marca um tamanho estimado. Dá para ajustar depois.' : ''; const b = $('[data-eok]', v.el); b.disabled = espera || !ok; b.textContent = espera ? 'Preparando…' : n > 1 ? `Importar ${n}` : 'Importar';
+}
+function fechaEnvio() { if (ENV) ENV.el.remove(); ENV = null; }
+async function confirmaEnvio(F, camada, onde) {
+  let v = ENV; if (!v) {
+    const el = document.createElement('div'); el.className = 'pergunta envio'; v = ENV = { el, camada, onde, L: [] }; fechaPopups(); $('#aviso').classList.remove('on');
+    el.innerHTML = `<div class="cx" role="dialog" aria-modal="true" aria-label="Enviar imagens"><header title="Arraste para mover"><h2>Enviar para ${NOMEABA[camada]}</h2><button type="button" class="ico" data-enao title="Fechar" aria-label="Fechar">${ic('fecha')}</button></header><div class="e-lista"></div><p class="e-nota"></p><div class="pes"><button type="button" class="bt" data-enao>Cancelar</button><button type="button" class="bt cheio" data-eok></button></div></div>`; document.body.append(el);
+    const cx = $('.cx', el), h = $('header', el); h.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; const r = cx.getBoundingClientRect(); Object.assign(cx.style, { position: 'fixed', width: r.width + 'px', left: r.left + 'px', top: r.top + 'px' }); leva(cx, e, h, naPagina, () => {}); });
+    el.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') fechaEnvio(); });
+    el.addEventListener('click', e => { const t = e.target.closest('[data-etira]'); if (t) { v.L.splice(+t.dataset.etira, 1); return v.L.length ? envioUi() : fechaEnvio(); } if (e.target.closest('[data-emais]')) return $('#arq').click(); if (e.target.closest('[data-enao]')) return fechaEnvio(); if (e.target.closest('[data-eok]')) importa(v); });
+  } else if (F.length) v.onde = undefined;
+  v.L.push(...F.map(f => ({ f }))); envioUi(); $('[data-eok]', v.el).focus({ preventScroll: true }); if (v.anda) return; v.anda = true;
+  for (let l; ENV === v && (l = v.L.find(l => !l.d));) { try { l.d = await preparaIm(l.f, v.camada); } catch (x) { v.L = v.L.filter(o => o !== l); avisa(x && x.vtt || 'Não consegui abrir ' + l.f.name); } if (ENV === v) v.L.length ? envioUi() : fechaEnvio(); } v.anda = false;
+}
+function importa(v) {
+  if (!v.L.length || v.L.some(l => !l.d)) return; fechaEnvio(); const novos = v.L.map(l => guardaIm(l.d)).reverse(), e = novos[0]; if (AC.ger) return gerente();
+  if (E.sel.size) { E.sel.clear(); mudou(); } if (AC.col !== 'todas' && colDe(e) !== AC.col) AC.col = 'todas'; AC.busca = null; U.aba = v.camada; U.doca = true; docaUi(); for (const n of novos) { const b = $(`#doca [data-im="${CSS.escape(n.id)}"]`); if (b) b.classList.add('novo'); } const b = $('#doca .novo'); if (b) b.scrollIntoView({ inline: 'center', block: 'nearest' });
+  if (v.onde && novos.length === 1) return void solte(e, ...v.onde); novos.length > 1 ? avisa(`${novos.length} imagens guardadas. Arraste para a mesa`) : guardado1(e, v.camada === 'mapa' ? 'Mapa guardado. Arraste para a mesa' : 'Imagem guardada. Arraste para a mesa');
+}
+const guardado1 = (e, t) => e.camada === 'mapa' && !e.fixa ? avisa(t, 'Ajustar', () => editaImagem(e)) : avisa(t);
+$('#arq').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; recebe(f, ENV ? ENV.camada : AC.ger ? AC.ger.aba : U.aba); });
 addEventListener('dragover', e => e.preventDefault()); addEventListener('drop', e => { e.preventDefault(); if (E.sala && e.dataTransfer.files.length && E.papel === 'mestre') recebe(e.dataTransfer.files, U.aba, daTela(e.clientX, e.clientY)); });
 
 /* ---------- tokens lembrados: o token inteiro (tamanho, etiqueta, ficha, aura, luz, acessórios), para usar em outra cena ---------- */
@@ -161,7 +187,7 @@ $('#doca').addEventListener('click', e => {
   if (c) { if (c.dataset.cena === 'nova') { novaCena(); return; } const x = E.cenas.find(x => x.id === c.dataset.cena); if (x === E.cena) return cenasJan(); if (x) abreCena(x); docaUi(); }
 });
 $('#doca').addEventListener('input', e => { if (e.target.id !== 'busca') return; AC.busca = e.target.value; const g = $('#doca .grade'), t = document.createElement('div'); t.innerHTML = faixa(); g.replaceWith($('.grade', t)); });
-function novaCena() { abreCena(cenaVazia('Cena ' + (cenasDaSala().length + 1))); enquadra(); U.aba = 'mapa'; U.doca = true; docaUi(); avisa('Escolha ou envie um mapa'); }
+function novaCena() { abreCena(cenaVazia('Cena ' + (cenasDaSala().length + 1))); enquadra(); U.aba = 'mapa'; U.doca = true; docaUi(); avisa('Arraste um mapa para a mesa, ou envie um novo'); }
 function cenasJan() {
   fotoDaCena(); janela(`<h2>Cenas</h2><p>Sala: <b>${esc(E.sala.nome)}</b></p><div class="linhas cs">${cenasDaSala().map(c => `<div><button class="bt ${c === E.cena ? 'on' : ''}" data-cena="${c.id}"><i class="cmini"${c.mini ? ` style="background-image:url(${c.mini})"` : ''}></i>${esc(c.nome)}</button>${cenasDaSala().length > 1 ? `<button class="bt" style="flex:none" data-cx="${c.id}" aria-label="Apagar ${esc(c.nome)}">${ic('apaga')}</button>` : ''}</div>`).join('')}</div><label>Nome desta cena<input type="text" id="cnome" value="${esc(E.cena.nome)}" maxlength="60"></label><div class="pes"><button class="bt" id="csaida">${ic('casa')}Início</button><button class="bt" id="cnova">Nova cena</button><button class="bt cheio" data-fecha>Pronto</button></div>`, j => {
     $('#cnome', j).addEventListener('input', e => { E.cena.nome = e.target.value || 'Cena'; mudou(); docaUi(); }); $('#cnova', j).addEventListener('click', () => { fechaJanela(); novaCena(); });

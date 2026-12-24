@@ -33,7 +33,7 @@ with sync_playwright() as pw:
     abre(); confere('a tela de abertura sai', js("getComputedStyle($('#troca')).pointerEvents") == 'none' and js("$('#troca').className") == '')
     # tamanho do mapa: grade desenhada, medida gravada no arquivo, medida em pixels
     p.click('[data-aba=mapa]')
-    def envia(nome, dados, cam=''): js('window.__n=itens().size'); p.set_input_files('#arq', {'name': nome, 'mimeType': 'image/png', 'buffer': dados}); p.wait_for_function('itens().size>__n', timeout=15000); esp(250)
+    def envia(nome, dados, cam=''): js('window.__n=itens().size'); p.set_input_files('#arq', {'name': nome, 'mimeType': 'image/png', 'buffer': dados}); p.click('[data-eok]:not(:disabled)', timeout=15000); js("noCentro([...E.imagens.values()].sort((a,b)=>(b.criada||0)-(a.criada||0))[0])"); p.wait_for_function('itens().size>__n', timeout=15000); esp(250)
     envia('1000421494.png', mapa(1500, 1000, 70, 24, 38)); e, i = ent('1000421494'), item('1000421494')
     confere('acha a grade desenhada no mapa', e['como'] == 'grade' and abs(e['casas'] - 1500 / 70) < .03, e); esq = (i['x'] - i['w'] / 2 + 24 / 70 * 100, i['y'] - i['h'] / 2 + 38 / 70 * 100); d = [abs(v - round(v / 100) * 100) for v in esq]; confere('e a linha do mapa cai na linha da mesa', max(d) < 4, (esq, d)); foto('acervo_mapa')
     confere('o aviso oferece o ajuste', p.locator('#aviso button').is_visible()); envia('ponte.png', mapa(1500, 900, dpi=150)); e = ent('ponte'); confere('usa a medida deixada no arquivo', e['casas'] == 10, e); envia('campo.png', mapa(2100, 1400)); e = ent('campo'); confere('sem grade, usa a medida em pixels', abs(e['casas'] - 30) < .01, e)

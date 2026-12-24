@@ -60,3 +60,8 @@ Ordem: número no nome do arquivo que combine com a proporção → linhas desen
 - Luz do token, na lista do ⋮: alcance em número com a unidade da cena; ângulo em volta ou lanterna; borda dura ou suave; tipo que enxerga ou só ilumina; girar (só na lanterna); tirar a luz. Tudo muda na hora, com a lista aberta.
 - Na lanterna o token de quem a carrega fica cortado pela sombra: na nossa ele aparece inteiro (pedido do dono).
 - Troca de imagem, na mesma lista: miniaturas lado a lado, a atual marcada, e um + para pôr outra. Ao trocar, o token some por um instante até a imagem carregar; na nossa a troca espera a imagem.
+
+## Vídeo do dono, 2026-12-24: enviar um mapa no Owlbear
+- ADD abre uma tela de envio; a imagem escolhida vira um cartão com o tamanho em casas (22x33), o peso, uma lixeira e um + para juntar mais. Fechar ou Importar.
+- Importar leva de volta à lista de mapas, com a imagem nova na frente. O lápis do cartão abre os padrões da imagem.
+- Nada entra na mesa sozinho: o mapa só vai para a mesa quando é arrastado da lista.

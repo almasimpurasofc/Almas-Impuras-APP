@@ -25,7 +25,7 @@ with sync_playwright() as pw:
     cores = lambda n, dx=0, dy=0: js("""async([n,dx,dy])=>{const i=[...itens().values()].find(i=>i.nome===n),R=new Set();for(let k=0;k<30;k++){pinta(performance.now());const q=naTela(i.x+dx,i.y+dy),d=new Uint8Array(4);gl.readPixels(Math.round(q[0]*V.esc),tela.height-Math.round(q[1]*V.esc),1,1,gl.RGBA,gl.UNSIGNED_BYTE,d);R.add([...d].slice(0,3).map(v=>v>>5).join());await new Promise(r=>setTimeout(r,40))}return [...R]}""", [n, dx, dy])
     abre(); js("E.cena.itens.size&&tira([...itens().keys()]);cam().x=0;cam().y=0;cam().z=1;suja();U.aba='personagem';U.doca=true;docaUi()")
     def envia(nome, tipo, dados):
-        js('window.__n=itens().size'); p.set_input_files('#arq', {'name': nome, 'mimeType': tipo, 'buffer': dados}); p.wait_for_function('itens().size>__n', timeout=15000); esp(150)
+        js('window.__n=itens().size'); p.set_input_files('#arq', {'name': nome, 'mimeType': tipo, 'buffer': dados}); p.click('[data-eok]:not(:disabled)', timeout=15000); js("noCentro([...E.imagens.values()].sort((a,b)=>(b.criada||0)-(a.criada||0))[0])"); p.wait_for_function('itens().size>__n', timeout=15000); esp(150)
         js("n=>{const i=[...itens().values()].find(i=>i.nome===n);muda([i.id],()=>({x:0,y:0}));E.sel.clear();mudou();for(const o of itens().values())if(o.id!==i.id)muda([o.id],()=>({x:5000,y:5000}))}", nome.rsplit('.', 1)[0]); esp(500)
     for nome, fmt, tipo in (('gira.gif', 'GIF', 'image/gif'), ('gira2.webp', 'WEBP', 'image/webp'), ('gira3.png', 'PNG', 'image/png')):
         envia(nome, tipo, anima(fmt)); n = nome[:-4].rstrip('.'); r = cores(n); confere(f'{fmt} animado se mexe', len(r) >= 3, r)

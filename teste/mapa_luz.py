@@ -62,7 +62,7 @@ with sync_playwright() as pw:
     # Universal VTT
     f = io.BytesIO(); Image.new('RGB', (700, 500), '#668').save(f, 'PNG'); P = lambda x, y: {'x': x, 'y': y}
     u = {'format': .3, 'resolution': {'map_origin': P(0, 0), 'map_size': P(14, 10), 'pixels_per_grid': 50}, 'line_of_sight': [[P(2, 2), P(8, 2), P(8, 6)], [P(2, 2), P(2, 8)]], 'portals': [{'position': P(8, 6.5), 'bounds': [P(8, 6), P(8, 7)], 'rotation': 0, 'closed': True, 'freestanding': False}], 'lights': [{'position': P(5, 5), 'range': 4, 'intensity': 1, 'color': 'ffeccd8b', 'shadows': True}], 'image': base64.b64encode(f.getvalue()).decode()}
-    js("abreCena(cenaVazia('Importada'))"); p.set_input_files('#arq', {'name': 'Taverna.dd2vtt', 'mimeType': 'application/octet-stream', 'buffer': json.dumps(u).encode()}); p.wait_for_timeout(700)
+    js("abreCena(cenaVazia('Importada'))"); p.set_input_files('#arq', {'name': 'Taverna.dd2vtt', 'mimeType': 'application/octet-stream', 'buffer': json.dumps(u).encode()}); p.click('[data-eok]:not(:disabled)', timeout=15000); p.evaluate("noCentro([...E.imagens.values()].sort((a,b)=>(b.criada||0)-(a.criada||0))[0])"); p.wait_for_timeout(700)
     confere('mapa Universal VTT entra com paredes, porta e luz', (conta('parede'), conta('porta'), conta('luz')) == (2, 1, 1) and js("luzLigada()") and item('Taverna')['w'] == 1400, (conta('parede'), conta('porta'), conta('luz'))); foto('5-importado')
     p.set_input_files('#arq', {'name': 'ruim.uvtt', 'mimeType': 'application/octet-stream', 'buffer': b'{"a":'}); p.wait_for_timeout(200); confere('arquivo ruim só avisa', 'Não consegui' in p.inner_text('#aviso'))
     # cena de exemplo e peso com muitas paredes (três séries, vale a menos atrapalhada pela máquina)

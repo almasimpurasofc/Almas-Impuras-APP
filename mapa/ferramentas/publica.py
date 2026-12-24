@@ -9,7 +9,7 @@ for n in ('index.html', 'ext/index.html', 'app/token.js'):
 def copia(de, para): shutil.copytree(de, para, dirs_exist_ok=True) if os.path.isdir(de) else (os.makedirs(os.path.dirname(para), exist_ok=True), shutil.copy(de, para))
 for n in ('index.html', 'ext', 'app'): copia(os.path.join(M, n), os.path.join(D, n))
 for n in ('src', 'ferramentas', 'build.py', 'PROMPT.md', 'ANALISE.md', 'REFERENCIA.md'): copia(os.path.join(M, n), os.path.join(D, 'fonte', 'mapa', n))
-for n in ('mapa_proprio.py', 'mapa_luz.py', 'mapa_extensao.py', 'mapa_acervo.py', 'mapa_inicio.py', 'mapa_animado.py', 'mapa_dados.py', 'mapa_sistema.py', 'mapa_ajustes.py', 'mapa_janelas.py', 'mapa_pathfinder.py', 'mapa_mouse.py', 'mapa_rede.py', 'efeitos_mapa.mjs'): copia(os.path.join(A, 'teste', n), os.path.join(D, 'fonte', 'teste', n))
+for n in ('mapa_proprio.py', 'mapa_luz.py', 'mapa_extensao.py', 'mapa_acervo.py', 'mapa_envio.py', 'mapa_inicio.py', 'mapa_animado.py', 'mapa_dados.py', 'mapa_sistema.py', 'mapa_ajustes.py', 'mapa_janelas.py', 'mapa_pathfinder.py', 'mapa_mouse.py', 'mapa_rede.py', 'efeitos_mapa.mjs'): copia(os.path.join(A, 'teste', n), os.path.join(D, 'fonte', 'teste', n))
 # arquivos com nome gerado (assets/x-hash.js) de uma montagem antiga: só saem os que o site novo não tem
 velhos = []
 for p, _, l in os.walk(os.path.join(D, 'ext')):
