@@ -662,6 +662,10 @@ html.em-sessao,html.em-sessao body{overflow:hidden}
 .tk-prev{display:grid;place-items:center;margin:4px 0 8px;padding:10px;border-radius:10px;background:repeating-conic-gradient(#2a2026 0 25%,#1a1418 0 50%) 0 0/18px 18px;box-shadow:inset 0 0 0 1px var(--tBorda)}
 .tk-prev canvas{width:min(280px,72vw);height:auto;aspect-ratio:1;touch-action:none;cursor:grab}
 .tk-btn{width:100%;margin-top:6px}
+.tkrep{display:flex;align-items:center;gap:14px;margin:0 0 14px;padding-top:12px;border-top:1px solid color-mix(in srgb,var(--tBorda) 34%,transparent)}
+.tkrep canvas{flex:none;width:96px;height:96px;object-fit:contain}.tkrep>div{flex:1;min-width:0}
+.tkrep b{display:block;font:400 15px var(--display);color:var(--ouro2)}.tkrep small{display:block;color:var(--mut);font-size:12px;margin:2px 0 8px}
+.tkrep .btn{padding:7px 10px;font-size:13px}.tkrep .g+.g{margin-top:8px}.tkrep .g:not(:has(>:not([hidden]))){display:none}body.ver .tkrep .g{display:none}
 .tk-ests{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .tk-ests button{display:flex;align-items:center;gap:6px;padding:5px 10px 5px 5px;border-radius:99px;border:1px solid var(--tBtnBorda);background:#0005;color:var(--ink);font:600 12px var(--body);cursor:pointer}
 .tk-ests button.on{border-color:var(--ouro);box-shadow:0 0 8px rgba(var(--tG),.6);color:var(--ouro2)}
