@@ -17,7 +17,7 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
-## 2026-12-24 · Ficha 0.34.0: criar personagem passo a passo, salas na conta, jogadores sem o mestre, Mostrar e notas (branch `claude/affectionate-thompson-k7owh8`; ESPERANDO o OK do dono para publicar)
+## 2026-12-24 · Ficha 0.34.0: criar personagem passo a passo, salas na conta, jogadores sem o mestre, Mostrar e notas (branch `claude/affectionate-thompson-k7owh8`; publicada no `main` com o OK do dono)
 Conta: almasimpurasofc. Pedidos do dono. Não precisa de extensão nova nem de regras novas no Firebase.
 - **Criar passo a passo** (`src/criar.js`, botão `#novapp` na aba Início): raça, origem, classe, atributos, perícias, talento, magias, equipamento e resumo, com o texto do livro ao lado. O rascunho fica só no aparelho (`ficha:criando`) até criar. "Novo personagem" continua igual. Riqueza inicial pela Tabela 5–1 (média ou dados, só no toque). A Habilidade Exclusiva vai para Regras importantes, porque a ficha não tem um campo próprio para ela.
 - **Salas na conta** (`mapa/src/guarda.js`): `users/{uid}/mapaSalas/{sala}` e `partes`; só sobe o que mudou, um aparelho por vez, até 100 MB por conta. Arquivo `.almasala` para salvar e trazer.
