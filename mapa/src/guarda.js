@@ -4,7 +4,7 @@
    s.conta = {v, m, b, im, uid}: v = versão que os dois lados tinham em comum, m = s.mod daquela hora, b = resumo (hash) da sala e de cada cena naquela versão, im = imagens que estão lá.
    Os dois lados mudaram: vale a comparação com b. Cena mudada em um só lado, fica a mudada; nos dois, a mais nova, e a outra vira uma cena a mais. Nada se perde calado.
    Uma sala fica aberta em um aparelho só: quem abre depois pede a vez, e o outro guarda e sai. */
-const GC = { lista: null, at: 0, vai: null, t: 0, desde: 0, off: null, erro: '', fila: null }, CONTA_MAX = 100e6, LOTE_CO = 4;
+const GC = { lista: null, at: 0, vai: null, t: 0, desde: 0, off: null, erro: '', fila: null }, CONTA_MAX = 200e6, LOTE_CO = 4;
 const meuAp = () => { let a = guardado('mapa:aparelho', ''); if (!a) guardar('mapa:aparelho', a = novoId()); return a; };
 const naConta = () => guardado('mapa:naconta', true) && (window.SINAL ? !!window.SINAL.salas : temConta());
 async function gcS() { const S = await acheSinal(); if (!S.salas) throw new Error('sem salas'); return S; }

@@ -17,6 +17,11 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
+## 2026-12-25 · Ficha 0.36.0.1: salas do mapa até 200 MB por conta (branch `claude/affectionate-thompson-k7owh8`; ESPERANDO o OK do dono para publicar)
+Conta: almasimpurasofc. Pedido do dono (dois mestres).
+- `CONTA_MAX` em `mapa/src/guarda.js`: 100 → 200 MB. O 1 GB grátis do Firebase é dividido com o TCG e a Forja: antes de subir mais, ver o uso no painel.
+- Teste: `teste/mapa_rede_nuvem.py` `PARTE=7` (150 MB em outra sala cabe; com 200 MB a imagem espera).
+
 ## 2026-12-25 · Ficha 0.36.0: imagens fora do documento da conta e aviso de espaço (branch `claude/affectionate-thompson-k7owh8`; publicado no `main` com o OK do dono)
 Conta: almasimpurasofc. Pedido do dono, depois da dúvida sobre o consumo do Firebase (4 pessoas, 2 mestres).
 - O documento `users/{uid}` (Ficha e TCG juntos) aceita até 1 MB. Um mestre com muitos NPCs com foto podia encher, e a ficha parava de subir sem dizer nada.
@@ -25,7 +30,7 @@ Conta: almasimpurasofc. Pedido do dono, depois da dúvida sobre o consumo do Fir
 - Aparelho na versão antiga continua funcionando: só não vê as fotos novas até atualizar.
 - Extensão 0.41.3 e `mapa/ferramentas/conta-mapa.js` leem as fotos novas (`comFotos`). Publicar juntos.
 - Testes: `teste/imagens.py` (com `ANTIGO=<index.html anterior>`), `teste/imagens_regras.mjs` (emulador), `teste/imagens_mapa.py`. Não testado com a conta de verdade.
-- Pendente: ver no painel do Firebase o uso da Forja antes de subir o limite de 100 MB das salas (`CONTA_MAX` em `mapa/src/guarda.js`). A Forja não apaga da nuvem a arte de carta apagada.
+- Pendente: ver no painel do Firebase o uso da Forja. A Forja não apaga da nuvem a arte de carta apagada.
 
 ## 2026-12-25 · Ficha 0.35.0: campo próprio da Habilidade Exclusiva (branch `claude/affectionate-thompson-k7owh8`; publicada no `main` com o OK do dono)
 Conta: almasimpurasofc. Pedido do dono.
