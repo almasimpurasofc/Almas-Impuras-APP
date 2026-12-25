@@ -36,7 +36,7 @@
       auth.onAuthStateChanged(async u => {
         clearTimeout(timer); timer = null;
         ultimoEnvio = '';
-        base = {};
+        base = {}; imTem = new Map(); imNao = new Map(); espaco = null; erroCheia = false; clearTimeout(imVolta);
         if (u) try { base = JSON.parse(localStorage.getItem('ai-sinc:' + u.uid)) || {}; } catch {}
         user = u; error = ''; synced = '';
         prontoOk();
@@ -59,8 +59,52 @@
     base = Object.fromEntries(Object.entries(banco.fichas || {}).map(([id,x]) => [id, bridge.resumo(x)]));
     try { localStorage.setItem('ai-sinc:' + user.uid, JSON.stringify(base)); } catch {}
   }
+  /* imagens (imagens.js): cada uma no seu documento, gravado e apagado na MESMA transação da ficha. Por isso toda referência do
+     documento atual tem imagem, e quem grava só precisa mandar as que ele ainda não cita. */
+  let imTem = new Map(), imNao = new Map(), imVolta = null, espaco = null, erroCheia = false;
+  const imDoc = m => ref().collection('fichaWall').doc('im_' + m), LIMITE = 1048576 - 4096, tamanho = s => new Blob([s]).size;
+  const citadas = o => Imagens.faltam(typeof o === 'string' ? JSON.parse(o) : o || {});
+  const naoTem = o => [...Imagens.faltam(o)].filter(m => !imTem.has(m) && !(Date.now() - imNao.get(m) < 60000));
+  /* baixa o que falta; o que não vier fica como referência e tenta de novo depois */
+  async function baixaImagens(l) {
+    const atual = user; let volta = false;
+    await Promise.all(l.map(async m => {
+      try {
+        const s = await Promise.race([imDoc(m).get(), new Promise((_, no) => setTimeout(() => no(Error('demorou')), 15000))]), d = s.exists && s.data().d;
+        if (d && atual === user) imTem.set(m, d); else imNao.set(m, Date.now());
+      } catch (e) { volta = true; imNao.set(m, Date.now()); }
+    }));
+    if (volta && atual === user) { clearTimeout(imVolta); imVolta = setTimeout(() => { fila = fila.then(completa).catch(() => {}); }, 61000); }
+  }
+  async function completa() {
+    if (!user || !bridge) return; const atual = user, l = naoTem(bridge.get()); if (l.length) await baixaImagens(l);
+    if (atual === user && Imagens.poe(bridge.get(), imTem)) bridge.imagens();
+  }
+  /* ficha da nuvem que cita imagem que este aparelho ainda não tem: baixa antes de juntar */
+  async function chega(d) {
+    const atual = user; for (const [m, s] of Imagens.tira(bridge.get()).ims) imTem.set(m, s);
+    const l = [...new Set([...naoTem(JSON.parse(d)), ...naoTem(bridge.get())])]; if (l.length) await baixaImagens(l);
+    if (atual === user) receber(d);
+  }
+  /* escreve a ficha e as imagens na transação; devolve o texto gravado */
+  function escreve(tx, doc, dados, banco) {
+    const d = dados && dados.ficha, { json, ims } = Imagens.tira(banco), { ficha, fichaAtualizada, ...resto } = dados || {}, usa = tamanho(json) + tamanho(JSON.stringify(resto));
+    imTem = new Map([...ims, ...[...imTem].filter(([m]) => json.includes(m))]); espaco = { usa, max: LIMITE };
+    if (usa > LIMITE) throw Object.assign(new Error('A conta encheu: as últimas mudanças estão salvas só neste aparelho. Apague fichas, NPCs ou conversas que não usa mais e sincronize de novo.'), { code: 'cheia' });
+    if (json !== d) {
+      const antes = citadas(d || '{}'), agora = citadas(json);
+      for (const [m, s] of ims) if (!antes.has(m)) tx.set(imDoc(m), { d: s, at: Date.now() });
+      for (const m of antes) if (!agora.has(m)) tx.delete(imDoc(m));
+      tx.set(doc, { ficha: json, fichaAtualizada: Date.now() }, { merge: true });
+    }
+    return json;
+  }
   function receber(d) {
     const banco = JSON.parse(d);
+    if (Imagens.faltam(banco).size || Imagens.faltam(bridge.get()).size) {
+      for (const [m, s] of Imagens.tira(bridge.get()).ims) imTem.set(m, s);
+      Imagens.poe(banco, imTem); if (Imagens.poe(bridge.get(), imTem)) bridge.imagens();
+    }
     bridge.merge(banco, base);
     lembrar(banco);
     ultimoEnvio = d;
@@ -73,7 +117,10 @@
       if (s.exists && s.data().combate) chegaCombate(s.data().combate);
       const d = s.exists && s.data().ficha;
       if (!d || d === ultimoEnvio || timer) return;
-      try { receber(d); } catch (e) { /* dado ilegível */ }
+      try {
+        const b = JSON.parse(d); for (const [m, x] of Imagens.faltam(b).size ? Imagens.tira(bridge.get()).ims : []) imTem.set(m, x);
+        if (naoTem(b).length) fila = fila.then(() => atual === user && d !== ultimoEnvio ? chega(d) : 0).catch(() => {}); else receber(d);
+      } catch (e) { /* dado ilegível */ }
     }, () => { docOff = null; });
   }
   // Firestore repete a leitura se a extensão gravar entre a leitura e o commit.
@@ -83,13 +130,14 @@
     const doc = ref();
     const envio = fila.then(async () => {
       if (atual !== user) return;
+      if (Imagens.faltam(bridge.get()).size) await completa();
       const resultado = await db.runTransaction(async tx => {
         const snap = await tx.get(doc);
         if (atual !== user) throw new Error('A conta mudou.');
-        const d = snap.exists && snap.data().ficha;
-        if (d && d !== ultimoEnvio) receber(d);
-        const ficha = JSON.stringify(bridge.get());
-        if (ficha !== d) tx.set(doc, { ficha, fichaAtualizada: Date.now() }, { merge: true });
+        const dados = snap.exists && snap.data(), d = dados && dados.ficha;
+        if (d && d !== ultimoEnvio) await chega(d);
+        if (atual !== user) throw new Error('A conta mudou.');
+        const ficha = escreve(tx, doc, dados, bridge.get());
         return { ficha, referencia: base };
       });
       if (atual !== user) return;
@@ -97,9 +145,10 @@
         ultimoEnvio = resultado.ficha;
         lembrar(JSON.parse(ultimoEnvio));
       }
+      if (erroCheia) { erroCheia = false; error = ''; }
       synced = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); emit();
     });
-    fila = envio.catch(() => {});
+    fila = envio.catch(e => { if (e && e.code === 'cheia') { erroCheia = true; error = e.message; emit(); } });
     return envio;
   }
   // Usar a mesma fila da sincronização. Só publicar a alteração local depois
@@ -123,8 +172,9 @@
           if(!canal.exists||canal.data().uid!==outro.data().uid||canal.data().app!=='ficha-itens')
             throw Error('Peça ao jogador para atualizar a Ficha e entrar na conta antes de receber.');
         }
-        const d=conta.exists&&conta.data().ficha;
-        if(d&&d!==ultimoEnvio)receber(d);
+        const dados=conta.exists&&conta.data(),d=dados&&dados.ficha;
+        if(d&&d!==ultimoEnvio)await chega(d);
+        if(atual!==user)throw Error('A conta mudou.');
         const banco=JSON.parse(JSON.stringify(bridge.get()));
         const x=banco.fichas[fid];
         if(cod!==banco.social?.cod||!x||x.npc)throw Error('Escolha uma ficha de personagem da sua conta.');
@@ -132,8 +182,7 @@
         const mensagem=alterar(x,banco,destino?null:outro.data());
         x.invRev={...x.invRev,[tipo]:(Number(x.invRev?.[tipo])||0)+1};
         x.atualizado=Math.max(Date.now(),(+x.atualizado||0)+1);
-        const ficha=JSON.stringify(banco);
-        tx.set(dono,{ficha,fichaAtualizada:Date.now()},{merge:true});
+        const ficha=escreve(tx,dono,dados,banco);
         if(destino)tx.set(carta,{...mensagem,de:cod,id:carta.id,quando:Date.now()});
         else tx.delete(carta);
         return ficha;
@@ -222,7 +271,7 @@
     social,
     configured: () => !!FIREBASE,
     pronto: () => pronto, ligada: () => !!auth,
-    user: () => user, error: () => error, working: () => working, synced: () => synced,
+    user: () => user, error: () => error, working: () => working, synced: () => synced, espaco: () => espaco,
     label: () => user ? (user.email || 'Conta') : '',
     subscribe: f => subs.push(f),
     bind: b => { bridge = b; if (navigator.onLine !== false) init(); else addEventListener('online', () => init(), { once: true }); },

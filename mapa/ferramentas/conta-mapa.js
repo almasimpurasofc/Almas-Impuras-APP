@@ -1,7 +1,9 @@
 /* Entra na montagem da extensão como ext/conta.js: o mapa usa a mesma conta, a mesma leitura e o mesmo formato de ficha que ela. */
-import { conta, entra, sai, leConta, leTexto, fichasConta, paraToken, tipoFicha, nomeFicha, classes } from '@extensao/app-ficha.js';
+import { conta, entra, sai, leConta as leBanco, comFotos, leTexto, fichasConta, paraToken, tipoFicha, nomeFicha, classes } from '@extensao/app-ficha.js';
 import { FICHA_PADRAO } from '@extensao/comum.js';
-export { conta, entra, sai, leConta, leTexto, fichasConta, tipoFicha, nomeFicha, classes };
+export { conta, entra, sai, leTexto, fichasConta, tipoFicha, nomeFicha, classes };
+/* com as fotos (o app guarda à parte desde a 0.36.0). Sem internet no meio, falha: o token não é redesenhado sem a foto */
+export async function leConta() { const r = await leBanco(); await comFotos(Object.values(r.B.fichas || {}), true); return r; }
 /* quem chega por um link pode criar a conta ali mesmo. Se ela já existe com esta senha, só entra */
 export async function cria(email, senha) {
   try { return await entra(email, senha); } catch (e) { if (!/invalid-credential|user-not-found|wrong-password|invalid-login/.test(e.code || '')) throw e; }

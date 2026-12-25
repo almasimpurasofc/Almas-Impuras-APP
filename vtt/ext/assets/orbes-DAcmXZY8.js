@@ -1,4 +1,4 @@
-import{N as X}from"./comum-YeN62zTA.js";const J="attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}",Q=`precision highp float;
+import{N as X}from"./comum-CM7vngaU.js";const J="attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}",Q=`precision highp float;
 uniform vec2 o;uniform float s,h,ag,t;uniform vec3 u,ca,cb;uniform vec3 b[6];
 float onda(vec3 p){return ag*(.055*sin(p.x*5.+t*7.)+.035*sin(p.z*6.-t*8.3+1.)+.022*sin(p.x*11.-t*12.+p.z*4.));}
 void main(){
