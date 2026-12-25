@@ -105,7 +105,9 @@
     },
     talentos() {
       const L = (S.l.tal || []).map((x, i) => [x, i]).filter(([x]) => x && x.n);
-      return `${titulo('Talentos', editar('Talentos', L.length ? 'Editar' : 'Adicionar'))}${L.map(([x, i]) => linha('certo', x.n, x.c || '', '', `data-rttal="${i}"`)).join('') || '<p class="rt-vazio">Nenhum talento na ficha ainda.</p>'}${String(S.f.talentos || '').trim() ? titulo('Anotações') + `<div class="rt-txt" data-fmt="talentos"></div>` : ''}`;
+      const f = S.f, tx = k => String(f[k] || '').trim(), at = AT.find(([k]) => k === f.hex_a), nv = nivelDe(S), ev = HEXN.filter(n => tx('hex' + n)), tem = tx('hex_n') || tx('hex') || ev.length;
+      const hex = titulo('Habilidade Exclusiva', editar('Habilidade Exclusiva', tem ? 'Editar' : 'Adicionar')) + (tem ? `<div class="rt-hex">${tx('hex_n') ? `<h4>${esc(tx('hex_n'))}</h4>` : ''}${at ? `<small>${at[1]} ${fm(em(at[0]))}</small>` : ''}${tx('hex') ? '<div class="rt-txt" data-fmt="hex"></div>' : ''}${ev.map(n => `<article class="${nv >= n ? '' : 'falta'}"><b>${n}º nível${nv >= n ? '' : ' · ainda não alcançado'}</b><div class="rt-txt" data-fmt="hex${n}"></div></article>`).join('')}</div>` : '<p class="rt-vazio">Ainda não escrita na ficha.</p>');
+      return `${hex}${titulo('Talentos', editar('Talentos', L.length ? 'Editar' : 'Adicionar'))}${L.map(([x, i]) => linha('certo', x.n, x.c || '', '', `data-rttal="${i}"`)).join('') || '<p class="rt-vazio">Nenhum talento na ficha ainda.</p>'}${String(S.f.talentos || '').trim() ? titulo('Anotações') + `<div class="rt-txt" data-fmt="talentos"></div>` : ''}`;
     },
     historia: () => ''
   };

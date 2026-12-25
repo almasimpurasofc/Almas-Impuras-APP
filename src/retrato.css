@@ -80,6 +80,10 @@ html[data-tema=Livro] #rtab button.on{background:#7a1a1a;border-color:#7a1a1a;co
 #rtsec>.rt-h:first-child{margin-top:4px}
 html[data-tema] .rt-h h3{margin:0;padding:0;border:0;background:none;font:600 17px/1.2 var(--rtit);color:var(--ink);letter-spacing:0;text-transform:none}
 .rt-ed{min-height:40px;padding:0 6px;border:0;background:none;color:var(--ouro);font:600 13.5px var(--rtx);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--rl)}
+.rt-hex{padding:14px 16px;border-radius:14px;border:1px solid var(--rl);background:color-mix(in srgb,var(--tBorda) 8%,transparent)}
+html[data-tema] .rt-hex h4{margin:0;padding:0;border:0;background:none;font:600 19px/1.25 var(--rtit);color:var(--ink);letter-spacing:0;text-transform:none}
+.rt-hex>small{display:block;margin:2px 0 8px;color:var(--mut);font-size:13px}.rt-hex .rt-txt>:last-child{margin-bottom:0}
+.rt-hex article{margin-top:12px;padding-top:10px;border-top:1px solid var(--rl)}.rt-hex article>b{display:block;margin-bottom:4px;font-size:13px;color:var(--mut)}.rt-hex article.falta{opacity:.6}
 .rt-vazio,.rt-nota{margin:4px 2px 10px;color:var(--mut);font-size:13.5px}
 .rt-l{display:flex;align-items:center;gap:13px;width:100%;min-height:70px;margin:0 0 9px;padding:11px 15px 11px 13px;border:1px solid var(--rl);border-radius:17px;background:var(--rc);color:var(--ink);text-align:left}
 .rt-ic{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:linear-gradient(150deg,var(--ra1),var(--ra2));color:var(--rat)}

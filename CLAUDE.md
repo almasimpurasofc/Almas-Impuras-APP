@@ -134,6 +134,9 @@ Atenção: o clique global de `app.js` também usa `data-d` (botões +/−); nã
 ## Criar personagem passo a passo (0.34.0)
 `src/criar.js` (`Criar.abrir`, botão `#novapp`): rascunho `D` em `localStorage['ficha:criando']`; `ficha()` monta a ficha pronta e é usada também para as contas dos passos. Atributos = `Atrib.painel` (o mesmo da janela da ficha); contas de Vida, CA e deslocamento = `NpcGen.vidaMana/caDe/deslRaca`. Botões com `data-cria`/`data-crv` (nunca `data-t`, `data-d`, `data-s`…). Não usar `nav`, `header` ou `footer` dentro de janelas: pegam o estilo das barras do app. Nada é rolado sem toque. Teste `teste/criar.py`.
 
+## Habilidade Exclusiva (0.35.0)
+Campos `f.hex_n` (nome), `f.hex_a` (atributo base), `f.hex` (1º nível), `f.hex4`, `f.hex7`, `f.hex10` (evoluções; `HEXN`). Cartão `HEXC` em `app.js`, leitura em `H.talentos` do `retrato.js`, PDF e `criar.js`. `f.excl` é outra coisa ("Habilidades especiais"). O livro não dá a fórmula da CD dela: mostrar só o modificador. Teste `teste/exclusiva.py`.
+
 ## Valores de atributo (0.9.1)
 `src/atributos.js` (`Atrib`): compra de 27 pontos (padrão), conjunto padrão, geração aleatória (as duas com a permissão do mestre); base + raça; `S.pa = {m,b,r,rd,esc}`; `Atrib.melhor` (pesos `ORD` por classe) usado pela ficha (`#atgen`) e pelos NPCs.
 

@@ -266,6 +266,12 @@
       });
       if (val('talentos')) { fonte('Montserrat', 6.3, 'bold'); cor(C.ouroEsc); precisa(8); doc.text('ANOTAÇÕES', M, y + 2.5); y += 4.5; paragrafo(val('talentos')); }
     }
+    if (['hex_n', 'hex_a', 'hex', 'hex4', 'hex7', 'hex10'].some(val)) {
+      secao('Habilidade Exclusiva');
+      if (val('hex_n') || val('hex_a')) campos([['Nome', val('hex_n')], ['Atributo base', (AT.find(([k]) => k === val('hex_a')) || [, ''])[1]]], 2);
+      if (val('hex')) paragrafo(val('hex'));
+      HEXN.forEach(n => { if (!val('hex' + n)) return; fonte('Montserrat', 6.3, 'bold'); precisa(16); cor(C.ouroEsc); doc.text('EVOLUÇÃO DO ' + n + 'º NÍVEL', M, y + 2.5); y += 4.5; paragrafo(val('hex' + n)); });
+    }
     [['excl', 'Habilidades especiais'], ['raciais', 'Informações raciais'], ['origem', 'Origem'], ['classeinfo', 'Informações da classe'], ['adic', 'Informações adicionais'],
       ['magicos', 'Itens mágicos'], ['hist', 'História do personagem'], ['regras', 'Regras importantes'], ['nt', 'Notas']]
       .forEach(([k, t]) => { if (val(k)) { secao(t); paragrafo(val(k)); } });

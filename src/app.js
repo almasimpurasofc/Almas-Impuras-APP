@@ -25,7 +25,9 @@ const CHAVE='ai-fichas',uid=()=>Date.now().toString(36)+Math.random().toString(3
 const novaFicha=nome=>({id:uid(),criada:Date.now(),atualizado:Date.now(),f:{nome:nome||''},pr:{},known:[],l:{},cls:[],sp:{}});
 /* Nomes antigos de magias (renomeadas no livro): fichas salvas, de amigos, mesas e importadas passam ao nome novo. */
 const MAGANT={'Palma de Thenebris':'Palma de Thenebris I','Redirecionar Ataque':'Redirecionar Ataque I','Fissura':'Fissura I','Passo Nebuloso Básico':'Passo Nebuloso'},magNova=n=>MAGANT[n]||n,magNomes=a=>Array.isArray(a)?[...new Set(a.map(magNova))]:a;
-const arruma=x=>{x.known=magNomes(x.known);if(Array.isArray(x.foco))x.foco=magNomes(x.foco);if(x.dv&&Array.isArray(x.dv.m))x.dv.m=magNomes(x.dv.m);if(x.ss&&Array.isArray(x.ss.mag))x.ss.mag.forEach(m=>{if(m&&m.n)m.n=magNova(m.n)});x.f=x.f||{};x.pr=x.pr||{};x.known=x.known||[];x.l=x.l||{};if(Array.isArray(x.l.eq))x.l.eq.forEach(corrigirPocao);x.cls=x.cls||[];x.sp=x.sp||{};if(!Array.isArray(x.foco))x.foco=[];x.criada=x.criada||Date.now();x.atualizado=x.atualizado||Date.now();return x};
+// 0.35.0: o Criar passo a passo da 0.34.0 guardava a Habilidade Exclusiva em Regras importantes; passa para o campo próprio
+const HEXV='**Habilidade Exclusiva**\n',hexMuda=f=>{if(!f.hex&&typeof f.regras==='string'&&f.regras.startsWith(HEXV)){f.hex=f.regras.slice(HEXV.length);f.regras=''}};
+const arruma=x=>{x.known=magNomes(x.known);if(Array.isArray(x.foco))x.foco=magNomes(x.foco);if(x.dv&&Array.isArray(x.dv.m))x.dv.m=magNomes(x.dv.m);if(x.ss&&Array.isArray(x.ss.mag))x.ss.mag.forEach(m=>{if(m&&m.n)m.n=magNova(m.n)});x.f=x.f||{};hexMuda(x.f);x.pr=x.pr||{};x.known=x.known||[];x.l=x.l||{};if(Array.isArray(x.l.eq))x.l.eq.forEach(corrigirPocao);x.cls=x.cls||[];x.sp=x.sp||{};if(!Array.isArray(x.foco))x.foco=[];x.criada=x.criada||Date.now();x.atualizado=x.atualizado||Date.now();return x};
 let B=null,S=null,VER=null; // VER: vendo a ficha de um amigo (só leitura)
 try{B=JSON.parse(localStorage.getItem(CHAVE))}catch(e){B=null}
 if(!B||!B.fichas){
@@ -183,6 +185,11 @@ function rl(k){const L=S.l[k]||[];
     <div class="loc" style="grid-column:span 6"><small>Local</small>${SPC.map(([c,n])=>`<button class="${lc==c?'on':''}" data-ls="${k},${i},${c}">${esc(n)}</button>`).join('')}<button class="${lc?'':'on'}" data-ls="${k},${i},">Nenhum</button></div>
     ${!VER&&!S.npc?`<button class="btn o" style="grid-column:span 6" data-transferir="${k},${i}">Enviar para jogador</button>`:''}
     ${k=='arm'?`<button class="btn rola-arma" style="grid-column:span 6" data-ra="${i}">Rolar ataque</button>`:''}<button class="btn o rm" style="grid-column:span 6" data-lr="${k},${i}">Remover</button></div>`}).join('')||`<p class="nt">Nenhum${k=='eq'?' item':k=='arm'?'a arma':'a armadura'} ainda.</p>`}
+// Habilidade Exclusiva (Cap. 3): nome, atributo base (hex_a), o efeito do 1º nível (hex) e as evoluções dos níveis 4, 7 e 10 (hex4, hex7, hex10)
+const HEXN=[4,7,10],HEXC=C('Habilidade Exclusiva',G(`<div style="grid-column:1/-1"><label>Nome</label><input data-f="hex_n" autocapitalize="sentences"></div><div><label>Atributo base</label><select data-f="hex_a"><option value="">Escolher</option>${AT.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select></div>`+AU('hex_m','Mod.'))
+  +`<label style="margin-top:12px">1º nível · mecânica e efeitos</label><textarea data-f="hex" ${TX} placeholder="O que ela faz, quando pode ser usada, pontos ou limites, desvantagens"></textarea>`
+  +HEXN.map(n=>`<label style="margin-top:12px" id="hexl${n}"></label><textarea data-f="hex${n}" ${TX} placeholder="Como ela evolui no nível ${n}"></textarea>`).join('')
+  +`<p class="nt">Criada por você junto com o mestre. O atributo base serve para CDs, testes e efeitos dela.</p><details style="margin-top:8px"><summary><label style="margin:0">▸ Como criar, segundo o livro</label></summary><div class="livro" id="hexlv" style="margin-top:8px"></div></details>`,0);
 $('#fh').innerHTML=C('Personagem',FOTO+G(F('nome','Nome')+SG('raca','Raça','r')+SG('orig','Origem','o')+F('alin','Alinhamento','readonly data-alin placeholder="Escolher" aria-haspopup="dialog"')+F('div','Divindade')+F('tam','Tamanho')+F('idi','Idiomas')+AU('ntl','Nível total'))
   +'<label style="margin-top:12px">Mana primordial</label><div class="mg" id="mg"></div>'
   +`<details style="margin-top:10px"><summary><label style="margin:0">▸ Aparência</label></summary><div style="margin-top:8px">${G(F('idade','Idade')+F('sexo','Sexo')+F('alt','Altura')+F('peso','Peso')+F('olhos','Olhos')+F('cab','Cabelo')+F('pele','Pele'))}</div></details>`+`<div class="vis" id="visx"></div>`,1)
@@ -202,7 +209,7 @@ $('#fh').innerHTML=C('Personagem',FOTO+G(F('nome','Nome')+SG('raca','Raça','r')
   +`<div class="g g3" style="margin-top:10px">${Object.keys(CATB).map(c=>AU('cd_'+CATB[c],c)).join('')}</div>`
   +'<p class="nt" id="cjn"></p><p class="nt">CD base = 10 + mod. de conjuração + outros. Cada categoria soma: Comum +1, Incomum +2, Sagrada +3, Lendária +4, Divina +5, Profana +6.</p><h3>Magias conhecidas</h3><div id="kc" class="nt"></div><p class="nt">Marque as magias com ★ no Grimório.</p>',1)
 +C('Foco Elemental','<div id="focox"></div>',1).replace('<details class="card"','<details class="card" id="fococ"')
-+C('Talentos','<div class="ch" id="tlf"></div><div id="L_tal"></div><button class="btn o" data-tla="1">+ Adicionar talento</button><h3>Anotações</h3><textarea data-f="talentos" '+TX+' placeholder="Outras anotações sobre talentos"></textarea>',0)+TA('excl','Habilidades especiais')+TAA('raciais','Informações raciais','raca')+TAA('origem','Origem','orig')+TAA('classeinfo','Informações da classe','cls')+TA('adic','Informações adicionais')
++C('Talentos','<div class="ch" id="tlf"></div><div id="L_tal"></div><button class="btn o" data-tla="1">+ Adicionar talento</button><h3>Anotações</h3><textarea data-f="talentos" '+TX+' placeholder="Outras anotações sobre talentos"></textarea>',0)+HEXC+TA('excl','Habilidades especiais')+TAA('raciais','Informações raciais','raca')+TAA('origem','Origem','orig')+TAA('classeinfo','Informações da classe','cls')+TA('adic','Informações adicionais')
 +TA('magicos','Itens mágicos')+TA('hist','História do personagem')+TA('regras','Regras importantes')+TA('nt','Notas');
 
 function locaisExtras(){
@@ -360,7 +367,7 @@ function upd(){gdSync();if(skAutoSync())setTimeout(save,0);CSV=csum();
   const cb=cdBase();$('#cj_m').textContent=cj?fm(em(cj)):'—';$('#cd').textContent=cb;
   Object.values(CATB).forEach(v=>$('#cd_'+v).textContent=cb+v);
   $('#cjn').textContent=cj?`Conjuração por ${AN[cj]}${S.f.conj?' (escolhido)':' (automático pela classe de nível mais alto)'}.`:'Escolha uma classe ou um atributo de conjuração.';
-  $('#ntl').textContent=nivelDe(S);
+  $('#ntl').textContent=nivelDe(S);$('#hex_m').textContent=S.f.hex_a?fm(em(S.f.hex_a)):'—';HEXN.forEach(n=>{$('#hexl'+n).textContent='Evolução do '+n+'º nível'+(nivelDe(S)>=n?'':' · ainda não alcançada')});
   $('#csm').textContent=CSV?`Automático: BBA ${fm(CSV[0])}${CSV[0]>=5?' (ataques '+ataques(CSV[0])+')':''} · Fort ${fm(CSV[1])} · Ref ${fm(CSV[2])} · Von ${fm(CSV[3])} · ${gc} graduações. Multiclasse: as frações do BBA e das salvaguardas se somam (no BBA, Boa 1, Média 0,75 e Baixa 0,5 por nível) e o bônus inicial das salvaguardas conta uma vez (o maior).`:'';
   const kn=magTodas().filter(s=>S.known.includes(s.n));$('#kc').innerHTML=CATS.map((c,i)=>`<span style="margin-right:12px;white-space:nowrap">${PL[i]}: <b>${kn.filter(s=>s.c==c).length}</b></span>`).join('')+magPode();
   rfoco();if(window.Usos)Usos.r();if(window.Efeitos)Efeitos.r();rs();$('#hnome').textContent=nomeDe(S);totSync()}
@@ -528,6 +535,7 @@ function rp(){const nn=v=>{const n=parseFloat(String(v??'').replace(',','.'));re
 const fx=s=>esc(s).replace(/\u0001/g,'<b>').replace(/\u0002/g,'</b>').replace(/\u0003/g,'<i>').replace(/\u0004/g,'</i>');
 const tb=(h,r,f)=>`<div class="sc"><table class="ct${f?' f':''}"><tr>${h.map(x=>`<th>${esc(x)}</th>`).join('')}</tr>${r.map(w=>`<tr>${w.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</table></div>`;
 const rb=bs=>bs.map(b=>b.k=='h'?(b.z>=11?`<h3 class="bh">${esc(b.t)}</h3>`:`<h4>${esc(b.t)}</h4>`):b.k=='a'?tb(b.h,[b.v]):b.k=='t'?tb(b.h,b.r):`<p${b.c?' class="c"':''}>${fx(b.t)}</p>`).join('');
+$('#hexlv').parentNode.addEventListener('toggle',()=>{const e=$('#hexlv');if(!e.firstChild)e.innerHTML=rb(CLI.slice(1,CLI.findIndex(b=>/Subindo de Nível/.test(b.t||''))))});
 // alinhamento: os nove do Pathfinder 1e, na grade 3 × 3 de sempre (linhas: Bom, Neutro, Mau; colunas: Leal, Neutro, Caótico)
 const ALIN=[['Leal e Bom','LB'],['Neutro e Bom','NB'],['Caótico e Bom','CB'],['Leal e Neutro','LN'],['Neutro','N'],['Caótico e Neutro','CN'],['Leal e Mau','LM'],['Neutro e Mau','NM'],['Caótico e Mau','CM']];
 const SGL={r:SYS.r.e.map(e=>e.n),o:SYS.o.e.map(e=>e.n)},semAc=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
