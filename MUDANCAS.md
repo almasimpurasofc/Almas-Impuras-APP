@@ -17,7 +17,7 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
-## 2026-12-25 · Ficha 0.36.0.1: salas do mapa até 200 MB por conta (branch `claude/affectionate-thompson-k7owh8`; ESPERANDO o OK do dono para publicar)
+## 2026-12-25 · Ficha 0.36.0.1: salas do mapa até 200 MB por conta (branch `claude/affectionate-thompson-k7owh8`; publicado no `main` com o OK do dono)
 Conta: almasimpurasofc. Pedido do dono (dois mestres).
 - `CONTA_MAX` em `mapa/src/guarda.js`: 100 → 200 MB. O 1 GB grátis do Firebase é dividido com o TCG e a Forja: antes de subir mais, ver o uso no painel.
 - Teste: `teste/mapa_rede_nuvem.py` `PARTE=7` (150 MB em outra sala cabe; com 200 MB a imagem espera).
