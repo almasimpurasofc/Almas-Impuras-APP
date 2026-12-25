@@ -17,7 +17,7 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
-## 2026-12-25 · Ficha 0.35.0: campo próprio da Habilidade Exclusiva (branch `claude/affectionate-thompson-k7owh8`; ESPERANDO o OK do dono para publicar)
+## 2026-12-25 · Ficha 0.35.0: campo próprio da Habilidade Exclusiva (branch `claude/affectionate-thompson-k7owh8`; publicada no `main` com o OK do dono)
 Conta: almasimpurasofc. Pedido do dono.
 - Cartão **Habilidade Exclusiva** depois de Talentos (`HEXC` em `src/app.js`): nome, atributo base com o modificador, 1º nível e evoluções dos níveis 4, 7 e 10, com o texto do livro para consultar. Em jogo aparece no alto da seção Talentos (`src/retrato.js`), pronta para ler. Também no PDF e no Criar passo a passo.
 - Personagens criados na 0.34.0 com a habilidade em Regras importantes passam para o campo (`hexMuda`, chamada por `arruma`), só se ele estiver vazio. "Habilidades especiais" (`excl`) continua igual.
