@@ -17,6 +17,14 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
+## 2026-12-26 · Ficha 0.37.0: clima da cena no mapa (branch `claude/affectionate-thompson-k7owh8`; falta o OK do dono para o `main`)
+Conta: almasimpurasofc. Pedido do dono (campanha Réquiem).
+- `mapa/src/clima.js`: `cena.clima {n,nf,p,pf,v,d}`. Neblina (`nevoa`, `tempo`) junto com algo caindo (`chuva`, `raios`, `neve`, `cinzas`, `folhas`, `vagas`), quantidade e vento. Só visual.
+- Janelinha do mestre em ⋯ › Clima da cena e no botão Clima da ferramenta Névoa. Cada aparelho desliga em ⋯ › Desempenho (`mapa:clima`).
+- Sala online e nuvem: vai com os dados da cena que já existiam (nada de regras novas). Jogador em versão antiga só não vê o clima.
+- Teste novo `teste/mapa_clima.py`; conferência na sala em `teste/mapa_rede.py`. A extensão do Owlbear não mudou.
+- Pendente: medir no Redmi Pad 2 e no Poco F6 (aqui não há placa de vídeo).
+
 ## 2026-12-25 · Ficha 0.36.0.1: salas do mapa até 200 MB por conta (branch `claude/affectionate-thompson-k7owh8`; publicado no `main` com o OK do dono)
 Conta: almasimpurasofc. Pedido do dono (dois mestres).
 - `CONTA_MAX` em `mapa/src/guarda.js`: 100 → 200 MB. O 1 GB grátis do Firebase é dividido com o TCG e a Forja: antes de subir mais, ver o uso no painel.

@@ -11,6 +11,7 @@ function fecharModal(){const m=$('#modal');if(m){m.remove();return true}return f
 
 /* ---------- notas de atualização (a mais nova primeiro) ---------- */
 const NOTAS=[
+  ['0.37.0',['Mapa: clima da cena. O mestre cobre o mapa com neblina, chuva, tempestade, neve, cinzas, folhas ou vaga-lumes, e escolhe a quantidade e o vento. Todos na sala veem. Está em ⋯ › Clima da cena.','Neblina do tempo: uma névoa lilás que vai, hesita e volta, com ecos que se abrem no ar.','Os tokens continuam fáceis de ver: a neblina passa por baixo deles. É só visual, não muda a visão nem as regras.','Se pesar no seu aparelho, desligue o clima só nele em ⋯ › Desempenho.']],
   ['0.36.0.1',['Mapa: cada mestre agora guarda até 200 MB de salas na conta (antes eram 100 MB).']],
   ['0.36.0',['Conta: as fotos agora ficam guardadas à parte na nuvem. Cabem muito mais fichas e NPCs com foto, e nada muda para você.','A aba Conta mostra quanto espaço você já usou e avisa antes de encher.','Atualize em todos os seus aparelhos: quem ficar na versão antiga pode não ver algumas fotos.']],
   ['0.35.0',['Habilidade Exclusiva: agora tem um campo próprio na ficha, com nome, atributo base, efeito do 1º nível e as evoluções dos níveis 4, 7 e 10. Ela aparece no alto da seção Talentos, no PDF e no Criar passo a passo.','Se você criou um personagem pelo passo a passo, a habilidade que estava em Regras importantes passa sozinha para o campo novo.','Corrigido: tocar no texto de Aparência e de Graduações por nível agora abre a parte escondida.']],

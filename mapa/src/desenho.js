@@ -28,7 +28,7 @@ function monta() {
   P.aura = prog(VS, `in vec2 v;out vec4 f;uniform vec4 c;uniform float t;
     void main(){float r=length(v)*2.;if(r>1.)discard;float a=atan(v.y,v.x);float w=.5+.5*sin(a*5.+t*1.6+sin(r*9.-t*2.2)*1.4);
     float k=smoothstep(1.,.86,r)*(.16+.26*w*smoothstep(.15,.9,r))+smoothstep(.055,0.,abs(r-.93))*(.55+.25*sin(t*2.+a*3.));f=vec4(c.rgb*k,k*.75);}`, 'm o c t');
-  montaLuz(); quad = gl.createVertexArray(); gl.bindVertexArray(quad); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-.5, -.5, .5, -.5, -.5, .5, .5, .5]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  montaLuz(); montaClima(); quad = gl.createVertexArray(); gl.bindVertexArray(quad); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-.5, -.5, .5, -.5, -.5, .5, .5, .5]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   tmp = { v: gl.createVertexArray(), b: gl.createBuffer() }; gl.bindVertexArray(tmp.v); gl.bindBuffer(gl.ARRAY_BUFFER, tmp.b); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
 }
 
@@ -134,7 +134,7 @@ function pintaAuras(agora, x0, y0, x1, y1, mestre) {
 }
 function pinta(agora) {
   const c = cam(); KX = 2 * c.z / V.w; KY = -2 * c.z / V.h; atual = null; gl.viewport(0, 0, tela.width, tela.height); gl.clearColor(...FUNDO, 1); gl.clearStencil(0); gl.clear(gl.COLOR_BUFFER_BIT | gl.STENCIL_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.STENCIL_TEST);
-  const mx = V.w / 2 / c.z, my = V.h / 2 / c.z, x0 = c.x - mx, x1 = c.x + mx, y0 = c.y - my, y1 = c.y + my, mestre = E.papel === 'mestre'; const luz = luzLigada(), corte = luz ? NIVEL.acessorio - .01 : 1e99; if (luz) fontes(); let gradeFeita = false, aurasFeitas = false, n = 0, anim = false; const nev = [];
+  const mx = V.w / 2 / c.z, my = V.h / 2 / c.z, x0 = c.x - mx, x1 = c.x + mx, y0 = c.y - my, y1 = c.y + my, mestre = E.papel === 'mestre'; const luz = luzLigada(), clima = andaClima(agora), mapas = clima && mapasDoClima(), corte = luz || clima ? NIVEL.acessorio - .01 : 1e99; if (luz) fontes(); let gradeFeita = false, aurasFeitas = false, n = 0, anim = false; const nev = [];
   // desenhos da extensão entram na ordem das camadas, entre os itens da cena
   const loc = locaisEmOrdem(); let ql = 0; V.locais = 0; V.espera = false; const locaisAte = (nv, z) => { for (; ql < loc.length && (loc[ql].n < nv || (loc[ql].n === nv && loc[ql].z <= z)); ql++) if (pintaLocal(loc[ql], x0, y0, x1, y1, agora)) anim = true; };
   if (GE.size && despede(true, agora)) anim = true;
@@ -142,7 +142,7 @@ function pinta(agora) {
     if (NIVEL[i0.camada] > 0 && !gradeFeita) locaisAte(.5, 1e99);
     if (!gradeFeita && NIVEL[i0.camada] > 0) { pintaGrade(x0, y0, x1, y1); gradeFeita = true; }
     // as auras ficam por baixo de todos os tokens, não só do dono
-    if (!aurasFeitas && NIVEL[i0.camada] >= NIVEL.montaria) { aurasFeitas = true; if (pintaAuras(agora, x0, y0, x1, y1, mestre)) anim = true; }
+    if (!aurasFeitas && NIVEL[i0.camada] >= NIVEL.montaria) { aurasFeitas = true; if (clima) { locaisAte(NIVEL.montaria, -1e99); climaBaixo(clima, mapas, x0, y0, x1, y1, agora); } if (pintaAuras(agora, x0, y0, x1, y1, mestre)) anim = true; }
     if (i0.t === 'nev') { nev.push(i0); continue; } if (daParede(i0) || (!i0.vis && !mestre) || (luz && escondido(i0))) continue; locaisAte(Math.min(corte, NIVEL[i0.camada]), i0.z - .5);
     const i = vivo(i0), b = caixaLocal(i), R = Math.hypot(Math.max(-b[0], b[2]), Math.max(-b[1], b[3])) * i.s; if (i.x + R < x0 || i.x - R > x1 || i.y + R * 1.4 < y0 || i.y - R > y1) continue; n++;
     const alfa = (i.vis ? 1 : .42) * (i.camada === 'teto' ? telhado(i) : 1);
@@ -152,6 +152,7 @@ function pinta(agora) {
   }
   if (!gradeFeita) { locaisAte(.5, 1e99); pintaGrade(x0, y0, x1, y1); }
   if (GE.size && despede(false, agora)) anim = true;
+  if (clima) { if (!aurasFeitas) climaBaixo(clima, mapas, x0, y0, x1, y1, agora); locaisAte(corte, 1e99); climaCima(clima, mapas, agora); }
   // a luz fica por cima dos tokens e por baixo das barras, das magias e da névoa
   if (luz) { locaisAte(corte, 1e99); if (pintaLuz(x0, y0, x1, y1, agora)) anim = true; tokensInteiros(x0, y0, x1, y1); } locaisAte(NIVEL.nevoa, 1e99);
   V.itens = n;
