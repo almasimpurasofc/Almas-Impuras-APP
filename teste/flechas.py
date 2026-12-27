@@ -53,7 +53,7 @@ with sync_playwright() as pw:
     tap(runas);p.fill('[data-runa=Ar]','1');assert p.is_disabled('#flGravar');botao('Cancelar')
     abrir('[data-la=eq]');tap('[data-la=eq]');p.fill('.inv-caixa input','aljava');tap('.inv-item')
     assert eq()[-1]['n']=='Aljava'
-    tap('#L_eq [data-aljava="3"]');largura()
+    tap('[data-ip="eq,3"]');tap('.it-caixa [data-aljava="3"]');largura()
     for _ in range(3):botao('Guardar')
     assert len(eq())==1 and sum(eq()[0]['flechas'].values())==10,eq()
     p.fill('#flQtd','12');botao('Adicionar')
@@ -68,14 +68,14 @@ with sync_playwright() as pw:
     assert eq()[0]['flechas']=={'Comum':20} and not ficha().get('flechasFeitas')
     tap(runas);p.fill('[data-runa=Água]','4');tap('#flGravar')
     assert eq()[0]['flechas']['Água']==4
-    abrir('[data-la=eq]');tap('[data-lr="eq,0"]')
+    abrir('[data-la=eq]');tap('[data-ip="eq,0"]');tap('[data-lr="eq,0"]');tap('[data-lr="eq,0"]')
     assert all(r['s']=='bolsa' for r in eq()) and sum(int(r['q']) for r in eq())==22,eq()
     assert p.text_content('#u_bolsa').startswith('1,5 /')
     # Não debitar duas vezes. A produção é limitada por descanso e a
     # munição do token é gasta apenas quando o Caçador usa a flecha.
     def saldo():return next(x['v'] for x in ficha()['ss']['cont'] if x.get('hab')=='flechas-runicas')
     assert saldo()==5
-    tap('#L_eq [data-aljava]')
+    tap('[data-ip="eq,0"]');tap('.it-caixa [data-aljava]')
     p.locator('.fl-linha').filter(has_text='Água').get_by_text('Usar 1').tap()
     p.wait_for_timeout(300)
     assert saldo()==4 and sum(int(r['q']) for r in eq())==21

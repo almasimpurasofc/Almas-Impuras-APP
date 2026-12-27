@@ -1,0 +1,80 @@
+# Origem das gravuras
+
+Fotos de peças do Metropolitan Museum of Art em domínio público (Open Access, CC0), recortadas, completadas (cabos, hastes, lâminas) e passadas para gravura por `ferramentas/armas/`. As marcadas como "modelo próprio" foram modeladas do zero para o app.
+
+- Adaga: Dagger, Met nº 24299
+- Azagaia: Javelin or Spear, Met nº 25661
+- Cajado: modelo próprio
+- Clava: modelo próprio
+- Clava Grande: modelo próprio
+- Foice: modelo próprio
+- Golpe Desarmado: Hand, Met nº 204713
+- Lança: Spear, Met nº 30655
+- Maça: Mace, Met nº 29020
+- Machadinha: Axe, Met nº 30786
+- Manopla: Left Gauntlet, Met nº 23273
+- Martelo Leve: Armorer's Hammer, Met nº 35892
+- Arco Curto: Composite Bow with Forty Arrows, Met nº 32139
+- Besta Leve: modelo próprio
+- Dardo: Javelin, Met nº 24449
+- Funda: Sling, Met nº 316929
+- Alabarda: Halberd, Met nº 25844
+- Chicote: modelo próprio
+- Cimitarra: Saber, Met nº 24319
+- Espada Curta: Cinquedea, Met nº 22374
+- Espada Longa: Sword, Met nº 23367
+- Glaive: Glaive of the Bodyguard of Giovanni Battista Bourbon del Monte (1541–1615), Met nº 25093
+- Lança de Cavalaria: modelo próprio
+- Lança Longa: Pike, Met nº 25851
+- Maça Estrela: modelo próprio
+- Machado de Guerra: Ax, Met nº 24857
+- Malho: modelo próprio
+- Mangual: Military Flail, Met nº 33866
+- Martelo de Guerra: War Hammer, Met nº 25073
+- Montante: Two-Handed Sword, Met nº 35388
+- Sabre: Rapier, Met nº 21930
+- Tridente: Trident Head, Met nº 30701
+- Arco Longo: modelo próprio
+- Besta de Mão: modelo próprio
+- Besta Pesada: modelo próprio
+- Zarabatana: modelo próprio
+- Broquel: Buckler, Met nº 27942
+- Escudo Médio: Highland Targe, Met nº 24961
+- Escudo de Corpo: Infantry Shield (Pavise), Met nº 23333
+- Katana: Blade for a Sword (Katana), Met nº 24978; 印籠刻昆虫図螺鈿据文象嵌鞘打刀拵 Blade and Mounting for a Sword (<i>Katana</i>), Met nº 24873
+- Naginata: Blade for a Sword (Katana), Met nº 24978
+- Ōdachi: Blade for a Sword (Katana), Met nº 24978; 虫尽金具大小拵 Blade and Mounting for a Sword (<i>Katana</i>), Met nº 24617
+- Wakizashi: Blade for a Sword (Katana), Met nº 24978; Blade and Mounting for a Short Sword (Wakizashi), Met nº 21829
+- Acolchoada: Brigandine, Met nº 33709
+- Couro: Cuirass, Met nº 33280
+- Couro Batido: Brigandine Armor, Met nº 23080
+- Gibão de Peles: Cuirass, Met nº 27722
+- Brunea: Lamellar Armor (<i>byang bu'i khrab</i>), Met nº 26614
+- Cota de Malha Parcial: Mail Shirt, Met nº 22415
+- Couraça de Peitoral: Breastplate, Met nº 23143
+- Placas Parcial: Portions of a Field Armor, Met nº 23084
+- Loriga Segmentada: modelo próprio
+- Cota de Malha: Mail Shirt, Met nº 26849
+- Armadura de Talas: Shirt of Mail and Plate, Met nº 25368
+- Armadura Completa: Field Armor Probably of Sir John 
+Scudamore (1541 or 1542–1623), Met nº 22138
+- Poção: modelo próprio
+- Aljava: Quiver with Eleven Crossbow Bolts, Met nº 34069
+- Flechas: modelo próprio
+- Mochila: modelo próprio
+- Corda: modelo próprio
+- Tocha: modelo próprio
+- Lanterna: Lantern, Met nº 4735
+- Livro: Book cover, Met nº 192073
+- Pergaminho: modelo próprio
+- Chave: Key, Met nº 186858
+- Anel: Finger Ring, Met nº 464791
+- Colar: Medallion, Met nº 193456
+- Gema: modelo próprio
+- Moeda: , Met nº 247159
+- Cálice: Chalice, Met nº 191934
+- Cantil: Powder Flask, Met nº 27766
+- Corno: Powder Flask, Met nº 27724
+- Castiçal: Candlestick, Met nº 1193
+- Alaúde: Lute, Met nº 500554
+- Baú: Coffret, Met nº 466647

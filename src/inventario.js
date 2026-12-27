@@ -4,9 +4,9 @@ const Inventario=(()=>{
   const editavel=()=>S && (!VER || VER.ed);
   function sistema(){
     $('#sp6').innerHTML=POCOES.map((r,i)=>`<details class="card sis volume">
-      <summary>${inicialLivro(r.n)}<span class="nm">${esc(r.n)}<span class="tg">${r.e} espaço · ${r.k}</span></span>
+      <summary>${Itens.mini(Itens.arte('eq',r))}<span class="nm">${esc(r.n)}<span class="tg">${r.e} espaço · ${r.k}</span></span>
       <button class="mais" data-pocao="${i}" aria-label="Adicionar ${r.n} à ficha">＋</button></summary>
-      <div class="livro">${cabLivro('Poções',r.n)}<p>${esc(r.d)}</p><p><b>Ocupação</b> ${r.e} espaço</p><p><b>Custo</b> ${r.k}</p></div>
+      <div class="livro">${cabLivro('Poções',r.n)}${Itens.prancha(Itens.arte('eq',r)).replace('decoding','loading="lazy" decoding')}<p>${esc(r.d)}</p><p><b>Ocupação</b> ${r.e} espaço</p><p><b>Custo</b> ${r.k}</p></div>
       </details>`).join('');
     $('#sp6').onclick=e=>{
       const b=e.target.closest('[data-pocao]');
@@ -42,38 +42,37 @@ const Inventario=(()=>{
     adicionarItem(k,null,{...r});
   }
   function resumo(k,r){
-    return [k==='arm'?r.d:k==='arv'&&r.c?'CA '+r.c:r.d,r.e?r.e+' esp.':'',r.k].filter(Boolean).join(' · ');
+    return [k==='arm'?r.d:k==='arv'&&r.c?'CA '+r.c:r.d,r.e?r.e+' espaço'+(r.e==='1'||r.e==='0,5'?'':'s'):'',r.k].filter(Boolean).join(' · ');
   }
   function abrir(tipo='eq'){
     if(!editavel())return;
     const {grupos,itens}=catalogo(),ficha=S.id;
     const categorias=grupos.map((g,i)=>({g,i})).filter(({i})=>tipo==='eq'||(tipo==='arm'?i===0:i===1||i===2));
     const marcados=new Set();
-    let multi=false;
-    const m=modal(`<h2 class="titulo">Adicionar ${LN[tipo]}</h2>
-      <div class="inv-filtro"><input type="search" placeholder="Buscar…" aria-label="Buscar item">
-      <select aria-label="Categoria"><option value="">Todas</option>${categorias.map(({g,i})=>`<option value="${i}">${g}</option>`).join('')}</select></div>
-      <p class="nt c">Toque no item ou arraste pela alça até o inventário.</p>
+    let multi=false,cat='';
+    const m=modal(`<div class="inv-topo"><h2 class="titulo">Adicionar ${LN[tipo]}</h2><button type="button" class="it-x" data-fecha aria-label="Fechar">✕</button></div>
+      <input type="search" placeholder="Buscar…" aria-label="Buscar item">
+      <div class="inv-cat" role="group" aria-label="Categoria">${[{g:'Tudo',i:''},...categorias].map(({g,i})=>`<button type="button" data-icat="${i}" class="${i===''?'on':''}">${g}</button>`).join('')}</div>
       <div class="inv-lista"></div>
-      <div class="inv-acao"><button class="btn o" aria-pressed="false">Selecionar</button><button class="btn main" hidden disabled>Adicionar (0)</button></div>
       <div class="inv-alvo">Inventário de ${esc(nomeDe(S))}</div>
-      <div class="g g2"><button class="btn o" data-pk="${tipo},,">Em branco</button><button class="btn o" data-fecha>Cancelar</button></div>`);
+      <div class="inv-acao"><button class="btn o" aria-pressed="false">Selecionar</button><button class="btn main" hidden disabled>Adicionar (0)</button><button class="btn o" data-pk="${tipo},,">Criar em branco</button></div>`);
     m.querySelector('.mbox').classList.add('inv-caixa');
-    const q=m.querySelector('input'),sel=m.querySelector('select'),lista=m.querySelector('.inv-lista');
+    const q=m.querySelector('input'),chips=m.querySelector('.inv-cat'),lista=m.querySelector('.inv-lista');
     function render(){
       const busca=semAc(q.value.trim());
       lista.innerHTML=categorias.map(({g,i})=>{
-        if(sel.value!==''&&Number(sel.value)!==i)return '';
+        if(cat!==''&&Number(cat)!==i)return '';
         const linhas=itens.map(({grupo,k,r},j)=>{
           if(grupo!==i||!semAc([g,r.n,r.p,r.d].join(' ')).includes(busca))return '';
-          return `<button class="pki inv-item" data-inv="${j}" ${multi?`aria-pressed="${marcados.has(String(j))}"`:""}><span class="inv-alca" aria-hidden="true">⠿</span><span><b>${esc(r.n)}</b><small>${esc([resumo(k,r),tipo!=="eq"?r.p:""].filter(Boolean).join(" · "))}</small></span></button>`;
+          return `<button class="pki inv-item" data-inv="${j}" ${multi?`aria-pressed="${marcados.has(String(j))}"`:""}>${Itens.mini(Itens.arte(k,r))}<span class="inv-t"><b>${esc(r.n)}</b><small>${esc(resumo(k,r))}</small>${k!=='eq'&&r.p?`<small class="pr">${esc(r.p)}</small>`:''}</span><span class="inv-alca" aria-hidden="true">⠿</span></button>`;
         }).join('');
-        if(!linhas && (busca||i!==3&&sel.value===''))return '';
-        return `<h3>${g}</h3>${linhas||'<p class="nt">Nenhum item cadastrado.</p>'}`;
+        if(!linhas && (busca||i!==3&&cat===''))return '';
+        return `<h3>${g}</h3>${linhas?`<div class="inv-gr">${linhas}</div>`:'<p class="nt">Nenhum item cadastrado.</p>'}`;
       }).join('')||'<p class="nt">Nenhum item encontrado.</p>';
       lista.scrollTop=0;
     }
-    q.oninput=sel.onchange=render;render();
+    q.oninput=render;render();
+    chips.onclick=e=>{const b=e.target.closest('[data-icat]');if(!b)return;cat=b.dataset.icat;chips.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));render()};
     const modo=m.querySelector('.inv-acao button'),adicionar=m.querySelector('.inv-acao .main');
     function exibir(){
       modo.setAttribute('aria-pressed',String(multi));

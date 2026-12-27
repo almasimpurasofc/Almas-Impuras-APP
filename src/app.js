@@ -168,7 +168,7 @@ const LS={arm:[['n','Arma',4],['k','Custo',2],['b','Ataque',2,'auto'],['d','Dano
   eq:[['n','Item',6],['q','Quantidade',3,'num'],['e','Espaços (cada)',3,'dec']]};
 const LN={arm:'arma',arv:'armadura ou escudo',eq:'item'};
 const SPC=[['corpo','Corpo'],['cinto','Cinto'],['bolsa','Bolsa']];let SPN=Object.fromEntries(SPC);
-const LB=k=>`<div id="L_${k}"></div><button class="btn o" data-la="${k}">+ Adicionar ${LN[k]}</button>`;
+const LB=k=>`<div id="L_${k}" class="it-l"></div><button class="btn it-mais" data-la="${k}">＋ Adicionar ${LN[k]}</button>`;
 const dec=v=>{const x=parseFloat(String(v??'').replace(',','.'));return isFinite(x)&&x>0?x:0};
 const nfm=x=>String(Math.round(x*100)/100).replace('.',',');
 // local de uma linha (a versão antiga dos equipamentos guardava o local escrito à mão em "l")
@@ -177,14 +177,9 @@ const espDe=(k,r)=>(k==='eq'?Flechas.carga(r):null)??dec(r.e)*(k=='eq'?(ok(r.q)?
 // ataque automático da arma: distância usa o total de distância; Acuidade usa o maior entre corpo a corpo e distância
 function ataqueAuto(r){const p=semAc((r.p||'')+' '+(r.a||'')),cc=bbT('bc'),di=bbT('bd');
   if(/alcance \d|municao/.test(p))return di;if(/acuidade/.test(p))return Math.max(cc,di);return cc}
+// cartões de Armas e Armaduras (src/itens.js); os equipamentos ficam nos lugares, em rs()
 function rl(k){const L=S.l[k]||[];
-  $('#L_'+k).innerHTML=L.map((r,i)=>{const lc=locDe(k,r),alj=k==='eq'&&Flechas.aljava(r),fl=k==='eq'&&Flechas.tipo(r);
-    return `<div class="it lst">${LS[k].filter(([c])=>!(fl&&c==='e'||alj&&c==='q')).map(([c,p,s,t])=>`<label class="lf" style="grid-column:span ${s}"><small>${p}</small><input ${r.runa||c==='n'&&r.flechas?'readonly':''} data-lk="${k}" data-li="${i}" data-lc="${c}" value="${esc(r[c])}"${t=='dec'?' inputmode="decimal" placeholder="0"':t=='num'?' '+NM+' placeholder="1"':t=='auto'?` placeholder="${fm(ataqueAuto(r))}" data-auto="1"`:` ${TX}`}></label>`).join('')}
-    ${k==='eq'?Flechas.detalhes(r,i):''}
-    ${k==='eq'&&(r.d||r.k)?`<div class="nt" style="grid-column:1/-1">${esc([r.k,r.d].filter(Boolean).join(' · '))}</div>`:''}
-    <div class="loc" style="grid-column:span 6"><small>Local</small>${SPC.map(([c,n])=>`<button class="${lc==c?'on':''}" data-ls="${k},${i},${c}">${esc(n)}</button>`).join('')}<button class="${lc?'':'on'}" data-ls="${k},${i},">Nenhum</button></div>
-    ${!VER&&!S.npc?`<button class="btn o" style="grid-column:span 6" data-transferir="${k},${i}">Enviar para jogador</button>`:''}
-    ${k=='arm'?`<button class="btn rola-arma" style="grid-column:span 6" data-ra="${i}">Rolar ataque</button>`:''}<button class="btn o rm" style="grid-column:span 6" data-lr="${k},${i}">Remover</button></div>`}).join('')||`<p class="nt">Nenhum${k=='eq'?' item':k=='arm'?'a arma':'a armadura'} ainda.</p>`}
+  $('#L_'+k).innerHTML=k==='eq'?'':L.map((r,i)=>Itens.cartao(k,r,i)).join('')||`<p class="nt vazio">Nenhum${k=='arm'?'a arma':'a armadura'} ainda.</p>`}
 // Habilidade Exclusiva (Cap. 3): nome, atributo base (hex_a), o efeito do 1º nível (hex) e as evoluções dos níveis 4, 7 e 10 (hex4, hex7, hex10)
 const HEXN=[4,7,10],HEXC=C('Habilidade Exclusiva',G(`<div style="grid-column:1/-1"><label>Nome</label><input data-f="hex_n" autocapitalize="sentences"></div><div><label>Atributo base</label><select data-f="hex_a"><option value="">Escolher</option>${AT.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select></div>`+AU('hex_m','Mod.'))
   +`<label style="margin-top:12px">1º nível · mecânica e efeitos</label><textarea data-f="hex" ${TX} placeholder="O que ela faz, quando pode ser usada, pontos ou limites, desvantagens"></textarea>`
@@ -204,7 +199,7 @@ $('#fh').innerHTML=C('Personagem',FOTO+G(F('nome','Nome')+SG('raca','Raça','r')
 +C('Bônus base de ataque',TB('1.3fr 1fr .8fr 1fr 1fr .9fr',['','BBA','Atrib.','Mágico','Outros','Total'],BB.map(([n,a,p])=>`${NB(n)}<input data-f="${p}_b" ${NM}>${a?`<b id="${p}_a"></b>`:`<input data-f="${p}_a" ${NM}>`}<input data-f="${p}_m" ${NM}><input data-f="${p}_o" ${NM}><b id="${p}_t"></b>`).join(''))+'<p class="nt">Corpo a corpo usa FOR e distância DES. No ataque mágico, o atributo em branco usa o de conjuração.</p>',1)
 +C('Salvaguardas',TB('1.3fr 1fr .8fr 1fr 1fr .9fr',['','Base','Atrib.','Mágico','Outros','Total'],SV.map(([n,a,p])=>`${NB(n)}<input data-f="${p}_b" ${NM}><b id="${p}_a"></b><input data-f="${p}_m" ${NM}><input data-f="${p}_o" ${NM}><b id="${p}_t"></b>`).join(''))+'<p class="nt">Base automática pelas classes (deixe em branco); digite para substituir. Fortitude usa CON, Reflexo DES e Vontade SAB.</p>',1)
 +C('Armas',LB('arm'),0)+C('Armaduras e itens de proteção',LB('arv'),0)
-+C('Equipamentos',G(N('mo_pp','Platina (pp)')+N('mo_po','Ouro (po)')+N('mo_pa','Prata (pa)')+N('mo_pc','Cobre (pc)'),4)+'<h3>Espaços</h3><div id="spc"></div>'+LB('eq')+'<button class="btn o" data-aljava="">Organizar flechas</button><button class="btn o" data-entrega>Enviar ou receber na mesa</button>',0)
++C('Equipamentos','<div class="moedas">'+N('mo_pp','Platina (pp)')+N('mo_po','Ouro (po)')+N('mo_pa','Prata (pa)')+N('mo_pc','Cobre (pc)')+'</div>'+LB('eq')+'<div id="spc"></div><div class="it-pe"><button class="btn o" data-aljava="">Organizar flechas</button><button class="btn o" data-entrega>Enviar ou receber na mesa</button></div>',0)
 +C('Magias',G(`<div><label>Atributo de conjuração</label><select data-f="conj"><option value="">Automático</option>${AT.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select></div>${AU('cj_m','Mod.')}${N('cd_o','Outros')}${AU('cd','CD base')}`)
   +`<div class="g g3" style="margin-top:10px">${Object.keys(CATB).map(c=>AU('cd_'+CATB[c],c)).join('')}</div>`
   +'<p class="nt" id="cjn"></p><p class="nt">CD base = 10 + mod. de conjuração + outros. Cada categoria soma: Comum +1, Incomum +2, Sagrada +3, Lendária +4, Divina +5, Profana +6.</p><h3>Magias conhecidas</h3><div id="kc" class="nt"></div><p class="nt">Marque as magias com ★ no Grimório.</p>',1)
@@ -222,15 +217,18 @@ function locaisExtras(){
 function montarEspacos(){
   SPC.splice(3,Infinity,...locaisExtras().map(x=>[x.id,x.n]));
   SPN=Object.fromEntries(SPC);
-  $('#spc').innerHTML=SPC.map(([k,n],i)=>`<div class="spb" id="sb_${k}">
+  // um bloco por lugar: nome, uso, bolinhas e as peças; o máximo se muda no lápis
+  $('#spc').innerHTML=SPC.map(([k,n],i)=>`<div class="spb inv-z" id="sb_${k}" data-iz="${k}">
     <div class="sph"><b>${esc(n)}</b><small id="u_${k}"></small>
-      <label class="spm"><small>máx.</small><input data-f="e_${k}" ${NM} min="0" placeholder="${k==='corpo'?'':'0'}" aria-label="Capacidade de ${esc(n)}"></label>
-    </div><div class="dots" id="d_${k}"></div><div class="spl" id="l_${k}"></div>
-    ${i>=3?`<button class="org-ed" data-local="${k}">Editar espaço</button>`:''}</div>`).join('')+
-    '<button class="btn o" data-local="">＋ Adicionar espaço</button>'+
-    '<p class="nt">Escolha o local de cada item. Meio espaço preenche meia bolinha. Corpo usa 3 + mod. de Força ou o máximo informado. Cinto de Equipamentos e Bolsa Pequena dão 2 espaços cada.</p>';
+      <button class="org-ed" ${i>=3?`data-local="${k}"`:`data-spe="${k}"`} aria-label="Editar ${esc(n)}">✎</button></div>
+      <label class="spm" hidden><small>Máximo de espaços</small><input data-f="e_${k}" ${NM} min="0" placeholder="${k==='corpo'?'':'0'}" aria-label="Capacidade de ${esc(n)}"><i>${k==='corpo'?'Em branco: 3 + mod. de Força.':'Um Cinto de Equipamentos ou uma Bolsa Pequena dá 2 espaços.'}</i></label>
+    <div class="dots" id="d_${k}"></div><div class="inv-pecas" id="l_${k}"></div></div>`).join('')+
+    '<div class="spb inv-z solto" data-iz="" id="sb_"><div class="sph"><b>Sem lugar</b></div><div class="inv-pecas" id="l_"></div></div>'+
+    '<button class="btn o" data-local="">＋ Adicionar espaço</button><p class="nt inv-dica">Toque num item para abrir. Segure e arraste para mudar de lugar.</p>';
 }
 $('#spc').addEventListener('click',e=>{
+  const pe=e.target.closest('[data-spe]');
+  if(pe){const l=pe.closest('.spb').querySelector('.spm');l.hidden=!l.hidden;if(!l.hidden)l.querySelector('input').focus();return}
   const b=e.target.closest('[data-local]');
   if(!b||VER&&!VER.ed)return;
   const id=b.dataset.local,fid=S.id;
@@ -358,7 +356,7 @@ function upd(){gdSync();if(skAutoSync())setTimeout(save,0);CSV=csum();
   const cj=conjA();
   BB.forEach(([n,a,p])=>{if(a)$('#'+p+'_a').textContent=fm(em(a));else $('[data-f='+p+'_a]').placeholder=cj?fm(em(cj)):'';$('[data-f='+p+'_b]').placeholder=CSV?fm(CSV[0]):'';
     $('#'+p+'_t').textContent=fm(bbT(p))});
-  $$('[data-auto]').forEach(e=>{const r=(S.l.arm||[])[+e.dataset.li];if(r)e.placeholder=fm(ataqueAuto(r))});
+  $$('[data-auto]').forEach(e=>{const r=(S.l.arm||[])[+e.dataset.li];if(r)e.placeholder=fm(ataqueAuto(r))});Itens.totais();
   SK.forEach((s,i)=>{$('#s_'+i).textContent=fm(sk(i));$('#sn'+i).classList.toggle('cl',!!S.pr['sk_'+i])});
   $('#pp').textContent=10+sk(ix('Percepção'));$('#fp').textContent=10+sk(ix('Fluxo Elemental'));
   const gc=gradC(),gg=SK.reduce((s,_,i)=>s+nu(S.f['sg'+i]),0),gh=grHum(),gr=gc+gh+nu(S.f.gr_x)-gg;
@@ -466,29 +464,28 @@ function adicionarLote(linhas,branco=false){
     alterados.add(k);
   }
   save();
-  for(const k of alterados){
-    rl(k);
-    const ultimo=$('#L_'+k).lastElementChild;
-    ultimo.closest('details').open=true;
-    ultimo.classList.add('novo');
-  }
+  alterados.forEach(rl);
   rs();
-  const {k,r}=linhas[0],el=$('#L_'+k).lastElementChild;
-  setTimeout(()=>el.scrollIntoView({block:'center',behavior:'smooth'}),60);
-  tt(branco?'Linha em branco adicionada.':linhas.length===1?'Adicionado: '+r.n+'. Pode editar qualquer campo.':linhas.length+' itens adicionados.');
+  const {k,r}=linhas[0],n=S.l[k].indexOf(r),el=k==='eq'?$(`#spc [data-ip="eq,${n}"]`):$('#L_'+k).children[n];
+  if(el){el.closest('details').open=true;el.classList.add('novo');setTimeout(()=>el.scrollIntoView({block:'center',behavior:'smooth'}),60)}
+  if(branco)Itens.abrir(k,n);
+  if(!branco)tt(linhas.length===1?'Adicionado: '+r.n+'.':linhas.length+' itens adicionados.');
 }
 const smax=k=>Math.max(0,Math.floor(k=='corpo'?(ok(S.f.e_corpo)?+S.f.e_corpo:3+em('for')):nu(S.f['e_'+k])));
 // cores das partes de cada item nas bolinhas
 const SPCOR=['#c8323f','#d3a85c','#8e3fb5','#3f8fb5','#4caf6a','#d9773a'];
-function rs(){SPC.forEach(([k])=>{const m=smax(k),its=[];let flechas=0;
-    ['arm','arv','eq'].forEach(t=>(S.l[t]||[]).forEach(r=>{
-      if(locDe(t,r)!==k)return;
-      if(t==='eq'&&Flechas.tipo(r)){flechas+=Flechas.quantidade(r);return}
-      const v=espDe(t,r);
-      if(v>0)its.push({n:(r.n||'').trim()||'Sem nome',v,q:t=='eq'&&ok(r.q)&&+r.q>1?+r.q:0});
+function rs(){[...SPC,['','']].forEach(([k])=>{const m=k?smax(k):0,its=[],pec=[];let flechas=0,cf='';
+    ['arm','arv','eq'].forEach(t=>(S.l[t]||[]).forEach((r,i)=>{
+      const l=locDe(t,r);if((SPN[l]?l:'')!==k)return;
+      const fl=t==='eq'&&Flechas.tipo(r);
+      if(fl)flechas+=Flechas.quantidade(r);
+      const v=fl?0:espDe(t,r),p={t,r,i,fl,c:''};pec.push(p);
+      if(v>0)its.push({p,v});
     }));
-    if(flechas)its.push({n:'Flechas',v:Flechas.espacos(flechas),q:flechas});
-    its.forEach((x,i)=>x.c=SPCOR[i%SPCOR.length]);
+    if(flechas)its.push({v:Flechas.espacos(flechas)});
+    its.forEach((x,i)=>{x.c=SPCOR[i%SPCOR.length];x.p?x.p.c=x.c:cf=x.c});
+    $('#l_'+k).innerHTML=pec.map(p=>Itens.peca(p.t,p.r,p.i,k?(p.fl?cf:p.c):'')).join('')||(k?'<i class="inv-vazio">Vazio</i>':'');
+    if(!k){$('#sb_').hidden=!pec.length;return}
     const u=its.reduce((s,x)=>s+x.v,0),tot=Math.max(m,Math.ceil(u-1e-9));let h='',pos=0,j=0;
     // cada bolinha = 1 espaço; as partes dos itens entram em sequência (meio espaço = meia bolinha)
     for(let i=0;i<Math.min(tot,200);i++){const st=[];let x=i;
@@ -496,9 +493,8 @@ function rs(){SPC.forEach(([k])=>{const m=smax(k),its=[];let flechas=0;
       if(x<i+1)st.push(`transparent ${(x-i)*100}% 100%`);
       h+=`<span class="dot${i>=m?' ex':''}${x>i?' on':''}" style="--f:linear-gradient(90deg,${st.join(',')})"></span>`}
     if(tot>200)h+='<small>+'+nfm(tot-200)+' espaços</small>';
-    $('#d_'+k).innerHTML=h||'<i class="nt">Defina o máximo de espaços.</i>';
-    $('#u_'+k).textContent=nfm(u)+' / '+m+' espaços';$('#sb_'+k).classList.toggle('cheio',u>m);
-    $('#l_'+k).innerHTML=its.map(x=>`<span><i style="background:${x.c}"></i>${esc(x.n)}${x.q?' ×'+x.q:''} · ${nfm(x.v)}</span>`).join('')});
+    $('#d_'+k).innerHTML=h||'<i class="nt">Toque no ✎ para dizer quantos espaços ele tem.</i>';$('#d_'+k).classList.toggle('muitos',tot>12);
+    $('#u_'+k).textContent=nfm(u)+' / '+m+' espaços'+(u>m+1e-9?' · sobrecarga':'');$('#sb_'+k).classList.toggle('cheio',u>m+1e-9)});
   $('[data-f=e_corpo]').placeholder=String(3+em('for'))}
 
 /* carrega o personagem atual em todos os campos */
@@ -506,10 +502,10 @@ function preencher(){
   montarEspacos();
   Entrega.atualizar();
   $$('#fh [data-f]').forEach(e=>e.value=S.f[e.dataset.f]??'');$$('[data-p]').forEach(e=>e.checked=!!S.pr[e.dataset.p]);
-  rc();['arm','arv','eq'].forEach(rl);rm();upd();if(window.Amigos)Amigos.visUI(S);rtal();window.atualizarTextos?.();['raciais','origem','classeinfo'].forEach(avisoAuto);rfoto();
+  rc();['arm','arv','eq'].forEach(rl);Itens.confere();rm();upd();if(window.Amigos)Amigos.visUI(S);rtal();window.atualizarTextos?.();['raciais','origem','classeinfo'].forEach(avisoAuto);rfoto();
 }
 /* ficha de um amigo: aparece no lugar da sua, com tudo travado (só leitura) */
-function trava(on){$$('#fh input,#fh select,#fh textarea,#fh button').forEach(e=>e.disabled=on)}
+function trava(on){$$('#fh input,#fh select,#fh textarea,#fh button').forEach(e=>e.disabled=on&&!e.matches('.it-ab,.inv-p'))}
 let edT=0;function editaMestre(agora){clearTimeout(edT);const go=()=>{if(!VER||!VER.ed||!window.Amigos)return;const e=VER.ed,{id,criada,atualizado,vis,visp,vism,...r}=S;r.vme=true;
     const so=B.social&&B.social.fichas&&B.social.fichas[e.cod];if(so&&so[e.fid]){so[e.fid].f=JSON.parse(JSON.stringify(r));so[e.fid].at=Date.now();gravar()}
     Amigos.envia(e.cod,{t:'mesa',op:'edita',mid:e.mid,fid:e.fid,f:JSON.stringify(r)}).catch(()=>tt('Não deu para enviar a mudança ao jogador agora.'))};agora?go():edT=setTimeout(go,1500)}
@@ -594,8 +590,8 @@ const tbI=(k,L,g)=>L.map(([n,v,req,espaco,extra,preco],j)=>{
     [['Classe de Armadura',v],['Força mínima',req||'Nenhuma'],['Penalidade',extra],['Ocupação',carga],['Custo',preco],['Equipar',grupo[1]]];
   const props=arma?Object.keys(PROPS).filter(p=>(req||'').split(', ').some(a=>a===p||a.startsWith(p+' '))):[];
   return `<details class="card sis volume" data-q="${esc(semAc([n,grupo[0],req].join(' ')))}">
-    <summary>${inicialLivro(n)}<span class="nm">${esc(n)}<span class="tg">${esc(resumo)}</span></span><button class="mais" data-sa="${k},${g},${j}" aria-label="Adicionar ${esc(n)} à ficha">＋</button></summary>
-    <div class="livro">${cabLivro(grupo[0],n,pagDe('eq',arma?'armas':'armaduras'))}${dados.filter(([,v])=>v).map(([l,v])=>`<p><b>${esc(l)}</b> ${esc(v)}</p>`).join('')}
+    <summary>${Itens.mini(Itens.arte(k,{n,lv:grupo[0]}))}<span class="nm">${esc(n)}<span class="tg">${esc(resumo)}</span></span><button class="mais" data-sa="${k},${g},${j}" aria-label="Adicionar ${esc(n)} à ficha">＋</button></summary>
+    <div class="livro">${cabLivro(grupo[0],n,pagDe('eq',arma?'armas':'armaduras'))}${Itens.prancha(Itens.arte(k,{n,lv:grupo[0]})).replace('decoding','loading="lazy" decoding')}${dados.filter(([,v])=>v).map(([l,v])=>`<p><b>${esc(l)}</b> ${esc(v)}</p>`).join('')}
     ${props.length?'<h3>Propriedades</h3>'+props.map(p=>`<p><b>${esc(p)}.</b> ${esc(PROPS[p])}</p>`).join(''):''}</div></details>`;
 }).join('');
 function tabelaEquip(arma){
@@ -727,7 +723,7 @@ document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
   else if(d.p){S.pr[d.p]=t.checked;save();upd()}
   else if(d.gi!=null){const[i,k]=d.gi.split(',').map(Number),c=S.cls[i];if(c){(c.gi=c.gi||[])[k]=ok(t.value)?t.value:intB();save();upd();const m=t.nextElementSibling;m.textContent=fm(gdMod(c.gi[k]));m.nextElementSibling.textContent=gdNivel(c,k)}}
   else if(d.cl!=null){const c=S.cls[+d.cl],antes=c.n;c[d.ck]=t.value;if(d.ck=='n'){trocaClasse(antes);rc()}save();upd();if(d.ck=='l')autoDepois('classeinfo')}
-  else if(d.lk){const r=S.l[d.lk][+d.li];if(r){r[d.lc]=t.value;save();if(d.lc=='e'||d.lc=='q'||d.lc=='n')rs();if(d.lk=='arm'&&(d.lc=='p'||d.lc=='a')){const b=t.closest('.it').querySelector('[data-auto]');if(b)b.placeholder=fm(ataqueAuto(r))}}}
+  else if(d.lk){const r=S.l[d.lk][+d.li];if(r){r[d.lc]=t.value;save();Itens.mudou(d.lk,d.lc)}}
   else if(t.id=='q')lst();else if(t.id=='tq')lt()});
 
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
@@ -752,9 +748,10 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(d.tlr!=null){S.l.tal.splice(+d.tlr,1);save();rtal();return}
   if(d.tlf!=null){tlF=d.tlf;rtal();return}
   if(d.aut){if(!AUTO[d.aut]()){tt('Escolha a '+AUTON[d.aut]+' primeiro.');return}autoTexto(d.aut,true);tt('Texto do livro colocado em '+({raciais:'Informações raciais',origem:'Origem',classeinfo:'Informações da classe'})[d.aut]+'.');return}
-  if(d.lr){const[k,i]=d.lr.split(',');if(k==='eq'&&S.l[k][i].flechas)Flechas.esvaziar(S.l[k][i]);S.l[k].splice(+i,1);save();rl(k);rs()}
-  if(d.ls!=null){const[k,i,c]=d.ls.split(',');const r=S.l[k][+i];if(r){r.s=c;save();t.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b==t));rs()}}
-  if(d.pk!=null){const[k,g,j]=d.pk.split(',');adicionarItem(k,g==''?null:[+g,+j]);fecharModal();return}
+  if(d.lr){if(!d.cf){d.cf='1';t.classList.add('cf');t.textContent='Toque de novo para remover';setTimeout(()=>{if(t.isConnected){delete t.dataset.cf;t.classList.remove('cf');t.textContent='Remover'}},4000);return}
+    const[k,i]=d.lr.split(','),nm=Itens.nome(k,S.l[k][i]);fecharModal();if(k==='eq'&&S.l[k][i].flechas)Flechas.esvaziar(S.l[k][i]);S.l[k].splice(+i,1);save();rl(k);rs();tt(nm+' saiu da ficha.');return}
+  if(d.ls!=null){const[k,i,c]=d.ls.split(',');const r=S.l[k][+i];if(r){r.s=c;save();t.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b==t));rl(k);rs()}}
+  if(d.pk!=null){const[k,g,j]=d.pk.split(',');fecharModal();adicionarItem(k,g==''?null:[+g,+j]);return}
   if(d.sa!=null&&t.closest('.volume')){e.preventDefault();const[k,g,j]=d.sa.split(',');adicionarItem(k,[+g,+j]);return}
   if(d.c||d.e){const s=d.c?fc:fe,v=d.c||d.e;s.has(v)?s.delete(v):s.add(v);t.classList.toggle('on');lst()}
   if(t.id=='ko'){ko=!ko;t.classList.toggle('on');lst()}

@@ -76,7 +76,7 @@
       const b = bs('bc', 0), ex = ataques(b).split(' / ').length;
       return `${cond.length || mag.length ? `<div class="rt-chips">${cond.map((c, i) => chip(c, i, 'cond')).join('')}${mag.map((c, i) => chip(c, i, 'mag')).join('')}</div>` : ''}
         ${titulo('Armas', editar('Armas', arm.length ? 'Editar' : 'Adicionar'))}
-        ${arm.map(([w, i]) => { const d = semAc((w.p || '') + ' ' + (w.a || '')); return linha(/alcance \d|municao|arco|besta/.test(d + semAc(w.n || '')) ? 'arco' : 'espada', w.n || 'Arma', [w.d, w.c && 'crítico ' + w.c, w.a].filter(Boolean).join(' · '), String(w.b ?? '').trim() !== '' ? w.b : fm(ataqueAuto(w)), `data-ra="${i}"${le ? ' disabled' : ''} title="Tocar para rolar o ataque"`); }).join('') || '<p class="rt-vazio">Nenhuma arma na ficha ainda.</p>'}
+        ${arm.map(([w, i]) => linha('espada', w.n || 'Arma', [w.d, w.c && 'crítico ' + w.c, w.a].filter(Boolean).join(' · '), String(w.b ?? '').trim() !== '' ? w.b : fm(ataqueAuto(w)), `data-ra="${i}"${le ? ' disabled' : ''} title="Tocar para rolar o ataque"`).replace(/<i class="rt-ic">.*?<\/i>/, Itens.mini(Itens.arte('arm', w)))).join('') || '<p class="rt-vazio">Nenhuma arma na ficha ainda.</p>'}
         ${ex > 1 ? `<p class="rt-nota">Ataques por turno pelo BBA: ${ataques(b)}</p>` : ''}
         ${titulo('Ataques e salvaguardas')}
         <div class="rt-g3">${BB.map(([n, , p]) => `<button type="button" data-rr="${p}_t" data-rn="Ataque ${n.toLowerCase()}"${le ? ' disabled' : ''}><b>${fm(bbT(p))}</b><small>${n}</small></button>`).join('')}${SV.map(([n, a, p], i) => `<button type="button" data-rr="${p}_t" data-rn="Salvaguarda de ${n}"${le ? ' disabled' : ''}><b>${fm(bs(p, i + 1) + em(a) + nu(S.f[p + '_m']) + nu(S.f[p + '_o']))}</b><small>${n}</small></button>`).join('')}</div>
@@ -101,7 +101,7 @@
     },
     itens() {
       const m = [['mo_pp', 'Platina'], ['mo_po', 'Ouro'], ['mo_pa', 'Prata'], ['mo_pc', 'Cobre']];
-      return `<div class="rt-g4">${m.map(([k, n]) => `<div><b>${esc(S.f[k] || '0')}</b><small>${n}</small></div>`).join('')}</div>`;
+      return `<div class="rt-g4">${m.map(([k, n]) => `<label class="moeda ${k}"><input type="text" inputmode="numeric" data-mo="${k}" placeholder="0" aria-label="${n}"><small>${n}</small></label>`).join('')}</div>`;
     },
     talentos() {
       const L = (S.l.tal || []).map((x, i) => [x, i]).filter(([x]) => x && x.n);
@@ -144,6 +144,7 @@
     poe(abas, 'abas', SEC.map(([k, n]) => `<button type="button" role="tab" aria-selected="${k === sec}" class="${k === sec ? 'on' : ''}" data-rts="${k}">${n}</button>`).join(''));
     const foco = document.activeElement && document.activeElement.id === 'rtq', p = foco && document.activeElement.selectionStart;
     if (poe(corpo, 'sec', H[sec]())) corpo.querySelectorAll('[data-fmt]').forEach(e => e.append(Config.blocos(S.f[e.dataset.fmt] || '')));
+    corpo.querySelectorAll('[data-mo]').forEach(e => { if (e !== document.activeElement) e.value = S.f[e.dataset.mo] || ''; e.disabled = soLe(); });
     if (foco) { const q = document.getElementById('rtq'); if (q && q !== document.activeElement) { q.focus(); q.setSelectionRange(p, p); } }
     window.atualizarTextos?.();
   }
@@ -161,7 +162,7 @@
   }
 
   /* ---------- toques ---------- */
-  rt.addEventListener('input', e => { if (e.target.id === 'rtq') { busca = e.target.value; desenha(); } });
+  rt.addEventListener('input', e => { const mo = e.target.dataset.mo; if (mo) { S.f[mo] = e.target.value.replace(/[^\d]/g, ''); const c = fh.querySelector(`[data-f=${mo}]`); if (c) c.value = S.f[mo]; save(); return; } if (e.target.id === 'rtq') { busca = e.target.value; desenha(); } });
   const total = id => { const e = document.getElementById(id); return num(e && e.textContent); };
   rt.addEventListener('click', e => {
     const s = e.target.closest('[data-rts]'); if (s) { trocaSec(s.dataset.rts); return; }

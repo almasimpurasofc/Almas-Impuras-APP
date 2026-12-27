@@ -13,6 +13,7 @@ const Entrega=(()=>{
       exigir(['string','number'].includes(typeof r[k]),'Item inválido.');
       limpo[k]=String(r[k]);
     }
+    if(ART[r.im])limpo.im=r.im;
     exigir(new Blob([JSON.stringify(limpo)]).size<=32768,'A descrição do item é muito grande.');
     return limpo;
   }

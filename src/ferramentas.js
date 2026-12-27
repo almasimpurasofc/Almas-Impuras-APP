@@ -2,62 +2,36 @@
    (versões guardadas sozinhas no aparelho, a cada 3 min de edição; sem a foto, até 12 por personagem: localStorage 'ficha:hist:<id>'). */
 (function () {
   'use strict';
-  /* ---------- inventário visual ---------- */
-  const zonas = () => [...SPC, ['', 'Sem lugar']];
-  const TIPO = { arm: 'Arma', arv: 'Proteção', eq: 'Item' };
-  function itens() {
-    const out = [];
-    ['arm', 'arv', 'eq'].forEach(t => (S.l[t] || []).forEach((r, i) => { const n = (r.n || '').trim(); if (!n) return; out.push({ t, i, r, n, v: espDe(t, r), q: t === 'eq' && ok(r.q) && +r.q > 1 ? +r.q : 0, z: locDe(t, r) || '' }); }));
-    return out;
+  /* ---------- arrastar as peças entre os lugares (os quadros são de app.js/itens.js) ----------
+     Mouse: arrasta na hora. Dedo: segura 280 ms, para a página continuar rolando por cima das peças. */
+  let arr = null, fimArr = 0;
+  const zonaEm = e => { const z = document.elementFromPoint(e.clientX, e.clientY); return z && z.closest('#spc [data-iz]'); };
+  const marca = z => document.querySelectorAll('#spc [data-iz]').forEach(k => k.classList.toggle('alvo', k === z));
+  function pega() {
+    const a = arr; if (!a || a.g || VER && !VER.ed) return; const r = a.p.getBoundingClientRect(), sem = document.getElementById('sb_');
+    a.g = a.p.cloneNode(true); a.g.classList.add('inv-fantasma'); a.g.style.width = r.width + 'px'; document.body.appendChild(a.g); a.p.classList.add('saindo'); a.dx = a.x0 - r.left; a.dy = a.y0 - r.top;
+    if (sem && sem.hidden) { sem.hidden = false; a.sem = sem; } leva({ clientX: a.x0, clientY: a.y0 }); if (a.toque && navigator.vibrate) navigator.vibrate(12);
   }
-  function inv() {
-    const spc = document.getElementById('spc'); if (!spc) return;
-    let el = document.getElementById('inv');
-    if (!el) { el = document.createElement('div'); el.id = 'inv'; el.className = 'inv'; spc.after(el); }
-    const L = itens(), over = [];
-    el.innerHTML = `<p class="nt inv-dica">Arraste um item para outro espaço ou toque nele para escolher onde guardar.</p><div class="inv-zonas">${zonas().map(([k, n]) => {
-      const its = L.filter(x => x.z === k), u = its.reduce((s, x) => s + x.v, 0), m = k ? smax(k) : 0, cheio = k && u > m;
-      if (cheio) over.push(`${n} ${nfm(u)}/${m}`);
-      return `<div class="inv-z${cheio ? ' cheio' : ''}${k ? '' : ' solto'}" data-iz="${k}"><div class="inv-zt"><b>${esc(n)}</b>${k ? `<span>${nfm(u)} / ${m}</span>` : ''}</div>
-        ${k ? `<div class="inv-cap"><i style="width:${m ? Math.min(100, u / m * 100) : (u ? 100 : 0)}%"></i></div>` : ''}
-        <div class="inv-pecas">${its.map(x => `<button type="button" class="inv-p t-${x.t}" data-ip="${x.t},${x.i}" title="${esc(TIPO[x.t])}"><b>${esc(x.n)}${x.q ? ' ×' + x.q : ''}</b><small>${x.v ? nfm(x.v) + ' esp.' : '—'}</small></button>`).join('') || '<i class="inv-vazio">vazio</i>'}</div></div>`;
-    }).join('')}</div>${over.length ? `<p class="inv-alerta">Sobrecarga: ${esc(over.join(' · '))}. Tire algo ou aumente o máximo.</p>` : ''}`;
-    trava();
-  }
-  const trava = () => { if (document.body.classList.contains('ver')) document.querySelectorAll('#inv .inv-p').forEach(b => b.disabled = true); };
-  // arrastar (mouse e dedo): uma cópia segue o ponteiro; soltar sobre uma zona muda o local
-  let arr = null;
+  const leva = e => { arr.g.style.transform = `translate(${e.clientX - arr.dx}px,${e.clientY - arr.dy}px) rotate(-3deg)`; marca(zonaEm(e)); };
+  const fim = () => { const a = arr; arr = null; if (!a) return; clearTimeout(a.t); if (!a.g) return; a.g.remove(); a.p.classList.remove('saindo'); if (a.sem) a.sem.hidden = !a.sem.querySelector('.inv-p'); marca(null); fimArr = performance.now(); return a; };
   document.addEventListener('pointerdown', e => {
-    const p = e.target.closest('#inv .inv-p'); if (!p || p.disabled || e.button > 0) return;
-    arr = { p, x0: e.clientX, y0: e.clientY, g: null, id: e.pointerId };
+    const p = e.target.closest('#spc .inv-p'); if (!p || e.button > 0 || arr) return; const toque = e.pointerType === 'touch';
+    arr = { p, x0: e.clientX, y0: e.clientY, g: null, id: e.pointerId, toque }; if (toque) arr.t = setTimeout(pega, 280);
   });
   document.addEventListener('pointermove', e => {
     if (!arr || e.pointerId !== arr.id) return;
-    if (!arr.g) { if (Math.hypot(e.clientX - arr.x0, e.clientY - arr.y0) < 8) return; const r = arr.p.getBoundingClientRect(); arr.g = arr.p.cloneNode(true); arr.g.classList.add('inv-fantasma'); arr.g.style.width = r.width + 'px'; document.body.appendChild(arr.g); arr.p.classList.add('saindo'); arr.dx = e.clientX - r.left; arr.dy = e.clientY - r.top; }
-    e.preventDefault();
-    arr.g.style.transform = `translate(${e.clientX - arr.dx}px,${e.clientY - arr.dy}px) rotate(-3deg)`;
-    const z = document.elementFromPoint(e.clientX, e.clientY); document.querySelectorAll('#inv .inv-z').forEach(k => k.classList.toggle('alvo', !!z && k.contains(z)));
-  }, { passive: false });
-  const solta = e => {
-    if (!arr || (e.pointerId !== undefined && e.pointerId !== arr.id)) return;
-    const a = arr; arr = null;
-    if (!a.g) return;
-    a.g.remove(); a.p.classList.remove('saindo');
-    const z = document.elementFromPoint(e.clientX, e.clientY), zona = z && z.closest('#inv .inv-z');
-    document.querySelectorAll('#inv .inv-z').forEach(k => k.classList.remove('alvo'));
-    if (!zona) return;
-    const [t, i] = a.p.dataset.ip.split(','), r = (S.l[t] || [])[+i]; if (!r) return;
-    r.s = zona.dataset.iz; save(); rl(t); rs();
-  };
-  document.addEventListener('pointerup', solta); document.addEventListener('pointercancel', e => { if (arr && arr.g) { arr.g.remove(); arr.p.classList.remove('saindo'); } arr = null; });
-  // tocar sem arrastar: escolhe o lugar numa lista curta
-  document.addEventListener('click', e => {
-    const p = e.target.closest('#inv .inv-p'); if (!p || p.disabled) return;
-    const [t, i] = p.dataset.ip.split(','), r = (S.l[t] || [])[+i]; if (!r) return;
-    modal(`<h2 class="titulo">${esc((r.n || '').trim())}</h2><p class="nt">Onde guardar?</p><div class="inv-esc">${zonas().map(([k, n]) => `<button class="btn${(locDe(t, r) || '') === k ? ' main' : ' o'}" data-iesc="${k}">${esc(n)}</button>`).join('')}</div><button class="btn o" data-fecha style="width:100%;margin-top:8px">Cancelar</button>`);
-    document.getElementById('modal').addEventListener('click', ev => { const b = ev.target.closest('[data-iesc]'); if (!b) return; r.s = b.dataset.iesc; save(); fecharModal(); rl(t); rs(); });
+    if (!arr.g) { if (Math.hypot(e.clientX - arr.x0, e.clientY - arr.y0) < 8) return; if (arr.toque) { fim(); return; } pega(); if (!arr.g) return; }
+    leva(e);
   });
-  const rs0 = rs; rs = function () { rs0.apply(this, arguments); try { inv(); } catch (e) { console.error(e); } };
+  document.addEventListener('touchmove', e => { if (arr && arr.g) e.preventDefault(); }, { passive: false });
+  document.addEventListener('contextmenu', e => { if (e.target.closest('#spc .inv-p')) e.preventDefault(); });
+  document.addEventListener('pointerup', e => {
+    if (!arr || e.pointerId !== arr.id) return; const zona = arr.g && zonaEm(e), a = fim(); if (!a || !zona) return;
+    const [t, i] = a.p.dataset.ip.split(','), r = (S.l[t] || [])[+i]; if (!r || locDe(t, r) === zona.dataset.iz) return;
+    r.s = zona.dataset.iz; save(); rl(t); rs();
+  });
+  document.addEventListener('pointercancel', () => fim());
+  document.addEventListener('click', e => { const p = e.target.closest('#spc .inv-p'); if (!p || performance.now() - fimArr < 350) return; const [t, i] = p.dataset.ip.split(','); Itens.abrir(t, +i); });
 
   /* ---------- histórico da ficha ---------- */
   const CH = id => 'ficha:hist:' + id;

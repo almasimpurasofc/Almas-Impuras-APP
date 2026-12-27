@@ -69,17 +69,17 @@ with sync_playwright() as pw:
     p.fill('#espNome','Carroça')
     tap('#espOk')
     local=dados()['a']['espacos'][0]['id']
-    tap('[data-ls="eq,0,'+local+'"]')
+    tap('[data-ip="eq,0"]');tap('[data-ls="eq,0,'+local+'"]');tap('.it-caixa [data-fecha]')
     assert dados()['a']['l']['eq'][0]['s']==local
     assert '5/10' in p.locator('#u_'+local).inner_text().replace(' ','')
     zona='[data-iz="'+local+'"]'
     assert 'Pérola' in p.locator(zona).inner_text()
     tap(zona+' [data-ip]')
-    tap('[data-iesc="corpo"]')
+    tap('[data-ls="eq,0,corpo"]');tap('.it-caixa [data-fecha]')
     tap('[data-iz="corpo"] [data-ip]')
-    tap('[data-iesc="'+local+'"]')
+    tap('[data-ls="eq,0,'+local+'"]');tap('.it-caixa [data-fecha]')
     assert 'Pérola' in p.locator(zona).inner_text()
-    tap('[data-transferir="eq,0"]')
+    tap('[data-ip="eq,0"]');tap('[data-transferir="eq,0"]')
     assert p.locator('#envPara option').count()==2
     p.select_option('#envPara','FBBBBBB')
     p.fill('#envQtd','6')
@@ -170,7 +170,7 @@ with sync_playwright() as pw:
     p.reload()
     iniciar()
     p.evaluate("docs['donos/IFBBBBBB']={app:'ficha-itens',uid:'FBBBBBB'}")
-    tap('[data-transferir="eq,0"]')
+    tap('[data-ip="eq,0"]');tap('[data-transferir="eq,0"]')
     p.select_option('#envPara','FBBBBBB')
     tap('#envOk')
     p.wait_for_selector('#envOk',state='detached')
@@ -178,7 +178,7 @@ with sync_playwright() as pw:
     assert eq==p.evaluate("persistido().a.l.eq")
     assert [(r['q'],r.get('runa'),r['s']) for r in eq]==[('12',None,'bolsa'),('3','Fogo','bolsa')],eq
     assert p.evaluate("Object.entries(docs).find(([k])=>k.startsWith('caixas/'))[1].item")=={'n':'Aljava'}
-    tap('[data-transferir="eq,1"]')
+    tap('[data-ip="eq,1"]');tap('[data-transferir="eq,1"]')
     p.select_option('#envPara','FBBBBBB')
     tap('#envOk')
     p.wait_for_selector('#envOk',state='detached')

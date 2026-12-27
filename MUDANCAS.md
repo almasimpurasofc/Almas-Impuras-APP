@@ -17,6 +17,12 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
+## 2026-12-27 · Ficha 0.38.0 (NÃO publicada): interface nova dos itens
+Conta: almasimpurasofc. Branch `claude/affectionate-thompson-k7owh8`. Pedido do dono.
+- `src/itens.js` + `src/itens.css`: cartões de armas e armaduras, janela do item (tudo editável), Equipamentos por lugar em quadros, segurar para arrastar, Trocar imagem (`r.im`). `src/inventario.js` com categorias e desenhos.
+- Gravuras provisórias em `armas/` (`ART` em `src/itens-arte.js`, gerado por `ferramentas/armas/`; origem em `armas/FONTES.md`).
+- PENDENTE com o dono: ele prefere arte de Pathfinder 1e. Pela Community Use Policy da Paizo só vale arte publicada no blog deles, com o aviso exigido e sem cobrar nada; arte tirada dos livros, não. Definir as imagens antes de publicar.
+
 ## 2026-12-26 · Ficha 0.37.0: clima da cena no mapa (publicada com o OK do dono)
 Conta: almasimpurasofc. Pedido do dono (campanha Réquiem).
 - `mapa/src/clima.js`: `cena.clima {n,nf,p,pf,v,d}`. Neblina (`nevoa`, `tempo`) junto com algo caindo (`chuva`, `raios`, `neve`, `cinzas`, `folhas`, `vagas`), quantidade e vento. Só visual.

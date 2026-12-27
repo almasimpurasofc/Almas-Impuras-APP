@@ -34,7 +34,7 @@ with sync_playwright() as pw:
     tap('.inv-item')
     assert linhas('arm')[0]['n']=='Adaga' and linhas('arm')[0]['k']=='2 PO'
     tap(add)
-    p.select_option('.inv-caixa select',label='Escudos')
+    tap('[data-icat]:text-is("Escudos")')
     tap('.inv-item')
     assert linhas('arv')[0]['lv']=='Escudos'
     tap(add)
@@ -42,6 +42,8 @@ with sync_playwright() as pw:
     tap('.inv-item')
     tap(add)
     tap('[data-pk="eq,,"]')
+    assert p.locator('.it-caixa .it-n').input_value()=='';p.fill('.it-caixa .it-n','Tocha azul');tap('.it-caixa [data-fecha]')
+    assert linhas('eq')[-1]['n']=='Tocha azul'
     assert len(linhas('eq'))==3
     p.evaluate('document.querySelector("nav [data-t=\\"2\\"]").click()');p.wait_for_timeout(450)
     tap('[data-sm="6"]')
@@ -59,7 +61,7 @@ with sync_playwright() as pw:
     def drag(sucesso,lote=False):
         a=p.locator('.inv-alca').first.bounding_box()
         z=p.locator('.inv-alvo').bounding_box()
-        x,y=a['x']+20,a['y']+20
+        x,y=a['x']+17,a['y']+20
         def mover(tipo,x,y):
             dev.send('Input.dispatchTouchEvent',{'type':tipo,'touchPoints':[] if tipo=='touchEnd' else [{'x':x,'y':y}]})
         mover('touchStart',x,y)
@@ -101,7 +103,7 @@ with sync_playwright() as pw:
         if k=='arm':
             p.locator('.inv-item').nth(1).tap()
         else:
-            p.select_option('.inv-caixa select',label='Armaduras' if k=='arv' else 'Poções')
+            tap('[data-icat]:text-is("'+('Armaduras' if k=='arv' else 'Poções')+'")')
             tap('.inv-item')
         assert p.locator('.inv-acao .main').inner_text().endswith('(2)')
         drag(False,True)
