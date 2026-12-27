@@ -17,7 +17,7 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
-## 2026-12-27 · Ficha 0.38.0 (NÃO publicada): interface nova dos itens
+## 2026-12-27 · Ficha 0.38.0: interface nova dos itens (publicada com o OK do dono)
 Conta: almasimpurasofc. Branch `claude/affectionate-thompson-k7owh8`. Pedido do dono.
 - `src/itens.js` + `src/itens.css`: cartões de armas e armaduras, janela do item (tudo editável), Equipamentos por lugar em quadros, segurar para arrastar, Trocar imagem (`r.im`). `src/inventario.js` com categorias e desenhos.
 - Ícones próprios em vetor (`src/itens-icones.js`, quadro medido por `ferramentas/icones_itens.py`), um por item do livro e para os itens comuns. As gravuras feitas no mesmo dia foram tiradas a pedido do dono. Arte de dentro dos livros da Paizo não entra no app.
