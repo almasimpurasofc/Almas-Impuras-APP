@@ -52,7 +52,7 @@ body[data-modo=jogo] .moedas{display:none}
 
 /* inventário: um bloco por lugar */
 #spc{display:grid;gap:12px;margin-top:12px}
-#spc .spb{margin:0;padding:12px;border:1px solid var(--rl);border-radius:20px;background:var(--rc);box-shadow:none;transition:border-color .15s,background-color .15s}
+#spc .spb{margin:0;padding:12px;border:1px solid var(--rl);border-radius:20px;background:var(--rc);box-shadow:none}
 #spc .spb.alvo{border-color:var(--ouro);background:color-mix(in srgb,var(--ouro) 16%,var(--rc))}
 #spc .spb.cheio{border-color:var(--red)}
 #spc .spb.solto{border-style:dashed}
@@ -85,7 +85,8 @@ html[data-tema] .inv-p>small{display:flex;align-items:center;justify-content:cen
 .inv-p.op{border-color:#cf9f45}.inv-p.op::before{content:"✦";position:absolute;z-index:1;left:7px;top:6px;font:15px/1 var(--rtx);color:#f4cf73;text-shadow:0 0 6px #e0a83a,0 1px 1px #000}
 .inv-p:active{transform:scale(.97)}
 .inv-p.saindo{opacity:.3}
-.inv-fantasma{position:fixed;left:0;top:0;z-index:50;pointer-events:none;opacity:.97;background:var(--rc);filter:drop-shadow(0 12px 14px #0009)}
+.inv-fantasma{position:fixed;left:0;top:0;z-index:50;pointer-events:none;background:var(--rc);box-shadow:0 12px 18px #000a;will-change:transform;transition:none;contain:layout paint style}
+html.arrastando :is(#fxt,#fxb) *,html.arrastando :is(nav,header)::before,html.arrastando :is(nav,header)::after{animation-play-state:paused!important}
 .inv-mais{display:grid;place-content:center;justify-items:center;gap:6px;min-height:96px;padding:8px;border:1.5px dashed var(--rl);border-radius:16px;background:none;color:var(--mut);cursor:pointer;touch-action:manipulation}
 .inv-mais i{font:400 26px/1 var(--rtx);color:var(--rn)}.inv-mais b{font:600 12.5px/1 var(--rtx)}
 .inv-mais:only-child{grid-column:1/-1;min-height:58px;grid-auto-flow:column;align-items:center}
@@ -252,7 +253,7 @@ html[data-tema] .inv-ab .pr{display:-webkit-box;-webkit-line-clamp:2;-webkit-box
 html[data-tema] .inv-onde small{display:block;font:600 11.5px/1.2 var(--rtx);letter-spacing:0;text-transform:none;color:var(--mut)}
 html[data-tema] #modal .inv-onde select{width:100%;margin:0;padding:3px 18px 0 0;min-height:0;border:0!important;background-color:transparent!important;box-shadow:none!important;outline:0;font:600 14.5px/1.4 var(--rtx);color:var(--ink);text-overflow:ellipsis}
 #modal .inv-onde option{background:var(--rf);color:var(--ink)}
-.inv-flutua{z-index:9;border-radius:99px;padding:11px 16px;max-width:210px;font:600 14px/1 var(--rtx);box-shadow:0 8px 20px #0009}
+.inv-flutua{left:0;top:0;will-change:transform;z-index:9;border-radius:99px;padding:11px 16px;max-width:210px;font:600 14px/1 var(--rtx);box-shadow:0 8px 20px #0009}
 @media(max-width:699px){
   #modal:has(.inv-caixa){padding:calc(var(--st) + 14px) 0 0;align-items:end}
   .mbox.inv-caixa{width:100%;height:100%;border-radius:24px 24px 0 0;border-bottom:0}

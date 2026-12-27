@@ -3,30 +3,41 @@
 (function () {
   'use strict';
   /* ---------- arrastar as peças entre os lugares (os quadros são de app.js/itens.js) ----------
-     Mouse: arrasta na hora. Dedo: segura 280 ms, para a página continuar rolando por cima das peças. */
+     Mouse: arrasta na hora. Dedo: segura 150 ms, ou puxa para o lado e ela vem na hora; para cima e para baixo a página rola.
+     Desempenho: os lugares são medidos uma vez, ao levantar (nada de elementFromPoint a cada movimento: obrigava a recalcular a página), e
+     `html.arrastando` para as animações do tema e os efeitos dos itens até soltar. */
   let arr = null, fimArr = 0;
   const zonaEm = e => { const z = document.elementFromPoint(e.clientX, e.clientY); return z && z.closest('#spc [data-iz]'); };
   const marca = z => document.querySelectorAll('#spc [data-iz]').forEach(k => k.classList.toggle('alvo', k === z));
   function pega() {
     const a = arr; if (!a || a.g || VER && !VER.ed) return; const r = a.p.getBoundingClientRect(), sem = document.getElementById('sb_');
-    a.g = a.p.cloneNode(true); a.g.classList.add('inv-fantasma'); a.g.style.width = r.width + 'px'; document.body.appendChild(a.g); a.p.classList.add('saindo'); a.dx = a.x0 - r.left; a.dy = a.y0 - r.top;
-    if (sem && sem.hidden) { sem.hidden = false; a.sem = sem; } leva({ clientX: a.x0, clientY: a.y0 }); if (a.toque && navigator.vibrate) navigator.vibrate(12);
+    a.g = a.p.cloneNode(true); a.g.classList.add('inv-fantasma'); a.g.style.width = r.width + 'px'; a.g.style.height = r.height + 'px'; a.p.classList.add('saindo'); a.dx = a.x0 - r.left; a.dy = a.y0 - r.top;
+    if (sem && sem.hidden) { sem.hidden = false; a.sem = sem; } mede(a); document.documentElement.classList.add('arrastando'); document.body.appendChild(a.g); leva({ clientX: a.x0, clientY: a.y0 }); if (a.toque && navigator.vibrate) navigator.vibrate(12);
   }
-  const leva = e => { arr.g.style.transform = `translate(${e.clientX - arr.dx}px,${e.clientY - arr.dy}px) rotate(-3deg)`; marca(zonaEm(e)); };
-  const fim = () => { const a = arr; arr = null; if (!a) return; clearTimeout(a.t); if (!a.g) return; a.g.remove(); a.p.classList.remove('saindo'); if (a.sem) a.sem.hidden = !a.sem.querySelector('.inv-p'); marca(null); fimArr = performance.now(); return a; };
+  const mede = a => {
+    const nav = document.querySelector('nav'), n = nav && nav.getBoundingClientRect(); a.sy = scrollY; a.chao = n && n.height && n.top > innerHeight / 2 ? n.top : innerHeight; a.zona = null;
+    a.zonas = [...document.querySelectorAll('#spc [data-iz]')].filter(z => !z.hidden).map(z => { const r = z.getBoundingClientRect(); return { z, l: r.left, r: r.right, t: r.top, b: r.bottom }; });
+  };
+  const leva = e => {
+    const a = arr, x = e.clientX, y = e.clientY + scrollY - a.sy; a.g.style.transform = `translate3d(${e.clientX - a.dx}px,${e.clientY - a.dy}px,0) rotate(-3deg)`;
+    const v = e.clientY < a.chao && a.zonas.find(q => x >= q.l && x <= q.r && y >= q.t && y <= q.b), z = v ? v.z : null; if (z !== a.zona) { a.zona = z; marca(z); }
+  };
+  const fim = () => { const a = arr; arr = null; if (!a) return; clearTimeout(a.t); if (!a.g) return; document.documentElement.classList.remove('arrastando'); ItensFx.acorda(); a.g.remove(); a.p.classList.remove('saindo'); if (a.sem) a.sem.hidden = !a.sem.querySelector('.inv-p'); marca(null); if (a.foi) fimArr = performance.now(); return a; };
   document.addEventListener('pointerdown', e => {
     const p = e.target.closest('#spc .inv-p'); if (!p || e.button > 0 || arr) return; const toque = e.pointerType === 'touch';
-    arr = { p, x0: e.clientX, y0: e.clientY, g: null, id: e.pointerId, toque }; if (toque) arr.t = setTimeout(pega, 280);
+    arr = { p, x0: e.clientX, y0: e.clientY, g: null, id: e.pointerId, toque }; if (toque) arr.t = setTimeout(pega, 150);
   });
   document.addEventListener('pointermove', e => {
     if (!arr || e.pointerId !== arr.id) return;
-    if (!arr.g) { if (Math.hypot(e.clientX - arr.x0, e.clientY - arr.y0) < 8) return; if (arr.toque) { fim(); return; } pega(); if (!arr.g) return; }
+    const dx = Math.abs(e.clientX - arr.x0), dy = Math.abs(e.clientY - arr.y0), longe = Math.hypot(dx, dy) >= (arr.toque ? 10 : 8);
+    if (!arr.g) { if (!longe) return; if (arr.toque && dx < dy * 1.2) { fim(); return; } clearTimeout(arr.t); pega(); if (!arr.g) return; }
+    if (longe) arr.foi = 1;   // levantou mas não saiu do lugar: ao soltar, vale como toque
     leva(e);
   });
   document.addEventListener('touchmove', e => { if (arr && arr.g) e.preventDefault(); }, { passive: false });
   document.addEventListener('contextmenu', e => { if (e.target.closest('#spc .inv-p')) e.preventDefault(); });
   document.addEventListener('pointerup', e => {
-    if (!arr || e.pointerId !== arr.id) return; const zona = arr.g && zonaEm(e), a = fim(); if (!a || !zona) return;
+    if (!arr || e.pointerId !== arr.id) return; const zona = arr.g && zonaEm(e), a = fim(); if (!a || !a.foi || !zona) return;
     const [t, i] = a.p.dataset.ip.split(','), r = (S.l[t] || [])[+i]; if (!r || locDe(t, r) === zona.dataset.iz) return;
     r.s = zona.dataset.iz; save(); rl(t); rs();
   });

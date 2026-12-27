@@ -105,13 +105,16 @@ float e=ss(1.,.9,max(abs(p.x),abs(p.y)));L=max(L,0.);L=L/(1.+max(max(L.r,L.g),L.
     gl.uniform1f(U.t,t);gl.uniform1f(U.K,f[1]);gl.uniform3fv(U.a,a);gl.uniform3fv(U.b,b);gl.drawArrays(gl.TRIANGLES,0,3);
   }
   const io=new IntersectionObserver(L=>{for(const e of L)e.target._v=e.isIntersecting;acorda()});
+  // durante o arraste os efeitos param (o quadro que está no ar recebe um desenho só)
+  const arrasta=()=>document.documentElement.classList.contains('arrastando');
+  const novos=()=>[...vivos].some(c=>!c._p);
   function quadro(agora){
-    raf=0;if(!vivos.length||!liga())return;
+    raf=0;if(!vivos.length||arrasta()&&!novos()||!liga())return;
     if(agora-ult<30){raf=requestAnimationFrame(quadro);return}ult=agora;
     const parado=window.Config?.calmo?.(),jan=document.getElementById('modal'),grupos=new Map();
     for(const c of vivos){
       if(!c._o){c._o=1;c._v=true;io.observe(c)}
-      if(!c._v||jan&&!jan.contains(c)&&c._p||parado&&c._p===c.dataset.fx)continue;
+      if(!c._v||arrasta()&&c._p||jan&&!jan.contains(c)&&c._p||parado&&c._p===c.dataset.fx)continue;
       const g=grupos.get(c.dataset.fx);g?g.push(c):grupos.set(c.dataset.fx,[c]);
     }
     for(const [k,L] of grupos){

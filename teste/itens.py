@@ -50,6 +50,12 @@ with sync_playwright() as pw:
             c = p.context.new_cdp_session(p); e = lambda t, x=None, y=None: c.send('Input.dispatchTouchEvent', {'type': t, 'touchPoints': [] if x is None else [{'x': x, 'y': y}]}); e('touchStart', X, Y); p.wait_for_timeout(420); [e('touchMove', X + (X2 - X) * i / 8, Y + (Y2 - Y) * i / 8) for i in range(1, 9)]; e('touchEnd')
         else: p.mouse.move(X, Y); p.mouse.down(); p.mouse.move(X2, Y2, steps=8); p.mouse.up()
         p.wait_for_timeout(200); confere('segurar e arrastar muda de lugar', p.evaluate('S.l.eq[0].s') == 'bolsa', p.evaluate('S.l.eq[0].s')); confere('arrastar não abre a janela', p.locator('.it-caixa').count() == 0)
+        if cel:
+            # dedo: para o lado vem na hora, para baixo rola, segurar sem sair do lugar abre
+            o = p.locator('[data-ip="eq,0"]').bounding_box(); X, Y = o['x'] + 40, o['y'] + 40; ar = lambda: p.evaluate("!!document.querySelector('.inv-fantasma')")
+            e('touchStart', X, Y); e('touchMove', X + 14, Y + 3); e('touchMove', X + 24, Y + 3); lado = ar(); e('touchEnd'); p.wait_for_timeout(60); confere('puxar para o lado levanta na hora', lado and not ar() and p.evaluate("!document.querySelector('html.arrastando,.saindo,.spb.alvo')"))
+            p.wait_for_timeout(400); e('touchStart', X, Y); e('touchMove', X + 2, Y - 14); e('touchMove', X + 2, Y - 30); p.wait_for_timeout(220); confere('para cima e para baixo não levanta', not ar()); e('touchEnd'); p.wait_for_timeout(500)
+            o = p.locator('[data-ip="eq,0"]').bounding_box(); X, Y = o['x'] + 40, o['y'] + 40; e('touchStart', X, Y); p.wait_for_timeout(200); confere('segurar um instante levanta', ar()); e('touchEnd'); p.wait_for_timeout(250); confere('soltar sem mover vale como toque', not ar() and p.locator('.it-caixa').count() == 1 and p.evaluate('S.l.eq[0].s') == 'bolsa'); p.evaluate('fecharModal()')
         # adicionar
         # lugares: capacidade pelo lápis, prévia e o automático do Corpo
         T('[data-local=corpo]'); T('[data-esq="1"]'); auto = p.evaluate("3+em('for')"); confere('mais um espaço no Corpo', p.input_value('#espMax') == str(auto + 1) and p.locator('#espBol .dot').count() == auto + 1); T('#espOk'); confere('Corpo guarda o número', p.evaluate("S.f.e_corpo") == str(auto + 1) and f'/ {auto + 1}' in p.locator('#u_corpo').inner_text())

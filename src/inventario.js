@@ -122,8 +122,8 @@ const Inventario=(()=>{
       const dedo=e.pointerType==='touch';
       if(!b||e.target.closest('.inv-b,.inv-ex')||dedo&&!segura&&!e.target.closest('.inv-alca'))return;
       const a=arraste={b,id:e.pointerId,x:e.clientX,y:e.clientY};
-      // sem alça, o dedo segura 300 ms; antes disso a lista rola normalmente
-      if(dedo&&segura)a.t=setTimeout(()=>{if(arraste!==a)return;a.t=0;if(navigator.vibrate)navigator.vibrate(12);levanta(a);move(e)},300);
+      // sem alça, o dedo segura 150 ms ou puxa para o lado; para cima e para baixo a lista rola normalmente
+      if(dedo&&segura)a.t=setTimeout(()=>{if(arraste!==a)return;a.t=0;if(navigator.vibrate)navigator.vibrate(12);levanta(a);move(e)},150);
       else if(!segura)b.setPointerCapture(e.pointerId);
     };
     lista.addEventListener('touchmove',e=>{if(arraste?.etiqueta)e.preventDefault()},{passive:false});
@@ -134,32 +134,32 @@ const Inventario=(()=>{
       a.etiqueta.className='inv-flutua';
       a.ids=selecionar(a.b);
       a.etiqueta.textContent=a.ids.length>1?a.ids.length+' '+plural:'1 · '+a.b.querySelector('b').textContent;
-      alvo.classList.add('espera');alvo.closest('#modal').append(a.etiqueta);
+      alvo.classList.add('espera');alvo.closest('#modal').append(a.etiqueta);a.r=alvo.getBoundingClientRect();a.w=a.etiqueta.offsetWidth/2+8;document.documentElement.classList.add('arrastando');
     };
     const move=e=>{
       const a=arraste;
-      a.etiqueta.style.left=Math.max(70,Math.min(innerWidth-70,e.clientX))+'px';
-      a.etiqueta.style.top=e.clientY+'px';
+      a.etiqueta.style.transform=`translate3d(${Math.max(a.w,Math.min(innerWidth-a.w,e.clientX))}px,${e.clientY}px,0) translate(-50%,-120%)`;
       alvo.classList.toggle('sobre',dentro(e));
     };
     const dentro=e=>{
-      const r=alvo.getBoundingClientRect();
+      const r=arraste?.r||alvo.getBoundingClientRect();
       return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;
     };
     area.onpointermove=e=>{
       const a=arraste;if(!a||e.pointerId!==a.id)return;
       if(!a.etiqueta){
-        if(Math.hypot(e.clientX-a.x,e.clientY-a.y)<7)return;
-        if(a.t){clearTimeout(a.t);arraste=null;return}
+        const dx=Math.abs(e.clientX-a.x),dy=Math.abs(e.clientY-a.y);if(Math.hypot(dx,dy)<(a.t?10:7))return;
+        if(a.t){clearTimeout(a.t);if(dx<dy*1.2){arraste=null;return}}
         levanta(a);
       }
+      if(Math.hypot(e.clientX-a.x,e.clientY-a.y)>=8)a.foi=1;
       move(e);
     };
     area.onpointerup=area.onpointercancel=area.onlostpointercapture=e=>{
       const a=arraste;if(!a||e.pointerId!==a.id)return;
       arraste=null;clearTimeout(a.t);
       if(!a.etiqueta)return;
-      a.etiqueta.remove();alvo.classList.remove('sobre','espera');ignorar=a.b;
+      a.etiqueta.remove();alvo.classList.remove('sobre','espera');document.documentElement.classList.remove('arrastando');ItensFx.acorda();if(!a.foi)return;ignorar=a.b;
       if(e.type==='pointerup'&&dentro(e))requestAnimationFrame(()=>concluir(a.ids));
     };
   }
