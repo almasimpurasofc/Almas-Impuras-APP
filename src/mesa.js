@@ -47,7 +47,7 @@
     };
   }
   const jogadoresDe = m => Object.entries(m.jog || {}).filter(([, j]) => j.estado === 'jogador').map(([c]) => c);
-  const fichaPublica = x => { const { id, criada, atualizado, vis, visp, vism, npc, ordem, mc, ...r } = x, m = magCriadasDe(x); if (m.length) r.mc = m; return r; };
+  const fichaPublica = x => { const { id, criada, atualizado, vis, visp, vism, npc, ordem, mc, ...r } = Itens.enxuta(x), m = magCriadasDe(x); if (m.length) r.mc = m; return r; };
   /* manda o estado (e as fichas dos NPCs que mudaram) para os jogadores, 1,5 s depois da última mudança */
   const esperaDif = {};
   function difunde(mid, extra) {
@@ -96,7 +96,8 @@
     } else if (J && J.mestre === de && op === 'edita') {   // o mestre mexeu na minha ficha (só se eu deixei: x.vme e a mesa em x.vism)
       const x = (B.fichas || {})[String(d.fid || '')]; if (!x || !x.vme || !(x.vism || []).includes(mid) || typeof d.f !== 'string' || d.f.length > 400000) return;
       let nf; try { nf = JSON.parse(d.f); } catch (e) { return; } if (!nf || typeof nf !== 'object' || !nf.f) return;
-      const FICA = ['id', 'criada', 'atualizado', 'vis', 'visp', 'vism', 'vme', 'foto', 'npc', 'ordem'];
+      const FICA = ['id', 'criada', 'atualizado', 'vis', 'visp', 'vism', 'vme', 'foto', 'npc', 'ordem', 'itim'];
+      if (nf.itim && typeof nf.itim === 'object') for (const c in nf.itim) if (Itens.boa(nf.itim[c]) && !(x.itim && x.itim[c])) (x.itim = x.itim || {})[c] = nf.itim[c];   // o mestre só tem parte das ilustrações: soma, nunca tira
       // Uma edição enviada antes da entrega não restaura o inventário antigo.
       for(const k of ['arm','arv','eq'])if((x.invRev?.[k]||0)!==(nf.invRev?.[k]||0)){
         nf.l={...nf.l,[k]:x.l?.[k]||[]};

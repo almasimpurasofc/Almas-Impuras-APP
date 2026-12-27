@@ -26,6 +26,7 @@ with sync_playwright() as pw:
       const a={...f('a','Ana'),camp:'Vale',pasta:'Norte'};
       if(de==='FAAAAAA')a.l.eq.push({n:'Pérola',q:'5',e:'1',s:'corpo'});
       if(location.hash==='#aljava')a.l.eq=[{n:'Aljava',s:'corpo',q:'1',flechas:{Comum:12,Fogo:3}}];
+      if(location.hash==='#foto'){const im='data:image/webp;base64,'+'A'.repeat(9000);a.itim={o1:im};a.l.arm=[{n:'Presa',d:'1d8',t:'Antiga',s:'corpo',ft:'o1',fx:{k:'gelo',c:'#4a9bff',x:1},mg:[{n:'Frio',d:'[água]',k:'nada',z:2}],lixo:1}]}
       const bank={v:3,atual:'a',fichas:{a,b:f('b','Bruno'),c:{...f('c','Capitã'),npc:true}},
         social:{cod:de,nome:de},apagadas:{},custom:[],mesasJ:{m:{id:'m',nome:'Mesa 1',estado:'jogador',e:{jog},at:1}}};
       localStorage.setItem('ai-fichas',JSON.stringify(bank));
@@ -186,4 +187,31 @@ with sync_playwright() as pw:
     assert p.evaluate("Object.entries(docs).some(([k,v])=>k.startsWith('caixas/')&&v.item.n==='Flecha comum'&&!v.item.runa)")
     assert not erros,erros
     print('OK · transferência da aljava e de flecha sem vínculo mágico')
+    # item com ilustração e efeitos mágicos (0.39.0)
+    p.goto('https://teste.local/#foto')
+    p.reload()
+    iniciar()
+    p.evaluate("docs['donos/IFBBBBBB']={app:'ficha-itens',uid:'FBBBBBB'}")
+    p.evaluate("Itens.abrir('arm',0)");tap('[data-transferir="arm,0"]')
+    p.select_option('#envPara','FBBBBBB')
+    tap('#envOk')
+    p.wait_for_selector('#envOk',state='detached')
+    msg=p.evaluate("Object.entries(docs).find(([k])=>k.startsWith('caixas/'))[1]")
+    assert msg['item']=={'n':'Presa','d':'1d8','t':'Antiga','fx':{'k':'gelo','c':'#4a9bff'},'mg':[{'n':'Frio','d':'[água]','k':'brilho'}]},msg['item']
+    assert len(msg['foto'])==9023 and msg['transp'] is False
+    p.goto('https://teste.local/#B')
+    p.reload()
+    iniciar()
+    falsa={**msg,'id':'x2','foto':'https://exemplo.com/a.png'}
+    for m in (msg,falsa):
+        p.evaluate("msg=>{docs['caixas/IFBBBBBB/itens/'+msg.id]=msg;entregar(msg)}",m)
+        tap('[data-entrega]');tap('[data-entrada="'+m['id']+'"]')
+        p.select_option('#recebeFicha','b')
+        tap('#aceitarItem')
+    b_=dados()['b'];r,s=b_['l']['arm']
+    assert b_['itim'][r['ft']]==msg['foto'] and r['mg']==msg['item']['mg'] and r['fx']==msg['item']['fx'],r
+    assert 'ft' not in s and len(b_['itim'])==1
+    assert 'data:image' not in p.evaluate("docs['users/FBBBBBB'].ficha") and p.evaluate("Object.keys(docs).filter(k=>k.includes('/im_')).length")==1
+    assert not erros,erros
+    print('OK · item com ilustração e efeitos mágicos, endereço de fora recusado')
     b.close()

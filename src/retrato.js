@@ -76,7 +76,7 @@
       const b = bs('bc', 0), ex = ataques(b).split(' / ').length;
       return `${cond.length || mag.length ? `<div class="rt-chips">${cond.map((c, i) => chip(c, i, 'cond')).join('')}${mag.map((c, i) => chip(c, i, 'mag')).join('')}</div>` : ''}
         ${titulo('Armas', editar('Armas', arm.length ? 'Editar' : 'Adicionar'))}
-        ${arm.map(([w, i]) => linha('espada', w.n || 'Arma', [w.d, w.c && 'crítico ' + w.c, w.a].filter(Boolean).join(' · '), String(w.b ?? '').trim() !== '' ? w.b : fm(ataqueAuto(w)), `data-ra="${i}"${le ? ' disabled' : ''} title="Tocar para rolar o ataque"`).replace(/<i class="rt-ic">.*?<\/i>/, Itens.mini(Itens.arte('arm', w)))).join('') || '<p class="rt-vazio">Nenhuma arma na ficha ainda.</p>'}
+        ${arm.map(([w, i]) => linha('espada', w.n || 'Arma', [w.d, w.c && 'crítico ' + w.c, w.a, ...Itens.magias(w).map(m => m.n)].filter(Boolean).join(' · '), String(w.b ?? '').trim() !== '' ? w.b : fm(ataqueAuto(w)), `data-ra="${i}"${le ? ' disabled' : ''} title="Tocar para rolar o ataque"`).replace(/<i class="rt-ic">.*?<\/i>/, () => Itens.quadro('arm', w))).join('') || '<p class="rt-vazio">Nenhuma arma na ficha ainda.</p>'}
         ${ex > 1 ? `<p class="rt-nota">Ataques por turno pelo BBA: ${ataques(b)}</p>` : ''}
         ${titulo('Ataques e salvaguardas')}
         <div class="rt-g3">${BB.map(([n, , p]) => `<button type="button" data-rr="${p}_t" data-rn="Ataque ${n.toLowerCase()}"${le ? ' disabled' : ''}><b>${fm(bbT(p))}</b><small>${n}</small></button>`).join('')}${SV.map(([n, a, p], i) => `<button type="button" data-rr="${p}_t" data-rn="Salvaguarda de ${n}"${le ? ' disabled' : ''}><b>${fm(bs(p, i + 1) + em(a) + nu(S.f[p + '_m']) + nu(S.f[p + '_o']))}</b><small>${n}</small></button>`).join('')}</div>

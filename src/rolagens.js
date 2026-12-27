@@ -40,7 +40,7 @@
 
   /* ---------- desfazer ---------- */
   const pilhas = {}; let base = null, baseId = null, grupo = 0;
-  const foto = () => JSON.stringify(S);
+  const foto = () => JSON.stringify(S, (k, v) => k === 'itim' ? undefined : v);   // as ilustrações dos itens não entram: pesam e não mudam
   function marcaDesfazer() {
     if (!S || !S.id || S.id === 'ver') return;
     if (baseId !== S.id) { baseId = S.id; base = null; }
@@ -53,7 +53,7 @@
     clearTimeout(grupo); grupo = 0;
     const antes = JSON.parse(p.pop()), id = S.id;
     if (JSON.stringify(antes.invRev)!==JSON.stringify(S.invRev)) return limpar(id);
-    antes.pasta=S.pasta; antes.camp=S.camp;
+    antes.pasta=S.pasta; antes.camp=S.camp; if(S.itim)antes.itim=S.itim;
     Object.keys(S).forEach(k => delete S[k]); Object.assign(S, antes, { id, atualizado: Date.now() });
     gravar(); if (window.Conta) Conta.touch(); preencher(); base = foto(); botao();
     tt('Alteração desfeita.');

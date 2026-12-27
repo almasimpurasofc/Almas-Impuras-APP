@@ -37,5 +37,5 @@ window.Imagens = (() => {
     return n;
   }
   const faltam = banco => { const s = new Set(); cada(banco, o => { for (const k in o._im) if (o[k] == null && /^[0-9a-f]{32}$/.test(o._im[k])) s.add(o._im[k]); }); return s; };
-  return { tira, poe, faltam };
+  return { tira, poe, faltam, marca };
 })();

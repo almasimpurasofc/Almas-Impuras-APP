@@ -27,7 +27,7 @@ const novaFicha=nome=>({id:uid(),criada:Date.now(),atualizado:Date.now(),f:{nome
 const MAGANT={'Palma de Thenebris':'Palma de Thenebris I','Redirecionar Ataque':'Redirecionar Ataque I','Fissura':'Fissura I','Passo Nebuloso Básico':'Passo Nebuloso'},magNova=n=>MAGANT[n]||n,magNomes=a=>Array.isArray(a)?[...new Set(a.map(magNova))]:a;
 // 0.35.0: o Criar passo a passo da 0.34.0 guardava a Habilidade Exclusiva em Regras importantes; passa para o campo próprio
 const HEXV='**Habilidade Exclusiva**\n',hexMuda=f=>{if(!f.hex&&typeof f.regras==='string'&&f.regras.startsWith(HEXV)){f.hex=f.regras.slice(HEXV.length);f.regras=''}};
-const arruma=x=>{x.known=magNomes(x.known);if(Array.isArray(x.foco))x.foco=magNomes(x.foco);if(x.dv&&Array.isArray(x.dv.m))x.dv.m=magNomes(x.dv.m);if(x.ss&&Array.isArray(x.ss.mag))x.ss.mag.forEach(m=>{if(m&&m.n)m.n=magNova(m.n)});x.f=x.f||{};hexMuda(x.f);x.pr=x.pr||{};x.known=x.known||[];x.l=x.l||{};if(Array.isArray(x.l.eq))x.l.eq.forEach(corrigirPocao);x.cls=x.cls||[];x.sp=x.sp||{};if(!Array.isArray(x.foco))x.foco=[];x.criada=x.criada||Date.now();x.atualizado=x.atualizado||Date.now();return x};
+const arruma=x=>{Itens.arruma(x);x.known=magNomes(x.known);if(Array.isArray(x.foco))x.foco=magNomes(x.foco);if(x.dv&&Array.isArray(x.dv.m))x.dv.m=magNomes(x.dv.m);if(x.ss&&Array.isArray(x.ss.mag))x.ss.mag.forEach(m=>{if(m&&m.n)m.n=magNova(m.n)});x.f=x.f||{};hexMuda(x.f);x.pr=x.pr||{};x.known=x.known||[];x.l=x.l||{};if(Array.isArray(x.l.eq))x.l.eq.forEach(corrigirPocao);x.cls=x.cls||[];x.sp=x.sp||{};if(!Array.isArray(x.foco))x.foco=[];x.criada=x.criada||Date.now();x.atualizado=x.atualizado||Date.now();return x};
 let B=null,S=null,VER=null; // VER: vendo a ficha de um amigo (só leitura)
 try{B=JSON.parse(localStorage.getItem(CHAVE))}catch(e){B=null}
 if(!B||!B.fichas){
@@ -136,15 +136,24 @@ const FOTO=`<div class="fotoP"><button class="foto" id="fotob" aria-label="Escol
 function rfoto(){const i=$('#fotoi');if(!i)return;i.hidden=!S.foto;if(S.foto)i.src=S.foto;else i.removeAttribute('src');$('#fotox').disabled=!S.foto;
   const h=$('.troca');let hi=h.querySelector('.hfoto');if(S.foto){if(!hi){hi=document.createElement('img');hi.className='hfoto';hi.alt='';h.prepend(hi)}hi.src=S.foto}else if(hi)hi.remove();h.classList.toggle('com-foto',!!S.foto)}
 // recortar a foto: janela com a imagem atrás de um círculo; arrastar move, pinça/roda/controle aproxima; sai um quadrado de 384 px (WebP)
-function fotoDe(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),img=new Image();
+// a imagem tem partes transparentes? (olha uma cópia pequena)
+function transparente(im,x=0,y=0,l=0){const c=document.createElement('canvas');c.width=c.height=48;const g=c.getContext('2d',{willReadFrequently:true});if(l)g.drawImage(im,x,y,l,l,0,0,48,48);else g.drawImage(im,0,0,48,48);
+  const d=g.getImageData(0,0,48,48).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]<200)n++;return n>70}
+// ilustração quadrada que cabe no limite: baixa a qualidade e depois o tamanho
+function ilustra(im,x,y,l){const transp=transparente(im,x,y,l);
+  for(const N of [320,256,200,144,100]){const c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,x,y,l,l,0,0,N,N);
+    for(const q of [.86,.76,.64]){let d=c.toDataURL('image/webp',q);if(!d.startsWith('data:image/webp'))d=transp?c.toDataURL('image/png'):c.toDataURL('image/jpeg',q);if(Itens.boa(d))return {d,transp}}}
+  return null}
+// {item:1} = ilustração de item (src/itens.js): recorte quadrado, aceita a imagem inteira e fundo transparente; devolve {d, transp}
+function fotoDe(file,{item}={}){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),img=new Image();
   img.onerror=()=>{URL.revokeObjectURL(u);no(new Error('imagem'))};
-  img.onload=()=>{const V=280,W=img.naturalWidth,H=img.naturalHeight,min=V/Math.min(W,H);let k=min,x=(V-W*k)/2,y=Math.min(0,(V-H*k)*0.22),fim=false;
-    const m=modal(`<h2 class="titulo">Recortar a foto</h2><p class="nt c">Arraste para enquadrar. Aproxime com dois dedos, a roda do mouse ou o controle abaixo.</p>
-      <div class="corte" id="corte" style="width:${V}px;height:${V}px"><img src="${u}" alt="" draggable="false"><i class="corte-mira"></i></div>
+  img.onload=()=>{const V=280,W=img.naturalWidth,H=img.naturalHeight,cobre=V/Math.min(W,H),min=item?V/Math.max(W,H):cobre;let k=item&&transparente(img)?min:cobre,x=(V-W*k)/2,y=Math.min(0,(V-H*k)*0.22),fim=false;
+    const m=modal(`<h2 class="titulo">${item?'Enquadrar a ilustração':'Recortar a foto'}</h2><p class="nt c">Arraste para enquadrar. Aproxime com dois dedos, a roda do mouse ou o controle abaixo.</p>
+      <div class="corte${item?' it-q':''}" id="corte" style="width:${V}px;height:${V}px"><img src="${u}" alt="" draggable="false">${item?'':'<i class="corte-mira"></i>'}</div>
       <label class="corte-zoom">Aproximar<input type="range" id="cortez" min="0" max="100" value="0"></label>
       <div class="g g2"><button class="btn o" data-fecha>Cancelar</button><button class="btn main" id="corteok">Usar esta parte</button></div>`);
-    const box=m.querySelector('#corte'),im=box.querySelector('img'),zr=m.querySelector('#cortez'),max=min*5;
-    const prende=()=>{x=Math.min(0,Math.max(V-W*k,x));y=Math.min(0,Math.max(V-H*k,y))};
+    const box=m.querySelector('#corte'),im=box.querySelector('img'),zr=m.querySelector('#cortez'),max=cobre*5;
+    const lim=(v,t)=>t<V?(V-t)/2:Math.min(0,Math.max(V-t,v)),prende=()=>{x=lim(x,W*k);y=lim(y,H*k)};
     const pinta=()=>{prende();im.style.transform=`translate(${x}px,${y}px) scale(${k})`;zr.value=Math.round((k-min)/(max-min)*100)};
     const zoom=(nk,cx,cy)=>{nk=Math.min(max,Math.max(min,nk));x=cx-(cx-x)*nk/k;y=cy-(cy-y)*nk/k;k=nk;pinta()};
     im.style.width=W+'px';im.style.height=H+'px';pinta();
@@ -157,7 +166,8 @@ function fotoDe(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(f
     const solta=e=>{pts.delete(e.pointerId);ini=null};box.addEventListener('pointerup',solta);box.addEventListener('pointercancel',solta);
     box.addEventListener('wheel',e=>{e.preventDefault();const r=box.getBoundingClientRect();zoom(k*(e.deltaY<0?1.1:1/1.1),e.clientX-r.left,e.clientY-r.top)},{passive:false});
     zr.addEventListener('input',()=>zoom(min+(max-min)*zr.value/100,V/2,V/2));
-    m.querySelector('#corteok').onclick=()=>{const c=document.createElement('canvas');c.width=c.height=384;
+    m.querySelector('#corteok').onclick=()=>{if(item){const r=ilustra(img,-x/k,-y/k,V/k);fim=true;fecharModal();URL.revokeObjectURL(u);return r?ok(r):no(new Error('imagem'))}
+      const c=document.createElement('canvas');c.width=c.height=384;
       c.getContext('2d').drawImage(img,-x/k,-y/k,V/k,V/k,0,0,384,384);let d=c.toDataURL('image/webp',0.82);if(!d.startsWith('data:image/webp'))d=c.toDataURL('image/jpeg',0.85);
       fim=true;fecharModal();URL.revokeObjectURL(u);ok(d)};
     // fechar a janela sem confirmar = cancelar

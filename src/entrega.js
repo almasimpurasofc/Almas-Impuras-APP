@@ -14,6 +14,10 @@ const Entrega=(()=>{
       limpo[k]=String(r[k]);
     }
     if(r.im&&Object.hasOwn(ICONES,r.im))limpo.im=r.im;
+    if(tipo!=='eq'&&r.t)limpo.t=String(r.t);
+    if(r.fx===0)limpo.fx=0;else if(ItensFx.certo(r.fx)){limpo.fx={k:r.fx.k};if(/^#[0-9a-f]{6}$/i.test(r.fx.c||''))limpo.fx.c=r.fx.c;}
+    const mg=Itens.magias(r).slice(0,20).map(m=>({n:String(m.n||'').slice(0,80),d:String(m.d||'').slice(0,3000),k:Itens.kDe(m)}));
+    if(mg.length)limpo.mg=mg;
     exigir(new Blob([JSON.stringify(limpo)]).size<=32768,'A descrição do item é muito grande.');
     return limpo;
   }
@@ -30,7 +34,7 @@ const Entrega=(()=>{
   function validar(d,b){
     exigir(d?.t==='mesa'&&d.op==='transferir'&&inteiro(d.q)&&(d.tipo==='eq'||d.q===1),'Entrega inválida.');
     const {j,outro}=participante(b,d.mid,d.de);
-    return {item:item(d.tipo,d.item),j,outro};
+    return {item:item(d.tipo,d.item),j,outro,foto:Itens.boa(d.foto)?d.foto:''};
   }
   function caixa(mid){
     const l=[];
@@ -89,7 +93,7 @@ const Entrega=(()=>{
     try{linha=item(tipo,r);}catch(e){return tt(e.message);}
     // As runas só funcionam para o Caçador que as gravou.
     if(tipo==='eq'&&r.runa)linha.n=Flechas.nome('Comum');
-    const total=qtd(tipo,r),original=JSON.stringify(r),rev=S.invRev?.[tipo]||0;
+    const foto=Itens.foto(r),total=qtd(tipo,r),original=JSON.stringify(r),rev=S.invRev?.[tipo]||0;
     if(!inteiro(total))return tt('Confira a quantidade disponível.');
     const m=tela('Enviar para jogador',`<b>${esc(linha.n)}</b><small>${esc(Inventario.resumo(tipo,linha))}</small>
       ${tipo==='eq'&&r.flechas?'<p class="nt">As flechas ficarão na sua bolsa.</p>':''}
@@ -115,7 +119,7 @@ const Entrega=(()=>{
         exigir((x.invRev?.[tipo]||0)===rev&&JSON.stringify(linhas[i])===original,'Inventário alterado. Abra o item novamente.');
         if(tipo==='eq'&&linhas[i].flechas)Flechas.esvaziar(linhas[i],linhas);
         if(q===total)linhas.splice(i,1);else linhas[i].q=String(total-q);
-        return {t:'mesa',op:'transferir',mid,tipo,q,item:linha};
+        return {t:'mesa',op:'transferir',mid,tipo,q,item:linha,...foto&&{foto,transp:r.ft[0]==='t'}};
       }},'Enviado · '+q+' × '+linha.n);
     };
   }
@@ -134,6 +138,7 @@ const Entrega=(()=>{
       realizar(m,{fid,tipo,id,alterar(x,b,msg){
         const v=validar(msg,b);
         exigir(msg.id===id&&msg.tipo===tipo&&msg.de===d.de&&msg.mid===d.mid&&msg.q===d.q&&JSON.stringify(v.item)===JSON.stringify(r),'A entrega mudou. Confira novamente.');
+        if(v.foto){const c=Itens.guardaFoto(x,v.foto,msg.transp===true);if(c)v.item.ft=c;}
         x.l[tipo].push(tipo==='eq'?{...v.item,q:String(msg.q),s:'bolsa'}:{...v.item,s:'corpo'});
       }},'Item recebido em '+nomeDe(B.fichas[fid])+'.');
     };
@@ -145,7 +150,7 @@ const Entrega=(()=>{
     const l=caixa(mid), pode=mesas(B).some(j=>(!mid||j.id===mid)&&pares(B,j).length);
     const linhas=[];
     if(!S.npc&&pode)for(const k of Object.keys(Inventario.tipos))for(const [i,r] of (S.l[k]||[]).entries()){
-      if(r.n?.trim()&&inteiro(qtd(k,r)))linhas.push(`<button class="pki inv-item" data-saida="${k},${i}">${Itens.mini(Itens.arte(k,r))}<span class="inv-t"><b>${esc(r.n)}</b><small>${Inventario.tipos[k]} · ${qtd(k,r)} disponível(is)</small></span></button>`);
+      if(r.n?.trim()&&inteiro(qtd(k,r)))linhas.push(`<button class="pki inv-item" data-saida="${k},${i}">${Itens.quadro(k,r)}<span class="inv-t"><b>${esc(r.n)}</b><small>${Inventario.tipos[k]} · ${qtd(k,r)} disponível(is)</small></span></button>`);
     }
     const m=tela('Itens da mesa',`<h3>Recebidos</h3>${l.map(({id,d,item:r,outro,j})=>`<button class="btn" data-entrada="${esc(id)}">${d.q} × ${esc(r.n)} · ${esc(outro.nome)} · ${esc(j.nome)}</button>`).join('')||'<p class="nt">Nenhuma entrega pendente.</p>'}
       <h3>Enviar de ${esc(nomeDe(S))}</h3>${linhas.join('')||`<p class="nt">${!pode?'Participe de uma mesa com outro jogador.':S.npc?'Abra um personagem seu para enviar.':'Sem itens disponíveis.'}</p>`}`);
