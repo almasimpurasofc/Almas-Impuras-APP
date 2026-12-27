@@ -591,7 +591,7 @@ const tbI=(k,L,g)=>L.map(([n,v,req,espaco,extra,preco],j)=>{
   const props=arma?Object.keys(PROPS).filter(p=>(req||'').split(', ').some(a=>a===p||a.startsWith(p+' '))):[];
   return `<details class="card sis volume" data-q="${esc(semAc([n,grupo[0],req].join(' ')))}">
     <summary>${Itens.mini(Itens.arte(k,{n,lv:grupo[0]}))}<span class="nm">${esc(n)}<span class="tg">${esc(resumo)}</span></span><button class="mais" data-sa="${k},${g},${j}" aria-label="Adicionar ${esc(n)} à ficha">＋</button></summary>
-    <div class="livro">${cabLivro(grupo[0],n,pagDe('eq',arma?'armas':'armaduras'))}${Itens.prancha(Itens.arte(k,{n,lv:grupo[0]})).replace('decoding','loading="lazy" decoding')}${dados.filter(([,v])=>v).map(([l,v])=>`<p><b>${esc(l)}</b> ${esc(v)}</p>`).join('')}
+    <div class="livro">${cabLivro(grupo[0],n,pagDe('eq',arma?'armas':'armaduras'))}${dados.filter(([,v])=>v).map(([l,v])=>`<p><b>${esc(l)}</b> ${esc(v)}</p>`).join('')}
     ${props.length?'<h3>Propriedades</h3>'+props.map(p=>`<p><b>${esc(p)}.</b> ${esc(PROPS[p])}</p>`).join(''):''}</div></details>`;
 }).join('');
 function tabelaEquip(arma){

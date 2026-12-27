@@ -1,38 +1,36 @@
 /* Itens da ficha (0.38.0, pedido do dono: "a interface dos itens está ultrapassada").
-   - Armas e Armaduras: cartões (`cartao`) com a gravura, os números que importam e o total que rola ao tocar.
+   - Armas e Armaduras: cartões (`cartao`) com o ícone, os números que importam e o total que rola ao tocar.
    - Equipamentos: um bloco só por lugar (Corpo, Cinto, Bolsa, extras e Sem lugar), com as bolinhas dos espaços e as peças
      em quadros (`peca`). Tocar abre o item; segurar (ou arrastar com o mouse) leva para outro lugar (ferramentas.js).
    - `abrir(k,i)`: a janela do item. Todo campo continua editável ali mesmo (data-lk/li/lc, como sempre).
-   - Gravuras: `ART` (src/itens-arte.js, gerado) e armas/<nome>.webp (grande) e armas/m/<nome>.webp (quadro). `r.im` = imagem
-     escolhida pelo jogador; sem ela, `arte` acha pelo nome. Origem e licença em armas/FONTES.md. */
+   - Ícones: `ICONES` (src/itens-icones.js), vetor. `r.im` = ícone escolhido pelo jogador; sem ele, `arte` acha pelo nome. */
 const Itens=(()=>{
+  const temI=a=>!!a&&Object.hasOwn(ICONES,a);
   const lug=k=>SPN[k]||'';
   const limpa=n=>semAc(String(n||'')).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
   // palavras de itens criados pelo jogador; o nome exato do livro vem antes (POR)
   const PAL=[[/pocao|frasco|elixir|oleo|veneno|antidoto|unguento|tonico|agua benta/,'pocao'],[/aljava/,'aljava'],[/flecha|virote/,'flecha'],[/grimorio|livro|diario|tomo|codice/,'livro'],[/pergaminho|mapa|carta|documento|contrato/,'pergaminho'],
     [/chave|gazua/,'chave'],[/corda|gancho/,'corda'],[/tocha/,'tocha'],[/lanterna|lampiao|lamparina/,'lanterna'],[/vela|castical|candelabro/,'castical'],[/anel|alianca/,'anel'],[/amuleto|colar|medalha|talisma|simbolo|broche|pingente/,'colar'],
-    [/cantil|odre|garrafa/,'cantil'],[/mochila|bolsa|bornal|sacola|\bsaco\b|kit|racao|barraca|cobertor|saco de dormir/,'mochila'],[/moeda|tesouro/,'moeda'],[/alaude|violao|harpa|lira|flauta|instrumento|bandolim/,'alaude'],[/corno|trompa|chifre|berrante/,'corno'],
+    [/cantil|odre|garrafa/,'cantil'],[/mochila|bolsa|bornal|sacola|\bsaco\b|kit|barraca|cobertor|saco de dormir/,'mochila'],[/racao|comida|\bpao\b|carne|queijo|fruta|refeicao/,'comida'],[/\broupa|traje|vestido|disfarce/,'roupa'],[/ferramenta|kit de|picareta|\bpa\b|pe de cabra|martelo de ferreiro|prego|\bpitao/,'ferramenta'],[/moeda|tesouro/,'moeda'],[/alaude|violao|harpa|lira|flauta|instrumento|bandolim/,'alaude'],[/corno|trompa|chifre|berrante/,'corno'],
     [/calice|taca|caneca|copo/,'calice'],[/gema|joia|cristal|pedra|rubi|diamante|esmeralda|safira|runa|perola|orbe/,'gema'],[/\bbau\b|caixa|cofre/,'bau'],
     [/katana/,'katana'],[/wakizashi|tanto\b/,'wakizashi'],[/naginata/,'naginata'],[/punhal|faca|kris|estilete/,'adaga'],[/zweihander|claymore|espadao|duas maos.*espada|espada.*duas maos/,'montante'],[/rapieira|florete|sabre/,'sabre'],[/cimitarra|alfange/,'cimitarra'],
     [/gladio|espada curta/,'espada-curta'],[/espada|lamina|excalibur/,'espada-longa'],[/marreta|malho/,'malho'],[/martelo/,'martelo-de-guerra'],[/machad/,'machado-de-guerra'],[/tridente|forcado/,'tridente'],[/alabarda|bardiche/,'alabarda'],[/glaive|gadanha|guisarme/,'glaive'],
     [/pique/,'lanca-longa'],[/lanca/,'lanca'],[/mangual/,'mangual'],[/estrela da manha|maca estrela/,'maca-estrela'],[/\bmaca\b|cetro/,'maca'],[/porrete|clava|tacape/,'clava'],[/bordao|cajado|bastao|varinha|vara/,'cajado'],[/foice/,'foice'],[/chicote|corrente/,'chicote'],
     [/besta/,'besta-leve'],[/arco/,'arco-longo'],[/funda|estilingue/,'funda'],[/dardo|shuriken/,'dardo'],[/garra|soqueira|manopla|luva/,'manopla'],[/soco|punho|desarmad|chute|mordida/,'golpe-desarmado'],
-    [/escudo|broquel/,'escudo-medio'],[/malha/,'cota-de-malha'],[/couraca|peitoral/,'couraca-de-peitoral'],[/placa|completa/,'armadura-completa'],[/escama|lamelar|brunea/,'brunea'],[/pele/,'gibao-de-peles'],[/couro|gibao/,'couro'],[/acolchoad|manto|tunica|veste|roupa|capa/,'acolchoada']];
-  const POR=()=>POR.l||=Object.keys(ART).sort((a,b)=>b.length-a.length);
+    [/escudo|broquel/,'escudo-medio'],[/malha/,'cota-de-malha'],[/couraca|peitoral/,'couraca-de-peitoral'],[/placa|completa/,'armadura-completa'],[/escama|lamelar|brunea/,'brunea'],[/pele/,'gibao-de-peles'],[/couro|gibao/,'couro'],[/acolchoad/,'acolchoada'],[/manto|tunica|veste|capa/,'roupa']];
+  const POR=()=>POR.l||=Object.keys(ICONES).sort((a,b)=>b.length-a.length);
   const guarda=new Map();
-  const arte=(k,r)=>{const a=acha(k,r);return ART[a]?a:'bau'};
+  const arte=(k,r)=>{const a=acha(k,r);return temI(a)?a:'bau'};
   function acha(k,r){
-    if(r.im&&ART[r.im])return r.im;
+    if(temI(r.im))return r.im;
     const n=limpa(r.n),ch=k+'|'+n+'|'+(r.lv||'')+'|'+(n?'':r.p||'');if(guarda.has(ch))return guarda.get(ch);
-    let a=ART[n]?n:POR().find(s=>('-'+n+'-').includes('-'+s+'-'));
+    let a=temI(n)?n:POR().find(s=>('-'+n+'-').includes('-'+s+'-'));
     if(!a){const t=n.replace(/-/g,' ');a=(PAL.find(([p])=>p.test(t))||[])[1]}
     if(!a){const p=semAc((r.p||'')+' '+(r.lv||'')+' '+(r.a||''));
       a=k==='arm'?(/municao|alcance \d/.test(p)?'arco-longo':/extensao/.test(p)?'lanca':'espada-longa'):k==='arv'?(/escudo/.test(p)?'escudo-medio':/pesada/.test(p)?'armadura-completa':/media/.test(p)?'cota-de-malha-parcial':'couro'):'bau'}
     if(guarda.size>400)guarda.clear();guarda.set(ch,a);return a;
   }
-  const mini=(a,cl='')=>`<span class="it-q ${cl}"><img src="armas/m/${a}.webp" alt="" loading="lazy" decoding="async" draggable="false"></span>`;
-  // prancha: comprida deita na diagonal, larga fica em pé
-  const prancha=a=>`<div class="it-pr${ART[a][0]>2.1?' longa':''}" style="--r:${ART[a][0]}"><img src="armas/${a}.webp" alt="Gravura: ${esc(ART[a][1])}" decoding="async" draggable="false"></div>`;
+  const mini=(a,cl='')=>`<span class="it-q ${cl}" data-ico="${a}"><svg viewBox="${ICX[a][0]} ${ICX[a][1]} ${ICX[a][2]} ${ICX[a][2]}" aria-hidden="true"><g transform="rotate(${ICONES[a][2]} 24 24)">${ICONES[a][1]}</g></svg></span>`;
   const nome=(k,r)=>(r.n||'').trim()||(k==='arm'?'Arma sem nome':k==='arv'?'Armadura sem nome':'Item sem nome');
   const total=r=>String(r.b??'').trim()!==''?String(r.b):fm(ataqueAuto(r));
   const DADO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7zM12 2L7.5 9.500h9zM3 7l4.500 2.500L12 22l4.500-12.500L21 7"/></svg>';
@@ -62,8 +60,8 @@ const Itens=(()=>{
     const {k,i,r}=J,a=arte(k,r),fl=k==='eq'&&Flechas.tipo(r),alj=k==='eq'&&Flechas.aljava(r),lc=locDe(k,r),L=le(),tr=r.runa||r.flechas;
     const campos=k==='eq'?[!alj&&['q','Quantidade',3,'num'],!fl&&['e','Espaços (cada)',3,'dec'],['k','Custo',3]].filter(Boolean):LS[k].filter(([c])=>c!=='n'&&c!=='p');
     const txt=k==='eq'?['d','Descrição']:['p','Propriedades'];
-    return `<div class="it-e">${prancha(a)}<button type="button" class="it-x" data-fecha aria-label="Fechar">✕</button>${L?'':'<button type="button" class="it-tr" data-iar="abre">Trocar imagem</button>'}</div>
-      <div class="it-d"><small class="it-tp">${esc(k==='arm'?r.lv||'Arma':k==='arv'?r.lv||'Armadura ou proteção':'Equipamento')}</small>
+    return `<div class="it-e">${mini(a)}<button type="button" class="it-x" data-fecha aria-label="Fechar">✕</button></div>
+      <div class="it-d">${L?'':'<button type="button" class="it-tr" data-iar="abre">Trocar ícone</button>'}<small class="it-tp">${esc(k==='arm'?r.lv||'Arma':k==='arv'?r.lv||'Armadura ou proteção':'Equipamento')}</small>
       <input class="it-n" data-lk="${k}" data-li="${i}" data-lc="n" value="${esc(r.n)}" placeholder="Nome do item" aria-label="Nome" ${TX} ${tr?'readonly':''} ${L?'disabled':''}>
       ${k==='arm'&&!L?`<button type="button" class="btn main it-rola rola-arma" data-ra="${i}">${DADO}<span>Rolar ataque <b>${esc(total(r))}</b></span></button>`:''}
       <div class="it-fs">${campos.map(c=>c[0]==='q'&&!L?`<div class="it-f qt"><small>Quantidade</small><span><button type="button" data-iqt="-1" aria-label="Menos um">−</button><input data-lk="eq" data-li="${i}" data-lc="q" value="${esc(r.q)}" ${NM} placeholder="1" aria-label="Quantidade"><button type="button" data-iqt="1" aria-label="Mais um">+</button></span></div>`:campo(k,i,r,c)).join('')}</div>
@@ -87,7 +85,7 @@ const Itens=(()=>{
   }
   function galeria(){
     const {k,r}=J,atual=arte(k,r);
-    J.m.querySelector('.it-j').innerHTML=`<div class="it-ga"><h2 class="titulo">Escolher a imagem</h2><div class="it-gr"><button type="button" data-iar="" class="${r.im?'':'on'}">${mini(arte(k,{...r,im:''}))}<small>Pelo nome</small></button>${Object.keys(ART).map(a=>`<button type="button" data-iar="${a}" class="${r.im===a||!r.im&&0?'on':''}">${mini(a)}<small>${esc(ART[a][1])}</small></button>`).join('')}</div><button type="button" class="btn o" data-iar="volta">Voltar</button></div>`;
+    J.m.querySelector('.it-j').innerHTML=`<div class="it-ga"><h2 class="titulo">Escolher o ícone</h2><div class="it-gr"><button type="button" data-iar="" class="${r.im?'':'on'}">${mini(arte(k,{...r,im:''}))}<small>Pelo nome</small></button>${Object.keys(ICONES).map(a=>`<button type="button" data-iar="${a}" class="${r.im===a||!r.im&&0?'on':''}">${mini(a)}<small>${esc(ICONES[a][0])}</small></button>`).join('')}</div><button type="button" class="btn o" data-iar="volta">Voltar</button></div>`;
     J.m.querySelector('.mbox').scrollTop=0;
   }
   const aberto=()=>J&&J.m.isConnected?J:(J=null);
@@ -97,7 +95,7 @@ const Itens=(()=>{
     if(!aberto())return;const {r,m}=J;
     const au=m.querySelector('[data-auto]'),tt_=m.querySelector('.it-rola b'),ex=m.querySelector('.it-ex');
     if(au)au.placeholder=fm(ataqueAuto(r));if(tt_)tt_.textContent=total(r);if(ex&&c==='p')ex.innerHTML=explica(r);if(c==='p'||c==='d')cresce();
-    if(c==='n'&&!r.im){const e=m.querySelector('.it-pr'),a=arte(k,r);if(e&&!e.querySelector('img').src.endsWith('/'+a+'.webp'))e.outerHTML=prancha(a)}
+    if(c==='n'&&!r.im){const e=m.querySelector('.it-e .it-q'),a=arte(k,r);if(e&&e.dataset.ico!==a)e.outerHTML=mini(a)}
   }
   // o total automático depende dos atributos e do BBA: upd() chama e só refaz os cartões se algum mudou
   function totais(){const L=S.l.arm||[],a=[...$$('#L_arm .it-ro b')].map(e=>e.textContent).join('|');if(a!==L.map(total).join('|'))rl('arm')}
@@ -108,5 +106,5 @@ const Itens=(()=>{
     if(r&&r.n===J.r.n){J.r=r;desenha()}else{J=null;fecharModal()}
   }
   document.addEventListener('click',e=>{const b=e.target.closest('[data-item]');if(!b)return;const [k,i]=b.dataset.item.split(',');abrir(k,+i)});
-  return {arte,mini,prancha,cartao,peca,abrir,mudou,confere,totais,nome,total,aberto,desenha};
+  return {arte,mini,cartao,peca,abrir,mudou,confere,totais,nome,total,aberto,desenha};
 })();

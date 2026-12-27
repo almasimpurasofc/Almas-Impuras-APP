@@ -6,7 +6,7 @@ const Inventario=(()=>{
     $('#sp6').innerHTML=POCOES.map((r,i)=>`<details class="card sis volume">
       <summary>${Itens.mini(Itens.arte('eq',r))}<span class="nm">${esc(r.n)}<span class="tg">${r.e} espaço · ${r.k}</span></span>
       <button class="mais" data-pocao="${i}" aria-label="Adicionar ${r.n} à ficha">＋</button></summary>
-      <div class="livro">${cabLivro('Poções',r.n)}${Itens.prancha(Itens.arte('eq',r)).replace('decoding','loading="lazy" decoding')}<p>${esc(r.d)}</p><p><b>Ocupação</b> ${r.e} espaço</p><p><b>Custo</b> ${r.k}</p></div>
+      <div class="livro">${cabLivro('Poções',r.n)}<p>${esc(r.d)}</p><p><b>Ocupação</b> ${r.e} espaço</p><p><b>Custo</b> ${r.k}</p></div>
       </details>`).join('');
     $('#sp6').onclick=e=>{
       const b=e.target.closest('[data-pocao]');

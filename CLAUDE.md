@@ -119,6 +119,10 @@ Atenção: o clique global de `app.js` troca de aba em qualquer botão com `data
 ## Token do personagem (0.28.0)
 Bloco `#tkrep` no cartão Personagem (`src/token.js`): `S.tkc` = estilo do criador (`salvo`) ou imagem pronta (`{pronta,im,cel,salvo}`); sem ele, automático. Selo da classe desligado por padrão (pedido do dono). `cel` = casas no mapa. `Token.imagem(N)` devolve a tela com o token. O link de compartilhar não leva a imagem pronta. O mapa próprio reusa este arquivo (`fazToken`). Teste `teste/token_ficha.py`.
 
+## Itens (0.38.0)
+`src/itens.js` (`Itens`) + `src/itens.css`: cartões de armas/armaduras (`cartao`), janela do item (`abrir(k,i)`, campos `data-lk/li/lc` editáveis ali), peças por lugar em Equipamentos (`peca`; segurar ou arrastar em `ferramentas.js`), lista de adicionar em `inventario.js`.
+Ícones em vetor em `src/itens-icones.js` (pedido do dono: ícones, não fotos nem gravuras): item novo = desenho em `ICONES` + `python3 ferramentas/icones_itens.py` (mede o quadro `ICX`) + build. `Itens.arte(k,r)` escolhe pelo nome (`PAL`) ou por `r.im`. Arte de livros de terceiros (Paizo) não entra. Teste `teste/itens.py`.
+
 ## Rolagens, sessão (0.2.13–0.2.14)
 `src/rolagens.js`: totais tocáveis (`.rolavel`), `Dados3D.rolarCom({pool,mod,rotulo,depois})`, arma `[data-ra]`, desfazer (`save()` → `Desfazer.marca()`), assistente de nível (opcional, `#nvbtn`).
 `src/sessao.js`: modo sessão (`#sessao`, dados em `S.ss`), condições do livro p. 71–72.
