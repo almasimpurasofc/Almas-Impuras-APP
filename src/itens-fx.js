@@ -33,13 +33,23 @@ const ItensFx=(()=>{
      else{FOR(5){float o=t*(1.1+.12*i)+i*1.257,z=.62+.26*sin(t*.6+i*2.);vec2 u=vec2(cos(o),sin(o)*.9)*z;L+=mix(a,b,.5)*pt(p,u,.045);for(float j=1.;j<5.;j++){float w=o-j*.13;L+=a*pt(p,vec2(cos(w),sin(w)*.9)*z,.034)*(1.-j*.2)*.55;}}FOR(4){float k=floor(t*.6+i*.25),q=fract(t*.6+i*.25);L+=b*est(p-(vec2(R(i+k),R(i+k+9.))-.5)*1.6,.2)*sin(q*PI);}}`,
     // almas que sobem
     `L=a*.3*exp(-dot(p,p)*1.6)*(1.-F)+a*ss(.45,.9,fb(p*2.+vec2(t*.1,-t*.3)))*ss(.2,-1.1,p.y)*.7;FOR(4){float q=fract(t*(.13+.05*R(i+F*9.))+R(i+2.+F*5.)),x0=(R(i+4.+F*3.)-.5)*1.6;float y=-1.25+q*2.6;vec2 u=p-vec2(x0,y);float z=max(-u.y,0.);u.x-=sin((p.y)*4.5+t*1.6+i*2.)*(.05+.16*z);float w=.115*(1.-ss(0.,.85,z)),h=u.y>0.?length(u):abs(u.x);float k=ss(w,w*.15,h)*step(z,.85)*ss(.85,.0,z);L+=(mix(a,b,ss(w*.8,0.,h))*k+a*exp(-dot(p-vec2(x0,y),p-vec2(x0,y))*22.)*.35)*sin(q*PI)*.95;}`,
-    // veneno e sangue (escorrem do alto)
-    `ESCORRE if(F<.5){L=a*(.2+.4*ss(.4,.8,fb(p*2.1+vec2(t*.12,-t*.3))))*ss(1.5,.2,length(p));}else FOR(7){float h=R(i),q=fract(t*(.17+.15*h)+R(i+9.));vec2 c=vec2((h-.5)*1.8+sin(t*2.+i*2.)*.05,-1.08+q*1.35);float r=(.05+.06*R(i+2.))*ss(0.,.3,q),e=length(p-c),o=ss(1.,.93,q);M=mix(M,vec4(a*.7,1.),ss(r,r-.02,e)*.5*o);L+=(b*ss(.02,0.,abs(e-r))*.6+b*pt(p,c+vec2(-r*.35,r*.35),.018)*.7)*o;}`,
-    `ESCORRE if(F<.5){float k=pow(.5+.5*sin(t*2.6),6.)+.6*pow(.5+.5*sin(t*2.6-1.),10.);L=a*(.3+.5*k)*exp(-dot(p,p)*(1.9-.6*k));}`,
+    // veneno: caldo que ferve embaixo, bolhas que incham e estouram, vapor
+    `float n=fb(vec2(p.x*1.7+sin(p.y*2.+t*.5)*.35,p.y*1.3-t*.38)),m=fb(vec2(p.x*3.2-sin(p.y*3.-t*.4)*.25+7.,p.y*2.2-t*.62)),v=ss(.4,.8,n*.62+m*.42+ss(1.1,-.7,p.y)*.14);
+     if(F<.5){L=a*.3*exp(-dot(p-vec2(0.,-.4),p-vec2(0.,-.4))*1.1);M=vec4(mix(a*.28,mix(a,b,.25),v),1.)*v*.8;}
+     else{float h=liq(caldo(p)),hx=liq(caldo(p+vec2(.02,0.))),hy=liq(caldo(p+vec2(0.,.02)));vec3 z=normalize(vec3((h-hx)*1.5,(h-hy)*1.5,.045));float pr=ss(-.3,-1.05,p.y),g=fb(p*2.6+vec2(sin(t*.3)*.4,-t*.16));
+      M=vec4(v*mix(a*.5,b,.3),v)*.2*ss(.9,-.5,p.y);vec3 co=mix(mix(a*1.05,b,.22),a*.2,pr*.8+(1.-g)*.35);co*=.62+.5*max(dot(z,normalize(vec3(-.5,.7,.6))),0.);co+=b*(pow(max(dot(z,normalize(vec3(-.45,.6,.75))),0.),42.)*.95+(1.-h)*.3);
+      M=mix(M,vec4(co,1.),ss(0.,.3,h)*mix(.7,.95,pr));
+      FOR(9){float k=R(i),q=fract(t*(.12+.13*k)+R(i+9.));vec2 c=vec2((k-.5)*1.8+sin(t*1.6+i*2.)*.05,-1.1+q*(i<5.?.7:1.75));float r=(.026+.045*R(i+2.))*ss(0.,.25,q),e=length(p-c),o=ss(1.,.9,q);L+=(b*ss(.016,0.,abs(e-r))*.75+b*pt(p,c+vec2(-r*.35,r*.35),.014)*.9+a*ss(r,0.,e)*.2)*o;}}`,
+    // sangue: escorre espesso do alto, pinga e se junta embaixo; mancha e pulsação atrás
+    `float bt=pow(.5+.5*sin(t*2.3),8.)+.55*pow(.5+.5*sin(t*2.3-.9),10.);vec2 u=p*(1.-.02*bt);bool f=F>.5;float h=liq(f?escorre(p):respingo(u)),hx=liq(f?escorre(p+vec2(.018,0.)):respingo(u+vec2(.018,0.))),hy=liq(f?escorre(p+vec2(0.,.018)):respingo(u+vec2(0.,.018)));
+      vec3 z=normalize(vec3((h-hx)*1.5,(h-hy)*1.5,f?.13:.085));float df=max(dot(z,normalize(vec3(-.55,.6,.6))),0.),es=pow(max(dot(z,normalize(vec3(-.42,.52,.75))),0.),26.);
+      vec3 co=mix(a*.28,a*1.25,df);co+=mix(b,vec3(1.),.6)*es*(f?1.:.75)+a*pow(max(dot(z,normalize(vec3(.65,-.3,.7))),0.),14.)*.35;
+      if(!f){float n=fb(u*4.+3.);co*=.5+.45*n;L=a*(.1+.3*bt)*exp(-dot(p,p)*1.5)*(1.-ss(0.,.3,h));}
+      M=vec4(co,1.)*ss(0.,.28,h)*(f?.97:.92);`,
     // natureza: folhas ao vento
     `if(F<.5){L=a*.32*exp(-dot(p,p)*1.5)+b*pow(.5+.5*sin(p.x*2.6+p.y*1.4+t*.4),5.)*.2*ss(-1.,.8,p.y);}FOR(7){float h=R(i+F*20.),q=fract(t*(.1+.06*h)+R(i+5.+F*7.));vec2 c=vec2((R(i+8.+F*4.)-.5)*1.9+sin(q*8.+i)*.28,1.2-q*2.4),u=p-c;float o=sin(t*1.5+i*2.)*1.1+i;u=mat2(cos(o),sin(o),-sin(o),cos(o))*u;u.y/=.42+.5*abs(sin(t*1.9+i));float z=.13+.07*h,k=ss(.02,-.005,length(vec2(u.x,abs(u.y)+z*.75))-z*1.25);vec3 co=mix(a*.55,mix(a,b,h),clamp(.5+u.y*6.,0.,1.));co=mix(co,b,ss(.014,.004,abs(u.y))*.7);M=mix(M,vec4(co,1.),k*.95);}`,
     // brilho
-    `if(F<.5){L=a*(.42+.14*sin(t*1.6))*exp(-dot(p,p)*1.7);}else{float q=fract(t*.3),x=(p.x+p.y*.55)-(q*7.-3.2);L=b*(exp(-x*x*34.)*.5+exp(-pow(x+.34,2.)*150.)*.35);FOR(6){float k=floor(t*.62+i*.19),z=fract(t*.62+i*.19);L+=mix(a,b,.6)*est(p-(vec2(R(i+k),R(i+k+6.))-.5)*1.6,.32)*sin(z*PI);}}`];
+    `if(F<.5){L=a*(.42+.14*sin(t*1.6))*exp(-dot(p,p)*1.7);}else{float q=fract(t*.3),x=(p.x+p.y*.55)-(q*7.-3.2);L=b*(exp(-x*x*34.)*.5+exp(-(x+.34)*(x+.34)*150.)*.35);FOR(6){float k=floor(t*.62+i*.19),z=fract(t*.62+i*.19);L+=mix(a,b,.6)*est(p-(vec2(R(i+k),R(i+k+6.))-.5)*1.6,.32)*sin(z*PI);}}`];
   const FS=`precision highp float;uniform float t,K;uniform vec2 V;uniform vec3 a,b;
 #define PI 3.14159265
 #define TAU 6.2831853
@@ -53,8 +63,24 @@ float pt(vec2 p,vec2 c,float s){float d=dot(p-c,p-c)/(s*s);return exp(-d*.8)+.28
 float est(vec2 p,float s){p=abs(p)/s;float d=length(p);return clamp(.05/(p.x*p.y*9.+.035+d*d*.16),0.,1.4)*ss(1.,.1,d);}
 float an(float r,float q,float w){return ss(w,0.,abs(r-q));}
 float pol(vec2 p,float n,float q,float g,float w){float o=mod(atan(p.y,p.x)+g,TAU/n)-PI/n;return ss(w,0.,abs(length(p)*cos(o)-q*cos(PI/n)));}
+float smi(float x,float y,float k){float h=max(k-abs(x-y),0.)/k;return min(x,y)-h*h*k*.25;}
+// distância -> altura arredondada do líquido, para a luz
+float liq(float d){float v=clamp(1.+d/.075,0.,1.);return d>0.?0.:sqrt(1.-v*v);}
+float respingo(vec2 p){float d=length(p)-.36-.36*N(p*2.1+11.);
+FOR(15){float o=(i+R(i+2.)*.7)*TAU/15.,k=R(i+21.),m=.62+.5*k,w=.05+.05*R(i+9.);vec2 v=vec2(cos(o),sin(o));float s=dot(p,v),c=abs(dot(p,vec2(-v.y,v.x)));
+d=smi(d,length(vec2(c,s-clamp(s,.3,m)))-w*(.35+.65*exp(-(s-m)*(s-m)*60.))-.05*ss(.75,.4,s),.1);
+if(k>.45)d=min(d,length(vec2(c,s-m-.2-.1*R(i+4.)))-w*.55);}
+return d;}
+float escorre(vec2 p){float d=.94-.1*N(vec2(p.x*2.3+3.,1.))-.015*sin(t*.7+p.x*4.)-p.y;
+FOR(8){float h=R(i+31.),s=.075+.05*R(i+5.),q=fract(t*s+R(i+12.)),x=-1.+(i+.5+(R(i+3.)-.5)*.9)*.25,g=ss(0.,.68,q),l=(.12+.85*h*h)*g*(1.-.7*ss(.72,1.,q)),y=.84-l,b0=.038+.04*h,w=max(p.y-y,0.),u=p.x-x-.018*sin(p.y*5.+i*2.),r=b0*(.5+.5*exp(-w*w*45.)*g);
+d=smi(d,length(vec2(u,min(p.y-y,0.)))-r,.11);
+if(q>.72){float e=(q-.72)/s;vec2 v=vec2(p.x-x,p.y-(.84-(.12+.85*h*h))+e*e*1.5);d=smi(d,length(vec2(v.x*(1.+max(v.y,0.)*7.),v.y*(v.y>0.?.5:1.)))-b0*.82,.05);}}
+return smi(d,p.y+.93-.03*sin(p.x*4.+t*.8)-.05*N(vec2(p.x*2.,t*.2)),.13);}
+float caldo(vec2 p){float s=-.56+.035*sin(p.x*3.+t*1.1)+.025*sin(p.x*7.-t*1.7),d=p.y-s;
+FOR(7){float v=.22+.16*R(i+4.),k=floor(t*v+R(i)),q=fract(t*v+R(i)),x=-.9+i*.3+(R(i*3.+k)-.5)*.24,r=(.07+.12*R(i+k*2.))*ss(0.,.8,q)*ss(1.,.965,q);d=smi(d,length(p-vec2(x,-.56+r*.45))-r,.07);}
+return d;}
 void main(){vec2 c=gl_FragCoord.xy/V;float F=step(.5,c.x);vec2 p=vec2(fract(c.x*2.),c.y)*2.-1.;vec3 L=vec3(0.);vec4 M=vec4(0.);
-${DES.map((d,i)=>`${i?'else ':''}if(K<${i}.5){${d.replace('ESCORRE',`if(F>.5){float x=p.x*4.5,c0=floor(x),h=R(c0+20.),y=1.-.16-.1*N(vec2(p.x*3.,t*.3)),q=fract(t*(.09+.08*h)+R(c0+2.)),l=(.1+.46*h)*ss(0.,.55,q)*ss(1.,.8,q),fx=(fract(x)-.5)/4.5,w=.052+.03*h;float k=ss(0.,.03,p.y-y),g=ss(w,w-.025,abs(fx)*(1.+.5*ss(y-l,y,p.y)))*ss(y-l-.01,y-l+.03,p.y);float bo=ss(w*1.25,w*1.25-.03,length(vec2(fx,p.y-(y-l))));k=max(k,max(g,bo));float go=q>.8?ss(.05,.025,length(vec2(fx,p.y-(y-.14-h*.36-(q-.8)*9.))*vec2(1.,.75))):0.;k=max(k,go);M=vec4(mix(a*.42,a,clamp(.55+fx*-9.,0.,1.)),1.)*k*.94;L=b*k*ss(.016,.004,abs(fx+w*.42))*.55;}`)}}`).join('\n')}
+${DES.map((d,i)=>`${i?'else ':''}if(K<${i}.5){${d}}`).join('\n')}
 float e=ss(1.,.9,max(abs(p.x),abs(p.y)));L=max(L,0.);L=L/(1.+max(max(L.r,L.g),L.b)*.28);vec3 o=M.rgb*(M.a>0.?1.:0.)+L*(1.-M.a*.35);float al=clamp(max(M.a,max(o.r,max(o.g,o.b))),0.,1.);gl_FragColor=vec4(min(o,vec3(al)),al)*mix(e,1.,F);}`;
   const N=192,vivos=document.getElementsByClassName('fxc');
   let gl=null,cv=null,U=null,falhou=false,raf=0,ult=0;

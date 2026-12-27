@@ -17,7 +17,7 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
-## 2026-12-27 · Ficha 0.39.0 (NÃO publicada): lugares, adicionar item, flechas e espaços
+## 2026-12-27 · Ficha 0.39.0: lugares, adicionar item, flechas, espaços, ilustração e efeitos mágicos dos itens (publicada com o OK do dono)
 Conta: almasimpurasofc. Branch `claude/affectionate-thompson-k7owh8`. Pedido do dono, com cinco fotos das telas da 0.38.0 ("precisamos melhorar estas interfaces").
 - Equipamentos (`montarEspacos`, `rs`, `Itens.peca`, `src/itens.css`): ícone por lugar (`Itens.lugar`), uso à direita, quadros maiores, obra-prima com estrela, `[data-iadd]` = adicionar naquele lugar.
 - `janelaEspaco(id)` em `app.js`: uma janela só para criar e editar, também para Corpo, Cinto e Bolsa (o campo escondido `data-f="e_corpo"` saiu; em branco no Corpo continua automático).
@@ -26,6 +26,7 @@ Conta: almasimpurasofc. Branch `claude/affectionate-thompson-k7owh8`. Pedido do 
 - 19 ícones novos (`PEQ` em `itens.js` = nomes só de equipamentos). Testes `inventario`, `itens` e `flechas` atualizados.
 - Ilustração da galeria (pedido do dono): `r.ft` aponta para `S.itim[chave]` (WebP até 45 mil letras, 900 mil por ficha). Fica fora do histórico, do desfazer e do link; amigos e mesa recebem até 120 mil letras (`Itens.enxuta`); na conta sai do documento por `src/imagens.js`, sem regra nova. Recorte = `fotoDe(file,{item:1})`.
 - Efeitos mágicos: `src/itens-fx.js` (14 animações, uma só placa WebGL copiada para os quadros à vista; parado no modo leve). `r.fx` = quadro, `r.mg` = lista escrita pelo jogador, só anotação. `r.t` = descrição de armas e armaduras.
+- Sangue e veneno refeitos a pedido do dono: líquido com volume e brilho (`escorre`, `respingo`, `caldo`, `liq` em `itens-fx.js`).
 - `Entrega` leva `t`, `fx`, `mg` e a imagem (`foto`, conferida por `Itens.boa`). Teste novo `teste/itens_magia.py`; `mesa_itens` ampliado.
 - Pendente: ver a fluidez dos efeitos no Redmi Pad 2 e no Poco F6 (aqui não há placa de vídeo).
 
