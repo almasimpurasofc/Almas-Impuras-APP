@@ -51,7 +51,7 @@ const Itens=(()=>{
   const fxDe=r=>{if(r.fx===0)return null;if(ItensFx.certo(r.fx))return r.fx;const m=magias(r)[0];return m?{k:kDe(m)}:null};
   function quadro(k,r,cl='',g=128,x=S){
     const a=arte(k,r),im=foto(r,x),f=fxDe(r),d=im?`<img src="${esc(im)}" alt="" draggable="false">`:svg(a);
-    return `<span class="it-q ${cl}${im?r.ft[0]==='t'?' ft':' ft ch':''}${f?' fx':''}" data-ico="${a}">${f?ItensFx.camadas(f,d,g):d}</span>`;
+    return `<span class="it-q ${cl}${im?r.ft[0]==='t'?' ft':' ft ftc':''}${f?' fx':''}" data-ico="${a}">${f?ItensFx.camadas(f,d,g):d}</span>`;
   }
   const usadas=x=>new Set(['arm','arv','eq'].flatMap(k=>(x.l?.[k]||[]).map(r=>r&&r.ft).filter(Boolean)));
   // guarda a ilustração na ficha e devolve a chave dela ('t' = fundo transparente, 'o' = cheia); vazio = não coube
