@@ -17,7 +17,7 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
-## 2026-12-26 · Ficha 0.37.0: clima da cena no mapa (branch `claude/affectionate-thompson-k7owh8`; falta o OK do dono para o `main`)
+## 2026-12-26 · Ficha 0.37.0: clima da cena no mapa (publicada com o OK do dono)
 Conta: almasimpurasofc. Pedido do dono (campanha Réquiem).
 - `mapa/src/clima.js`: `cena.clima {n,nf,p,pf,v,d}`. Neblina (`nevoa`, `tempo`) junto com algo caindo (`chuva`, `raios`, `neve`, `cinzas`, `folhas`, `vagas`), quantidade e vento. Só visual.
 - Janelinha do mestre em ⋯ › Clima da cena e no botão Clima da ferramenta Névoa. Cada aparelho desliga em ⋯ › Desempenho (`mapa:clima`).
