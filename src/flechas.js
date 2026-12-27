@@ -87,90 +87,110 @@ const Flechas=(()=>{
     if(tipo(r))return '<div class="fl-info"><small>0,5 espaço por grupo de até 10 flechas no mesmo local.</small><button class="btn o" data-aljava="">Organizar flechas</button></div>';
     return '';
   }
-  const titulo=(a,i)=>'Aljava'+(aljavas().length>1?' '+(i+1):'')+' · '+(SPN[locDe('eq',a)]||'Sem local');
+  const cor=t=>ECOR[t]||'#d9cbb0';
+  const icone=(t,cl='')=>t==='Comum'?Itens.mini('flecha',cl):`<span class="it-q fl-el ${cl}" style="--fc:${cor(t)}">${gi(t)}</span>`;
+  const titulo=(a,i)=>'Aljava'+(aljavas().length>1?' '+(i+1):'');
+  // 20 lugares da aljava, cada flecha na cor do seu tipo
+  const pinos=a=>{const L=tipos.flatMap(t=>Array(dentro(a,t)).fill(t));return `<span class="fl-pinos" aria-hidden="true">${Array.from({length:Math.max(capacidade,L.length)},(_,i)=>`<i${L[i]?` class="on" style="--fc:${cor(L[i])}"`:''}></i>`).join('')}</span>`};
+  const passo=(id,v,rot,mais='')=>`<div class="fl-n"><button type="button" data-fq="-1" aria-label="Menos uma">−</button><input ${id} type="number" min="0" step="1" inputmode="numeric" ${v===''?'placeholder="0"':`value="${v}"`} aria-label="${rot}" ${mais}><button type="button" data-fq="1" aria-label="Mais uma">+</button></div>`;
+  /* Uma janela só: mexer redesenha por dentro. `destino` = índice da aljava ou 'bolsa'. */
   function abrir(producao=false,preferida){
     if(!editavel())return;
-    const ficha=S, lista=aljavas(),estoque=comuns(),limite=disponivel();
-    const pode=nivel()>=3&&municoes();
-    const opcoes=lista.map((a,i)=>`<option value="${i}" ${a===preferida?'selected':''}>${esc(titulo(a,i))} · ${total(a)}/20</option>`).join('');
-    const m=modal(`<section class="fl-caixa"><h2 class="titulo">${producao?'Munições Rúnicas':'Flechas'}</h2>
-      <label>Guardar em<select id="flDestino">${opcoes}<option value="bolsa">Bolsa</option></select></label>
-      <small>${lista.length?'Cada aljava comporta 20 flechas. O excedente vai para a bolsa.':'Sem aljava, as flechas ficam na bolsa.'}</small>
-      <div id="flCorpo"></div></section>`);
-    const corpo=m.querySelector('#flCorpo'),dest=m.querySelector('#flDestino');
-    const alvo=()=>lista[dest.value];
-    function atualizarDestino(produzir){
-      const destino=dest.value;
-      abrir(produzir,alvo());
-      if(destino==='bolsa'){
-        const select=$('#flDestino');select.value='bolsa';select.onchange?.();
-      }
-    }
-    const atualizarTela=()=>{atualizar();atualizarDestino(false)};
-    const original=JSON.stringify(inventario());
+    const ficha=S;
+    if(producao&&!(nivel()>=3&&municoes()))return;
+    let k0=aljavas().indexOf(preferida),destino=k0>=0?k0:aljavas().length?0:'bolsa',original,acoes=[],qtd='10';
+    const m=modal('<div class="fl-caixa"></div>'),cx=m.querySelector('.fl-caixa');m.querySelector('.mbox').classList.add('fl-jan');
+    const alvo=()=>aljavas()[destino];
     const valido=()=>{
       if(m.isConnected&&S===ficha&&editavel()&&original===JSON.stringify(inventario()))return true;
       fecharModal();tt('A ficha mudou. Abra as flechas novamente.');return false;
     };
-    if(producao&&!pode){fecharModal();return}
-    if(producao){
-      const ordem=elementos.slice().sort((a,b)=>(b===S.f.mana)-(a===S.f.mana));
-      corpo.innerHTML=`<p class="nt">Escolha a mana primordial do Caçador ou de um aliado que toque as flechas.</p>
-        <div class="fl-grade">${ordem.map(t=>`<label>${gi(t)}${t}${t===S.f.mana?' · sua':''}<input type="number" inputmode="numeric" min="0" step="1" placeholder="0" data-runa="${t}"></label>`).join('')}</div>
+    const acao=(texto,fn,cl='o')=>{acoes.push(fn);return `<button type="button" class="btn ${cl}" data-fl="${acoes.length-1}">${texto}</button>`};
+    const topo=(t,s)=>`<div class="es-topo">${Itens.mini(producao?'flecha':'aljava')}<div><small>${s}</small><b>${t}</b></div><button type="button" class="it-x" data-fecha aria-label="Fechar">✕</button></div>`;
+    const fez=()=>{atualizar();pinta()};
+    // cartões de destino: cada aljava e a bolsa
+    function destinos(cheio){
+      const lista=aljavas(),fora=pilhas(),nb=fora.reduce((n,r)=>n+quantidade(r),0);
+      return `<div class="fl-dest" role="radiogroup" aria-label="Guardar em">${lista.map((a,i)=>`<div class="fl-d${destino===i?' on':''}"><button type="button" role="radio" aria-checked="${destino===i}" data-fd="${i}">${Itens.mini('aljava')}<span><b>${esc(titulo(a,i))}</b><small>${esc(SPN[locDe('eq',a)]||'Sem lugar')}</small></span><strong>${total(a)}<i>/${capacidade}</i></strong></button>${pinos(a)}${cheio?tipos.map(t=>dentro(a,t)?linha(t,dentro(a,t),n=>a.flechas[t]-=n,false):'').join(''):''}</div>`).join('')}
+        <div class="fl-d${destino==='bolsa'?' on':''}"><button type="button" role="radio" aria-checked="${destino==='bolsa'}" data-fd="bolsa">${Itens.mini('lugar-bolsa')}<span><b>${lista.length?'Fora da aljava':'Bolsa'}</b><small>${nb?nfm(espacos(nb))+(nb>20?' espaços':' espaço'):lista.length?'O que não couber vem para cá':'Sem aljava, as flechas ficam aqui'}</small></span><strong>${nb}</strong></button>${cheio?fora.map(r=>linha(tipo(r),quantidade(r),n=>retirar(r,n),true,locDe('eq',r)==='bolsa'?'':SPN[locDe('eq',r)]||'Sem lugar')).join(''):''}</div></div>`;
+    }
+    function linha(t,q,tirar,naBolsa,onde=''){
+      return `<div class="fl-linha">${icone(t)}<b>${t}<small>×${q}${onde?' · '+esc(onde):''}</small></b>${acao('Usar 1',()=>{tirar(1);if(t!=='Comum'&&municoes())municoes().v=Math.max(0,nu(municoes().v)-1);fez()})}
+      ${naBolsa?aljavas().length?acao('Guardar',()=>{
+        const a=alvo()||aljavas().find(vagas);
+        if(!a||!vagas(a))return tt('Escolha uma aljava com espaço.');
+        const n=Math.min(q,vagas(a));tirar(n);guardar(t,n,[a]);fez();
+      }):'':acao('À bolsa',()=>{tirar(q);soltas(t,q);fez()})}</div>`;
+    }
+    function pinta(){
+      const y=m.querySelector('.mbox').scrollTop;acoes=[];original=JSON.stringify(inventario());
+      if(destino!=='bolsa'&&!alvo())destino=aljavas().length?0:'bolsa';
+      producao?telaRunas():telaEstoque();m.querySelector('.mbox').scrollTop=y;
+    }
+    function telaEstoque(){
+      const pode=nivel()>=3&&municoes(),lista=aljavas(),todas=lista.reduce((n,a)=>n+total(a),0)+pilhas().reduce((n,r)=>n+quantidade(r),0);
+      cx.innerHTML=topo('Flechas',todas?todas+(todas===1?' flecha ao todo':' flechas ao todo'):'Nenhuma flecha ainda')+`<div class="es-corpo">
+        <h3>${lista.length?'Onde guardar':'Onde ficam'}</h3>${destinos(true)}
+        ${lista.length?'':`<button type="button" class="spnovo" data-fnova>${Itens.mini('aljava')}<span><b>Adicionar uma aljava</b><small>Leva 20 flechas no corpo</small></span></button>`}
+        <h3>Colocar flechas comuns</h3>
+        <div class="fl-novas">${passo('id="flQtd"',qtd,'Quantidade de flechas')}<div class="fl-r">${[1,5,10,20].map(n=>`<button type="button" data-fr="${n}">${n}</button>`).join('')}</div>${acao('Adicionar',()=>{
+          const c=cx.querySelector('#flQtd'),q=Number(c.value);
+          if(!/^\d+$/.test(c.value)||!Number.isSafeInteger(q)||q<1)return tt('Digite uma quantidade inteira positiva.');
+          qtd=c.value;guardar('Comum',q,alvo()?[alvo()]:[]);fez();
+        },'main')}</div>
+        ${pode?acao('Produzir flechas rúnicas',()=>{producao=true;pinta();m.querySelector('.mbox').scrollTop=0}):''}
+        ${(lista.some(a=>total(a)>dentro(a,'Comum'))||pilhas().some(r=>r.runa))?acao('Encerrar runas após 24 h de jogo',()=>{descansar(false);fez()}):''}
+        <button type="button" class="btn o" data-fecha>Concluir</button></div>`;
+    }
+    function telaRunas(){
+      const estoque=comuns(),limite=disponivel(),ordem=elementos.slice().sort((a,b)=>(b===S.f.mana)-(a===S.f.mana));
+      cx.innerHTML=topo('Munições Rúnicas','Caçador')+`<div class="es-corpo">
+        <div class="fl-conta"><div><b>${estoque}</b><small>Flechas comuns</small></div><div><b>${limite}</b><small>Limite restante</small></div><div><b id="flEsc">0</b><small>Selecionadas</small></div></div>
+        <p class="nt">Escolha a mana primordial do Caçador ou de um aliado que toque as flechas.</p>
+        <div class="fl-grade">${ordem.map(t=>`<div class="fl-g" style="--fc:${cor(t)}">${icone(t)}<b>${t}${t===S.f.mana?'<small>sua mana</small>':''}</b>${passo(`data-runa="${t}"`,'',t)}</div>`).join('')}</div>
+        <h3>Guardar em</h3>${destinos(false)}
         <p id="flSaldo" aria-live="polite"></p>
-        <button class="btn main" id="flGravar">Gravar runas</button>
-        <button class="btn o" id="flEstoque">Organizar e adicionar flechas</button>
+        <button type="button" class="btn main" id="flGravar">Gravar runas</button>
+        <button type="button" class="btn o" id="flEstoque">Organizar e adicionar flechas</button>
         <small>As runas duram até o próximo descanso ou 24 horas de jogo.</small>
-        <button class="btn o" data-fecha>Cancelar</button>`;
-      const campos=[...corpo.querySelectorAll('[data-runa]')],btn=corpo.querySelector('#flGravar');
-      const ler=()=>{
-        const valores=campos.map(c=>c.validity.valid&&/^\d*$/.test(c.value)?Number(c.value):NaN);
-        const q=valores.reduce((a,b)=>a+b,0);
-        const erro=!Number.isSafeInteger(q)?'Use quantidades inteiras de 0 para cima.':q>limite?'Limite de produção excedido.':q>estoque?'Faltam flechas comuns.':'';
-        const naAljava=alvo()?Math.min(q,vagas(alvo())+Math.min(q,dentro(alvo(),'Comum'))):0;
-        const saldo=`Flechas comuns · ${estoque}   |   Limite restante · ${limite}`;
-        const previa=erro||(!estoque?'Adicione flechas comuns para gravar as runas.':
-          !limite?'Limite atingido até o próximo descanso.':`Selecionadas · ${q}   |   Aljava · ${naAljava}   |   Bolsa · ${q-naAljava}`);
-        corpo.querySelector('#flSaldo').textContent=saldo+'\n'+previa;
-        btn.disabled=!!erro||!q;
-        return {valores,q};
-      };
-      corpo.oninput=dest.onchange=ler;ler();
-      corpo.querySelector('#flEstoque').onclick=()=>{if(valido())atualizarDestino(false)};
-      btn.onclick=()=>{
-        const {valores,q}=ler();
-        if(!valido()||btn.disabled||nivel()<3||q>disponivel()||q>comuns())return;
-        consumir(q,alvo());
-        campos.forEach((c,i)=>{if(valores[i])guardar(c.dataset.runa,valores[i],alvo()?[alvo()]:[])});
-        S.flechasFeitas=nu(S.flechasFeitas)+q;
-        fecharModal();atualizar();tt('Runas gravadas em '+q+' flecha(s).');
-      };
-      return;
+        <button type="button" class="btn o" data-fecha>Cancelar</button></div>`;
+      ler();
     }
-    const acoes=[];
-    function acao(texto,fn){
-      acoes.push(fn);return `<button class="btn o" data-fl="${acoes.length-1}">${texto}</button>`;
+    function ler(){
+      const campos=[...cx.querySelectorAll('[data-runa]')],btn=cx.querySelector('#flGravar'),estoque=comuns(),limite=disponivel();
+      const valores=campos.map(c=>c.validity.valid&&/^\d*$/.test(c.value)?Number(c.value):NaN),q=valores.reduce((a,b)=>a+b,0);
+      const erro=!Number.isSafeInteger(q)?'Use quantidades inteiras de 0 para cima.':q>limite?'Limite de produção excedido.':q>estoque?'Faltam flechas comuns.':'';
+      const naAljava=alvo()?Math.min(q,vagas(alvo())+Math.min(q,dentro(alvo(),'Comum'))):0;
+      const s=cx.querySelector('#flSaldo');s.classList.toggle('erro',!!erro);
+      s.textContent=erro||(!estoque?'Adicione flechas comuns para gravar as runas.':!limite?'Limite atingido até o próximo descanso.':!q?'Diga quantas flechas de cada elemento.':[naAljava&&naAljava+' na aljava',q-naAljava&&q-naAljava+' na bolsa'].filter(Boolean).join(' · '));
+      cx.querySelector('#flEsc').textContent=Number.isFinite(q)?q:'–';
+      campos.forEach((c,i)=>c.closest('.fl-g').classList.toggle('on',valores[i]>0));
+      btn.disabled=!!erro||!q;
+      return {campos,valores,q};
     }
-    function linha(t,q,tirar,naBolsa){
-      return `<div class="fl-linha"><b>${t} ×${q}</b>${acao('Usar 1',()=>{tirar(1);if(t!=='Comum'&&municoes())municoes().v=Math.max(0,nu(municoes().v)-1);atualizarTela()})}
-      ${naBolsa?lista.length?acao('Guardar',()=>{
-        if(!alvo()||!vagas(alvo()))return tt('Escolha uma aljava com espaço.');
-        const n=Math.min(q,vagas(alvo()));tirar(n);guardar(t,n,[alvo()]);atualizarTela();
-      }):'':acao('À bolsa',()=>{tirar(q);soltas(t,q);atualizarTela()})}</div>`;
+    function gravaRunas(){
+      const {campos,valores,q}=ler();
+      if(!valido()||cx.querySelector('#flGravar').disabled||nivel()<3||q>disponivel()||q>comuns())return;
+      const a=alvo();
+      consumir(q,a);
+      campos.forEach((c,i)=>{if(valores[i])guardar(c.dataset.runa,valores[i],a?[a]:[])});
+      S.flechasFeitas=nu(S.flechasFeitas)+q;
+      fecharModal();atualizar();tt('Runas gravadas em '+q+' flecha(s).');
     }
-    corpo.innerHTML=`<div class="fl-novas"><label>Flechas comuns<input id="flQtd" type="number" min="1" step="1" inputmode="numeric" value="1"></label>
-      ${acao('Adicionar',()=>{
-        const c=corpo.querySelector('#flQtd'),q=Number(c.value);
-        if(!/^\d+$/.test(c.value)||!Number.isSafeInteger(q)||q<1)return tt('Digite uma quantidade inteira positiva.');
-        guardar('Comum',q,alvo()?[alvo()]:[]);atualizarTela();
-      })}</div>
-      ${pode?acao('Produzir flechas rúnicas',()=>atualizarDestino(true)):''}
-      ${lista.map((a,i)=>`<h3>${esc(titulo(a,i))} · ${total(a)}/20</h3>`+tipos.map(t=>dentro(a,t)?linha(t,dentro(a,t),n=>a.flechas[t]-=n,false):'').join('')).join('')}
-      ${pilhas().length?'<h3>Fora da aljava</h3>':''}
-      ${pilhas().map(r=>`<small>${esc(SPN[locDe('eq',r)]||'Sem local')}</small>`+linha(tipo(r),quantidade(r),n=>retirar(r,n),true)).join('')}
-      ${(lista.some(a=>total(a)>dentro(a,'Comum'))||pilhas().some(r=>r.runa))?acao('Encerrar runas após 24 h de jogo',()=>{descansar(false);atualizarTela()}):''}
-      <button class="btn main" data-fecha>Concluir</button>`;
-    corpo.onclick=e=>{const b=e.target.closest('[data-fl]');if(b&&valido())acoes[b.dataset.fl]()};
+    cx.oninput=e=>{if(producao)ler();else if(e.target.id==='flQtd')qtd=e.target.value};
+    cx.onclick=e=>{
+      const b=e.target.closest('button');if(!b||b.hasAttribute('data-fecha'))return;const d=b.dataset;
+      if(d.fq){const c=b.parentNode.querySelector('input');c.value=Math.max(0,(Math.floor(+c.value)||0)+ +d.fq);if(producao)ler();else qtd=c.value;return}
+      if(d.fr){cx.querySelector('#flQtd').value=qtd=d.fr;return}
+      if(!valido())return;
+      if(d.fl)return acoes[d.fl]();
+      if(d.fd!=null){destino=d.fd==='bolsa'?'bolsa':+d.fd;
+        if(producao){cx.querySelectorAll('[data-fd]').forEach(x=>{const on=x===b;x.setAttribute('aria-checked',on);x.parentNode.classList.toggle('on',on)});ler()}else pinta();return}
+      if(b.hasAttribute('data-fnova')){(S.l.eq||=[]).push({n:'Aljava',q:'1',s:'corpo',d:'Capacidade de 20 flechas.'});destino=0;return fez()}
+      if(b.id==='flEstoque'){producao=false;pinta();m.querySelector('.mbox').scrollTop=0;return}
+      if(b.id==='flGravar')gravaRunas();
+    };
+    pinta();
   }
   return {abrir,detalhes,aljava,tipo,carga,esvaziar,descansar,resumo,total,nome,espacos,quantidade};
 })();

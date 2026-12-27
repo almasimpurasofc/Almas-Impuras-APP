@@ -27,19 +27,23 @@ with sync_playwright() as pw:
     add='[data-la=eq]'
     p.locator(add).evaluate('b=>b.closest("details").open=true')
     tap(add)
-    assert p.locator('.inv-lista h3').all_text_contents()==['Armas','Escudos','Armaduras','Itens mundanos','Poções','Itens da mesa']
+    assert p.locator('.inv-lista h3').all_text_contents()==['Itens mundanos','Poções','Itens da mesa',*p.evaluate("GRP('arm').map(g=>g[0])"),'Escudos','Armaduras leves','Armaduras médias','Armaduras pesadas']
     assert p.locator('.inv-caixa').evaluate('x=>x.scrollWidth<=x.clientWidth')
     p.screenshot(path='/tmp/catalogo110.png')
     p.fill('.inv-caixa input','adaga')
-    tap('.inv-item')
+    tap('.inv-ab')
+    assert 'Acuidade.' in p.locator('.inv-ex').inner_text()
+    tap('[data-ija]')
     assert linhas('arm')[0]['n']=='Adaga' and linhas('arm')[0]['k']=='2 PO'
     tap(add)
-    tap('[data-icat]:text-is("Escudos")')
-    tap('.inv-item')
+    tap('[data-icat="Armaduras"]')
+    p.select_option('.inv-onde select','cinto')
+    tap('.inv-ad');tap('.inv-acao .main')
+    assert linhas('arv')[0]['s']=='cinto'
     assert linhas('arv')[0]['lv']=='Escudos'
     tap(add)
     p.fill('.inv-caixa input','pocao de vida')
-    tap('.inv-item')
+    tap('.inv-ad');tap('.inv-acao .main')
     tap(add)
     tap('[data-pk="eq,,"]')
     assert p.locator('.it-caixa .it-n').input_value()=='';p.fill('.it-caixa .it-n','Tocha azul');tap('.it-caixa [data-fecha]')
@@ -58,19 +62,20 @@ with sync_playwright() as pw:
     assert not p.locator('#porBt,#porArquivo,#arquivoItem').count()
     tap('[data-fecha]')
     dev=p.context.new_cdp_session(p)
-    def drag(sucesso,lote=False):
-        a=p.locator('.inv-alca').first.bounding_box()
+    def mover(tipo,x=0,y=0):
+        dev.send('Input.dispatchTouchEvent',{'type':tipo,'touchPoints':[] if tipo=='touchEnd' else [{'x':x,'y':y}]})
+    # segura o item com o dedo e leva até a barra de baixo
+    def drag(sucesso,lote=0):
+        a=p.locator('.inv-ab').first.bounding_box()
         z=p.locator('.inv-alvo').bounding_box()
-        x,y=a['x']+17,a['y']+20
-        def mover(tipo,x,y):
-            dev.send('Input.dispatchTouchEvent',{'type':tipo,'touchPoints':[] if tipo=='touchEnd' else [{'x':x,'y':y}]})
-        mover('touchStart',x,y)
+        x,y=a['x']+37,a['y']+30
+        mover('touchStart',x,y);p.wait_for_timeout(420)
         for i in range(1,6):
             mover('touchMove',x+(150-x)*i/5,y+(z['y']+(12 if sucesso else -42)-y)*i/5)
             p.wait_for_timeout(60)
         p.wait_for_timeout(120)
-        if lote:assert p.locator('.inv-flutua').inner_text()=='2 itens'
-        mover('touchEnd',0,0)
+        if lote:assert p.locator('.inv-flutua').inner_text()==str(lote)+' itens',p.locator('.inv-flutua').inner_text()
+        mover('touchEnd')
         p.wait_for_timeout(1100 if sucesso else 400)  # Aguarda a rolagem até o item adicionado.
     tap(add)
     p.fill('.inv-caixa input','pocao de vida')
@@ -87,29 +92,43 @@ with sync_playwright() as pw:
     p.wait_for_timeout(350)
     assert p.locator('.inv-caixa').is_visible()
 
+    # rolar com o dedo não levanta o item
+    y0=p.locator('.inv-lista').evaluate('e=>e.scrollTop')
+    mover('touchStart',120,520)
+    for i in range(1,8):mover('touchMove',120,520-25*i);p.wait_for_timeout(16)
+    assert not p.locator('.inv-flutua').count()
+    mover('touchEnd');p.wait_for_timeout(500)
+    assert p.locator('.inv-lista').evaluate('e=>e.scrollTop')>y0
     p.fill('.inv-caixa input','adaga')
-    p.locator('.inv-item').first.drag_to(p.locator('.inv-alvo'))
+    p.locator('.inv-ab').first.drag_to(p.locator('.inv-alvo'))
     p.wait_for_timeout(350)
     assert len(linhas('arm'))==2
-    for k,categorias in [('arm',['Armas']),('arv',['Escudos','Armaduras']),('eq',[])]:
+    for k,abas in [('arm',['Tudo','Simples','Marciais','Exóticas','Corpo a corpo','À distância']),('arv',['Tudo','Leves','Médias','Pesadas','Escudos']),('eq',['Tudo','Mundanos','Poções','Da mesa','Armas','Armaduras'])]:
         chave='[data-la='+k+']'
         p.locator(chave).evaluate('b=>b.closest("details").open=true')
         p.wait_for_timeout(700)
         tap(chave)
-        if categorias:assert p.locator('.inv-lista h3').all_text_contents()==categorias
-        tap('.inv-acao button')
+        assert p.locator('[data-icat]').all_text_contents()==abas
         antes=[len(linhas(l)) for l in ['arm','arv','eq']]
-        tap('.inv-item')
-        if k=='arm':
-            p.locator('.inv-item').nth(1).tap()
-        else:
-            tap('[data-icat]:text-is("'+('Armaduras' if k=='arv' else 'Poções')+'")')
-            tap('.inv-item')
-        assert p.locator('.inv-acao .main').inner_text().endswith('(2)')
-        drag(False,True)
+        assert p.is_disabled('.inv-acao .main')
+        # dois do primeiro e um de outra aba
+        tap('.inv-ad');tap('.inv-item.na [data-imq="1"]')
+        tap('[data-icat="'+{'arm':'Marciais','arv':'Médias','eq':'Poções'}[k]+'"]')
+        tap('.inv-ad')
+        assert p.locator('.inv-acao .main').inner_text()=='Adicionar 3 itens'
+        assert p.locator('[data-ifora]').count()==2
+        drag(False,2)
         assert [len(linhas(l)) for l in ['arm','arv','eq']]==antes
-        drag(True,True)
-        assert [len(linhas(l))-i for l,i in zip(['arm','arv','eq'],antes)]=={'arm':[2,0,0],'arv':[0,2,0],'eq':[1,0,1]}[k]
+        if k=='arv':drag(True,2)
+        else:tap('.inv-acao .main')
+        dif=[len(linhas(l))-i for l,i in zip(['arm','arv','eq'],antes)]
+        assert dif=={'arm':[3,0,0],'arv':[0,3,0],'eq':[0,0,3]}[k],dif
+    # o ＋ de um lugar já abre com ele escolhido; tirar da lista de baixo
+    tap('[data-iadd=bolsa]')
+    assert p.locator('.inv-onde select').input_value()=='bolsa'
+    tap('.inv-ad');tap('[data-ifora]')
+    assert p.is_disabled('.inv-acao .main') and p.locator('.inv-cesta').is_hidden()
+    tap('.it-x')
     dev.detach()
     p.evaluate('document.querySelector("nav [data-t=\\"2\\"]").click()');p.wait_for_timeout(450)
     tap('[data-sm="3"]')

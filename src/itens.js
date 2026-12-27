@@ -18,13 +18,18 @@ const Itens=(()=>{
     [/pique/,'lanca-longa'],[/lanca/,'lanca'],[/mangual/,'mangual'],[/estrela da manha|maca estrela/,'maca-estrela'],[/\bmaca\b|cetro/,'maca'],[/porrete|clava|tacape/,'clava'],[/bordao|cajado|bastao|varinha|vara/,'cajado'],[/foice/,'foice'],[/chicote|corrente/,'chicote'],
     [/besta/,'besta-leve'],[/arco/,'arco-longo'],[/funda|estilingue/,'funda'],[/dardo|shuriken/,'dardo'],[/garra|soqueira|manopla|luva/,'manopla'],[/soco|punho|desarmad|chute|mordida/,'golpe-desarmado'],
     [/escudo|broquel/,'escudo-medio'],[/malha/,'cota-de-malha'],[/couraca|peitoral/,'couraca-de-peitoral'],[/placa|completa/,'armadura-completa'],[/escama|lamelar|brunea/,'brunea'],[/pele/,'gibao-de-peles'],[/couro|gibao/,'couro'],[/acolchoad/,'acolchoada'],[/manto|tunica|veste|capa/,'roupa']];
+  // só para equipamentos, antes do resto: a poção e o frasco têm a cor do que guardam
+  const PEQ=[[/(pocao|frasco|elixir|tonico).*(mana|magia|arcan)/,'pocao-mana'],[/(pocao|frasco|elixir|tonico).*(arrefec|frio|gelo|gelad|resfri|friagem)/,'pocao-fria'],[/veneno|antidoto|acido|toxic|peconha/,'frasco-veneno'],[/\boleo\b|unguento|pomada/,'frasco-oleo'],[/elixir|tonico|invisibil/,'frasco-elixir'],
+    [/caixa.*fogo|pederneira|isqueiro|fogueira/,'caixa-de-fogo'],[/(estojo|tubo|porta|canudo).*(mapa|pergaminho)/,'estojo-de-mapa'],[/componente|algibeira/,'bolsa-de-componentes'],[/(kit|estojo|bolsa).*(cura|curandeir|medic|socorro)|bandagem|atadura/,'kit-de-cura'],[/saco de dormir|cobertor|manta/,'saco-de-dormir'],
+    [/barraca|tenda|acampamento/,'lugar-tenda'],[/carroca|carruagem|carreta|treno|trailer/,'lugar-carroca'],[/cavalo|egua|montaria|\bmula\b|\bburro\b|jumento|potro/,'lugar-cavalo'],[/\bcasa\b|quarto|estalagem|taverna|cabana|castelo|mansao/,'lugar-casa'],[/navio|barco|bote|canoa|caravela/,'lugar-navio'],[/\bcinto|cinturao/,'lugar-cinto'],[/^corpo$/,'lugar-corpo'],[/^bolsa|bornal|sacola/,'lugar-bolsa'],[/\bsaco\b/,'saco']];
   const POR=()=>POR.l||=Object.keys(ICONES).sort((a,b)=>b.length-a.length);
   const guarda=new Map();
   const arte=(k,r)=>{const a=acha(k,r);return temI(a)?a:'bau'};
   function acha(k,r){
     if(temI(r.im))return r.im;
     const n=limpa(r.n),ch=k+'|'+n+'|'+(r.lv||'')+'|'+(n?'':r.p||'');if(guarda.has(ch))return guarda.get(ch);
-    let a=temI(n)?n:POR().find(s=>('-'+n+'-').includes('-'+s+'-'));
+    const eq=k==='eq'&&n.replace(/-/g,' ');let a=temI(n)?n:eq&&(PEQ.find(([p])=>p.test(eq))||[])[1];
+    if(!a)a=POR().find(s=>('-'+n+'-').includes('-'+s+'-'));
     if(!a){const t=n.replace(/-/g,' ');a=(PAL.find(([p])=>p.test(t))||[])[1]}
     if(!a){const p=semAc((r.p||'')+' '+(r.lv||'')+' '+(r.a||''));
       a=k==='arm'?(/municao|alcance \d/.test(p)?'arco-longo':/extensao/.test(p)?'lanca':'espada-longa'):k==='arv'?(/escudo/.test(p)?'escudo-medio':/pesada/.test(p)?'armadura-completa':/media/.test(p)?'cota-de-malha-parcial':'couro'):'bau'}
@@ -46,9 +51,12 @@ const Itens=(()=>{
       ${k==='arm'?`<button type="button" class="it-ro rola-arma" data-ra="${i}" aria-label="Rolar ataque com ${n}, ${esc(total(r))}"><b>${esc(total(r))}</b>${DADO}</button>`:''}</div>`;
   }
   /* ---------- peças do inventário ---------- */
+  // meia bolinha = meio espaço, na mesma cor das bolinhas do lugar
+  const pesa=(v,cor)=>{if(!cor)return '';const n=Math.min(3,Math.ceil(v-1e-9));return Array.from({length:n},(_,j)=>`<i style="background:linear-gradient(90deg,${cor} ${Math.min(1,v-j)*100}%,transparent 0)"></i>`).join('')};
+  const prima=r=>/obra[- ]prima/i.test((r.n||'')+' '+(r.p||'')+' '+(r.d||''));
   function peca(k,r,i,cor){
     const alj=k==='eq'&&Flechas.aljava(r),q=k==='eq'&&ok(r.q)&&+r.q>1?'×'+r.q:'',v=espDe(k,r);
-    return `<button type="button" class="inv-p t-${k}" data-ip="${k},${i}" aria-label="${esc(nome(k,r))}${q?', '+q.slice(1)+' unidades':''}, ${v?nfm(v)+' espaço(s)':'não ocupa espaço'}">${mini(arte(k,r))}<b>${esc(nome(k,r))}</b><small>${cor?`<i style="background:${cor}"></i>`:''}${v?nfm(v)+' esp.':'—'}</small>${alj?`<em>${Flechas.total(r)}/20</em>`:q?`<em>${esc(q)}</em>`:''}</button>`;
+    return `<button type="button" class="inv-p t-${k}${prima(r)?' op':''}" data-ip="${k},${i}" aria-label="${esc(nome(k,r))}${q?', '+q.slice(1)+' unidades':''}, ${v?nfm(v)+' espaço(s)':'não ocupa espaço'}">${mini(arte(k,r))}<b>${esc(nome(k,r))}</b><small>${v?pesa(v,cor)+nfm(v)+(v===1||v===.5?' espaço':' espaços'):'Não ocupa'}</small>${alj?`<em>${Flechas.total(r)}/20</em>`:q?`<em>${esc(q)}</em>`:''}</button>`;
   }
 
   /* ---------- janela do item ---------- */
@@ -106,5 +114,6 @@ const Itens=(()=>{
     if(r&&r.n===J.r.n){J.r=r;desenha()}else{J=null;fecharModal()}
   }
   document.addEventListener('click',e=>{const b=e.target.closest('[data-item]');if(!b)return;const [k,i]=b.dataset.item.split(',');abrir(k,+i)});
-  return {arte,mini,cartao,peca,abrir,mudou,confere,totais,nome,total,aberto,desenha};
+  const lugar=(k,n)=>k==='corpo'||k==='cinto'||k==='bolsa'?'lugar-'+k:arte('eq',{n});
+  return {props,lugar,arte,mini,cartao,peca,abrir,mudou,confere,totais,nome,total,aberto,desenha};
 })();

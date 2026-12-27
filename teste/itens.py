@@ -21,7 +21,7 @@ with sync_playwright() as pw:
             if '/armas/' in r.request.url: perdidas.append(r.request.url)
             r.abort()
         p.route('**/*', serve); p.on('pageerror', lambda e: falhas.append('erro') or print('ERRO', str(e)[:300], (e.stack or '')[:400])); p.on('dialog', lambda d: falhas.append('diálogo') or d.dismiss())
-        p.add_init_script("localStorage.setItem('ficha:convidado','1');localStorage.setItem('ficha:notas','%s');localStorage['ficha:cfg']||=JSON.stringify({tema:'%s',livro1:1})" % (json.loads(Path('versao.json').read_text())['numero'], tema))
+        p.add_init_script("localStorage.setItem('ficha:convidado','1');localStorage.setItem('ficha:notas','%s');localStorage['ficha:cfg']||=JSON.stringify({tema:'%s',livro1:1,retrato1:1})" % (json.loads(Path('versao.json').read_text())['numero'], tema))
         def foto(n):
             if FOTOS: p.wait_for_timeout(350); p.screenshot(path=f'{FOTOS}/{larg}-{n}.png', full_page=False)
         T = (lambda s: p.tap(s)) if cel else (lambda s: p.click(s))
@@ -51,6 +51,11 @@ with sync_playwright() as pw:
         else: p.mouse.move(X, Y); p.mouse.down(); p.mouse.move(X2, Y2, steps=8); p.mouse.up()
         p.wait_for_timeout(200); confere('segurar e arrastar muda de lugar', p.evaluate('S.l.eq[0].s') == 'bolsa', p.evaluate('S.l.eq[0].s')); confere('arrastar não abre a janela', p.locator('.it-caixa').count() == 0)
         # adicionar
+        # lugares: capacidade pelo lápis, prévia e o automático do Corpo
+        T('[data-local=corpo]'); T('[data-esq="1"]'); auto = p.evaluate("3+em('for')"); confere('mais um espaço no Corpo', p.input_value('#espMax') == str(auto + 1) and p.locator('#espBol .dot').count() == auto + 1); T('#espOk'); confere('Corpo guarda o número', p.evaluate("S.f.e_corpo") == str(auto + 1) and f'/ {auto + 1}' in p.locator('#u_corpo').inner_text())
+        T('[data-local=corpo]'); T('#espAuto'); T('#espOk'); confere('Corpo volta ao automático', p.evaluate("S.f.e_corpo") == '' and p.evaluate("smax('corpo')") == auto)
+        T('[data-local=""]'); T('#espOk'); confere('espaço sem nome avisa', p.locator('.es-caixa [role=alert]').is_visible()); T('[data-esn="Montaria"]'); foto('espaco'); T('#espOk'); confere('espaço novo com o seu ícone', p.locator('#spc .sph [data-ico=lugar-cavalo]').count() == 1)
+        confere('poções com cor própria', p.evaluate("[['Poção de Mana','pocao-mana'],['Poção de Arrefecimento','pocao-fria'],['Poção de Cura','pocao'],['Caixa para Fogo','caixa-de-fogo'],['Estojo de Mapa','estojo-de-mapa'],['Bolsa de Componentes','bolsa-de-componentes'],['Mochila Pequena','mochila']].every(([n,a])=>Itens.arte('eq',{n})===a)&&Itens.arte('arm',{n:'Adaga de veneno'})==='adaga'"))
         p.evaluate("Inventario.abrir('arm')"); p.wait_for_timeout(350); foto('adicionar'); confere('lista cabe', p.locator('.inv-caixa').evaluate('e=>e.scrollWidth<=e.clientWidth+1')); p.evaluate('fecharModal()')
         # rolar a partir da janela
         T('[data-item="arm,0"]'); T('.it-rola'); p.wait_for_timeout(200); confere('rolar fecha a janela', p.locator('.it-caixa').count() == 0)

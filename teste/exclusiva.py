@@ -18,7 +18,7 @@ with sync_playwright() as pw:
             f = Path(r.request.url.split('?')[0].split('#')[0].removeprefix('https://teste.local/') or 'index.html')
             r.fulfill(path=f) if r.request.url.startswith('https://teste.local/') and f.is_file() else r.abort()
         p.route('**/*', serve); p.on('pageerror', lambda e: falhas.append('erro') or print('ERRO', str(e)[:300], (e.stack or '')[:400]))
-        p.add_init_script("localStorage.setItem('ficha:convidado','1');localStorage.setItem('ficha:notas','%s');localStorage['ficha:cfg']||=JSON.stringify({tema:'%s',livro1:1});localStorage['ai-fichas']||=%s" % (json.loads(Path('versao.json').read_text())['numero'], tema, json.dumps(json.dumps(BANCO))))
+        p.add_init_script("localStorage.setItem('ficha:convidado','1');localStorage.setItem('ficha:notas','%s');localStorage['ficha:cfg']||=JSON.stringify({tema:'%s',livro1:1,retrato1:1});localStorage['ai-fichas']||=%s" % (json.loads(Path('versao.json').read_text())['numero'], tema, json.dumps(json.dumps(BANCO))))
         def foto(n):
             if FOTOS: p.wait_for_timeout(300); p.screenshot(path=f'{FOTOS}/{larg}-{n}.png')
         p.goto('https://teste.local/'); p.click('[data-abx=continuar]', timeout=25000); p.wait_for_timeout(400)

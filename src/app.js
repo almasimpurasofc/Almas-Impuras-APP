@@ -214,42 +214,63 @@ function locaisExtras(){
     ids.add(x.id);return true;
   });
 }
+const LAPIS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4a1.800 1.800 0 0 1 2.500 0l1 1a1.800 1.800 0 0 1 0 2.500L8.500 19z"/><path d="M14.500 6l3.500 3.500"/></svg>';
 function montarEspacos(){
   SPC.splice(3,Infinity,...locaisExtras().map(x=>[x.id,x.n]));
   SPN=Object.fromEntries(SPC);
-  // um bloco por lugar: nome, uso, bolinhas e as peças; o máximo se muda no lápis
-  $('#spc').innerHTML=SPC.map(([k,n],i)=>`<div class="spb inv-z" id="sb_${k}" data-iz="${k}">
-    <div class="sph"><b>${esc(n)}</b><small id="u_${k}"></small>
-      <button class="org-ed" ${i>=3?`data-local="${k}"`:`data-spe="${k}"`} aria-label="Editar ${esc(n)}">✎</button></div>
-      <label class="spm" hidden><small>Máximo de espaços</small><input data-f="e_${k}" ${NM} min="0" placeholder="${k==='corpo'?'':'0'}" aria-label="Capacidade de ${esc(n)}"><i>${k==='corpo'?'Em branco: 3 + mod. de Força.':'Um Cinto de Equipamentos ou uma Bolsa Pequena dá 2 espaços.'}</i></label>
-    <div class="dots" id="d_${k}"></div><div class="inv-pecas" id="l_${k}"></div></div>`).join('')+
-    '<div class="spb inv-z solto" data-iz="" id="sb_"><div class="sph"><b>Sem lugar</b></div><div class="inv-pecas" id="l_"></div></div>'+
-    '<button class="btn o" data-local="">＋ Adicionar espaço</button><p class="nt inv-dica">Toque num item para abrir. Segure e arraste para mudar de lugar.</p>';
+  // um bloco por lugar: ícone, nome, bolinhas, uso e as peças; o lápis abre a janela do lugar
+  $('#spc').innerHTML=SPC.map(([k,n])=>`<div class="spb inv-z" id="sb_${k}" data-iz="${k}">
+    <div class="sph">${Itens.mini(Itens.lugar(k,n))}<div class="spt"><b>${esc(n)}</b><div class="dots" id="d_${k}"></div></div><small class="spu" id="u_${k}"></small>
+      <button class="org-ed" data-local="${k}" aria-label="Editar ${esc(n)}">${LAPIS}</button></div>
+    <div class="inv-pecas" id="l_${k}"></div></div>`).join('')+
+    `<div class="spb inv-z solto" data-iz="" id="sb_"><div class="sph">${Itens.mini('saco')}<div class="spt"><b>Sem lugar</b><small>Não entram na conta dos espaços</small></div></div><div class="inv-pecas" id="l_"></div></div>`+
+    '<button class="spnovo" data-local=""><i aria-hidden="true">＋</i><span><b>Adicionar espaço</b><small>Carroça, montaria, baú, casa…</small></span></button><p class="nt inv-dica">Toque num item para abrir. Segure e arraste para mudar de lugar.</p>';
 }
 $('#spc').addEventListener('click',e=>{
-  const pe=e.target.closest('[data-spe]');
-  if(pe){const l=pe.closest('.spb').querySelector('.spm');l.hidden=!l.hidden;if(!l.hidden)l.querySelector('input').focus();return}
-  const b=e.target.closest('[data-local]');
-  if(!b||VER&&!VER.ed)return;
-  const id=b.dataset.local,fid=S.id;
-  const m=modal(`<div class="org-form"><h2 class="titulo">${id?'Editar':'Adicionar'} espaço</h2>
-    <label>Nome<input id="espNome" maxlength="40" placeholder="Carroça" value="${esc(SPN[id]||'')}"></label>
-    <label>Capacidade<input id="espMax" type="number" min="0" step="1" inputmode="numeric" value="${id?smax(id):10}"></label>
+  const nv=e.target.closest('[data-iadd]');if(nv)return void Inventario.abrir('eq',nv.dataset.iadd);
+  const b=e.target.closest('[data-local]');if(b)janelaEspaco(b.dataset.local);
+});
+// bolinhas de prévia
+const bolinhas=n=>'<span class="dot"></span>'.repeat(Math.min(n,40))+(n>40?`<small>+${n-40}</small>`:'');
+/* criar ou editar um lugar. Corpo, Cinto e Bolsa só mudam a capacidade; Corpo em branco = 3 + mod. de Força */
+function janelaEspaco(id){
+  if(VER&&!VER.ed)return;
+  const fid=S.id,fixo=['corpo','cinto','bolsa'].includes(id),corpo=id==='corpo',auto=3+em('for');
+  const m=modal(`<div class="es-topo">${Itens.mini(Itens.lugar(id,SPN[id]||''))}<div><small>${id?'Editar espaço':'Adicionar espaço'}</small><b id="espVe"></b></div><button type="button" class="it-x" data-fecha aria-label="Fechar">✕</button></div>
+    <div class="es-corpo">
+    ${id?'':`<div class="es-sug" role="group" aria-label="Sugestões">${['Carroça','Montaria','Baú','Mochila','Casa','Acampamento','Navio','Cofre'].map(n=>`<button type="button" data-esn="${n}">${Itens.mini(Itens.lugar('',n))}<small>${n}</small></button>`).join('')}</div>`}
+    ${fixo?'':`<label class="es-c"><small>Nome</small><input id="espNome" maxlength="40" placeholder="Como se chama?" value="${esc(SPN[id]||'')}" ${TX} autocomplete="off"></label>`}
+    <div class="es-c"><small>Quantos espaços cabem</small><div class="es-n"><button type="button" data-esq="-1" aria-label="Menos um">−</button><input id="espMax" type="number" min="0" step="1" inputmode="numeric" aria-label="Capacidade" value="${corpo&&!ok(S.f.e_corpo)?'':id?smax(id):10}" ${corpo?`placeholder="${auto}"`:''}><button type="button" data-esq="1" aria-label="Mais um">+</button></div><div class="dots muitos" id="espBol"></div></div>
+    ${corpo?`<button type="button" class="es-auto" id="espAuto"><b>Usar o automático</b><small>3 + modificador de Força = ${auto}</small></button>`:fixo?'<p class="nt">Um Cinto de Equipamentos ou uma Bolsa Pequena dá 2 espaços.</p>':''}
     <p role="alert" hidden></p>
-    <div class="g g2"><button class="btn o" data-fecha>Cancelar</button><button class="btn main" id="espOk">Salvar</button></div>
-    ${id?'<button class="btn o rm" id="espExcluir">Excluir espaço</button>':''}</div>`);
-  const erro=m.querySelector('[role=alert]');
+    <div class="es-ac">${id&&!fixo?'<button class="btn o rm" id="espExcluir">Excluir espaço</button>':''}<button class="btn main" id="espOk">${id?'Salvar':'Criar espaço'}</button></div></div>`);
+  m.querySelector('.mbox').classList.add('es-caixa');
+  const erro=m.querySelector('[role=alert]'),nome=m.querySelector('#espNome'),max=m.querySelector('#espMax');
+  const mostra=()=>{
+    const n=fixo?SPN[id]:nome.value.trim(),v=max.value===''&&corpo?auto:Math.max(0,Math.floor(+max.value||0)),q=m.querySelector('.es-topo .it-q'),a=Itens.lugar(id,n);
+    m.querySelector('#espVe').textContent=n||'Novo espaço';if(q.dataset.ico!==a)q.outerHTML=Itens.mini(a);
+    m.querySelector('#espBol').innerHTML=bolinhas(v);erro.hidden=true;
+    m.querySelectorAll('[data-esn]').forEach(b=>b.classList.toggle('on',b.dataset.esn===n));
+    m.querySelector('#espAuto')?.classList.toggle('on',max.value==='');
+  };
+  mostra();m.oninput=mostra;
+  m.addEventListener('click',e=>{const b=e.target.closest('[data-esn],[data-esq],#espAuto');if(!b)return;
+    if(b.dataset.esn)nome.value=b.dataset.esn;
+    else if(b.dataset.esq)max.value=Math.max(0,(max.value===''?corpo?auto:0:Math.floor(+max.value||0))+ +b.dataset.esq);
+    else max.value='';
+    mostra()});
   function salvar(excluir){
     if(fid!==S.id||VER&&!VER.ed)return fecharModal();
-    const n=m.querySelector('#espNome').value.trim().replace(/\s+/g,' '),v=m.querySelector('#espMax').value;
+    const n=fixo?'':nome.value.trim().replace(/\s+/g,' '),v=max.value;
     if(!excluir){
-      if(!n||SPC.some(([k,nome])=>k!==id&&semAc(nome)===semAc(n))){
-        erro.textContent='Informe um nome diferente para este espaço.';erro.hidden=false;return;
+      if(!fixo&&(!n||SPC.some(([k,x])=>k!==id&&semAc(x)===semAc(n)))){
+        erro.textContent=n?'Já existe um espaço com esse nome.':'Dê um nome a este espaço.';erro.hidden=false;return nome.focus();
       }
-      if(!v||!Number.isSafeInteger(+v)||+v<0){
+      if(!(corpo&&v===''&&!max.validity.badInput)&&(!v||!Number.isSafeInteger(+v)||+v<0)){
         erro.textContent='Informe uma capacidade inteira a partir de zero.';erro.hidden=false;return;
       }
     }
+    if(fixo){S.f['e_'+id]=v===''?'':String(+v);save();fecharModal();rs();return}
     S.espacos=locaisExtras();
     if(excluir){
       S.espacos=S.espacos.filter(x=>x.id!==id);
@@ -264,12 +285,13 @@ $('#spc').addEventListener('click',e=>{
     save();fecharModal();preencher();
   }
   m.querySelector('#espOk').onclick=()=>salvar(false);
-  if(id)m.querySelector('#espExcluir').onclick=ev=>{
+  const ex=m.querySelector('#espExcluir');
+  if(ex)ex.onclick=()=>{
     erro.hidden=false;erro.textContent='Os itens vão continuar na ficha, sem local definido.';
-    ev.currentTarget.textContent='Confirmar exclusão';
-    ev.currentTarget.onclick=()=>salvar(true);
+    ex.textContent='Confirmar exclusão';
+    ex.onclick=()=>salvar(true);
   };
-});
+}
 montarEspacos();
 function rm(){$('#mg').innerHTML=Object.keys(MI).map(m=>`<button data-mp="${m}" class="${S.f.mana==m?'on':''}">${m=='Sem Mana'?NOM:gi(m)}<span>${m}</span></button>`).join('')}
 
@@ -484,7 +506,7 @@ function rs(){[...SPC,['','']].forEach(([k])=>{const m=k?smax(k):0,its=[],pec=[]
     }));
     if(flechas)its.push({v:Flechas.espacos(flechas)});
     its.forEach((x,i)=>{x.c=SPCOR[i%SPCOR.length];x.p?x.p.c=x.c:cf=x.c});
-    $('#l_'+k).innerHTML=pec.map(p=>Itens.peca(p.t,p.r,p.i,k?(p.fl?cf:p.c):'')).join('')||(k?'<i class="inv-vazio">Vazio</i>':'');
+    $('#l_'+k).innerHTML=pec.map(p=>Itens.peca(p.t,p.r,p.i,k?(p.fl?cf:p.c):'')).join('')+(k&&!(VER&&!VER.ed)?`<button type="button" class="inv-mais" data-iadd="${k}" aria-label="Adicionar item em ${esc(SPN[k])}"><i aria-hidden="true">＋</i><b>Adicionar</b></button>`:pec.length?'':'<i class="inv-vazio">Vazio</i>');
     if(!k){$('#sb_').hidden=!pec.length;return}
     const u=its.reduce((s,x)=>s+x.v,0),tot=Math.max(m,Math.ceil(u-1e-9));let h='',pos=0,j=0;
     // cada bolinha = 1 espaço; as partes dos itens entram em sequência (meio espaço = meia bolinha)
@@ -493,9 +515,8 @@ function rs(){[...SPC,['','']].forEach(([k])=>{const m=k?smax(k):0,its=[],pec=[]
       if(x<i+1)st.push(`transparent ${(x-i)*100}% 100%`);
       h+=`<span class="dot${i>=m?' ex':''}${x>i?' on':''}" style="--f:linear-gradient(90deg,${st.join(',')})"></span>`}
     if(tot>200)h+='<small>+'+nfm(tot-200)+' espaços</small>';
-    $('#d_'+k).innerHTML=h||'<i class="nt">Toque no ✎ para dizer quantos espaços ele tem.</i>';$('#d_'+k).classList.toggle('muitos',tot>12);
-    $('#u_'+k).textContent=nfm(u)+' / '+m+' espaços'+(u>m+1e-9?' · sobrecarga':'');$('#sb_'+k).classList.toggle('cheio',u>m+1e-9)});
-  $('[data-f=e_corpo]').placeholder=String(3+em('for'))}
+    $('#d_'+k).innerHTML=h||'<small>Toque no lápis e diga quantos espaços cabem</small>';$('#d_'+k).classList.toggle('muitos',tot>12);
+    const ex=u>m+1e-9;$('#u_'+k).innerHTML=`<b>${nfm(u)}<i> / ${m}</i></b>${ex?'sobrecarga':m&&u>m-1e-9?'cheio':'espaços'}`;$('#sb_'+k).classList.toggle('cheio',u>m+1e-9)});}
 
 /* carrega o personagem atual em todos os campos */
 function preencher(){

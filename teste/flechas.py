@@ -51,7 +51,7 @@ with sync_playwright() as pw:
     assert p.text_content('#u_bolsa').startswith('0,5 /'),p.text_content('#u_bolsa')
     assert ficha()['flechasFeitas']==5
     tap(runas);p.fill('[data-runa=Ar]','1');assert p.is_disabled('#flGravar');botao('Cancelar')
-    abrir('[data-la=eq]');tap('[data-la=eq]');p.fill('.inv-caixa input','aljava');tap('.inv-item')
+    abrir('[data-la=eq]');tap('[data-la=eq]');p.fill('.inv-caixa input','aljava');tap('.inv-ad');tap('.inv-acao .main')
     assert eq()[-1]['n']=='Aljava'
     tap('[data-ip="eq,3"]');tap('.it-caixa [data-aljava="3"]');largura()
     for _ in range(3):botao('Guardar')

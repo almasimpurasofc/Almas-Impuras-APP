@@ -17,6 +17,14 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
+## 2026-12-27 · Ficha 0.39.0 (NÃO publicada): lugares, adicionar item, flechas e espaços
+Conta: almasimpurasofc. Branch `claude/affectionate-thompson-k7owh8`. Pedido do dono, com cinco fotos das telas da 0.38.0 ("precisamos melhorar estas interfaces").
+- Equipamentos (`montarEspacos`, `rs`, `Itens.peca`, `src/itens.css`): ícone por lugar (`Itens.lugar`), uso à direita, quadros maiores, obra-prima com estrela, `[data-iadd]` = adicionar naquele lugar.
+- `janelaEspaco(id)` em `app.js`: uma janela só para criar e editar, também para Corpo, Cinto e Bolsa (o campo escondido `data-f="e_corpo"` saiu; em branco no Corpo continua automático).
+- `Inventario.abrir(tipo, local)`: tocar explica, ＋ põe na cesta com quantidade, Guardar em, um salvamento só (`adicionarLote`). Alças e "Selecionar" saíram; o arraste ficou (mouse, ou segurar o dedo) até a barra de baixo.
+- `Flechas.abrir`: uma janela que se redesenha por dentro, com a aljava desenhada e a cor dos elementos. As contas não mudaram.
+- 19 ícones novos (`PEQ` em `itens.js` = nomes só de equipamentos). Testes `inventario`, `itens` e `flechas` atualizados.
+
 ## 2026-12-27 · Ficha 0.38.0: interface nova dos itens (publicada com o OK do dono)
 Conta: almasimpurasofc. Branch `claude/affectionate-thompson-k7owh8`. Pedido do dono.
 - `src/itens.js` + `src/itens.css`: cartões de armas e armaduras, janela do item (tudo editável), Equipamentos por lugar em quadros, segurar para arrastar, Trocar imagem (`r.im`). `src/inventario.js` com categorias e desenhos.

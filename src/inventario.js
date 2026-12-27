@@ -15,26 +15,34 @@ const Inventario=(()=>{
       if(editavel())inserir('eq',{...POCOES[b.dataset.pocao]});
     };
   }
-  function catalogo(){
-    const grupos=['Armas','Escudos','Armaduras','Itens mundanos','Poções','Itens da mesa'];
-    const itens=[];
+  // seções do catálogo: [nome, abas em que aparece]
+  function catalogo(tipo){
+    const secoes=[],itens=[];
+    const sec=(nome,abas)=>secoes.push({nome,abas})-1;
     function incluir(grupo,k,r){
       if(!r.n?.trim()||itens.some(x=>x.grupo===grupo && x.r.n===r.n && x.r.e===r.e && x.r.k===r.k && x.r.d===r.d))return;
       itens.push({grupo,k,r});
     }
-    for(const k of ['arm','arv'])GRP(k).forEach(([nome,,linhas],g)=>{
-      linhas.forEach((_,i)=>incluir(k==='arm'?0:nome==='Escudos'?1:2,k,linhaDoLivro(k,g,i)));
-    });
-    incluir(3,'eq',{n:'Aljava',s:'corpo',d:'Capacidade de 20 flechas.'});
-    incluir(3,'eq',{n:'Flecha comum',d:'0,5 espaço por grupo de até 10 flechas.'});
-    POCOES.forEach(r=>incluir(4,'eq',r));
-    for(const m of [...Object.values(B.mesas||{}),...Object.values(B.mesasJ||{}).map(j=>j.e)])
-      for(const r of m?.itens||[])incluir(5,'eq',{n:r.n,e:r.e,k:r.k,d:r.d});
-    for(const r of S.l.eq||[]){
-      if(r.runa||itens.some(x=>x.r.n===r.n))continue;
-      incluir(3,'eq',{n:r.n,e:r.e,k:r.k,d:r.d});
+    const doLivro=(k,abaDe)=>{const L=GRP(k).map(([nome,,linhas],g)=>({nome,linhas,g}));
+      if(k==='arv')L.sort((x,y)=>(y.nome==='Escudos')-(x.nome==='Escudos'));
+      for(const {nome,linhas,g} of L){const s=sec(nome,abaDe(nome));linhas.forEach((_,i)=>incluir(s,k,linhaDoLivro(k,g,i)))}};
+    if(tipo==='arm')doLivro('arm',n=>[/simples/.test(n)?'Simples':/marciais/.test(n)?'Marciais':'Exóticas',/distância/.test(n)?'À distância':'Corpo a corpo']);
+    if(tipo==='arv')doLivro('arv',n=>[n==='Escudos'?n:{leves:'Leves',médias:'Médias',pesadas:'Pesadas'}[n.split(' ')[1]]]);
+    if(tipo==='eq'){
+      const mun=sec('Itens mundanos',['Mundanos']),poc=sec('Poções',['Poções']),mesa=sec('Itens da mesa',['Da mesa']);
+      incluir(mun,'eq',{n:'Aljava',s:'corpo',d:'Capacidade de 20 flechas.'});
+      incluir(mun,'eq',{n:'Flecha comum',d:'0,5 espaço por grupo de até 10 flechas.'});
+      POCOES.forEach(r=>incluir(poc,'eq',r));
+      for(const m of [...Object.values(B.mesas||{}),...Object.values(B.mesasJ||{}).map(j=>j.e)])
+        for(const r of m?.itens||[])incluir(mesa,'eq',{n:r.n,e:r.e,k:r.k,d:r.d});
+      for(const r of S.l.eq||[]){
+        if(r.runa||itens.some(x=>x.r.n===r.n))continue;
+        incluir(mun,'eq',{n:r.n,e:r.e,k:r.k,d:r.d});
+      }
+      doLivro('arm',()=>['Armas']);doLivro('arv',()=>['Armaduras']);
     }
-    return {grupos,itens};
+    const abas=tipo==='arm'?['Simples','Marciais','Exóticas','Corpo a corpo','À distância']:tipo==='arv'?['Leves','Médias','Pesadas','Escudos']:['Mundanos','Poções','Da mesa','Armas','Armaduras'];
+    return {secoes,itens,abas:abas.filter(x=>secoes.some((s,i)=>s.abas.includes(x)&&itens.some(y=>y.grupo===i)))};
   }
   function inserir(k,r){
     if(!editavel())return;
@@ -44,77 +52,65 @@ const Inventario=(()=>{
   function resumo(k,r){
     return [k==='arm'?r.d:k==='arv'&&r.c?'CA '+r.c:r.d,r.e?r.e+' espaço'+(r.e==='1'||r.e==='0,5'?'':'s'):'',r.k].filter(Boolean).join(' · ');
   }
-  function abrir(tipo='eq'){
+  const texto=(k,r)=>k==='eq'?r.d:r.p;
+  /* Janela de adicionar. Tocar no item abre a explicação dele; ＋ põe na lista de baixo (com quantidade) e "Adicionar" grava
+     tudo de uma vez. Arrastar (mouse) ou segurar e arrastar (dedo) até a barra de baixo adiciona na hora. `local` = lugar já escolhido. */
+  function abrir(tipo='eq',local=''){
     if(!editavel())return;
-    const {grupos,itens}=catalogo(),ficha=S.id;
-    const categorias=grupos.map((g,i)=>({g,i})).filter(({i})=>tipo==='eq'||(tipo==='arm'?i===0:i===1||i===2));
-    const marcados=new Set();
-    let multi=false,cat='';
+    const {secoes,itens,abas}=catalogo(tipo),ficha=S.id,cesta=new Map();
+    let aba_='',aberto=null;
+    const livres=k=>{const m=smax(k);let u=0,fl=0;for(const t of ['arm','arv','eq'])for(const r of S.l[t]||[])if(locDe(t,r)===k)if(t==='eq'&&Flechas.tipo(r))fl+=Flechas.quantidade(r);else u+=espDe(t,r);return m-u-Flechas.espacos(fl)};
+    const opcao=([k,n])=>{const v=livres(k);return `<option value="${k}"${k===local?' selected':''}>${esc(n)} · ${v>0?nfm(v)+(v>1?' livres':' livre'):'cheio'}</option>`};
     const m=modal(`<div class="inv-topo"><h2 class="titulo">Adicionar ${LN[tipo]}</h2><button type="button" class="it-x" data-fecha aria-label="Fechar">✕</button></div>
-      <input type="search" placeholder="Buscar…" aria-label="Buscar item">
-      <div class="inv-cat" role="group" aria-label="Categoria">${[{g:'Tudo',i:''},...categorias].map(({g,i})=>`<button type="button" data-icat="${i}" class="${i===''?'on':''}">${g}</button>`).join('')}</div>
-      <div class="inv-lista"></div>
-      <div class="inv-alvo">Inventário de ${esc(nomeDe(S))}</div>
-      <div class="inv-acao"><button class="btn o" aria-pressed="false">Selecionar</button><button class="btn main" hidden disabled>Adicionar (0)</button><button class="btn o" data-pk="${tipo},,">Criar em branco</button></div>`);
+      <label class="inv-busca"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/></svg><input type="search" placeholder="Buscar por nome ou propriedade" aria-label="Buscar item"></label>
+      <div class="inv-cat" role="group" aria-label="Categoria">${['',...abas].map(g=>`<button type="button" data-icat="${g}" class="${g?'':'on'}">${g||'Tudo'}</button>`).join('')}</div>
+      <div class="inv-lista segura"></div>
+      <div class="inv-pe inv-alvo"><div class="inv-cesta" hidden></div>
+        <div class="inv-acao"><label class="inv-onde"><small>Guardar em</small><select aria-label="Guardar em"><option value="">Automático</option>${SPC.map(opcao).join('')}</select></label><button class="btn main" disabled>Adicionar</button></div></div>`);
     m.querySelector('.mbox').classList.add('inv-caixa');
-    const q=m.querySelector('input'),chips=m.querySelector('.inv-cat'),lista=m.querySelector('.inv-lista');
-    function render(){
+    const q=m.querySelector('input'),chips=m.querySelector('.inv-cat'),lista=m.querySelector('.inv-lista'),pe=m.querySelector('.inv-cesta'),onde=m.querySelector('select'),ok_=m.querySelector('.inv-acao .main');
+    // Arma: dano; armadura: CA; o resto do que importa vem embaixo
+    const numeros=(k,r)=>[k==='arm'?`<em>${esc(r.d)}</em>`:k==='arv'?`<em>CA ${esc(r.c)}</em>`:'',r.e?`<span>${esc(r.e)} espaço${r.e==='1'||r.e==='0,5'?'':'s'}</span>`:'',r.k&&r.k!=='–'?`<span>${esc(r.k)}</span>`:''].join('');
+    const marcas=(k,r)=>k==='eq'?`<small class="pr">${esc(r.d||'')}</small>`:`<span class="inv-m">${(k==='arm'?String(r.p||'').split(/,\s(?!\d)/).map(x=>x.replace(/\.$/,'')).filter(x=>x&&x!=='Especial'):[r.m&&(r.m==='0'?'Sem Destreza':r.m==='Sem limite'?'Destreza livre':'Destreza até '+r.m),r.f&&'Força '+r.f,r.x&&r.x!=='0'&&'Penalidade '+r.x.replace('-','−'),/Escudo/.test(r.p)&&'Escudo'].filter(Boolean)).map(x=>`<i>${esc(x)}</i>`).join('')}</span>`;
+    const mais=j=>{const n=cesta.get(j);return n?`<span class="inv-q"><button type="button" data-imq="-1" aria-label="Menos um">−</button><b>${n}</b><button type="button" data-imq="1" aria-label="Mais um">+</button></span>`:`<button type="button" class="inv-ad" data-imq="1" aria-label="Escolher ${esc(itens[j].r.n)}">＋</button>`};
+    const explica=(k,r)=>k==='arm'?Itens.props(r).map(p=>`<p><b>${esc(p)}.</b> ${esc(PROPS[p])}</p>`).join('')||'<p>Sem propriedades especiais.</p>':k==='arv'?`<p>${esc(r.p)}.</p>`:`<p>${esc(r.d||'Sem descrição.')}</p>`;
+    const linha=({k,r},j)=>`<div class="inv-item${cesta.has(j)?' na':''}${aberto===j?' ab':''}" data-inv="${j}"><button type="button" class="inv-ab" data-iver="${j}" aria-expanded="${aberto===j}">${Itens.mini(Itens.arte(k,r))}<span class="inv-t"><b>${esc(r.n)}</b><span class="inv-n">${numeros(k,r)}</span>${marcas(k,r)}</span></button><span class="inv-b">${mais(j)}</span>${aberto===j?`<div class="inv-ex">${explica(k,r)}<button type="button" class="btn main" data-ija="${j}">Adicionar à ficha</button></div>`:''}</div>`;
+    function render(topo){
       const busca=semAc(q.value.trim());
-      lista.innerHTML=categorias.map(({g,i})=>{
-        if(cat!==''&&Number(cat)!==i)return '';
-        const linhas=itens.map(({grupo,k,r},j)=>{
-          if(grupo!==i||!semAc([g,r.n,r.p,r.d].join(' ')).includes(busca))return '';
-          return `<button class="pki inv-item" data-inv="${j}" ${multi?`aria-pressed="${marcados.has(String(j))}"`:""}>${Itens.mini(Itens.arte(k,r))}<span class="inv-t"><b>${esc(r.n)}</b><small>${esc(resumo(k,r))}</small>${k!=='eq'&&r.p?`<small class="pr">${esc(r.p)}</small>`:''}</span><span class="inv-alca" aria-hidden="true">⠿</span></button>`;
-        }).join('');
-        if(!linhas && (busca||i!==3&&cat===''))return '';
-        return `<h3>${g}</h3>${linhas?`<div class="inv-gr">${linhas}</div>`:'<p class="nt">Nenhum item cadastrado.</p>'}`;
-      }).join('')||'<p class="nt">Nenhum item encontrado.</p>';
-      lista.scrollTop=0;
+      lista.innerHTML=secoes.map((s,i)=>{
+        if(aba_&&!s.abas.includes(aba_))return '';
+        const L=itens.map((x,j)=>x.grupo===i&&semAc([s.nome,x.r.n,x.r.p,x.r.d].join(' ')).includes(busca)?linha(x,j):'').join('');
+        return L?`<h3>${s.nome}</h3><div class="inv-gr">${L}</div>`:'';
+      }).join('')+`<button type="button" class="spnovo" data-pk="${tipo},,"><i aria-hidden="true">✎</i><span><b>Criar em branco</b><small>${q.value.trim()&&!lista.querySelector('.inv-item')?'Nada com esse nome no livro. ':''}Escreva tudo do seu jeito</small></span></button>`;
+      if(topo)lista.scrollTop=0;
     }
-    q.oninput=render;render();
-    chips.onclick=e=>{const b=e.target.closest('[data-icat]');if(!b)return;cat=b.dataset.icat;chips.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));render()};
-    const modo=m.querySelector('.inv-acao button'),adicionar=m.querySelector('.inv-acao .main');
-    function exibir(){
-      modo.setAttribute('aria-pressed',String(multi));
-      modo.textContent=multi?'Sair da seleção':'Selecionar';
-      adicionar.hidden=!multi;
-      adicionar.disabled=!marcados.size;
-      adicionar.textContent='Adicionar ('+marcados.size+')';
-      lista.querySelectorAll('[data-inv]').forEach(b=>{
-        if(multi)b.setAttribute('aria-pressed',String(marcados.has(b.dataset.inv)));
-        else b.removeAttribute('aria-pressed');
-      });
+    const um=j=>{const e=lista.querySelector(`[data-inv="${j}"]`);if(e)e.outerHTML=linha(itens[j],j)};
+    function barra(){
+      const n=[...cesta.values()].reduce((a,b)=>a+b,0);
+      ok_.disabled=!n;ok_.textContent=n?`Adicionar ${n} ${n===1?'item':'itens'}`:'Adicionar';pe.hidden=!n;
+      pe.innerHTML=[...cesta].map(([j,q])=>`<button type="button" data-ifora="${j}" aria-label="Tirar ${esc(itens[j].r.n)}">${Itens.mini(Itens.arte(itens[j].k,itens[j].r))}${q>1?`<em>${q}</em>`:''}</button>`).join('');
     }
-    function concluir(ids){
-      if(!ids.length||!m.isConnected||!editavel()||S.id!==ficha)return;
-      fecharModal();
-      adicionarLote(ids.map(id=>{
-        const {k,r}=itens[id];
-        return {k,r:k==='eq'?{...r,q:'1',s:r.s||'bolsa'}:{...r}};
-      }));
+    function gravar_(L){ // L = [[j, quantidade]]
+      if(!L.length||!m.isConnected||!editavel()||S.id!==ficha)return;
+      const s=onde.value,linhas=[];
+      for(const [j,n] of L){const {k,r}=itens[j],junto=k==='eq'&&r.n!=='Aljava';
+        for(let i=0;i<(junto?1:n);i++)linhas.push({k,r:{...r,...(k==='eq'?{q:junto?String(n):'1',s:s||r.s||'bolsa'}:s?{s}:{})}})}
+      fecharModal();adicionarLote(linhas);
     }
-    const escolher=b=>{
-      if(!m.isConnected||!editavel()||S.id!==ficha)return;
-      const {k,r}=itens[b.dataset.inv];
-
-      const id=b.dataset.inv;
-      if(!multi)return concluir([id]);
-      if(marcados.has(id))marcados.delete(id);else marcados.add(id);
-      exibir();
+    q.oninput=()=>render(1);render();
+    chips.onclick=e=>{const b=e.target.closest('[data-icat]');if(!b)return;aba_=b.dataset.icat;chips.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));b.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'});render(1)};
+    lista.onclick=e=>{
+      const x=e.target.closest('[data-imq]'),ja=e.target.closest('[data-ija]'),v=e.target.closest('[data-iver]');
+      if(ja)return gravar_([[+ja.dataset.ija,1]]);
+      if(x){const j=+x.closest('[data-inv]').dataset.inv,n=(cesta.get(j)||0)+ +x.dataset.imq;if(n>0)cesta.set(j,Math.min(99,n));else cesta.delete(j);um(j);barra();return}
+      if(v){const j=+v.dataset.iver,a=aberto;aberto=a===j?null:j;if(a!=null)um(a);um(j);if(aberto!=null)lista.querySelector(`[data-inv="${j}"]`).scrollIntoView({block:'nearest',behavior:'smooth'})}
     };
-    lista.onclick=e=>{const b=e.target.closest('[data-inv]');if(b)escolher(b);};
-    {
-      modo.onclick=()=>{multi=!multi;marcados.clear();exibir();};
-      adicionar.onclick=()=>concluir([...marcados]);
-      arrastar(lista,m.querySelector('.inv-alvo'),b=>{
-        const id=b.dataset.inv;
-        if(multi&&!marcados.has(id)){marcados.add(id);exibir();}
-        return multi?[...marcados]:[id];
-      },concluir);
-    }
+    pe.onclick=e=>{const b=e.target.closest('[data-ifora]');if(!b)return;const j=+b.dataset.ifora;cesta.delete(j);um(j);barra()};
+    ok_.onclick=()=>gravar_([...cesta]);
+    arrastar(lista,m.querySelector('.inv-alvo'),b=>{const j=+b.dataset.inv;return cesta.size?[...cesta.has(j)?cesta:new Map(cesta).set(j,1)]:[[j,1]]},gravar_);
   }
   function arrastar(lista,alvo,selecionar,concluir,plural='itens'){
-    let arraste,ignorar=null;
+    const segura=lista.classList.contains('segura'),area=segura?alvo.closest('#modal'):lista;let arraste,ignorar=null;
     lista.addEventListener('click',e=>{
       if(ignorar && ignorar.contains(e.target) && e.detail){e.preventDefault();e.stopImmediatePropagation();}
       ignorar=null;
@@ -123,33 +119,47 @@ const Inventario=(()=>{
       if(!e.isPrimary||e.button!==0)return;
       ignorar=null;
       const b=e.target.closest('[data-inv]');
-      if(!b||e.pointerType==='touch'&&!e.target.closest('.inv-alca'))return;
-      b.setPointerCapture(e.pointerId);
-      arraste={b,id:e.pointerId,x:e.clientX,y:e.clientY};
+      const dedo=e.pointerType==='touch';
+      if(!b||e.target.closest('.inv-b,.inv-ex')||dedo&&!segura&&!e.target.closest('.inv-alca'))return;
+      const a=arraste={b,id:e.pointerId,x:e.clientX,y:e.clientY};
+      // sem alça, o dedo segura 300 ms; antes disso a lista rola normalmente
+      if(dedo&&segura)a.t=setTimeout(()=>{if(arraste!==a)return;a.t=0;if(navigator.vibrate)navigator.vibrate(12);levanta(a);move(e)},300);
+      else if(!segura)b.setPointerCapture(e.pointerId);
+    };
+    lista.addEventListener('touchmove',e=>{if(arraste?.etiqueta)e.preventDefault()},{passive:false});
+    if(segura)lista.oncontextmenu=e=>{if(e.target.closest('[data-inv]'))e.preventDefault()};
+    const levanta=a=>{
+      if(segura)try{a.b.setPointerCapture(a.id)}catch(e){/* o dedo já saiu */}
+      a.etiqueta=document.createElement('b');
+      a.etiqueta.className='inv-flutua';
+      a.ids=selecionar(a.b);
+      a.etiqueta.textContent=a.ids.length>1?a.ids.length+' '+plural:'1 · '+a.b.querySelector('b').textContent;
+      alvo.classList.add('espera');alvo.closest('#modal').append(a.etiqueta);
+    };
+    const move=e=>{
+      const a=arraste;
+      a.etiqueta.style.left=Math.max(70,Math.min(innerWidth-70,e.clientX))+'px';
+      a.etiqueta.style.top=e.clientY+'px';
+      alvo.classList.toggle('sobre',dentro(e));
     };
     const dentro=e=>{
       const r=alvo.getBoundingClientRect();
       return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;
     };
-    lista.onpointermove=e=>{
+    area.onpointermove=e=>{
       const a=arraste;if(!a||e.pointerId!==a.id)return;
       if(!a.etiqueta){
         if(Math.hypot(e.clientX-a.x,e.clientY-a.y)<7)return;
-        a.etiqueta=document.createElement('b');
-        a.etiqueta.className='inv-flutua';
-        a.ids=selecionar(a.b);
-        a.etiqueta.textContent=a.ids.length>1?a.ids.length+' '+plural:'1 · '+a.b.querySelector('b').textContent;
-        alvo.closest('#modal').append(a.etiqueta);
+        if(a.t){clearTimeout(a.t);arraste=null;return}
+        levanta(a);
       }
-      a.etiqueta.style.left=Math.max(70,Math.min(innerWidth-70,e.clientX))+'px';
-      a.etiqueta.style.top=e.clientY+'px';
-      alvo.classList.toggle('sobre',dentro(e));
+      move(e);
     };
-    lista.onpointerup=lista.onpointercancel=lista.onlostpointercapture=e=>{
+    area.onpointerup=area.onpointercancel=area.onlostpointercapture=e=>{
       const a=arraste;if(!a||e.pointerId!==a.id)return;
-      arraste=null;
+      arraste=null;clearTimeout(a.t);
       if(!a.etiqueta)return;
-      a.etiqueta.remove();alvo.classList.remove('sobre');ignorar=a.b;
+      a.etiqueta.remove();alvo.classList.remove('sobre','espera');ignorar=a.b;
       if(e.type==='pointerup'&&dentro(e))requestAnimationFrame(()=>concluir(a.ids));
     };
   }

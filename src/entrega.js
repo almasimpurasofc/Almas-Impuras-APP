@@ -145,7 +145,7 @@ const Entrega=(()=>{
     const l=caixa(mid), pode=mesas(B).some(j=>(!mid||j.id===mid)&&pares(B,j).length);
     const linhas=[];
     if(!S.npc&&pode)for(const k of Object.keys(Inventario.tipos))for(const [i,r] of (S.l[k]||[]).entries()){
-      if(r.n?.trim()&&inteiro(qtd(k,r)))linhas.push(`<button class="pki inv-item" data-saida="${k},${i}"><span><b>${esc(r.n)}</b><small>${Inventario.tipos[k]} · ${qtd(k,r)} disponível(is)</small></span></button>`);
+      if(r.n?.trim()&&inteiro(qtd(k,r)))linhas.push(`<button class="pki inv-item" data-saida="${k},${i}">${Itens.mini(Itens.arte(k,r))}<span class="inv-t"><b>${esc(r.n)}</b><small>${Inventario.tipos[k]} · ${qtd(k,r)} disponível(is)</small></span></button>`);
     }
     const m=tela('Itens da mesa',`<h3>Recebidos</h3>${l.map(({id,d,item:r,outro,j})=>`<button class="btn" data-entrada="${esc(id)}">${d.q} × ${esc(r.n)} · ${esc(outro.nome)} · ${esc(j.nome)}</button>`).join('')||'<p class="nt">Nenhuma entrega pendente.</p>'}
       <h3>Enviar de ${esc(nomeDe(S))}</h3>${linhas.join('')||`<p class="nt">${!pode?'Participe de uma mesa com outro jogador.':S.npc?'Abra um personagem seu para enviar.':'Sem itens disponíveis.'}</p>`}`);

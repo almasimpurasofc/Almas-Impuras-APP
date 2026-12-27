@@ -122,6 +122,7 @@ Bloco `#tkrep` no cartão Personagem (`src/token.js`): `S.tkc` = estilo do criad
 ## Itens (0.38.0)
 `src/itens.js` (`Itens`) + `src/itens.css`: cartões de armas/armaduras (`cartao`), janela do item (`abrir(k,i)`, campos `data-lk/li/lc` editáveis ali), peças por lugar em Equipamentos (`peca`; segurar ou arrastar em `ferramentas.js`), lista de adicionar em `inventario.js`.
 Ícones em vetor em `src/itens-icones.js` (pedido do dono: ícones, não fotos nem gravuras): item novo = desenho em `ICONES` + `python3 ferramentas/icones_itens.py` (mede o quadro `ICX`) + build. `Itens.arte(k,r)` escolhe pelo nome (`PAL`) ou por `r.im`. Arte de livros de terceiros (Paizo) não entra. Teste `teste/itens.py`.
+0.39.0: `Itens.lugar(k,nome)` = ícone do lugar; `PEQ` = nomes só de equipamento (poção com cor própria por `tinta`); nome de ícone não pode ser palavra solta que apareça no nome de uma arma (`POR` acha pelo pedaço), por isso `lugar-casa`, `frasco-veneno`. `janelaEspaco(id)` cria e edita lugares, inclusive Corpo, Cinto e Bolsa. `Inventario.abrir(tipo,local)` tem cesta com quantidade; `.segura` na lista = arrastar sem alça (as pastas ainda usam `.inv-alca`). `Flechas.abrir` se redesenha por dentro (`pinta`), sem reabrir a janela.
 
 ## Rolagens, sessão (0.2.13–0.2.14)
 `src/rolagens.js`: totais tocáveis (`.rolavel`), `Dados3D.rolarCom({pool,mod,rotulo,depois})`, arma `[data-ra]`, desfazer (`save()` → `Desfazer.marca()`), assistente de nível (opcional, `#nvbtn`).
