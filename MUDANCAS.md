@@ -17,7 +17,7 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
-## 2026-12-27 · Ficha 0.39.0.1 (NÃO publicada): arrastar itens
+## 2026-12-27 · Ficha 0.39.0.1 (publicada): arrastar itens
 Conta: almasimpurasofc. Branch `claude/affectionate-thompson-k7owh8`. Pedido do dono: demorava para o item ficar arrastável e o arraste pesava.
 - Dedo: segurar 150 ms (eram 280 em Equipamentos e 300 na lista de adicionar) ou puxar para o lado, que levanta na hora. Para cima e para baixo continua rolando. Levantar e soltar no mesmo lugar vale como toque.
 - Desempenho: lugares medidos uma vez ao levantar (antes `elementFromPoint` a cada movimento), sombra sem `filter`, camada própria, e `html.arrastando` para os efeitos dos itens e as animações do tema. Medido com processador 4× mais lento: 2.764 → 1.609 ms de trabalho em 3 s.
