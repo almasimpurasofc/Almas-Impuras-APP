@@ -87,6 +87,14 @@ def _():
     zb = b[:, 2].max(); g = np.random.default_rng(2); l = ouro(); sup = lambda x, y: zb - .10 + .20 * (1 - (x / .9) ** 2) * (1 - ((y - .0) / .55) ** 2); X = np.linspace(-.90, .90, 40); Y = np.linspace(-.47, .47, 24); loft(np.array([[(x, y, sup(x, y) - .05) for y in Y] for x in X]), l, fecha=False, tampas=False, ang=80); mm = moeda_base(l, .088); T = []
     for _ in range(620): x, y = g.uniform(-.80, .80), g.uniform(-.40, .41); T.append(Matrix.Translation((x, y, sup(x, y) + g.uniform(-.03, .035))) @ Euler((g.normal(0, .35), g.normal(0, .35), g.uniform(0, 6.28))).to_matrix().to_4x4())
     from base import repete; repete(mm, T); [(lapida(r, gema_l(c, .3, None, 7), 8), poe(ob(), (x, y, sup(x, y) + r * .6), (g.uniform(-30, 30), g.uniform(-30, 30), 20))) for x, y, r, c in ((-.42, -.22, .11, '#d00418'), (.30, -.30, .10, '#0a38d8'), (.62, -.12, .09, '#04903c'), (-.05, -.10, .08, '#e8f0ff'))]; x = cena(); torno([(0, -.40), (.14, -.40), (.15, -.38), (.05, -.30), (.03, -.18), (.05, -.12), (.14, -.05), (.18, .08), (.185, .22), (.17, .22), (.16, .08), (0, -.02)], lavrado('#f0b948'), 60, suave=2); move(x, (-.62, .08, zb + .22), (0, -34, 0)); elos(np.array(curva([(.05, -.30, zb + .10), (.18, -.50, zb + .05), (.24, -.60, zb - .12), (.20, -.60, zb - .34)], 60)), .030, l); gira_tudo(0, 30, 20)
+def aquece(o, cor='#c07a40', valor=2.0, forca=.8):
+    """Madeira mais quente num modelo pronto, sem tingir as partes de metal."""
+    for sl in o.material_slots:
+        t = sl.material.node_tree
+        for n in [q for q in t.nodes if q.type == 'BSDF_PRINCIPLED' and q.inputs['Base Color'].links]:
+            i = n.inputs['Base Color']; a = i.links[0].from_socket; m = t.nodes.new('ShaderNodeMix'); m.data_type = 'RGBA'; m.blend_type = 'MULTIPLY'; m.inputs['Factor'].default_value = forca; c = srgb(cor); t.links.new(a, m.inputs[6]); m.inputs[7].default_value = (*[x * valor for x in tuple(c)[:3]], 1); k = m.inputs[0]
+            if n.inputs['Metallic'].links: s_ = t.nodes.new('ShaderNodeMath'); s_.operation = 'MULTIPLY_ADD'; t.links.new(n.inputs['Metallic'].links[0].from_socket, s_.inputs[0]); s_.inputs[1].default_value = -forca; s_.inputs[2].default_value = forca; t.links.new(s_.outputs[0], k)
+            t.links.new(m.outputs[2], i)
 def clareia(o, valor=1.5, sat=1.0):
     """Clareia a textura de um modelo pronto."""
     for sl in o.material_slots:

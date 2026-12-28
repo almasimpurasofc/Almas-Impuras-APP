@@ -81,9 +81,9 @@ def _():
     gira_tudo(68, 0, 0)
 @item('balde', inc=20)
 def _():
-    L = modelo('wooden_bucket_01'); encaixa(L, 2.0); v = np.vstack([verts(o) for o in L]); [clareia(o, 1.15, .82) for o in L]; z = -.05; k = v[np.abs(v[:, 2] - z) < .08]; c = (k.max(0) + k.min(0)) / 2; r = np.ptp(k[:, 0]) / 2 - .05; print('balde', c.round(2), round(r, 2), v.min(0).round(2), v.max(0).round(2)); n = No('aguab'); g = n.ruido(3, 3, .4, n.mapa()); torno([(0, z), (r, z)], n.fim(n('BsdfPrincipled', Base_Color=(*srgb('#1a4a60'), 1), Roughness=.03, Coat_Weight=1, Normal=n.relevo(g, .12, .02))), 60); poe(ob(), (c[0], c[1], 0)); gira_tudo(0, 24, 0)
+    L = modelo('wooden_bucket_01'); encaixa(L, 2.0); v = np.vstack([verts(o) for o in L]); [aquece(o, '#dcb48c', 1.6, .75) for o in L]; z = -.05; k = v[np.abs(v[:, 2] - z) < .08]; c = (k.max(0) + k.min(0)) / 2; r = np.ptp(k[:, 0]) / 2 - .05; print('balde', c.round(2), round(r, 2), v.min(0).round(2), v.max(0).round(2)); n = No('aguab'); g = n.ruido(3, 3, .4, n.mapa()); torno([(0, z), (r, z)], n.fim(n('BsdfPrincipled', Base_Color=(*srgb('#1a4a60'), 1), Roughness=.03, Coat_Weight=1, Normal=n.relevo(g, .12, .02))), 60); poe(ob(), (c[0], c[1], 0)); gira_tudo(0, 24, 0)
 @item('barril', inc=16)
-def _(): L = modelo('wine_barrel_01'); encaixa(L, 2.0); [clareia(o, 1.15, .75) for o in L]; gira_tudo(0, -20, 0)
+def _(): L = modelo('wine_barrel_01'); encaixa(L, 2.0); [aquece(o, '#e2cc9c', 1.7, .85) for o in L]; gira_tudo(0, -20, 0)
 # ================================================================ mesa e escrita
 @item('caneca', giro=-20, inc=18)
 def _():
@@ -491,7 +491,7 @@ def _():
     def raio(p, q, esp, seed, ram=2):
         g_ = np.random.default_rng(seed); p, q = np.array(p, float), np.array(q, float); N_ = 9; P = np.array([p + (q - p) * t for t in np.linspace(0, 1, N_)]); L = np.linalg.norm(q - p); P[1:-1] += g_.normal(0, L * .055, (N_ - 2, 3)) * [1, .4, 1]; Q = np.vstack([np.linspace(P[i], P[i + 1], 5)[:-1] for i in range(N_ - 1)] + [P[-1:]]); tubo(Q, np.linspace(esp, esp * .25, len(Q)), ms, 7)
         if ram: [raio(P[k], P[k] + (q - p) * g_.uniform(.25, .4) + g_.normal(0, L * .18, 3) * [1, .3, 1], esp * .55, seed * 7 + k, 0) for k in g_.integers(2, N_ - 2, ram)]
-    [raio((.70 * math.cos(a), -.35, .62 * math.sin(a)), (L_ * math.cos(a + d_), -.25, L_ * math.sin(a + d_) * .95), .026, i + 3) for i, (a, L_, d_) in enumerate(((.5, 1.42, .15), (1.35, 1.35, -.1), (2.35, 1.45, .1), (3.35, 1.35, -.2), (4.3, 1.30, .1), (5.5, 1.42, -.1)))]; d = bpy.data.lights.new('l', 'POINT'); d.energy = 26; d.color = (.4, .6, 1); h = bpy.data.objects.new('l', d); bpy.context.scene.collection.objects.link(h); h.location = (.3, -1.4, .3)
+    [raio((.52 * math.cos(a), -.10, .44 * math.sin(a)), (L_ * math.cos(a + d_), -.25, L_ * math.sin(a + d_) * .95), .026, i + 3) for i, (a, L_, d_) in enumerate(((.5, 1.42, .15), (1.35, 1.35, -.1), (2.35, 1.45, .1), (3.35, 1.35, -.2), (4.3, 1.30, .1), (5.5, 1.42, -.1)))]; d = bpy.data.lights.new('l', 'POINT'); d.energy = 26; d.color = (.4, .6, 1); h = bpy.data.objects.new('l', d); bpy.context.scene.collection.objects.link(h); h.location = (.3, -1.4, .3)
 @item('tocha-eterna', rot=22, inc=6)
 def _():
     pr, lv, e = metal('#c0c4d0', .22), lavrado('#b8bcc8', '#14161e'), liso('#17131e', .35, coat=.5); q = torno([(0, -2.35), (.06, -2.33), (.10, -2.2), (.115, -1.4), (.13, -.5), (.15, .05)], madeira('#241c2c', '#08060c', 1.0, .25), 50, suave=2); [tubo(np.array(helice(-2.05, -.12, lambda t, k=k: .115 + .035 * t, 5, n=300)) @ np.array([[math.cos(k), math.sin(k), 0], [-math.sin(k), math.cos(k), 0], [0, 0, 1]]), .018, pr, 8) for k in (0, math.pi)]; torno([(0, -2.62), (.05, -2.56), (.13, -2.44), (.10, -2.34), (.15, -2.28), (.13, -2.20), (.10, -2.16)], pr, 40, suave=2); [torno([(.12, z - .06), (.165, z - .045), (.165, z + .045), (.12, z + .06)], lv, 60, tampas=False) for z in (-2.0, -.12)]; torno([(.14, -.10), (.20, -.02), (.18, .05), (.30, .16), (.37, .30), (.38, .40), (.34, .42), (.30, .34), (.2, .24), (0, .2)], lv, 70, suave=3, ang=60)
