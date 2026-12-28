@@ -1,6 +1,6 @@
 """Base dos ícones 3D (itens e magias): formas, materiais, luz e câmera no Blender (pip install bpy numpy scipy pillow shapely svgelements).
    Eixos: X para a direita, Z para cima, a câmera olha de frente (de -Y). O item é modelado em pé e girado só na hora da foto."""
-import bpy, math, numpy as np
+import bpy, glob, math, os, numpy as np
 from mathutils import Vector, Matrix, Euler
 from mathutils.geometry import delaunay_2d_cdt
 from scipy.interpolate import PchipInterpolator, CubicSpline
@@ -38,6 +38,11 @@ def lampada(pos, alvo, energia, tam, cor=(1, 1, 1)):
     o.location = pos; o.rotation_euler = (Vector(alvo) - Vector(pos)).to_track_quat('-Z', 'Y').to_euler(); return o
 
 # ---------------------------------------------------------------- materiais
+CC0 = os.environ.get('CC0') or os.path.expanduser('~/.cache/icones-cc0'); MEDIA = {}
+def foto_de(id, qual='cor'):
+    ch = dict(cor=('diff', '_col', 'color', 'albedo'), alt=('disp', 'height'), rug=('rough',))[qual]
+    for f in sorted(glob.glob(f'{CC0}/tex/{id}/**/*.*', recursive=True)):
+        if not f.endswith('.blend') and any(c in os.path.basename(f).lower().replace(id, '') for c in ch): return f
 class No:
     """Atalho para montar materiais: n('Tipo', entrada=valor ou soquete)."""
     def __init__(s, nome):
@@ -61,6 +66,14 @@ class No:
         k = dict(Scale=esc, Detail=det, Distortion=dist, Roughness=rug);
         if vec is not None: k['Vector'] = vec
         return s('TexNoise', 0, **k)
+    def det(s, id, esc=1.0, rot=(0, 0, 0), qual='cor'):
+        """Detalhe de foto (CC0) pelos três lados: devolve a claridade com média 1, ou None sem os arquivos."""
+        f = foto_de(id, qual)
+        if not f: return None
+        im = bpy.data.images.load(f, check_existing=True); im.colorspace_settings.name = 'Non-Color'
+        if f not in MEDIA: p = np.empty(len(im.pixels), np.float32); im.pixels.foreach_get(p); MEDIA[f] = float(np.clip((p.reshape(-1, 4)[::7, :3] ** 2.2).mean(), .01, 1))
+        l = s('RGBToBW', Color=s('TexImage', 0, dict(image=im, projection='BOX', projection_blend=.25), Vector=s('Mapping', Vector=s('TexCoord', 3), Scale=(esc,) * 3, Rotation=rot))); return s.conta('MULTIPLY', s.conta('POWER', l, 2.2), 1 / MEDIA[f])
+    def cinza(s, l): return s('CombineColor', Red=l, Green=l, Blue=l)
     def conta(s, op, a, b=0.0, c=0.0, prende=False): return s('Math', 0, dict(operation=op, use_clamp=prende), i0=a, i1=b, i2=c)
     def mist(s, f, a, b, modo='MIX'):
         n = s.t.nodes.new('ShaderNodeMix'); n.data_type = 'RGBA'; n.blend_type = modo; n.clamp_factor = True
@@ -91,7 +104,7 @@ def metal(cor='#c9ccd2', rug=.24, sujo='#3a322c', gasto=.55, risco=.25, bisel=.0
     pt = n('NewGeometry', 7); canto = n.rampa(pt, (.44, 1.0), (.50, 0.0)); quina = n.rampa(pt, (.52, 0.0), (.60, 1.0))
     ao = n.rampa(n('AmbientOcclusion', 1, dict(samples=6), Distance=.35), (.25, 1.0), (.85, 0.0))
     mancha = n.conta('MULTIPLY', n.rampa(g, (.45, 0.0), (.75, 1.0)), .35 * gasto); suj = n.conta('ADD', n.conta('MULTIPLY', ao, .75 * gasto), n.conta('ADD', mancha, n.conta('MULTIPLY', canto, .5 * gasto)), prende=True)
-    base = n.mist(suj, c, d); base = n.mist(n.conta('MULTIPLY', quina, .6), base, tuple(min(1, x * 1.35 + .04) for x in c))
+    fo = n.det('metal_plate', .55); c = c if fo is None else n.mist(.40, c, n.mist(1.0, c, n.cinza(fo), 'MULTIPLY')); base = n.mist(suj, c, d); c = srgb(cor); base = n.mist(n.conta('MULTIPLY', quina, .6), base, tuple(min(1, x * 1.35 + .04) for x in c))
     r = n.conta('ADD', n.conta('MULTIPLY', suj, .35), n.conta('ADD', n.conta('MULTIPLY', g2, .10), rug - .05), prende=True)
     alt = n.conta('ADD', n.conta('MULTIPLY', ris, risco), n.conta('MULTIPLY', g2, grao))
     if martelo: alt = n.conta('ADD', alt, n.conta('MULTIPLY', n('TexVoronoi', 0, dict(feature='SMOOTH_F1'), Vector=v, Scale=9.0), martelo * 6))
@@ -107,27 +120,29 @@ prata = lambda **k: metal('#eceae6', .18, sujo='#2e2a2c', gasto=.7, **k)
 cobre = lambda **k: metal('#d07a4a', .28, sujo='#38160a', gasto=.8, **k)
 
 @guarda
-def madeira(cor='#7a4a26', escura='#2e1808', esc=1.0, brilho=.45, eixo='z'):
+def madeira(cor='#7a4a26', escura='#2e1808', esc=1.0, brilho=.45, eixo='z', trama=None):
     n = No('madeira'); s = dict(z=(9, 9, .9), x=(.9, 9, 9))[eixo]; v = n.mapa(tuple(x * esc for x in s))
     f = n.ruido(1.6, 8, 1.6, v); fino = n.ruido(7, 4, .3, n.mapa(tuple(x * esc * 2 for x in s)))
     ao = n.rampa(n('AmbientOcclusion', 1, dict(samples=6), Distance=.3), (.3, 1.0), (.9, 0.0)); c = srgb(cor)
     b = n.rampa(f, (.30, srgb(escura)), (.52, c), (.72, tuple(min(1, x * 1.7) for x in c))); b = n.mist(n.conta('MULTIPLY', fino, .45), b, srgb(escura), 'MULTIPLY'); b = n.mist(n.conta('MULTIPLY', ao, .7), b, tuple(x * .35 for x in srgb(escura)))
+    t = trama or ('oak_veneer_01' if brilho < .36 else 'rough_wood'); rt = (0, math.radians(90), 0) if eixo == 'x' else (0, 0, 0); fo = n.det(t, .62 * esc, rt); al = f
+    if fo is not None: b = n.mist(.80, b, n.mist(1.0, n.mist(.55, b, c), n.cinza(n.conta('POWER', fo, 1.25)), 'MULTIPLY')); h = n.det(t, .62 * esc, rt, 'alt') or fo; al = n.conta('ADD', n.conta('MULTIPLY', h, 1.5), n.conta('MULTIPLY', f, .35))
     q = n.rampa(n('NewGeometry', 7), (.52, 0.0), (.62, 1.0)); b = n.mist(n.conta('MULTIPLY', q, .4), b, tuple(min(1, x * 2.2) for x in c))
-    return n.fim(n('BsdfPrincipled', Base_Color=b, Roughness=n.conta('ADD', n.conta('MULTIPLY', f, .3), brilho - .1), Normal=n.relevo(n.conta('ADD', f, n.conta('MULTIPLY', fino, .6)), .35, .02, n('Bevel', 0, dict(samples=4), Radius=.012))))
+    return n.fim(n('BsdfPrincipled', Base_Color=b, Roughness=n.conta('ADD', n.conta('MULTIPLY', f, .3), brilho - .1), Normal=n.relevo(n.conta('ADD', al, n.conta('MULTIPLY', fino, .5)), .40, .02, n('Bevel', 0, dict(samples=4), Radius=.012))))
 
 @guarda
 def couro(cor='#6b3a1e', escura='#1d0d06', esc=1.0, brilho=.46, gasto=.6):
     n = No('couro'); v = n.mapa(); g = n.ruido(2.4 * esc, 7, .5, v); gr = n('TexVoronoi', 0, dict(feature='F1'), Vector=v, Scale=30 * esc); c = srgb(cor)
     ao = n.rampa(n('AmbientOcclusion', 1, dict(samples=6), Distance=.35), (.25, 1.0), (.9, 0.0)); q = n.rampa(n('NewGeometry', 7), (.51, 0.0), (.60, 1.0))
-    b = n.rampa(g, (.30, tuple(x * .55 for x in c)), (.5, c), (.72, tuple(min(1, x * 1.45) for x in c))); b = n.mist(n.conta('MULTIPLY', ao, .85), b, srgb(escura)); b = n.mist(n.conta('MULTIPLY', q, gasto), b, tuple(min(1, x * 2.4 + .03) for x in c))
+    b = n.rampa(g, (.30, tuple(x * .55 for x in c)), (.5, c), (.72, tuple(min(1, x * 1.45) for x in c))); fo = n.det('couro_vinco', .55 * esc); b = b if fo is None else n.mist(.8, b, n.mist(1.0, n.mist(.5, b, c), n.cinza(n.conta('POWER', fo, 1.35)), 'MULTIPLY')); b = n.mist(n.conta('MULTIPLY', ao, .85), b, srgb(escura)); b = n.mist(n.conta('MULTIPLY', q, gasto), b, tuple(min(1, x * 2.4 + .03) for x in c))
     rug = n.ruido(5.5 * esc, 6, 1.2, v)
-    return n.fim(n('BsdfPrincipled', Base_Color=b, Roughness=n.conta('ADD', n.conta('MULTIPLY', gr, .22), brilho - .08), Normal=n.relevo(n.conta('ADD', n.conta('MULTIPLY', gr, .35), rug), .45, .025, n('Bevel', 0, dict(samples=4), Radius=.015)), **{'Coat_Weight': .12, 'Coat_Roughness': .35}))
+    return n.fim(n('BsdfPrincipled', Base_Color=b, Roughness=n.conta('ADD', n.conta('MULTIPLY', gr, .22), brilho - .08), Normal=n.relevo(n.conta('ADD', n.conta('MULTIPLY', gr, .35), rug if fo is None else n.conta('ADD', n.conta('MULTIPLY', fo, -.9), n.conta('MULTIPLY', rug, .5))), .45, .025, n('Bevel', 0, dict(samples=4), Radius=.015)), **{'Coat_Weight': .12, 'Coat_Roughness': .35}))
 
 @guarda
-def pano(cor='#7a1420', escura=None, esc=1.0, brilho=.85, veludo=.4, dobra=.0):
+def pano(cor='#7a1420', escura=None, esc=1.0, brilho=.85, veludo=.4, dobra=.0, trama='rough_linen'):
     n = No('pano'); v = n.mapa(); c = srgb(cor); e = srgb(escura) if escura else tuple(x * .16 for x in c); g = n.ruido(2.2 * esc, 6, .6, v)
     w = n.conta('ADD', n('TexWave', 1, dict(bands_direction='X'), Vector=v, Scale=26 * esc, Distortion=.6), n('TexWave', 1, dict(bands_direction='Z'), Vector=v, Scale=26 * esc, Distortion=.6))
-    ao = n.rampa(n('AmbientOcclusion', 1, dict(samples=6), Distance=.45), (.2, 1.0), (.9, 0.0)); b = n.rampa(g, (.3, tuple(x * .7 for x in c)), (.7, tuple(min(1, x * 1.25) for x in c))); b = n.mist(n.conta('MULTIPLY', ao, .85), b, e)
+    ao = n.rampa(n('AmbientOcclusion', 1, dict(samples=6), Distance=.45), (.2, 1.0), (.9, 0.0)); b = n.rampa(g, (.3, tuple(x * .7 for x in c)), (.7, tuple(min(1, x * 1.25) for x in c))); fo = n.det(trama, (1.6 if trama == 'rough_linen' else .9) * esc); b = b if fo is None else n.mist(.85, b, n.mist(1.0, b, n.cinza(n.conta('POWER', fo, 2.2 if trama == 'rough_linen' else 1.0)), 'MULTIPLY')); w = w if fo is None else n.conta('MULTIPLY', n.det(trama, (1.6 if trama == 'rough_linen' else .9) * esc, qual='alt') or fo, 2.5); b = n.mist(n.conta('MULTIPLY', ao, .85), b, e)
     return n.fim(n('BsdfPrincipled', Base_Color=b, Roughness=brilho, Normal=n.relevo(n.conta('ADD', n.conta('MULTIPLY', w, .3), n.conta('MULTIPLY', n.ruido(4 * esc, 5, .8, v), 1.4)), .35, .03), **{'Sheen_Weight': veludo, 'Sheen_Roughness': .4, 'Sheen_Tint': (*tuple(min(1, x * 2 + .05) for x in c), 1)}))
 
 @guarda
@@ -150,7 +165,7 @@ def osso(cor='#e6d8b4', escura='#5a3c1c', brilho=.42):
 @guarda
 def pedra(cor='#8a8580', escura='#2a2624', esc=1.0, brilho=.8):
     n = No('pedra'); v = n.mapa(); c = srgb(cor); g = n.ruido(2.6 * esc, 10, .5, v, .65); r = n('TexVoronoi', 0, dict(feature='DISTANCE_TO_EDGE'), Vector=v, Scale=3.2 * esc); f = n.ruido(20 * esc, 6, 0, v)
-    ao = n.rampa(n('AmbientOcclusion', 1, dict(samples=6), Distance=.4), (.2, 1.0), (.9, 0.0)); q = n.rampa(n('NewGeometry', 7), (.52, 0.0), (.62, 1.0)); b = n.rampa(g, (.3, tuple(x * .45 for x in c)), (.7, tuple(min(1, x * 1.3) for x in c))); b = n.mist(n.conta('MULTIPLY', ao, .9), b, srgb(escura)); b = n.mist(n.conta('MULTIPLY', q, .5), b, tuple(min(1, x * 1.8) for x in c))
+    ao = n.rampa(n('AmbientOcclusion', 1, dict(samples=6), Distance=.4), (.2, 1.0), (.9, 0.0)); q = n.rampa(n('NewGeometry', 7), (.52, 0.0), (.62, 1.0)); b = n.rampa(g, (.3, tuple(x * .45 for x in c)), (.7, tuple(min(1, x * 1.3) for x in c))); fo = n.det('rock_boulder_dry', .5 * esc); g = g if fo is None else n.conta('ADD', n.conta('MULTIPLY', g, .4), n.conta('MULTIPLY', n.det('rock_boulder_dry', .5 * esc, qual='alt') or fo, .9)); b = b if fo is None else n.mist(.8, b, n.mist(1.0, c, n.cinza(fo), 'MULTIPLY')); b = n.mist(n.conta('MULTIPLY', ao, .9), b, srgb(escura)); b = n.mist(n.conta('MULTIPLY', q, .5), b, tuple(min(1, x * 1.8) for x in c))
     return n.fim(n('BsdfPrincipled', Base_Color=b, Roughness=brilho, Normal=n.relevo(n.conta('ADD', n.conta('MULTIPLY', g, 1.6), n.conta('MULTIPLY', f, .4)), .7, .05)))
 
 @guarda
@@ -208,7 +223,9 @@ def curva(pts, n=80, fecha=False):
 
 def tubo(cam, raio, mat, seg=20, fecha=False, sec=None, torce=0.0, ang=40, cima=(0, 1, 0)):
     """Varredura: caminho (n,3), raio = número, lista ou (largura, espessura) por ponto; sec = seção própria (m,2)."""
-    P = np.asarray(cam, float); n = len(P); T = np.gradient(P, axis=0) if not fecha else np.roll(P, -1, 0) - np.roll(P, 1, 0); T /= np.linalg.norm(T, axis=1)[:, None]
+    P = np.asarray(cam, float); P = P[~np.isnan(P).any(1)]
+    if np.ndim(raio) == 0 and np.ndim(torce) == 0: k = np.r_[True, np.linalg.norm(np.diff(P, axis=0), axis=1) > 1e-7]; P = P[k] if k.sum() > 1 else P
+    n = len(P); T = np.gradient(P, axis=0) if not fecha else np.roll(P, -1, 0) - np.roll(P, 1, 0); T /= np.linalg.norm(T, axis=1)[:, None]
     N = np.zeros_like(P); u = np.array(cima, float); u = u - T[0] * (u @ T[0]); u = u if np.linalg.norm(u) > 1e-3 else np.cross(T[0], [1, 0, .1]); u /= np.linalg.norm(u)
     for i in range(n): u = u - T[i] * (u @ T[i]); u /= np.linalg.norm(u); N[i] = u
     B = np.cross(T, N); r = np.asarray(raio, float); r = np.broadcast_to(r[:, None] if r.ndim == 1 and len(r) == n and n != 2 else r, (n, 2)) if r.ndim else np.full((n, 2), float(r))
