@@ -110,3 +110,33 @@ function chegaRol(m) {
   if (l && l.est !== 'fim') l.carta = poe; else poe();   // os dados ainda estão caindo: o resultado espera
 }
 $('#popup').addEventListener('change', e => { const d = e.target.dataset; if (d.gx !== undefined && hospeda()) { E.sala.livre = e.target.checked; gravaSala(E.sala); agendaNuvem(); } if (d.gp !== undefined && hospeda()) { E.sala.por = e.target.checked; gravaSala(E.sala); todos({ k: 'regras', s: regrasDe(E.sala) }); agendaNuvem(); avisa(E.sala.por ? 'Os jogadores podem pôr mapas e tokens' : 'Só você põe mapas e tokens'); } if (d.gm !== undefined) { OLHAR.meu = e.target.checked; guardar('mapa:olho', OLHAR.meu); OLHAR.foi = ''; contaSel(true); contaOlho(); } if (d.gv !== undefined) { OLHAR.ver = e.target.checked; guardar('mapa:olhar', OLHAR.ver); suja(); poeOlhos(); } if (d.gl !== undefined) { OLHAR.dad = e.target.checked; guardar('mapa:dadosver', OLHAR.dad); } if (d.gr !== undefined) { OLHAR.rol = e.target.checked; guardar('mapa:rolver', OLHAR.rol); } });
+
+/* ---------- "Olhem aqui" (pedido do dono): o mestre toca num ponto e a tela de todos desliza até ele, com um sinal no lugar ----------
+   Recado {k:'vem', c: cena, x, y, z, w, h: a tela do mestre, p: 1 = tocou num ponto}. Sem p, é "Trazer todos para cá" (a tela inteira do mestre).
+   Quem está mexendo no mapa não é puxado à força: qualquer toque para a viagem. */
+const OLHEM = { s: null, raf: 0 };
+function olhemAqui(w) {
+  if (!hospeda()) return; const c = cam(), [x, y] = w || [c.x, c.y]; todos({ k: 'vem', c: E.cena.id, x: N1(x), y: N1(y), z: c.z, w: V.w, h: V.h, ...(w ? { p: 1 } : {}) });
+  if (w) sinalAqui(x, y, RD.cor); avisa([...RD.q.values()].some(q => q.dentro) ? 'Todos estão vendo este lugar' : 'Nenhum jogador ligado agora');
+}
+function chegaVem(m) {
+  if (m.c !== E.cena.id || ![m.x, m.y, m.z, m.w, m.h].every(numero) || !(m.z > 0 && m.w > 0 && m.h > 0)) return; const z = lim(m.z * Math.min(V.w / m.w, V.h / m.h) * (m.p ? 1.15 : 1), .02, 8), p = RD.gente.find(p => p.con === 'mestre');
+  viaja(m.x, m.y, z); if (m.p) sinalAqui(m.x, m.y, corBoa(p && p.cor, '#e9c27a')); avisa(`${nomePes('mestre')}: olhem aqui`);
+}
+function sinalAqui(x, y, c) { OLHEM.s = { x, y, c, t: performance.now() }; suja(1); }
+/* a câmera desliza: afasta um pouco no meio do caminho quando é longe, como quem levanta os olhos do mapa */
+function viaja(x, y, z) {
+  cancelAnimationFrame(OLHEM.raf); const c = cam(), a = { x: c.x, y: c.y, z: c.z }, d = Math.hypot(x - a.x, y - a.y) * Math.min(a.z, z); if (calmo() || document.hidden || V.pausa || (d < 2 && Math.abs(z / a.z - 1) < .01)) { c.x = x; c.y = y; c.z = z; return suja(1); }
+  const T = Math.min(1500, 520 + d * .5), sobe = Math.min(.55, d / 5200), t0 = performance.now(), cena = E.cena.id;
+  const anda = agora => { if (E.cena.id !== cena || dedos.size) return; const k = Math.min(1, Math.max(0, (agora - t0) / T)), e = k * k * k * (k * (k * 6 - 15) + 10); c.x = a.x + (x - a.x) * e; c.y = a.y + (y - a.y) * e; c.z = lim(Math.exp(Math.log(a.z) + (Math.log(z) - Math.log(a.z)) * e) * (1 - sobe * Math.sin(Math.PI * e)), .02, 8); suja(1); if (k < 1) OLHEM.raf = requestAnimationFrame(anda); };
+  OLHEM.raf = requestAnimationFrame(anda);
+}
+tela.addEventListener('wheel', () => cancelAnimationFrame(OLHEM.raf), { passive: true });
+/* o sinal: três anéis que se abrem, um atrás do outro, e o losango do brasão que gira devagar no ponto. 3,4 s */
+const anelO = (x, y, r, esp, c, a) => { const l = []; for (let k = 0; k <= 40; k++) l.push([x + Math.cos(k / 40 * 6.2832) * r, y + Math.sin(k / 40 * 6.2832) * r]); fita(l, esp, x, y, c, a, true); };
+function pintaOlhem(agora) {
+  const s = OLHEM.s; if (!s) return false; const t = (agora - s.t) / 1000, u = 1 / cam().z; if (t > 3.4) { OLHEM.s = null; return false; } const some = Math.min(1, (3.4 - t) / .7), chega = Math.min(1, t / .35);
+  for (let k = 0; k < 6; k++) { const q = (t - .25 - k * .5) / 1.3; if (q <= 0 || q >= 1) continue; const r = (16 + 74 * (1 - (1 - q) ** 2)) * u, f = (1 - q) * some; anelO(s.x, s.y, r, 6 * u * f, '#140a0a', .45 * f); anelO(s.x, s.y, r, 3 * u * f, s.c, .95 * f); }
+  const g = t * .9, r = (13 + 3 * Math.sin(t * 4)) * u * (2 - chega), l = [0, 1, 2, 3].map(k => [s.x + Math.cos(g + k * 1.5708) * r, s.y + Math.sin(g + k * 1.5708) * r]); fita([...l, l[0]], 5.5 * u, s.x, s.y, '#140a0a', .6 * chega * some, true); fita([...l, l[0]], 2.6 * u, s.x, s.y, s.c, chega * some, true); disco(s.x, s.y, 4.200 * u, '#fff3d2', chega * some);
+  return true;
+}

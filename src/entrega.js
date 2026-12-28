@@ -160,5 +160,5 @@ const Entrega=(()=>{
       const [k,i]=b.dataset.saida.split(',');enviar(k,+i,mid);
     };
   }
-  return {abrir,enviar,observar,limpar,indisponivel,atualizar};
+  return {abrir,enviar,observar,limpar,indisponivel,atualizar,item};
 })();

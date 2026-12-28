@@ -39,6 +39,7 @@
   const leve = () => cfg.desempenho === 'on' || (cfg.desempenho === 'auto' && fraco());
   const calmo = () => leve() || matchMedia('(prefers-reduced-motion: reduce)').matches;
   const root = document.documentElement;
+  const LETRAS = [[0.9, 'Pequena'], [1, 'Normal'], [1.1, 'Média'], [1.2, 'Grande'], [1.3, 'Maior']];
 
   /* ---------- camadas de fundo ---------- */
   const wall = document.createElement('div'); wall.id = 'wall'; wall.hidden = true; wall.innerHTML = '<i class="wimg"></i>';
@@ -52,6 +53,8 @@
   function aplicar() {
     root.dataset.tema = cfg.tema;
     root.classList.toggle('leve', leve());
+    /* tamanho da letra (0.42.0): aumenta o conteúdo inteiro (zoom), porque os textos têm tamanho fixo; barras de baixo, mapa e dados ficam iguais */
+    const lt = LETRAS.some(l => l[0] === +cfg.letra) ? +cfg.letra : 1; root.classList.toggle('letra', lt !== 1); root.style.setProperty('--lt', String(lt));
     const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = COR_BARRA[cfg.tema] || COR_BARRA.Padrão;
     wall.style.setProperty('--esc', String(cfg.escurece));
     posWall();
@@ -262,6 +265,8 @@
     <div class="fmt-guia">${FMT_GUIA.map(([o, ex]) => `<div class="fmt-l"><div class="fmt-o"><b>${o}</b><code>${esc(ex)}</code></div><div class="fmt-r livro" data-fmtex="${esc(ex)}"></div></div>`).join('')}</div>
     <h3 class="org-h">Experimente</h3>
     <textarea id="fmtTeste" rows="8" spellcheck="false">${esc(FMT_EXEMPLO)}</textarea></details>
+    <details class="card" open data-sem-anim="1"><summary><h2>Tamanho da letra</h2></summary><p class="nt">Aumenta ou diminui tudo o que está nas telas da ficha, na sessão e nas janelas. O mapa não muda.</p>
+      <div class="cfg-letra" role="group" aria-label="Tamanho da letra">${LETRAS.map(([v, l]) => `<button type="button" data-letra="${v}" aria-pressed="${(+cfg.letra || 1) === v}" class="${(+cfg.letra || 1) === v ? 'on' : ''}"><b style="font-size:${(17 * v * v).toFixed(1)}px">Aa</b><small>${l}</small></button>`).join('')}</div></details>
     <details class="card" open data-sem-anim="1"><summary><h2>Desempenho</h2></summary><p class="nt">Para celulares mais fracos: tira as animações do tema e as transições. ${cfg.desempenho === 'auto' ? (fraco() ? 'Neste aparelho, o automático está ligado.' : 'Neste aparelho, o automático está desligado.') : ''}</p>
       <div class="ch">${[['auto', 'Automático'], ['on', 'Ligado'], ['off', 'Desligado']].map(([v, l]) => `<button data-desemp="${v}" class="${cfg.desempenho === v ? 'on' : ''}">${l}</button>`).join('')}</div></details>
     <details class="card" open data-sem-anim="1"><summary><h2>Dados</h2></summary><label class="aj-op"><input type="checkbox" id="cfgsom"${Dados3D.som.ligado() ? ' checked' : ''}><span><b>Som dos dados</b><small>Batidas gravadas de dados de verdade. Também liga e desliga na bandeja.</small></span></label></details>
@@ -303,6 +308,7 @@
     if (t.dataset.tema) { cfg.tema = t.dataset.tema; guarda(); aplicar(); render(); tt('Tema: ' + cfg.tema + '.'); }
     if (t.dataset.heroi) { cfg.heroi = t.dataset.heroi; guarda(); render(); const h = Herois.um(cfg.heroi); tt(h ? h.nome.split(',')[0] + ' aparece na próxima abertura.' : 'Um personagem diferente a cada abertura.'); }
     if (t.id === 'cfghver') { const L = Herois.lista(); Abertura.previa(Herois.um(cfg.heroi) || L[Math.floor(Math.random() * L.length)]); }
+    if (t.dataset.letra) { const y = t.getBoundingClientRect().top; cfg.letra = +t.dataset.letra; guarda(); aplicar(); render(); const n = document.querySelector('[data-letra].on'); if (n) scrollBy(0, n.getBoundingClientRect().top - y); return; }
     if (t.dataset.desemp) { cfg.desempenho = t.dataset.desemp; guarda(); aplicar(); render(); }
     if (t.id === 'cfgcentro') { cfg.wx = 50; cfg.wy = 50; cfg.wz = 1; posWall(); guarda(); }
     if (t.id === 'cfgsem') { gravaImg(null).catch(() => {}); mostraWall(null); cfg.temWall = false; cfg.wallAt = Date.now(); guarda(); if (window.Conta && Conta.wall) Conta.wall.salvar('').catch(() => {}); render(); tt('Papel de parede removido.'); }

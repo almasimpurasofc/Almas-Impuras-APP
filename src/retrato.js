@@ -80,6 +80,7 @@
         ${ex > 1 ? `<p class="rt-nota">Ataques por turno pelo BBA: ${ataques(b)}</p>` : ''}
         ${titulo('Ataques e salvaguardas')}
         <div class="rt-g3">${BB.map(([n, , p]) => `<button type="button" data-rr="${p}_t" data-rn="Ataque ${n.toLowerCase()}"${le ? ' disabled' : ''}><b>${fm(bbT(p))}</b><small>${n}</small></button>`).join('')}${SV.map(([n, a, p], i) => `<button type="button" data-rr="${p}_t" data-rn="Salvaguarda de ${n}"${le ? ' disabled' : ''}><b>${fm(bs(p, i + 1) + em(a) + nu(S.f[p + '_m']) + nu(S.f[p + '_o']))}</b><small>${n}</small></button>`).join('')}</div>
+        ${titulo('Experiência')}${XP.linha()}
         ${titulo('Durante o jogo')}
         <div class="rt-ac">${[['descanso', 'lua', 'Descanso'], ['cond', 'cond', 'Condição'], ['token', 'token', 'Token'], ['efeito', 'efeito', 'Efeitos'], ['sessao', 'livro', 'Modo sessão'], ['combate', 'espadas', 'Iniciativa'], ['mapa', 'mapa', 'Mapa'], ['nivel', 'sobe', 'Subir nível']]
           .filter(([k]) => !VER || k === 'token' || k === 'efeito').map(([k, i, n]) => `<button type="button" data-rt="${k}">${ic(i)}<span>${n}</span></button>`).join('')}</div>`;

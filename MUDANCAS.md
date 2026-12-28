@@ -17,6 +17,18 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
+## 2026-12-28 · Ficha 0.42.0 · Mestre novo, XP, tesouro, letra, "Olhem aqui" e ícones das habilidades (na branch, falta o OK do dono)
+Branch `claude/affectionate-thompson-k7owh8`. Tudo a pedido do dono.
+- **Aba Mestre** (`src/mestre.js`, `src/mestre.css`, `src/mesa.js`): telas Painel, Combate, Elenco, Mesas e Diário (`data-mir`, `Mestre.vai(tela)`); NPCs e jogadores em linhas (`.me-ln`) que abrem no cartão completo. A mesa aberta tem abas (`data-mzs`).
+- **XP** (`src/xp.js`, `window.XP`): tabela total por nível, janela com histórico e desfazer. O mestre manda, o jogador toca para somar; nada sobe de nível sozinho.
+- **Tesouro** (`src/recompensas.js`, `window.Recompensa`): vai no estado da mesa; quem responde os pedidos é o aparelho do mestre, na ordem em que chegam, e o item só entra na ficha com a resposta. Sem regra nova no Firestore. `Entrega.item` agora é exportada.
+- **Tamanho da letra**: `cfg.letra` (só no aparelho), `html.letra` + `--lt`; orbes e mapa ficam de fora.
+- **Mapa, "Olhem aqui"**: `mapa/src/olhos.js` e vizinhos; teste `teste/mapa_olhem.py`.
+- **Ícones das habilidades e dos efeitos**: `ferramentas/icones_habilidades/` (95 habilidades, 39 símbolos em 9 cores). O dono viu a primeira versão em relevo e corrigiu: **não 3D, no mesmo estilo das magias**. Usam `../icones_magias/luz.py`. Saída GERADA: `habilidades/`, `efeitos/` e `src/habilidades-ico.js` (`ICOH`, `ICOE`), aqui e na extensão.
+- `src/habilidades.js` (`window.HabIco`): ícone pelo nome da habilidade e pelo efeito criado. Campo novo `ic` no efeito: '' = automático, `e:<símbolo>`, `m:<magia>`, `h:<habilidade>`; o mesmo cálculo está em `src/simbolo.js` da extensão (0.43.0).
+- Na lista de efeitos e nos modelos, o ícone entrou no lugar da miniatura do token; a prévia grande com o token animado continua no editor.
+- Testes novos: `teste/mestre.py`, `teste/icones_habilidades.py` (`LARG`, `TEMA`). `livro_tema.py` abre o Elenco. Não testado em celular de verdade nem com duas contas reais.
+
 ## 2026-12-28 · Ficha 0.41.0 · ícone próprio em cada magia (publicada com o OK do dono)
 Branch `claude/affectionate-thompson-k7owh8`. Pedido do dono, com imagens de Neverwinter Nights e Baldur's Gate 3 (só referência de estilo; todos os desenhos são nossos): aprovou 4 amostras e pediu "todas as magias nesse estilo" no APP, no mapa e na extensão.
 - `ferramentas/icones_magias/`: `luz.py` (traço, halo, placa iluminada pelo símbolo, `COR` por elemento; cada `Camada` pode ter `cor` própria), `pecas.py` (mão, pessoa, seta, espada, rocha, gelo, gota, portal, vento), `desenhos.py` (um `@magia` por ícone, 61), `faz.py <pasta> <tamanho> [ids]` e `empacota.py <pasta> [pasta da extensão]`. Precisa de numpy, scipy, scikit-image, shapely, pillow e fonttools.

@@ -181,7 +181,7 @@ function pintaPorCima() {
   const s = Ferr.area; if (s) { const q = [[s[0], s[1]], [s[2], s[1]], [s[2], s[3]], [s[0], s[3]]]; soltos(preenche(q.map(p => [p[0] - s[0], p[1] - s[1]])), s[0], s[1], 1, '#e9c27a', .14); fita(q, 1.6 * u, s[0], s[1], '#e9c27a', 1, true); }
 }
 function alcas(i) { const q = cantos(i), m = [(q[0][0] + q[1][0]) / 2, (q[0][1] + q[1][1]) / 2], a = i.r - Math.PI / 2, d = 34 / cam().z; return { cantos: q, meio: m, gira: [m[0] + Math.cos(a) * d, m[1] + Math.sin(a) * d] }; }
-function pintaPonteiro(agora) { return Ferr.laser.length > 0 && riscaLaser(Ferr.laser, '#ff4a5e', agora); }
+function pintaPonteiro(agora) { const s = pintaOlhem(agora); return Ferr.laser.length > 0 && riscaLaser(Ferr.laser, '#ff4a5e', agora) || s; }
 function riscaLaser(p, c, agora) { const u = 1 / cam().z; while (p.length && agora - p[0][2] > 700) p.shift(); for (let k = 1; k < p.length; k++) { if (p[k][3]) continue; const f = 1 - (agora - p[k][2]) / 700; fita([p[k - 1], p[k]], 9 * f * u, p[k][0], p[k][1], c, .9 * f); } if (p.length) { const f = p[p.length - 1]; disco(f[0], f[1], 7 * u, c, 1); disco(f[0], f[1], 3 * u, '#ffffff', 1); } return p.length > 0; }
 
 /* ---------- laço ---------- */

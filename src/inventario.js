@@ -60,33 +60,33 @@ const Inventario=(()=>{
   const texto=(k,r)=>k==='eq'?r.d:r.p;
   /* Janela de adicionar. Tocar no item abre a explicação dele; ＋ põe na lista de baixo (com quantidade) e "Adicionar" grava
      tudo de uma vez. Arrastar (mouse) ou segurar e arrastar (dedo) até a barra de baixo adiciona na hora. `local` = lugar já escolhido. */
-  function abrir(tipo='eq',local=''){
-    if(!editavel())return;
+  function abrir(tipo='eq',local='',fora){ // fora = {titulo, pega(L)}: escolher para outro lugar (o tesouro da mesa), sem mexer na ficha
+    if(!fora&&!editavel())return;
     const {secoes,itens,abas}=catalogo(tipo),ficha=S.id,cesta=new Map();
     let aba_='',aberto=null;
     const livres=k=>{const m=smax(k);let u=0,fl=0;for(const t of ['arm','arv','eq'])for(const r of S.l[t]||[])if(locDe(t,r)===k)if(t==='eq'&&Flechas.tipo(r))fl+=Flechas.quantidade(r);else u+=espDe(t,r);return m-u-Flechas.espacos(fl)};
     const opcao=([k,n])=>{const v=livres(k);return `<option value="${k}"${k===local?' selected':''}>${esc(n)} · ${v>0?nfm(v)+(v>1?' livres':' livre'):'cheio'}</option>`};
-    const m=modal(`<div class="inv-topo"><h2 class="titulo">Adicionar ${LN[tipo]}</h2><button type="button" class="it-x" data-fecha aria-label="Fechar">✕</button></div>
+    const m=modal(`<div class="inv-topo"><h2 class="titulo">${fora?esc(fora.titulo):'Adicionar '+LN[tipo]}</h2><button type="button" class="it-x" data-fecha aria-label="Fechar">✕</button></div>
       <label class="inv-busca"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/></svg><input type="search" placeholder="Buscar por nome ou propriedade" aria-label="Buscar item"></label>
       <div class="inv-cat" role="group" aria-label="Categoria">${['',...abas].map(g=>`<button type="button" data-icat="${g}" class="${g?'':'on'}">${g||'Tudo'}</button>`).join('')}</div>
       <div class="inv-lista segura"></div>
       <div class="inv-pe inv-alvo"><div class="inv-cesta" hidden></div>
         <div class="inv-acao"><label class="inv-onde"><small>Guardar em</small><select aria-label="Guardar em"><option value="">Automático</option>${SPC.map(opcao).join('')}</select></label><button class="btn main" disabled>Adicionar</button></div></div>`);
-    m.querySelector('.mbox').classList.add('inv-caixa');
+    m.querySelector('.mbox').classList.add('inv-caixa');if(fora){m.querySelector('.inv-onde').hidden=true;m.querySelectorAll('[data-pk]').forEach(b=>b.remove())}
     const q=m.querySelector('input'),chips=m.querySelector('.inv-cat'),lista=m.querySelector('.inv-lista'),pe=m.querySelector('.inv-cesta'),onde=m.querySelector('select'),ok_=m.querySelector('.inv-acao .main');
     // Arma: dano; armadura: CA; o resto do que importa vem embaixo
     const numeros=(k,r)=>[k==='arm'?`<em>${esc(r.d)}</em>`:k==='arv'?`<em>CA ${esc(r.c)}</em>`:'',r.e?`<span>${esc(r.e)} espaço${r.e==='1'||r.e==='0,5'?'':'s'}</span>`:'',r.k&&r.k!=='–'?`<span>${esc(r.k)}</span>`:''].join('');
     const marcas=(k,r)=>k==='eq'?`<small class="pr">${esc(r.d||'')}</small>`:`<span class="inv-m">${(k==='arm'?String(r.p||'').split(/,\s(?!\d)/).map(x=>x.replace(/\.$/,'')).filter(x=>x&&x!=='Especial'):[r.m&&(r.m==='0'?'Sem Destreza':r.m==='Sem limite'?'Destreza livre':'Destreza até '+r.m),r.f&&'Força '+r.f,r.x&&r.x!=='0'&&'Penalidade '+r.x.replace('-','−'),/Escudo/.test(r.p)&&'Escudo'].filter(Boolean)).map(x=>`<i>${esc(x)}</i>`).join('')}</span>`;
     const mais=j=>{const n=cesta.get(j);return n?`<span class="inv-q"><button type="button" data-imq="-1" aria-label="Menos um">−</button><b>${n}</b><button type="button" data-imq="1" aria-label="Mais um">+</button></span>`:`<button type="button" class="inv-ad" data-imq="1" aria-label="Escolher ${esc(itens[j].r.n)}">＋</button>`};
     const explica=(k,r)=>k==='arm'?Itens.props(r).map(p=>`<p><b>${esc(p)}.</b> ${esc(PROPS[p])}</p>`).join('')||'<p>Sem propriedades especiais.</p>':k==='arv'?`<p>${esc(r.p)}.</p>`:`<p>${esc(r.d||'Sem descrição.')}</p>`;
-    const linha=({k,r},j)=>`<div class="inv-item${cesta.has(j)?' na':''}${aberto===j?' ab':''}" data-inv="${j}"><button type="button" class="inv-ab" data-iver="${j}" aria-expanded="${aberto===j}">${Itens.mini(Itens.arte(k,r))}<span class="inv-t"><b>${esc(r.n)}</b><span class="inv-n">${numeros(k,r)}</span>${marcas(k,r)}</span></button><span class="inv-b">${mais(j)}</span>${aberto===j?`<div class="inv-ex">${explica(k,r)}<button type="button" class="btn main" data-ija="${j}">Adicionar à ficha</button></div>`:''}</div>`;
+    const linha=({k,r},j)=>`<div class="inv-item${cesta.has(j)?' na':''}${aberto===j?' ab':''}" data-inv="${j}"><button type="button" class="inv-ab" data-iver="${j}" aria-expanded="${aberto===j}">${Itens.mini(Itens.arte(k,r))}<span class="inv-t"><b>${esc(r.n)}</b><span class="inv-n">${numeros(k,r)}</span>${marcas(k,r)}</span></button><span class="inv-b">${mais(j)}</span>${aberto===j?`<div class="inv-ex">${explica(k,r)}<button type="button" class="btn main" data-ija="${j}">${fora?'Pôr no tesouro':'Adicionar à ficha'}</button></div>`:''}</div>`;
     function render(topo){
       const busca=semAc(q.value.trim());
       lista.innerHTML=secoes.map((s,i)=>{
         if(aba_&&!s.abas.includes(aba_))return '';
         const L=itens.map((x,j)=>x.grupo===i&&semAc([s.nome,x.r.n,x.r.p,x.r.d].join(' ')).includes(busca)?linha(x,j):'').join('');
         return L?`<h3>${s.nome}</h3><div class="inv-gr">${L}</div>`:'';
-      }).join('')+`<button type="button" class="spnovo" data-pk="${tipo},,"><i aria-hidden="true">✎</i><span><b>Criar em branco</b><small>${q.value.trim()&&!lista.querySelector('.inv-item')?'Nada com esse nome no livro. ':''}Escreva tudo do seu jeito</small></span></button>`;
+      }).join('')+(fora?'':`<button type="button" class="spnovo" data-pk="${tipo},,"><i aria-hidden="true">✎</i><span><b>Criar em branco</b><small>${q.value.trim()&&!lista.querySelector('.inv-item')?'Nada com esse nome no livro. ':''}Escreva tudo do seu jeito</small></span></button>`);
       if(topo)lista.scrollTop=0;
     }
     const um=j=>{const e=lista.querySelector(`[data-inv="${j}"]`);if(e)e.outerHTML=linha(itens[j],j)};
@@ -96,7 +96,9 @@ const Inventario=(()=>{
       pe.innerHTML=[...cesta].map(([j,q])=>`<button type="button" data-ifora="${j}" aria-label="Tirar ${esc(itens[j].r.n)}">${Itens.mini(Itens.arte(itens[j].k,itens[j].r))}${q>1?`<em>${q}</em>`:''}</button>`).join('');
     }
     function gravar_(L){ // L = [[j, quantidade]]
-      if(!L.length||!m.isConnected||!editavel()||S.id!==ficha)return;
+      if(!L.length||!m.isConnected)return;
+      if(fora){fecharModal();return fora.pega(L.map(([j,n])=>({k:itens[j].k,r:{...itens[j].r},q:n})))}
+      if(!editavel()||S.id!==ficha)return;
       const s=onde.value,linhas=[];
       for(const [j,n] of L){const {k,r}=itens[j],junto=k==='eq'&&r.n!=='Aljava';
         for(let i=0;i<(junto?1:n);i++)linhas.push({k,r:{...r,...(k==='eq'?{q:junto?String(n):'1',s:s||r.s||'bolsa'}:s?{s}:{})}})}

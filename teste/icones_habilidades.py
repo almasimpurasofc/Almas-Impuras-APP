@@ -1,0 +1,37 @@
+"""0.42.0: ícones das habilidades de classe (cartão de habilidades, escolhas, sessão, Sistema) e dos efeitos criados (automático, escolhido, modelos). LARG=390|1280, TEMA."""
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+import json, os, sys
+falhas = []; FOTOS = os.environ.get('FOTOS'); LARG = int(os.environ.get('LARG', 390)); TEMA = os.environ.get('TEMA', 'Retrato')
+def confere(nome, ok, extra=''):
+    print(('✓ ' if ok else '✗ ') + nome + ('' if ok else ' — ' + str(extra)[:400]), flush=True); ok or falhas.append(nome)
+CL = ['Assassino', 'Berserker', 'Caçador', 'Discípulo de Gaia', 'Elementar', 'Escudeiro', 'Guerreiro', 'Monge', 'Paladino', 'Samurai']
+F = {'id': 'a', 'criada': 1, 'atualizado': 1, 'f': {'nome': 'Teste', 'mana': 'Ar', **{k: '16' for k in ('for', 'des', 'con', 'int', 'sab', 'car')}}, 'pr': {}, 'known': [], 'l': {}, 'cls': [{'n': c, 'l': '10'} for c in CL], 'focosCaca': ['Tensionar', 'Vigília'], 'dobras': ['Acelerada'], 'segredosGaia': ['Segredo Viscoso'], 'posturasSamurai': [], 'marciais': [], 'dv': {'d': ['Ignis'], 'm': []},
+     'efc': [{'id': 'e1', 'n': 'Bola', 'd': '', 'k': 'projetil', 'el': 'Fogo', 'anim': 'off', 'mods': [], 'u': 'inst', 'dur': 1}, {'id': 'e2', 'n': 'Fraqueza', 'd': '', 'k': '', 'el': '', 'anim': 'off', 'mods': [{'k': 'ca', 'v': -2}], 'u': 'r', 'dur': 2}, {'id': 'e3', 'n': 'Gelo', 'd': '', 'k': '', 'el': '', 'anim': 'off', 'mods': [], 'u': 'min', 'dur': 1, 'aura': {'e': 'gelo', 'f': 'circulo', 'n': 1}}]}
+with sync_playwright() as pw:
+    b = pw.chromium.launch(); p = b.new_page(viewport={'width': LARG, 'height': 844}, has_touch=LARG < 700, device_scale_factor=1.5 if FOTOS else 1, service_workers='block'); p.set_default_timeout(6000)
+    def serve(r):
+        from urllib.parse import unquote
+        f = Path(unquote(r.request.url.split('?')[0].split('#')[0].removeprefix('https://teste.local/')) or 'index.html'); r.fulfill(path=f) if r.request.url.startswith('https://teste.local/') and f.is_file() else r.abort()
+    p.route('**/*', serve); p.on('pageerror', lambda e: (falhas.append('erro'), print('ERRO', str(e)[:300])))
+    p.add_init_script(f"localStorage.setItem('ficha:notas','{json.loads(Path('versao.json').read_text())['numero']}');localStorage['ficha:cfg']||=JSON.stringify({{tema:'{TEMA}',livro1:1,retrato1:1,desempenho:'on'}});localStorage['ai-fichas']||={json.dumps(json.dumps({'v': 3, 'atual': 'a', 'apagadas': {}, 'custom': [], 'fichas': {'a': F}}))}"); p.add_init_script(path='teste/entra.js')
+    p.goto('https://teste.local/'); p.wait_for_function("window.HabIco&&document.querySelector('#fh .card')"); p.evaluate("document.querySelector('#abertura')?.remove()"); p.wait_for_timeout(400)
+    foto = lambda n, s=None: FOTOS and (p.wait_for_timeout(400), (p.locator(s).first if s else p).screenshot(path=f'{FOTOS}/{LARG}-{TEMA}-{n}.png'))
+    abrem = lambda s: p.evaluate("async s=>{const L=[...document.querySelectorAll(s)];L.forEach(i=>i.loading='eager');await Promise.all(L.map(i=>i.decode().catch(()=>{})));return [L.length,L.filter(i=>!i.naturalWidth).map(i=>i.src)]}", s)
+    REGRAS = ['Características de Classe', 'Pontos de Vida e Mana', 'Proficiência', 'Proficiências', 'Perícias de Classe', 'Conjuração de Magias', 'Categorias de Magia', 'Categorias de Magias', 'Habilidade de Conjuração']
+    r = p.evaluate("R=>CLS.flatMap(c=>c.s.map(([h])=>h).filter(h=>!R.includes(h)&&!HabIco.um(h)).map(h=>c.n+': '+h))", REGRAS); confere('toda habilidade de classe do livro tem ícone', r == [], r)
+    p.evaluate("[...document.querySelectorAll('#fh details,#usox details')].forEach(d=>d.open=true)"); p.wait_for_timeout(300)
+    r = p.evaluate("[...document.querySelectorAll('#usox .uso-i.hab')].filter(x=>!x.querySelector('.habico')).map(x=>x.innerText.slice(0,30))"); n = p.locator('#usox .uso-i.hab').count(); confere('Habilidades e recursos: ícone em cada uma', n > 18 and r == [], (n, r)); foto('usos', '#usox')
+    r = p.evaluate("[...document.querySelectorAll('#usox .apr-item')].filter(x=>!x.querySelector('.habico')).map(x=>x.innerText.slice(0,30))"); confere('cada escolha tem ícone', r == [], r); confere('escolhidas com ícone', p.locator('.apr-selecionadas .habico').count() == 4, p.locator('.apr-selecionadas .habico').count())
+    n = abrem('#usox .habico img'); confere('todas as imagens abrem', n[0] > 50 and not n[1], n); confere('nada passa da largura', p.evaluate("document.documentElement.scrollWidth<=innerWidth&&[...document.querySelectorAll('#usox .apr-item,#usox .uso-i')].every(x=>x.scrollWidth<=x.clientWidth+1)"))
+    src = lambda: p.eval_on_selector_all('#efcx .efc-i .mgico img', "l=>l.map(i=>i.getAttribute('src'))"); confere('efeitos criados: ícone automático pelo visual, modificador e aura', src() == ['efeitos/projetil-fogo.webp', 'efeitos/fraco-ar.webp', 'efeitos/aura-agua.webp'], src()); foto('efeitos', '#efcx')
+    p.locator('#efcx [data-efc=ed]').first.click(); p.wait_for_timeout(300); p.click('#efic summary'); p.wait_for_timeout(300); confere('escolher ícone: 39 símbolos e o automático', p.locator('.efc-gr button').count() == 40 and p.locator('.efc-gr button.on').count() == 1); p.locator('#efic').scroll_into_view_if_needed(); foto('escolher')
+    p.select_option('#efe', 'Trevas'); p.wait_for_timeout(200); confere('mudar o elemento muda a cor dos símbolos', p.get_attribute('.efc-gr [data-icv="e:sono"] img', 'src') == 'efeitos/sono-trevas.webp' and p.get_attribute('#efice img', 'src') == 'efeitos/projetil-trevas.webp')
+    n = abrem('.efc-gr img'); confere('símbolos abrem', n[0] == 40 and not n[1], n); p.click('[data-icg="1"]'); p.wait_for_timeout(200); n = abrem('.efc-gr img'); confere('magias para escolher', n[0] == 62 and not n[1], n); p.click('[data-icg="2"]'); p.wait_for_timeout(200); n = abrem('.efc-gr img'); confere('habilidades para escolher', n[0] == 96 and not n[1], n)
+    p.click('[data-icv="h:kiai"]'); p.wait_for_timeout(150); confere('o escolhido aparece no alto', p.get_attribute('#efice img', 'src') == 'habilidades/kiai.webp'); foto('escolher-hab'); p.click('#efok'); p.wait_for_timeout(300); confere('fica guardado na ficha', p.evaluate("S.efc[0].ic") == 'h:kiai' and src()[0] == 'habilidades/kiai.webp', src())
+    p.evaluate("S.efc[1].ic='h:nao-existe\"><b>';Efeitos.r()"); confere('ícone desconhecido cai no automático', src()[1] == 'efeitos/fraco-ar.webp', src())
+    p.click('#efcx [data-efc=modelos]'); p.wait_for_timeout(300); n = abrem('#modal .efc-mo img'); confere('modelos prontos com ícone', n[0] == p.locator('.efc-mo').count() > 25 and not n[1], n); foto('modelos'); p.evaluate('fecharModal()')
+    p.evaluate("aba(2)"); p.wait_for_timeout(900); r = p.evaluate("[...document.querySelectorAll('.h-hab')].length"); confere('Sistema › Classes: ícone no título das habilidades', r == p.evaluate("CLS.flatMap(c=>c.s.filter(([h])=>HabIco.um(h))).length") >= 50, r)
+    d = p.locator('details.card.sis:has(.nm:text-is("Samurai"))'); p.evaluate("()=>{const b=[...document.querySelectorAll('#t2 button')].find(b=>b.textContent.trim()==='Classes');b&&b.click();const d=[...document.querySelectorAll('details.card.sis')].find(d=>d.querySelector('.h-hab')&&/Samurai/.test(d.querySelector('.nm')?.textContent));d.open=true;d.querySelector('.h-hab').scrollIntoView()}"); p.wait_for_timeout(500); confere('cabe na largura', p.evaluate("document.documentElement.scrollWidth<=innerWidth")); foto('sistema')
+    b.close()
+print('FALHAS: ' + ', '.join(falhas) if falhas else 'OK · ícones das habilidades e dos efeitos'); sys.exit(bool(falhas))

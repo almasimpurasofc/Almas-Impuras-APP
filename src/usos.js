@@ -42,6 +42,7 @@
     ['impulso', 'Impulso', 'Guerreiro', 10, () => 1, 'Impulso Decisivo: uma Ação Padrão a mais (1 por combate).'],
     ['t-foco-exp', 'Foco exp.', 'Talento:Foco Expandido', 1, () => 1, 'Foco Expandido: guarda uma magia no Foco Elemental e solta com Ação Bônus.']
   ];
+  const nomeHab = id => NOME[id] || '';
   const NOME = { 'gaia-espinho':'Segredo Espinhoso','gaia-perfume':'Segredo Perfumado','gaia-fruto':'Segredo Frutífero', presa:'Presa Jurada', 'flechas-runicas':'Munições Rúnicas', armadilhas:'Armadilheiro', julgamento:'Indulgência e Julgamento', dobras:'Dados de Dobra', 'foco-caca': 'Foco de Caça', 'gaia-invoca': 'Invocação grátis', surto: 'Surto Elemental', resil: 'Resiliência', mente: 'Mente Paciente', 'pal-divina': 'Habilidade Divina', 'pal-magia': 'Magia Divina',
     ketto:'Kettō', kamae:'Kamae no Waza', kiai: 'Kiai', sento: 'Sentō no Kata', furia: 'Fúria Incontrolável', estrategista: 'Estrategista', grito: 'Grito de Guerra', impulso: 'Impulso Decisivo', 't-foco-exp': 'Foco Expandido' };
   const nvDe = c => c.startsWith('Talento:') ? ((S.l.tal || []).some(t => t && nrm(t.n) === nrm(c.slice(8))) ? 1 : 0)
@@ -94,12 +95,12 @@
         const ativo=qt>0, podeRepetir=n===repetivel;
         const custo=id==='focosCaca'?(n==='Preparo'?'2 pontos':'1 ponto'):id==='dobras'?'1 dado':'';
         const btn=(rem,rot)=>`<button type="button" class="btn${rem?' o':''}" data-uso="${id==='dobras'?'dobra':'escolha'}" data-gr="${id}" data-op="${i}" data-rem="${+rem}" aria-label="${rot} · ${esc(n)}" ${dis||(!rem&&!vagas?'disabled':'')}>${rot}</button>`;
-        return `<div class="apr-item${ativo?' tem':''}"><details><summary>${ativo?'✓ ':''}${esc(n)}${qt>1?' ×'+qt:''}${custo?'<small>'+custo+'</small>':''}</summary><p>${esc(d)}</p></details>
+        return `<div class="apr-item${ativo?' tem':''}">${HabIco.um(n)||(id==='marciais'?HabIco.um('Talento Marcial'):'')}<details><summary>${ativo?'✓ ':''}${esc(n)}${qt>1?' ×'+qt:''}${custo?'<small>'+custo+'</small>':''}</summary><p>${esc(d)}</p></details>
           <div>${ativo?btn(true,podeRepetir?'− 1':'Remover'):''}${!ativo||podeRepetir?btn(false,ativo?'+ 1':'Escolher'):''}</div></div>`;
       }).join('');
       return `<details class="apr" data-grupo="${id}" ${aberto?'open':''}>
         <summary><span>${esc(titulo)} <b>${ativos.length}/${limite}</b></span><small>${classe} · nível ${nv} · ${dica}</small>
-        ${ativos.length?'<span class="apr-selecionadas">'+ativos.map(n=>'<i>'+esc(n)+'</i>').join('')+'</span>':''}</summary>
+        ${ativos.length?'<span class="apr-selecionadas">'+ativos.map(n=>'<i>'+HabIco.um(n)+esc(n)+'</i>').join('')+'</span>':''}</summary>
         ${todos.length>limite?'<p class="nt">Em reserva até recuperar o nível, por ordem de escolha · '+esc(todos.slice(limite).join(', '))+'</p>':''}
         <p class="nt">Toque no nome para ler a descrição. ${id==='segredosGaia'?'O livro detalha apenas o Círculo I. Perfumado pode se repetir.':id==='marciais'?'Confira os pré-requisitos antes de escolher.':'Escolher não gasta usos.'}</p>${linhas}</details>`;
     }).join('');
@@ -155,7 +156,7 @@
     const box = $('#usox'); if (!box || !S) return;
     const l = lista(), dis = soLe() ? 'disabled' : '';
     const info = id => (H.find(h => h[0] === id) || [])[5] || '';
-    const linha = (k, i) => `<div class="uso-i${k.hab ? ' hab' : ''}" title="${esc(info(k.hab))}"><span><b>${esc((k.hab && NOME[k.hab]) || k.n)}</b>${k.hab ? `<small>${esc(info(k.hab))}</small>` : ''}</span>
+    const linha = (k, i) => `<div class="uso-i${k.hab ? ' hab' : ''}" title="${esc(info(k.hab))}">${k.hab ? HabIco.um(NOME[k.hab]) : ''}<span class="uso-t"><b>${esc((k.hab && NOME[k.hab]) || k.n)}</b>${k.hab ? `<small>${esc(info(k.hab))}</small>` : ''}</span>
       <span class="uso-c"><button class="btn o" data-uso="menos" data-ui="${i}" ${dis}>−</button><input ${NM} data-uso="v" data-ui="${i}" value="${esc(k.v)}" ${dis}>${k.max || !k.hab ? `<i>/</i><input ${NM} data-uso="max" data-ui="${i}" value="${esc(k.max || '')}" placeholder="—" ${dis}>` : ''}<button class="btn o" data-uso="mais" data-ui="${i}" ${dis}>＋</button>
       ${k.hab === 'resil' ? `<button class="btn o" data-uso="atingido" data-ui="${i}" ${dis} title="Atingido por um ataque">+${passo()}</button>` : ''}${k.hab ? '' : `<button class="btn o" data-uso="tira" data-ui="${i}" ${dis} aria-label="Tirar">✕</button>`}</span></div>`;
     const hs = l.map((k, i) => k.hab ? linha(k, i) : '').join('');
@@ -181,7 +182,7 @@
       const o = dv(), conh = DEUSES.filter(d => o.d.includes(d[0])), outros = o.d.filter(n => !DEUSES.some(d => d[0] === n));
       h += `<h3>Divindade</h3><div class="ch uso-dv">${DEUSES.map(([n]) => `<button class="${o.d.includes(n) ? 'on' : ''}" data-udv="${esc(n)}" ${dis}>${esc(n)}</button>`).join('')}${outros.map(n => `<button class="on" data-udv="${esc(n)}" ${dis}>${esc(n)} ✕</button>`).join('')}</div>
         ${soLe() ? '' : '<div class="g g2 uso-n"><input id="usoD" placeholder="Outra divindade (escreva o nome)"><button class="btn o" data-uso="deus">+ Divindade</button></div>'}
-        <p class="nt">${conh.length ? 'Habilidade divina: ' + conh.map(d => `<b>${esc(d[1])}</b> (${esc(d[0])})`).join(', ') + '.' : 'Escolha a sua divindade (pode ser mais de uma, ou uma que ainda não está no livro).'}</p>
+        <p class="nt">${conh.length ? 'Habilidade divina: ' + conh.map(d => `${HabIco.um(d[1])}<b>${esc(d[1])}</b> (${esc(d[0])})`).join(', ') + '.' : 'Escolha a sua divindade (pode ser mais de uma, ou uma que ainda não está no livro).'}</p>
         ${o.d.includes('Tharion') ? `<p class="nt">Tharion · +${1 + (nvPal() >= 4) + (nvPal() >= 7) + (nvPal() >= 10)} em Avaliação (rochas e minerais) e em Conhecimento (natureza), já somado em Outros das perícias.${nvPal() >= 3 ? ' <b>Casco Inabalável</b>: empunhando o escudo abençoado, + metade do bônus de CA dele nas salvaguardas; aprimorar custa metade.' : ''}</p>` : ''}
         ${nvPal() >= 4 ? '<p class="nt"><b>Indulgência e Julgamento</b> · magias de dano podem causar dano não letal; Julgamento 1 vez por descanso (no contador acima).</p>' : ''}`;
       if (nvPal() >= 2) {
@@ -254,6 +255,6 @@
     else { const mesma = magTodas().filter(s => s.c === c && o.m.includes(s.n)).map(s => s.n); o.m = o.m.filter(x => !mesma.includes(x)); o.m.push(n); }
     sync(); save(); desenha(); return i < 0;
   }
-  window.Usos = { DEUSES, descanso, nivelCacador:()=>nvDe('Caçador'), aprendidas, marciais, r() { if (sync()) { S.atualizado = Date.now(); gravar(); if (window.Conta) Conta.touch(); } desenha(); }, podeMd, marcaMd, temMd: n => !!(S && S.dv && (S.dv.m || []).includes(n)) };
+  window.Usos = { DEUSES, nomeHab, descanso, nivelCacador:()=>nvDe('Caçador'), aprendidas, marciais, r() { if (sync()) { S.atualizado = Date.now(); gravar(); if (window.Conta) Conta.touch(); } desenha(); }, podeMd, marcaMd, temMd: n => !!(S && S.dv && (S.dv.m || []).includes(n)) };
   if (S) Usos.r();   // o app.js já desenhou a ficha antes deste arquivo carregar
 })();

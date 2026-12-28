@@ -45,7 +45,7 @@ with sync_playwright() as pw:
               document.querySelector('[data-campf="Gaia"][data-campe=pc]').click();const pc=nomes('#lp .pers .pinfo>b');
               const pasta=nomes('#lp details.pasta>summary b');
               document.querySelector('[data-campf=""][data-campe=pc]').click();
-              aba(7);Mestre.render();document.querySelector('[data-campf="Norte"][data-campe=npc]').click();const npc=nomes('#me .me-card .me-nome>b');
+              aba(7);Mestre.vai('elenco');document.querySelector('[data-campf="Norte"][data-campe=npc]').click();const npc=nomes('#me .me-ln .ml-t>b');
               const lobo=Object.values(B.fichas).find(x=>x.f.nome==='Lobo');Pastas.organizar(lobo.id);
               document.querySelector('#orgC').value='Gaia';document.querySelector('#orgP').value='Feras';const at=lobo.atualizado;document.querySelector('#orgOk').click();
               document.querySelector('[data-campf=""][data-campe=npc]').click();

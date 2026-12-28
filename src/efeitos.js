@@ -30,7 +30,7 @@
   const UN = { inst: 'Instantâneo', r: 'Rodadas', min: 'Minutos', h: 'Horas', descanso: 'Até o fim do descanso', sem: 'Até encerrar' };
   const COR = { Ar: '#7ad0d0', 'Água': '#4aa0e0', Terra: '#a8823c', Fogo: '#e0601a', Eletricidade: '#8a6aff', Trevas: '#8a4aff', Luz: '#f0d070', 'Criação': '#d86ae0' };
   const corDe = p => COR[p.el] || COR[S && S.f && S.f.mana] || '#d8b25a';
-  const ef = (n, o) => ({ n, d: '', k: '', el: '', anim: 'off', mods: [], u: 'inst', dur: 1, aura: null, pm: 0, gasta: '', gq: 1, alvo: 'eu', qt: 1, al: 9, ar: null, quem: 'todos', rol: '', rt: 'dano', sv: '', cd: 0, ...o });
+  const ef = (n, o) => ({ n, d: '', k: '', el: '', anim: 'off', mods: [], u: 'inst', dur: 1, aura: null, pm: 0, gasta: '', gq: 1, alvo: 'eu', qt: 1, al: 9, ar: null, quem: 'todos', rol: '', rt: 'dano', sv: '', cd: 0, ic: '', ...o });
   /* modelos prontos: tocar copia para a ficha, já editável */
   const MODELOS = [
     ['Disparos', [
@@ -96,8 +96,6 @@
     if (p.gasta) r.push('gasta ' + (p.gq || 1) + ' de ' + p.gasta);
     return r.join(' · ');
   }
-  /* prévia (só um gosto do que aparece na mesa): token, aura e o visual ao usar */
-  const previa = p => `<div class="efc-prev" style="--c:${corDe(p)};--a:${p.aura ? AURAS[p.aura.e][1] : 'transparent'};--ar:${p.aura ? Math.min(4, p.aura.n) : 0}" data-k="${p.k || ''}" data-an="${p.anim !== 'off' && p.u !== 'inst' ? 1 : ''}"${p.aura && p.u !== 'inst' ? ` data-au="${p.aura.f}"` : ''}><i class="au"></i><i class="tk"></i><i class="fx"${p.k ? ` data-ic="${p.k}|${esc(manaDe(p))}"` : ''}></i></div>`;
 
   /* palco da janela: o token animado do personagem (Token.anima, o mesmo do criador de token), a animação e a aura enquanto
      dura, com os MESMOS shaders e medidas da mesa (EFC_VFX, gerado da extensão por ferramentas/vfx_efeitos.mjs), e o visual
@@ -232,36 +230,14 @@
     if (el.dataset.css || !V) { const fx = el.querySelector('.fx'); fx.classList.remove('toca'); void fx.offsetWidth; fx.classList.add('toca'); return; }
     el._inst = p && p.k ? { t0: performance.now(), c, cor: V.coresC[manaDe(p) || 'Neutro'], fases: V.roteiro(p.k, c.eu, c.alvo && !c.area ? [c.alvo] : [], c.area, V.janelaArea) } : null;
   }
-  /* miniaturas da lista e dos modelos: um quadro do próprio visual, desenhado aos poucos e guardado */
-  const icones = new Map(); let oficina, fazendo = false;
-  function miniaturas() {
-    if (fazendo || oficina === null || !window.EFC_VFX) return;
-    const passo = () => {
-      const i = document.querySelector('[data-ic]'); if (!i) { fazendo = false; return; }
-      const ch = i.dataset.ic, [k, el] = ch.split('|'); i.removeAttribute('data-ic');
-      try {
-        if (!icones.has(ch)) {
-          if (!oficina) { const cv = document.createElement('canvas'), g = camada(cv); if (!g) { oficina = null; fazendo = false; return; } oficina = { cv, g }; }
-          const c = EFC_VFX.coresC[el || 'Neutro'];
-          oficina.g.pinta([['', 'cr-' + k, 104, { k: 0, ca: c[0], cb: c[1], prog: k === 'projetil' ? .36 : .45, rin: 1 / 2.2, opac: 1 }]], .75, 104);
-          icones.set(ch, oficina.cv.toDataURL());
-        }
-        i.style.backgroundImage = `url(${icones.get(ch)})`; i.classList.add('ic');
-      } catch (e) { console.warn('[Efeitos] miniatura', e); oficina = null; fazendo = false; return; }
-      setTimeout(passo, 0);
-    };
-    fazendo = true; setTimeout(passo, 60);
-  }
-
   function desenha() {
     const box = $('#efcx'); if (!box || !S) return;
     const l = lista(), le = soLe();
-    box.innerHTML = (l.length ? `<div class="efc-l">${l.map((p, i) => `<div class="efc-i" style="--c:${corDe(p)}">${previa(p)}<span><b>${esc(p.n)}</b><small>${esc(resumo(p))}</small>${p.d ? `<small class="efc-d">${esc(p.d)}</small>` : ''}</span>
+    box.innerHTML = (l.length ? `<div class="efc-l">${l.map((p, i) => `<div class="efc-i" style="--c:${corDe(p)}">${HabIco.efeito(p)}<span><b>${esc(p.n)}</b><small>${esc(resumo(p))}</small>${p.d ? `<small class="efc-d">${esc(p.d)}</small>` : ''}</span>
       ${le ? '' : `<span class="efc-ac"><button class="btn o" data-efc="ed" data-ei="${i}" aria-label="Editar ${esc(p.n)}">✎</button><button class="btn o" data-efc="dup" data-ei="${i}" aria-label="Duplicar">⧉</button><button class="btn o" data-efc="tira" data-ei="${i}" aria-label="Apagar">✕</button></span>`}</div>`).join('')}</div>`
       : '<p class="nt">Nenhum efeito criado ainda.</p>')
       + (le ? '' : '<div class="g g2"><button class="btn main" data-efc="novo">＋ Criar efeito</button><button class="btn o" data-efc="modelos">Modelos prontos</button></div>')
       + '<p class="nt">Na mesa do Owlbear (token vinculado a esta ficha): menu do token › Almas Impuras › Mais › Efeitos e Magias › "Da ficha do app". Tocar toca o visual para a mesa, gasta o custo e aplica os modificadores pelo tempo escolhido. Se ele afeta criaturas ou uma área, o mapa abre a mira para escolher.</p>';
-    miniaturas();
   }
 
   function editor(i) {
@@ -275,6 +251,7 @@
       <div id="efcp">${palco()}<p class="nt c">Toque no token para ver o efeito de novo. A prévia usa os mesmos desenhos da mesa. O token é o que você salvou em Token (Owlbear) › Salvar na ficha.</p></div>
       <label>Nome</label><input id="efn" maxlength="40" value="${esc(p0.n)}" placeholder="Ex.: Escudo de Ossos">
       <label>Descrição (opcional)</label><textarea id="efd" maxlength="400" rows="2" placeholder="O que acontece, para lembrar na mesa">${esc(p0.d)}</textarea>
+      <details class="efc-ico" id="efic" data-ic="${esc(p0.ic || '')}"><summary><i id="efice"></i><span><b>Ícone</b><small id="efict"></small></span></summary><div id="eficl"></div></details>
       <h3>Afeta</h3>
       <div class="g g2"><div><label>Quem ou onde</label><select id="efq">${Object.entries(ALVO).map(([k, n]) => op(k, n, p0.alvo)).join('')}</select></div>
       <div id="efalo"><label>Alcance em metros (0 = livre)</label><input id="efal" inputmode="decimal" value="${esc(String(p0.al).replace('.', ','))}"></div></div>
@@ -320,11 +297,22 @@
         mods: u === 'inst' ? [] : [...m.querySelectorAll('.efc-mod')].map(l => ({ k: l.querySelector('[data-em=k]').value, v: Math.trunc(num(l.querySelector('[data-em=v]').value.replace('−', '-'))) })),
         aura: u !== 'inst' && aura ? { e: aura, f: $('#efaf').value, n: num($('#efan').value) || 1 } : null,
         pm: Math.max(0, Math.trunc(num($('#efpm').value)) || 0), gasta: ($('#efgs').value === '*' ? $('#efg').value.trim() : $('#efgs').value).slice(0, 40),
-        gq: Math.max(1, Math.min(999, Math.trunc(num($('#efgq').value)) || 1)),
+        gq: Math.max(1, Math.min(999, Math.trunc(num($('#efgq').value)) || 1)), ic: $('#efic').dataset.ic,
         alvo, qt: Math.max(1, Math.min(12, Math.trunc(num($('#efqt').value)) || 1)), al: al <= 0 ? 0 : Math.min(300, Math.max(1.5, Math.round(al / 1.5) * 1.5)),
         ar: alvo === 'area' ? { f: $('#effo').value, t: num($('#eft').value), ...($('#effo').value === 'reta' ? { l: num($('#efl').value) } : {}) } : null, quem: $('#efqm').value,
         rol: $('#efrol').value.replace(/\s+/g, '').replace(/−/g, '-').toLowerCase(), rt: $('#efrt').value, sv: $('#efsv').value, cd: Math.max(0, Math.min(99, Math.trunc(num($('#efcd').value)) || 0)) };
     };
+    /* ícone: o automático acompanha o visual e o elemento; a grade só é montada ao abrir */
+    const icone = p => {
+      const d = $('#efic'), sig = HabIco.caminho(p, S.f.mana); $('#efict').textContent = p.ic ? 'Escolhido por você. Toque para trocar.' : 'Automático, pelo visual e pelo elemento. Toque para escolher outro.';
+      if (d.dataset.sig === sig && d.dataset.pre === String(d.open)) return;
+      d.dataset.sig = sig; d.dataset.pre = d.open; $('#efice').innerHTML = HabIco.efeito(p); if (!d.open) return;
+      const g = +(d.dataset.g || 0), G = HabIco.grupos(p), alto = $('#eficl .efc-gr')?.scrollTop || 0;
+      $('#eficl').innerHTML = `<div class="efc-gb">${G.map(([n], i) => `<button type="button" class="btn${i === g ? '' : ' o'}" data-icg="${i}">${n}</button>`).join('')}</div>
+        <div class="efc-gr"><button type="button" class="${p.ic ? '' : 'on'}" data-icv="" title="Automático">${HabIco.efeito({ ...p, ic: '' })}<small>Automático</small></button>${G[g][1].map(([v, src, n]) => `<button type="button" class="${p.ic === v ? 'on' : ''}" data-icv="${v}" title="${esc(n)}"><span class="mgico"><img src="${src}.webp" alt="" loading="lazy" decoding="async"></span><small>${esc(n)}</small></button>`).join('')}</div>`;
+      $('#eficl .efc-gr').scrollTop = alto;
+    };
+    $('#efic').addEventListener('toggle', () => icone(ler()));
     const ajusta = () => {
       const u = $('#efu').value;
       $('#efr').disabled = ['inst', 'descanso', 'sem'].includes(u);
@@ -336,12 +324,15 @@
       $('#efg').hidden = $('#efgs').value !== '*';
       $('#efgq').disabled = !$('#efgs').value;
       const p = ler(), pal = $('#efcp .efc-palco'), sig = [p.k, p.el, p.alvo, JSON.stringify(p.ar)].join('|');   // mudar só a duração não toca o visual por cima da animação
-      atualizaPalco(pal, p);
+      icone(p); atualizaPalco(pal, p);
       if (sig !== pal.dataset.sig) { pal.dataset.sig = sig; tocaPalco(pal); }
     };
     m.addEventListener('change', ajusta); m.addEventListener('input', e => { if (e.target.matches('#efn,#efd,#efrol,[data-em=k]')) return; ajusta(); });
     m.addEventListener('click', e => {
       if (e.target.id === 'efm+') { if (m.querySelectorAll('.efc-mod').length < 8) $('#efms').insertAdjacentHTML('beforeend', linha({ k: 'ca', v: 1 })); return; }
+      const ig = e.target.closest('[data-icg]'), iv = e.target.closest('[data-icv]'), d = $('#efic');
+      if (ig) { d.dataset.g = ig.dataset.icg; d.dataset.sig = ''; $('#eficl .efc-gr').scrollTop = 0; return icone(ler()); }
+      if (iv) { d.dataset.ic = iv.dataset.icv; d.dataset.sig = ''; return icone(ler()); }
       const b = e.target.closest('[data-em=tira]'); if (b) { b.closest('.efc-mod').remove(); ajusta(); return; }
       if (e.target.closest('#efcp .efc-palco')) tocaPalco($('#efcp .efc-palco'));
     });
@@ -362,9 +353,8 @@
 
   function modelos() {
     modal(`<h2 class="titulo">Modelos prontos</h2><p class="nt">Toque para copiar para a ficha. Depois dá para mudar tudo.</p>
-      ${MODELOS.map(([g, l], gi) => `<h3>${esc(g)}</h3><div class="efc-l">${l.map((p, i) => `<button class="efc-i efc-mo" data-mo="${gi}:${i}" style="--c:${corDe(p)}">${previa(p)}<span><b>${esc(p.n)}</b><small>${esc(resumo(p))}</small></span></button>`).join('')}</div>`).join('')}
+      ${MODELOS.map(([g, l], gi) => `<h3>${esc(g)}</h3><div class="efc-l">${l.map((p, i) => `<button class="efc-i efc-mo" data-mo="${gi}:${i}" style="--c:${corDe(p)}">${HabIco.efeito(p)}<span><b>${esc(p.n)}</b><small>${esc(resumo(p))}</small></span></button>`).join('')}</div>`).join('')}
       <button class="btn o" data-fecha style="width:100%;margin-top:10px">Fechar</button>`);
-    miniaturas();
     $('#modal').addEventListener('click', e => {
       const b = e.target.closest('[data-mo]'); if (!b) return;
       const [g, i] = b.dataset.mo.split(':').map(Number), p = { ...JSON.parse(JSON.stringify(MODELOS[g][1][i])), id: novoId() };
