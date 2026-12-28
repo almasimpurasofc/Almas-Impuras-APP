@@ -129,6 +129,7 @@ html[data-tema] .rt-p small{display:block;font:500 12px var(--rtx);color:var(--m
 .rt-mg .pm{display:inline-block;padding:3px 11px;border-radius:99px;background:#1c4f94;color:#fff;font:700 13px 'Montserrat',sans-serif}
 .rt-mg b{display:block;margin-top:9px;font:600 19px/1.15 var(--rtit);color:#f8ecdd!important}
 html[data-tema] .rt-mg small{display:block;margin-top:3px;font:500 13px/1.35 'Montserrat',sans-serif;color:#dfcdbf}
+.rt-mg .mgico{position:absolute;right:13px;top:50%;translate:0 -50%;width:80px;height:80px;box-shadow:0 0 18px color-mix(in srgb,var(--ec,#8a6a5a) 45%,#0000),0 2px 8px #0009}
 .rt-mg .ru{position:absolute;right:28px;top:50%;translate:0 -50%}
 .rt-mg .ru .gl{display:block;width:54px;height:54px;margin:0;color:#fff;filter:drop-shadow(0 0 8px #fff6)}
 

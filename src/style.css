@@ -1335,3 +1335,19 @@ html:has(#vtt.on){overflow:hidden}html:has(#vtt.on) body>:not(#vtt){visibility:h
 .cr-tot{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 4px;text-align:center}.cr-tot small{display:block;font-size:12px;color:var(--mut)}.cr-tot b{font:400 24px var(--display);color:var(--ouro2)}
 .cr-f{display:flex;gap:10px;justify-content:space-between;align-items:center;flex:none;padding-top:10px}
 @media(max-width:759px){.mbox.cr-caixa{height:100%;padding:12px 12px 10px}.cr-c{overflow-y:auto;overscroll-behavior:contain}.cr-2{display:block;height:auto}.cr-l,.cr-r{overflow:visible;padding:0}.cr-r .livro{margin:14px 0 4px}.cr-n button{flex:none}.cr-n i{display:none}.cr-e{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.cr-e button{flex:none}.cr-li{max-height:46vh;overflow-y:auto;overscroll-behavior:contain;padding-right:4px}}
+
+/* ícones das magias (0.41.0): a imagem cobre a runa do elemento, que só aparece se ela não vier */
+.mgico{position:relative;flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:17%;overflow:hidden;background:color-mix(in srgb,var(--ec,#8a6a5a) 40%,#120a0d);box-shadow:0 2px 8px #0009}
+.mgico img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.mgico .gl{display:block;width:56%;height:56%;margin:0;color:#fff}
+#ls details.sp.sis>summary .mgico{margin-right:6px}
+@media(max-width:420px){#ls details.sp.sis>summary .mgico{width:46px;height:46px}}
+.lv-mcab{display:flex;align-items:center;gap:13px;min-width:0}.lv-mcab>div{flex:1;min-width:0}
+#ls .spm{display:inline}
+.lv-mcab:has(.mgico){margin-bottom:9px}
+.lv-mcab .mgico{width:92px;height:92px;box-shadow:0 0 0 1px #b4862f,0 3px 10px #0006}
+@media(max-width:420px){.lv-mcab .mgico{width:76px;height:76px}}
+.mg-cab{display:flex;align-items:center;gap:13px;margin-bottom:10px}.mg-cab .mgico{width:84px;height:84px}.mg-cab .titulo{flex:1;min-width:0;margin-block:0}
+.ss-mg:has(.mgico),.ss-opcoes button:has(.mgico){display:grid;grid-template-columns:auto 1fr;column-gap:9px;align-content:center;align-items:center}
+:is(.ss-mg,.ss-opcoes button,.cr-o) .mgico{grid-row:span 2;width:42px;height:42px}
+.cr-o:has(.mgico){display:grid;grid-template-columns:auto 1fr;column-gap:11px;align-items:center;padding-block:6px}

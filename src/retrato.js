@@ -131,7 +131,7 @@
   /* cartão de magia com o brilho e a runa do elemento (também usado no modo sessão) */
   function cartaoMagia(s) {
     const el = ELS.find(e => String(s.e).includes(e)), pm = (String(s.p || '').match(/\d+/) || [''])[0];
-    return `<button type="button" class="rt-mg" data-rtm="${esc(s.n)}" style="--ec:${(el && ECOR[el]) || '#8a6a5a'}">${pm ? `<span class="pm">${pm} PM</span>` : ''}<b>${esc(s.n)}</b><small>${esc([s.t, s.r].filter(Boolean).join(' · '))}</small><i class="ru">${el ? gi(el) : ''}</i></button>`;
+    return `<button type="button" class="rt-mg" data-rtm="${esc(s.n)}" style="--ec:${(el && ECOR[el]) || '#8a6a5a'}">${pm ? `<span class="pm">${pm} PM</span>` : ''}<b>${esc(s.n)}</b><small>${esc([s.t, s.r].filter(Boolean).join(' · '))}</small>${magImg(s) || `<i class="ru">${el ? gi(el) : ''}</i>`}</button>`;
   }
 
   /* ---------- desenho: só refaz o que mudou ---------- */

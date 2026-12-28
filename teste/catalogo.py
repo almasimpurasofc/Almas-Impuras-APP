@@ -40,13 +40,13 @@ with sync_playwright() as pw:
   if i==1:
    assert p.locator(sel).count()==61
    p.fill('#q','Aprimorar Inteligência')
-  assert p.locator(sel+' > summary :is(.sis-ic,.it-q)').count()==p.locator(sel).count()>0
+  assert p.locator(sel+' > summary :is(.sis-ic,.it-q,.mgico)').count()==p.locator(sel).count()>0
   clicar(sel+' > summary .nm')
   page=p.locator(sel+'[open] .livro').first
   assert page.is_visible()
   if i==1:
    assert page.locator('h1').inner_text()=='Aprimorar Inteligência'
-   assert page.locator('i').first.inner_text()=='Trevas, Comum'
+   assert page.locator('.lv-elemento i').inner_text()=='Trevas, Comum'
    assert page.locator('dt').all_text_contents()==['Custo','Tempo de Conjuração','Alcance','Componentes','Duração']
    assert page.locator('dd').all_text_contents()==['6 PM','1 Ação Padrão','Toque','V, S','1 hora']
   print(i,p.locator(sel).count(),page.locator('h1').inner_text())

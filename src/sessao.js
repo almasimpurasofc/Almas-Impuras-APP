@@ -51,7 +51,7 @@
   function magias() {
     const kn = magTodas().filter(s => (S.known || []).includes(s.n) || (nvEl() && (S.foco || []).includes(s.n))).sort((a, b) => a.n.localeCompare(b.n, 'pt'));
     if (!kn.length) return '';
-    return `<h3 class="ss-h">Magias <small class="ss-hs">toque para lançar</small></h3><section class="ss-magias">${kn.map(s => `<button class="ss-mg" data-ssm="${esc(s.n)}"><b>${esc(s.n)}</b><small>${esc([s.p, s.c].filter(Boolean).join(' · '))}</small></button>`).join('')}</section>`;
+    return `<h3 class="ss-h">Magias <small class="ss-hs">toque para lançar</small></h3><section class="ss-magias">${kn.map(s => `<button class="ss-mg" data-ssm="${esc(s.n)}">${magImg(s)}<b>${esc(s.n)}</b><small>${esc([s.p, s.c].filter(Boolean).join(' · '))}</small></button>`).join('')}</section>`;
   }
   function pericias() {
     const tr = i => !!(S.pr && S.pr['sk_' + i]);
@@ -151,7 +151,7 @@
   function janelaMag() {
     const kn = magTodas().filter(s => (S.known || []).includes(s.n) || (nvEl() && (S.foco || []).includes(s.n))).sort((a, b) => a.n.localeCompare(b.n, 'pt'));
     modal(`<h2 class="titulo">Magia ativa</h2><p class="nt">Das magias conhecidas da ficha ou escreva uma. Rodadas: opcional.</p>
-      ${kn.length ? `<div class="ss-opcoes curtas">${kn.map(s => `<button data-mg="${esc(s.n)}"><b>${esc(s.n)}</b><small>${esc([s.e, s.c, s.t].filter(Boolean).join(' · '))}</small></button>`).join('')}</div>` : '<p class="nt">Marque magias com ★ no Grimório para aparecerem aqui.</p>'}
+      ${kn.length ? `<div class="ss-opcoes curtas">${kn.map(s => `<button data-mg="${esc(s.n)}">${magImg(s)}<b>${esc(s.n)}</b><small>${esc([s.e, s.c, s.t].filter(Boolean).join(' · '))}</small></button>`).join('')}</div>` : '<p class="nt">Marque magias com ★ no Grimório para aparecerem aqui.</p>'}
       <div class="g g2" style="margin-top:8px"><input id="mgn" placeholder="Outra magia"><input id="mgr" type="number" inputmode="numeric" min="0" placeholder="Rodadas (opcional)"></div>
       <div class="g g2" style="margin-top:8px"><button class="btn o" data-fecha>Fechar</button><button class="btn main" id="mgok">Ativar</button></div>`);
     const add = n => { ss().mag.push({ n, r: Math.max(0, num($('#mgr').value)) || 0 }); fecharModal(); grava(); tt(n + ' ativa.'); };

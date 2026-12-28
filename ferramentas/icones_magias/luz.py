@@ -19,14 +19,15 @@ def magia(nome, cor, num=''):
 hexa = lambda h: np.array([int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]) ** 2.2
 # cor: borda do traço, corpo, miolo, preenchimento
 COR = {'Fogo': ('#c81800', '#ff6a10', '#ffe9a0', '#a01c00'), 'Água': ('#0868b8', '#38b4f4', '#eafcff', '#0a4a80'), 'Eletricidade': ('#3420d0', '#6f74ff', '#f0f0ff', '#2a1c90'), 'Trevas': ('#6a08b0', '#b43cf8', '#fbe4ff', '#3c0870'),
-       'Terra': ('#8a4a08', '#e09a34', '#fff0c8', '#5a300a'), 'Luz': ('#b87808', '#ffd048', '#fffbe0', '#7a5208'), 'Ar': ('#0c8878', '#5ce8d0', '#effffa', '#0c564e')}
+       'Terra': ('#8a4a08', '#e09a34', '#fff0c8', '#5a300a'), 'Luz': ('#b87808', '#ffd048', '#fffbe0', '#7a5208'), 'Ar': ('#0c8878', '#5ce8d0', '#effffa', '#0c564e'),
+       'Sangue': ('#a00014', '#ff2438', '#ffe0d8', '#6c0010'), 'Natureza': ('#1c8010', '#6cdc3c', '#f4ffe0', '#1c5c10'), 'Névoa': ('#6a78a8', '#b8c8ee', '#ffffff', '#3c4660'), 'Vários': ('#8a7450', '#e8d4a8', '#fffdf4', '#5a4a30')}
 # ---------- traços
 def curva(p, n=120, fecha=False, s=0):
     p = np.array(p, float); p = np.vstack([p, p[:1]]) if fecha else p; t, _ = splprep(p.T, s=s, per=fecha, k=min(3, len(p) - 1)); return np.stack(splev(np.linspace(0, 1, n), t), 1)
 def passo(p, d=.004):
     p = np.asarray(p, float); l = np.r_[0, np.cumsum(np.hypot(*np.diff(p, axis=0).T))]; t = np.linspace(0, l[-1], max(2, int(l[-1] / d))); return np.stack([np.interp(t, l, p[:, i]) for i in (0, 1)], 1)
 class Camada:
-    def __init__(s, apaga=True, forca=1.0, enche=.26): s.p, s.w, s.f, s.apaga, s.forca, s.enche, s.some = [], [], [], apaga, forca, enche, None
+    def __init__(s, apaga=True, forca=1.0, enche=.26, cor=None): s.cor = cor; s.p, s.w, s.f, s.apaga, s.forca, s.enche, s.some = [], [], [], apaga, forca, enche, None
     def linha(s, p, w=.017, pontas=0.0, forca=1.0):
         """Traço com largura w; pontas = quanto afina no começo e no fim (0 a 1, ou par)."""
         p = passo(p); a, b = pontas if isinstance(pontas, tuple) else (pontas, pontas); t = np.linspace(0, 1, len(p)); k = np.minimum(1, np.minimum(t / max(a, 1e-6), (1 - t) / max(b, 1e-6))) if a or b else np.ones(len(p)); k = np.maximum(.12, np.sin(np.clip(k, 0, 1) * np.pi / 2)); s.p.append(p); s.w.append(np.c_[w * k, np.full(len(p), forca) * (.35 + .65 * k)]); return s
@@ -77,22 +78,27 @@ def fonte():
     if not os.path.exists(o): f = TTFont(sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../fontes/livro/Cinzel*.woff2')))[0]); f.flavor = None; f.save(o)
     return o
 def pinta(cam, cor, n=1024, seed=3, num='', esc_=.90):
-    y, x = np.mgrid[1.06:-1.06:n * 1j, -1.06:1.06:n * 1j]; x, y = x / esc_, y / esc_; px = np.c_[x.ravel(), y.ravel()]; B, C, W, F = (hexa(c) for c in COR[cor]); luz = np.zeros((n, n)); mio = np.zeros((n, n)); che = np.zeros((n, n)); tr = fbm(n, 5, seed + 90)
+    y, x = np.mgrid[1.06:-1.06:n * 1j, -1.06:1.06:n * 1j]; x, y = x / esc_, y / esc_; px = np.c_[x.ravel(), y.ravel()]; g = {}; tr = fbm(n, 5, seed + 90); D = lambda r: [tuple(z) for z in np.c_[(np.array(r.coords)[:, 0] * esc_ + 1.06) / 2.12 * n, (1.06 - np.array(r.coords)[:, 1] * esc_) / 2.12 * n]]
     for k in cam:
-        m = np.zeros((n, n))
-        for q in k.f:
-            im = Image.new('L', (n, n)); d = ImageDraw.Draw(im); u = lambda r: [tuple(z) for z in np.c_[(np.array(r.coords)[:, 0] * esc_ + 1.06) / 2.12 * n, (1.06 - np.array(r.coords)[:, 1] * esc_) / 2.12 * n]]; d.polygon(u(q.exterior), fill=255); [d.polygon(u(r), fill=0) for r in q.interiors]; m = np.maximum(m, np.asarray(im) / 255.)
-        if k.apaga: a = 1 - np.clip(G(m, n * .003) * 1.6, 0, 1) * (k.some(x, y) if k.some else 1); luz, mio, che = luz * a, mio * a, che * a
+        m = np.zeros((n, n)); som = k.some(x, y) if k.some else 1
+        for q in k.f: im = Image.new('L', (n, n)); d = ImageDraw.Draw(im); d.polygon(D(q.exterior), fill=255); [d.polygon(D(r), fill=0) for r in q.interiors]; m = np.maximum(m, np.asarray(im) / 255.)
+        if k.apaga and k.f:
+            a = 1 - np.clip(G(m, n * .003) * 1.6, 0, 1) * som
+            for z in g.values():
+                for u in z: u *= a
+        luz, mio, che = g.setdefault(k.cor or cor, [np.zeros((n, n)) for _ in range(3)])
         if k.p:
-            P, w = np.vstack(k.p), np.vstack(k.w); d, i = cKDTree(P).query(px, k=5, distance_upper_bound=.09, workers=-1); ok = np.isfinite(d); i = np.where(ok, i, 0); e = np.where(ok, d - w[i, 0], 9.); j = e.argmin(1); e = e[np.arange(len(e)), j]; f = w[i[np.arange(len(e)), j], 1]; ww = w[i[np.arange(len(e)), j], 0]; e = (e + .0030 * tr.ravel() * 1.0).reshape(n, n); f, ww = f.reshape(n, n), ww.reshape(n, n); s = .0035
-            f = f * (k.some(x, y) if k.some else 1); luz = np.maximum(luz, np.clip(.5 - e / s / 2, 0, 1) * f * k.forca); mio = np.maximum(mio, np.clip(.5 - (e + ww * .42) / (ww * .55 + 1e-6), 0, 1) * f * k.forca)
-        if k.enche: b = 1 - np.clip(G(m, n * .022), 0, 1); che = np.maximum(che, m * k.enche * k.forca * (.45 + 1.9 * b) * np.clip(1 + .40 * tr, .3, 2) * (k.some(x, y) if k.some else 1))
-    x, y = x * esc_, y * esc_; h, base = placa(n, seed); L = luz + che * .55; hl = G(L, n * .050) * 1.0 + G(L, n * .11) * 1.25; gy, gx = np.gradient(G(h, n * .0012)); esc = n / 14; ly, lx = np.gradient(hl); q = np.hypot(lx, ly) + 1e-4; rel = -(gx * lx + gy * ly) / q * esc; topo = (gx * -.5 + gy * -.8) * -esc
-    amb = np.clip(.80 + topo * .9, .1, 2.4)[..., None]; I = base * amb * .95 + (base * 3.4 + .016) * (C * .75 + B * .5) * (hl * np.clip(1 + rel * 1.5, .15, 2.6))[..., None] * 1.5
-    v = np.maximum(np.abs(x), np.abs(y)); I = I * (1 - .62 * np.clip((v - .45) / .6, 0, 1) ** 1.6)[..., None]; I = I * (1 - .45 * np.clip(G((luz > .3) * 1., n * .012) * 2, 0, 1))[..., None]
-    I = I * (1 - np.clip(che * .9, 0, .7))[..., None] + (F * .9 + B * .55 + C * .18) * (che * 1.7)[..., None]
-    halo = G(luz, n * .0055) * .55 + G(luz, n * .015) * .50 + G(luz, n * .035) * .38; I = I + (B * .75 + C * .60) * halo[..., None]
-    a = luz[..., None]; cc = B * .30 + C * 1.05; I = I * (1 - a) + cc * a; b = (mio ** 1.2)[..., None]; I = I * (1 - b) + (W * 1.25 + C * .10) * b; I = I + (C * .5 + W * .16) * G(mio, n * .004)[..., None] * .55
+            P, w = np.vstack(k.p), np.vstack(k.w); d, i = cKDTree(P).query(px, k=5, distance_upper_bound=.09, workers=1); ok = np.isfinite(d); i = np.where(ok, i, 0); e = np.where(ok, d - w[i, 0], 9.); j = e.argmin(1); l_ = np.arange(len(e)); e = e[l_, j]; f = w[i[l_, j], 1]; ww = w[i[l_, j], 0]; e = (e + .0030 * tr.ravel()).reshape(n, n); f, ww = f.reshape(n, n) * som * k.forca, ww.reshape(n, n); s = max(.0035, .9 / n)
+            np.maximum(luz, np.clip(.5 - e / s / 2, 0, 1) * f, out=luz); np.maximum(mio, np.clip(.5 - (e + ww * .42) / (ww * .55 + 1e-6), 0, 1) * f, out=mio)
+        if k.enche and k.f: b = 1 - np.clip(G(m, n * .022), 0, 1); np.maximum(che, m * k.enche * k.forca * (.45 + 1.9 * b) * np.clip(1 + .40 * tr, .3, 2) * som, out=che)
+    x, y = x * esc_, y * esc_; h, base = placa(n, seed); q4 = lambda a, s_: np.repeat(np.repeat(G(a[::4, ::4], s_ / 4), 4, 0), 4, 1) if n % 4 == 0 and s_ > 16 else G(a, s_); hs = {c: G(q4(v[0] + v[2] * .55, n * .050), 2) + G(q4(v[0] + v[2] * .55, n * .11), 2) * 1.25 for c, v in g.items()}; hl = sum(hs.values()); cs = {c: [hexa(q) for q in COR[c]] for c in g}; luz, mio, che = (sum(v[i] for v in g.values()) for i in range(3))
+    gy, gx = np.gradient(G(h, n * .0012)); esc = n / 14; ly, lx = np.gradient(hl); q = np.hypot(lx, ly) + 1e-4; rel = -(gx * lx + gy * ly) / q * esc; topo = (gx * -.5 + gy * -.8) * -esc
+    I = base * np.clip(.80 + topo * .9, .1, 2.4)[..., None] * .95; rr = np.clip(1 + rel * 1.5, .15, 2.6)
+    for c, z in hs.items(): I = I + (base * 3.4 + .016) * (cs[c][1] * .75 + cs[c][0] * .5) * (z * rr)[..., None] * 1.5
+    v = np.maximum(np.abs(x), np.abs(y)); I = I * (1 - .62 * np.clip((v - .45) / .6, 0, 1) ** 1.6)[..., None]; I = I * (1 - .45 * np.clip(G((luz > .3) * 1., n * .012) * 2, 0, 1))[..., None]; I = I * (1 - np.clip(che * .9, 0, .7))[..., None]
+    for c, (l, _, e) in g.items(): B, C, W, F = cs[c]; I = I + (F * .9 + B * .55 + C * .18) * (e * 1.7)[..., None] + (B * .75 + C * .60) * (G(l, n * .0055) * .55 + G(l, n * .015) * .50 + G(l, n * .035) * .38)[..., None]
+    for c, (l, o, _) in g.items(): B, C, W, F = cs[c]; a = np.clip(l, 0, 1)[..., None]; I = I * (1 - a) + (B * .30 + C * 1.05) * a; b = (np.clip(o, 0, 1) ** 1.2)[..., None]; I = I * (1 - b) + (W * 1.25 + C * .10) * b; I = I + (C * .5 + W * .16) * G(o, n * .004)[..., None] * .55
+    B, C, W, F = (hexa(c) for c in COR[cor])
     if num:
         f = ImageFont.truetype(fonte(), int(n * .21)); m = Image.new('L', (n, n)); ImageDraw.Draw(m).text((n * .905, n * .905), num, font=f, fill=255, anchor='rs', stroke_width=int(n * .006)); m = np.asarray(m) / 255.; s = np.clip(G(m, n * .010) * 2.4, 0, 1)[..., None]; I = I * (1 - .85 * s); yy = np.linspace(0, 1, n)[:, None, None]; t = np.clip((yy - .72) / .19, 0, 1); I = I * (1 - m[..., None]) + (hexa('#ffeeb4') * (1 - t) + hexa('#a8783a') * t) * m[..., None]
     # moldura e cantos

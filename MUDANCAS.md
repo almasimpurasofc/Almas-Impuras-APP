@@ -17,10 +17,14 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
-## 2026-12-28 · Ícones das magias em traço de luz: 4 amostras (NO BRANCH, espera avaliação do dono)
-- Pedido do dono, com imagens de Neverwinter Nights e Baldur's Gate 3: símbolo em linhas acesas sobre fundo escuro. As imagens são só referência de estilo; todos os desenhos são nossos.
-- `ferramentas/icones_magias/`: `luz.py` (traço, halo, placa iluminada pelo símbolo, cor por elemento em `COR`, numeral I/II só para magia que tem no nome), `desenhos.py` (um `@magia` por ícone), `faz.py <pasta> <tamanho> [ids]`. Prontas: Mãos Flamejantes, Flecha Gélida, Golpe Elétrico e Palma de Thenebris I. Substitui a ideia em relevo (`icones3d/magias.py`).
-- Pendente: aprovação, as outras magias e pôr no app. Nada mudou no app.
+## 2026-12-28 · Ficha 0.41.0 · ícone próprio em cada magia (NO BRANCH, espera o OK do dono para publicar)
+Branch `claude/affectionate-thompson-k7owh8`. Pedido do dono, com imagens de Neverwinter Nights e Baldur's Gate 3 (só referência de estilo; todos os desenhos são nossos): aprovou 4 amostras e pediu "todas as magias nesse estilo" no APP, no mapa e na extensão.
+- `ferramentas/icones_magias/`: `luz.py` (traço, halo, placa iluminada pelo símbolo, `COR` por elemento; cada `Camada` pode ter `cor` própria), `pecas.py` (mão, pessoa, seta, espada, rocha, gelo, gota, portal, vento), `desenhos.py` (um `@magia` por ícone, 61), `faz.py <pasta> <tamanho> [ids]` e `empacota.py <pasta> [pasta da extensão]`. Precisa de numpy, scipy, scikit-image, shapely, pillow e fonttools.
+- Escolhas de cor: magias de sangue em vermelho (no livro são Água), Invocar Espírito da Natureza em verde, Envolver Elemento com as cores dos elementos, Equinócio metade luz, metade trevas. Numeral só em quem tem I ou II no nome.
+- App: `magias/<id>.webp` (288 px, 1,2 MB no total) e `src/magias-ico.js` (`ICOM`), os dois GERADOS. `magImg(s)` em `app.js` = ícone com a runa por baixo, que aparece se a imagem não vier; devolve '' para magia criada. Usado no Grimório, na magia aberta (`.lv-mcab`), na ficha (`.rt-mg`), ao lançar (`.mg-cab`), na sessão e ao criar personagem. `magias` entrou no `WEB` do build.
+- Correção junto: no Grimório, fora do tema Retrato, o custo em PM caía sozinho numa linha (`.spm` tem o mesmo nome da caixa dos espaços).
+- Mapa: os ícones vêm da extensão 0.42.0 (`vtt/ext/magias`).
+- Testes: `teste/icones_magias.py` (novo, `LARG` e `TEMA`); `catalogo.py` aceita o ícone no lugar da inicial. Não testado em celular de verdade.
 
 ## 2026-12-28 · Ficha 0.40.0 · ícones 3D e itens mundanos (publicada com o OK do dono)
 Branch `claude/affectionate-thompson-k7owh8`. Pedido do dono: ícones no espírito dos RPGs clássicos (Baldur's Gate, Icewind Dale, Neverwinter Nights), renderizados em 3D, para todos os equipamentos. Aprovados por ele e publicados em 2026-12-28.

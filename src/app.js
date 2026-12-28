@@ -583,6 +583,9 @@ document.addEventListener('pointerdown',e=>{if(e.target.closest('.sug'))e.preven
 const tf=new Set;let lt=()=>{};
 const clIco=n=>{const p=window.Token&&Token.ICONE&&Token.ICONE[n];return `<span class="sis-ic">${p?`<svg viewBox="0 0 24 24"><path d="${p}"/></svg>`:esc(n[0])}</span>`};
 // Elementos comuns às páginas do Sistema e do Grimório.
+/* ícone da magia (magias/<id>.webp, 0.41.0). A runa do elemento fica por baixo: aparece se a imagem não vier; magia criada não tem ícone */
+const ICOMS=new Set(ICOM),icoId=n=>semAc(String(n||'')).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const magImg=s=>{const id=s&&!s.own&&icoId(s.n);if(!id||!ICOMS.has(id))return '';const el=ELS.find(e=>String(s.e).includes(e));return `<span class="mgico" aria-hidden="true">${el?gi(el):''}<img src="magias/${id}.webp" alt="" width="288" height="288" loading="lazy" decoding="async" onerror="this.remove()"></span>`};
 const inicialLivro=n=>`<span class="sis-ic" aria-hidden="true">${esc(Array.from(String(n||'').trim())[0]||'✦')}</span>`;
 /* 0.16.1: página do livro (PAG, gerado por ferramentas/paginas_livro.py): brasão no cabeçalho e "p. N" no resumo */
 const pagDe=(g,n)=>typeof PAG!=='undefined'&&PAG[g]?PAG[g][n]||null:null;
@@ -679,8 +682,8 @@ const corpoSp=s=>{
   const campos=[['Custo',s.p],['Tempo de Conjuração',s.t],['Alcance',s.r],['Componentes',s.k],['Duração',s.u],...(s.x||[])];
   const pm=s.own?null:pagDe('m',s.n);
   return `<div class="livro lv-magia">${pgBrasao(pm)}
-    <h1>${esc(s.n)}</h1>
-    <p class="lv-elemento"><i>${esc(s.e)}, ${esc(s.c)}</i></p>
+    <div class="lv-mcab">${magImg(s)}<div><h1>${esc(s.n)}</h1>
+    <p class="lv-elemento"><i>${esc(s.e)}, ${esc(s.c)}</i></p></div></div>
     <dl>${campos.map(([rotulo,valor])=>`<div><dt>${esc(rotulo)}</dt> <dd>${esc(valor)}</dd></div>`).join('')}</dl>
     ${s.q?rb(s.d):`<p class="pl">${esc(s.d)}</p>`}
   </div>${s.own?`<button class="btn o" style="margin-top:8px" data-x="${esc(s.n)}">Excluir</button>`:''}`;
@@ -692,7 +695,7 @@ document.addEventListener('toggle',e=>{if(e.target.matches&&e.target.matches('#l
 function lstSe(){const g=JSON.stringify([S&&S.id,VER?1:0,$('#q').value,[...fc],[...fe],ko,gab,S&&S.known,S&&S.foco,S&&S.dv&&S.dv.m,B.custom.length,S&&S.mc&&S.mc.length,nvEl(),S&&S.cls,S&&S.f&&[S.f.conj,S.f.cd_o]]);if(g===lstSe.g&&$('#ls').childElementCount)return;lstSe.g=g;lst()}
 function lst(){const q=$('#q').value.toLowerCase(),all=magTodas().filter(s=>(!q||(s.q||(s.n+' '+s.d)).toLowerCase().includes(q))&&(!fc.size||fc.has(s.c))&&(!fe.size||variosEl(s)||[...fe].some(x=>s.e.includes(x)))&&(!ko||S.known.includes(s.n))&&(!gab||(S.foco||[]).includes(s.n))).sort((a,b)=>a.n.localeCompare(b.n,'pt'));
   const el=nvEl()>0;$('#cnt').textContent=all.length+' magia(s) · ★ = conhecida por '+nomeDe(S)+(el?' · ◈ = no Foco Elemental':'')+(window.Usos&&Usos.podeMd()?' · ✠ = Magia Divina':'');
-  $('#ls').innerHTML=all.map(s=>{const cd=cdDe(s.c),ec=ELS.find(e=>String(s.e).includes(e));return `<details class="sp sis"${ec&&ECOR[ec]?` style="--ec:${ECOR[ec]}"`:''}><summary>${inicialLivro(s.n)}<span class="sp-ru" aria-hidden="true">${ec?gi(ec):''}</span><span class="nm">${esc(s.n)}<span class="tg">${gis(s.e)}${esc(s.e)} · <span class="cat cat-${semAc(s.c||'')}">${esc(s.c)}</span> · <span class="spm">${esc(s.p)}</span>${cd!=null?` · <span class="cdm">CD ${cd}</span>`:''}${s.own?' · própria':''}${s.amigo?' · criada pelo amigo':''}</span></span>${s.own?'':pgChip(pagDe('m',s.n))}<button class="star${S.known.includes(s.n)?' on':''}" data-s="${esc(s.n)}" aria-label="Conhecida">★</button>${el?`<button class="star foco${(S.foco||[]).includes(s.n)?' on':''}${focoPode(s.c)?'':' nao'}" data-fo="${esc(s.n)}" data-foc="${esc(s.c)}" aria-label="Foco Elemental">◈</button>`:''}${window.Usos&&Usos.podeMd()?`<button class="star mdiv${Usos.temMd(s.n)?' on':''}" data-md="${esc(s.n)}" data-mdc="${esc(s.c)}" aria-label="Magia Divina">✠</button>`:''}</summary><div class="spb" data-spn="${esc(s.n)}"></div></details>`}).join('')||'<p class="nt">Nenhuma magia encontrada.</p>'}
+  $('#ls').innerHTML=all.map(s=>{const cd=cdDe(s.c),ec=ELS.find(e=>String(s.e).includes(e));return `<details class="sp sis"${ec&&ECOR[ec]?` style="--ec:${ECOR[ec]}"`:''}><summary>${magImg(s)||`${inicialLivro(s.n)}<span class="sp-ru" aria-hidden="true">${ec?gi(ec):''}</span>`}<span class="nm">${esc(s.n)}<span class="tg">${gis(s.e)}${esc(s.e)} · <span class="cat cat-${semAc(s.c||'')}">${esc(s.c)}</span> · <span class="spm">${esc(s.p)}</span>${cd!=null?` · <span class="cdm">CD ${cd}</span>`:''}${s.own?' · própria':''}${s.amigo?' · criada pelo amigo':''}</span></span>${s.own?'':pgChip(pagDe('m',s.n))}<button class="star${S.known.includes(s.n)?' on':''}" data-s="${esc(s.n)}" aria-label="Conhecida">★</button>${el?`<button class="star foco${(S.foco||[]).includes(s.n)?' on':''}${focoPode(s.c)?'':' nao'}" data-fo="${esc(s.n)}" data-foc="${esc(s.c)}" aria-label="Foco Elemental">◈</button>`:''}${window.Usos&&Usos.podeMd()?`<button class="star mdiv${Usos.temMd(s.n)?' on':''}" data-md="${esc(s.n)}" data-mdc="${esc(s.c)}" aria-label="Magia Divina">✠</button>`:''}</summary><div class="spb" data-spn="${esc(s.n)}"></div></details>`}).join('')||'<p class="nt">Nenhuma magia encontrada.</p>'}
 
 /* ---------- conta ---------- */
 // espaço do documento da conta (fichas, NPCs, amigos, mesas e o TCG): aviso a partir de 80%, uma vez por abertura

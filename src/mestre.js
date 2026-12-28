@@ -192,7 +192,7 @@
     const custo = num((String(s.p || '').match(/\d+/) || [0])[0]), cd = cdBase() + (CATB[s.c] || 0), tx = textoMagia(s);
     const dados = [...new Set((tx.match(/\b\d*d\d+(?:\s*[+-]\s*\d+)?/gi) || []).map(z => z.replace(/\s+/g, '')))].slice(0, 4);
     const pm = num(S.f.pm), pmt = num(S.f.pmt), rod = rodadasDe(s.u);
-    modal(`<h2 class="titulo">${esc(s.n)}</h2>
+    modal(`<div class="mg-cab">${magImg(s)}<h2 class="titulo">${esc(s.n)}</h2></div>
       <div class="mg-info"><span>Custo <b>${esc(s.p || '—')}</b></span><span>CD <b>${CATB[s.c] ? cd : '—'}</b></span><span>${esc(s.t || '')}</span><span>${esc(s.r || '')}</span><span>${esc(s.u || '')}</span></div>
       <p class="nt mg-tx">${esc(tx.slice(0, 420))}${tx.length > 420 ? '…' : ''}</p>
       <p class="nt">PM agora: <b>${pm}</b>${pmt ? ` (+${pmt} temporários)` : ''}${custo > pm + pmt ? ' · <b class="neg">PM insuficientes</b>' : ''}</p>
