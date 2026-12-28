@@ -48,7 +48,7 @@ def pelagem_m(cor, claro, foc, meia=None, manchas=0.0):
     i = [q for q in bpy.data.images if 'horse_head_nor' in q.name]; k = {}
     if i: i[0].colorspace_settings.name = 'Non-Color'; k['Normal'] = n('NormalMap', 0, Color=n('TexImage', 0, dict(image=i[0]), Vector=n('UVMap')), Strength=.9)
     return n.fim(n('BsdfPrincipled', Base_Color=b, Roughness=.52, Sheen_Weight=.25, Sheen_Roughness=.4, Specular_IOR_Level=.35, **k))
-def cavalo(cor='#6e3a1c', claro='#8e5228', foc='#1c100a', crina='#120c0a', cr2='#3a2a20', forma=None, manchas=0.0, comp=.44, topete=.21, estrela=False, orelha=None, pelo_=True, crina_=True, dens=1.0):
+def cavalo(cor='#6e3a1c', claro='#8e5228', foc='#1c100a', crina='#120c0a', cr2='#3a2a20', forma=None, manchas=0.0, comp=.44, topete=.12, estrela=False, orelha=None, pelo_=True, crina_=True, dens=1.0):
     o = modelo('horse_head')[0]; encaixa([o], 2.0); v = verts(o); F = [tuple(p.vertices) for p in o.data.polygons]; k = v[:, 2] > -.7199 - 0; from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components as cc
     e = np.array([tuple(x.vertices) for x in o.data.edges]); _, c = cc(coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), (len(v),) * 2)); fora = c == np.bincount(c).argmin(); import bmesh; bm = bmesh.new(); bm.from_mesh(o.data); bm.verts.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[bm.verts[i] for i in np.where(fora)[0]], context='VERTS'); bm.to_mesh(o.data); bm.free(); s = o.modifiers.new('s', 'SUBSURF'); s.levels = s.render_levels = 1; aplica(o); v = verts(o)
     yc, zc = np.array(CRISTA).T; d = np.array([v[:, 1], v[:, 2]]).T; cc_ = curva([(0, a, b) for a, b in [(-.34, .80)] + CRISTA + [(.66, -.12)]], 200)[:, 1:]; T = cKDTree(cc_); q, i = T.query(d); tg = np.gradient(cc_, axis=0)[i]; tg /= np.linalg.norm(tg, axis=1)[:, None]; r = d - cc_[i]; sg = r[:, 0] * -tg[:, 1] + r[:, 1] * tg[:, 0]
@@ -87,16 +87,25 @@ def casca(o, campo_, fora, mat, esp=.016, vivo=None, r=.007, iters=4, nome='casc
     w = relaxa(w, F, 6); w, F2 = apara(w, F, campo_); u, i = np.unique(F2 if todos else F2[maior(F2, len(w))], return_inverse=True); w = w[u]; F2 = i.reshape(-1, 3); q = malha_de(w, F2, nome, mat); atrib(q, 'borda', campo_(w)); atrib(q, 'ao', w[:, 1]); Bs = [w[b] for b in beiras(F2)]; q.data.validate(); s = q.modifiers.new('s', 'SOLIDIFY'); s.thickness = esp; s.offset = 1; aplica(q)
     if vivo: [tubo(ndi.gaussian_filter1d(b, 2, axis=0, mode='wrap')[::3], r, vivo, 8, True) for b in Bs if len(b) > 20]
     return q
+def esvai(p, n, larg):
+    """Retrato: o corpo some aos poucos atrás do plano (p, n), em vez de acabar num corte."""
+    feitos = set(); S().cycles.transparent_max_bounces = 256
+    for o in list(S().objects):
+        for m in [q for q in getattr(o.data, 'materials', []) if q] if o.data else []:
+            if m.name in feitos: continue
+            feitos.add(m.name); t = m.node_tree; sai = [q for q in t.nodes if q.type == 'OUTPUT_MATERIAL'][0]; de = sai.inputs['Surface'].links[0].from_socket; N_ = t.nodes.new; co = N_('ShaderNodeTexCoord'); sub = N_('ShaderNodeVectorMath'); sub.operation = 'SUBTRACT'; sub.inputs[1].default_value = p; dot = N_('ShaderNodeVectorMath'); dot.operation = 'DOT_PRODUCT'; dot.inputs[1].default_value = Vector(n).normalized(); mr = N_('ShaderNodeMapRange'); mr.interpolation_type = 'SMOOTHERSTEP'; mr.inputs['From Min'].default_value = 0; mr.inputs['From Max'].default_value = larg; tr = N_('ShaderNodeBsdfTransparent'); mx = N_('ShaderNodeMixShader')
+            L = t.links.new; L(co.outputs['Object'], sub.inputs[0]); L(sub.outputs[0], dot.inputs[0]); L(dot.outputs['Value'], mr.inputs['Value']); L(mr.outputs[0], mx.inputs[0]); L(tr.outputs[0], mx.inputs[1]); L(de, mx.inputs[2]); L(mx.outputs[0], sai.inputs['Surface'])
+def busto(f=lambda p: p): a, b = f(np.array([[0, -.10, -.64], [0, .66, -.10]])); d = (b - a) / np.linalg.norm(b - a); esvai(a, (0, -d[2] * .75, d[1]), .56)
 @item('lugar-cavalo')
-def _(): o, t, f = cavalo(); cabecada(t, f, '#5a2c14', latao())
+def _(): o, t, f = cavalo(); cabecada(t, f, '#5a2c14', latao()); busto(f)
 @item('cavalo-de-guerra')
-def _(): o, t, f = cavalo('#a8a6a4', '#dcdad6', '#3c3634', '#d8d4cc', '#f6f2ea', manchas=.35, comp=.52, topete=.22); cabecada(t, f, '#7a1418', ouro(), testeira='#a01c20')
+def _(): o, t, f = cavalo('#a8a6a4', '#dcdad6', '#3c3634', '#d8d4cc', '#f6f2ea', manchas=.35, comp=.52, topete=.12); cabecada(t, f, '#7a1418', ouro(), testeira='#a01c20'); busto(f)
 @item('cavalo-pesado')
-def _(): g = lambda p: p * [1.10, 1.02, 1.0]; o, t, f = cavalo('#241e1e', '#463c3a', '#0c0808', '#0e0a0a', '#3a3230', forma=g, comp=.56, topete=.24); cabecada(t, f, '#4a2412', ferro(), larg=.050)
+def _(): g = lambda p: p * [1.10, 1.02, 1.0]; o, t, f = cavalo('#241e1e', '#463c3a', '#0c0808', '#0e0a0a', '#3a3230', forma=g, comp=.56, topete=.13); cabecada(t, f, '#4a2412', ferro(), larg=.050); busto(f)
 @item('ponei')
-def _(): g = lambda p: p * [1.12, .90, .86]; o, t, f = cavalo('#b87a3e', '#d8a060', '#4a2c18', '#e8d4a8', '#fff4d8', forma=g, comp=.50, topete=.27, dens=1.15); cabecada(t, f, '#5a2c14', latao())
+def _(): g = lambda p: p * [1.12, .90, .86]; o, t, f = cavalo('#b87a3e', '#d8a060', '#4a2c18', '#e8d4a8', '#fff4d8', forma=g, comp=.50, topete=.17, dens=1.15); cabecada(t, f, '#5a2c14', latao()); busto(f)
 @item('mula')
-def _(): g = lambda p: p * [.96, 1.0, .97]; o, t, f = cavalo('#5e4c3e', '#7a6452', '#c8b49c', '#241a14', '#4a3a2e', forma=g, comp=.13, topete=.10, orelha=1.5); cabecada(t, f, '#4a2612', ferro(), cravos=False)
+def _(): g = lambda p: p * [.96, 1.0, .97]; o, t, f = cavalo('#5e4c3e', '#7a6452', '#c8b49c', '#241a14', '#4a3a2e', forma=g, comp=.13, topete=.10, orelha=1.5); cabecada(t, f, '#4a2612', ferro(), cravos=False); busto(f)
 @item('barda')
 def _():
     o, t, f = cavalo('#3a2418', '#5a3a26', '#140c08', '#120c0a', '#3a2a20', comp=.17, topete=.01); met = metal_f('#e0a848', .26, sujo='#3a1c08', esc=.35); ac = metal_f('#c2c7d1', .22, gasto=.6, esc=.35); M = globals()
@@ -111,7 +120,7 @@ def _():
             for q in (q0, q1): c0, a0 = L(min(q, 1)); u = a0 - c0; n = np.array([-u[1], u[0]]); n /= np.linalg.norm(n); d_.append((y - c0[0]) * n[0] + (z - c0[1]) * n[1])
             s = np.sign(d_[0].mean() - d_[1].mean()) if 0 else 1; e = np.minimum(d_[0], -d_[1]); e2 = np.minimum(-d_[0], d_[1]); e = e if (e > 0).sum() > (e2 > 0).sum() else e2; return np.minimum(np.minimum(e, y + .055 - .10 * np.clip(-z, 0, 1) - .02), -.035 - acima(v))
         casca(o, cp, .030 + .012 * (K - k) / K * 2, ac, vivo=met, r=.006, iters=10, todos=True)
-    cabecada(t, f, '#7a1418', ouro(), redea=True, cravos=False)
+    cabecada(t, f, '#7a1418', ouro(), redea=True, cravos=False); busto(f)
 
 # ---------------------------------------------------------------- cão
 def pelo_tom(*pts):
@@ -154,5 +163,5 @@ def _():
     # coleira com tachas e medalha
     t = arvore(o); P, K = volta(t, (0, .20, .02), (0, -.42, 1), m=140, fora=.095); co = couro_f('#6e1c1c', esc=2); fita(P, K, .120, .026, co, True); fe = metal_f('#c9ccd4', .22, esc=.3)
     for i in range(0, 140, 10): cravo(P[i] + K[i] * .024, .024, fe, K[i]) if (i % 20) and True else poe_em(torno([(0, 0), (.026, 0), (.020, .020), (0, .085)], fe, 18, ang=50), P[i] + K[i] * .024, K[i])
-    i = np.argmin(P[:, 1]); p = P[i] + K[i] * .035 + [0, 0, -.055]; a = np.linspace(0, 2 * np.pi, 40, endpoint=False); tubo(p + np.stack([.030 * np.cos(a), 0 * a, .030 * np.sin(a) - .012], 1), .006, ouro(), 10, True); m = torno([(0, -.008), (.055, -.008), (.060, 0), (.055, .008), (0, .008)], ouro(), 40, ang=40); poe_em(m, p + [0, -.012, -.095], np.array([0, -1, .15]))
+    i = np.argmin(P[:, 1]); p = P[i] + K[i] * .035 + [0, 0, -.055]; a = np.linspace(0, 2 * np.pi, 40, endpoint=False); tubo(p + np.stack([.030 * np.cos(a), 0 * a, .030 * np.sin(a) - .012], 1), .006, ouro(), 10, True); m = torno([(0, -.008), (.055, -.008), (.060, 0), (.055, .008), (0, .008)], ouro(), 40, ang=40); poe_em(m, p + [0, -.012, -.095], np.array([0, -1, .15])); esvai((0, 0, -.80), (0, 0, 1), .42)
 def poe_em(o, p, n): o.data.transform(Matrix.Translation(Vector(p)) @ Vector((0, 0, 1)).rotation_difference(Vector(n)).to_matrix().to_4x4()); return o

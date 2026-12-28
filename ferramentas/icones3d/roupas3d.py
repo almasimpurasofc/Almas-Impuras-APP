@@ -90,13 +90,15 @@ def _():
     for L in ([w(i, 5, .015) for i in range(20, 29)], [w(28, j, .017 + .006 * math.sin((j - 5) / 15 * math.pi)) for j in range(5, 21)], [w(i, 20, .015) for i in range(20, 29)], [w(i, 12, .024) for i in range(20, 29)]): L = curva(np.array(L)[::3], 34); [tubo(L[k:k + 2], .0012, fi, 6) for k in range(0, 33, 2)]
     q = w(20, 9, .010); t = [torno([(0, -.05), (.008, -.05), (.010, 0), (.008, .05), (.011, .07), (0, .075)], madeira('#a06a34'), 18), poe(caixa((0, 0, .095), (.070, .022, .026), ferro(), .004), (0, 0, 0))]; [poe(k, q + [0, 0, .03], (0, 14, 0)) for k in t]; q = w(20, 16, .010); t = [torno([(0, -.04), (.009, -.04), (.011, .02), (.007, .045), (0, .046)], madeira('#7a3f1e'), 18), torno([(0, .04), (.004, .04), (.0035, .10), (.009, .104), (.009, .125), (0, .128)], aco(), 14, achata=.4)]; [poe(k, q + [0, 0, .015], (0, -10, 0)) for k in t]
 
+def rufo(R, larg=.052, dobras=24, alto=.014, voltas=2, mat=None):
+    """Gola franzida em volta do decote."""
+    L = [l for l in beiras(R.F) if R.V[l][:, 2].mean() > 1.33][0]; P = R.V[L]; c0 = P.mean(0); an = np.unwrap(np.arctan2(P[:, 1] - c0[1], P[:, 0] - c0[0])); o = np.argsort(an % (2 * np.pi)); m = 300; a = np.linspace(0, 2 * np.pi, m, endpoint=False); B_ = np.stack([np.interp(a, (an % (2 * np.pi))[o], P[o][:, i], period=2 * np.pi) for i in range(3)], 1); B_ = ndi.gaussian_filter1d(B_, 6, axis=0, mode='wrap'); rd = np.stack([np.cos(a), np.sin(a), 0 * a], 1)
+    for cam_ in range(voltas): A = [B_ + rd * (larg - .010 * cam_) * t + np.array([0, 0, 1]) * (.006 + .018 * cam_ + alto * t ** .6 * np.sin(a * dobras + cam_ * 3))[:, None] for t in np.linspace(0, 1, 8)]; q = loft(A, mat or LINHO('#f2ead8', sujo=.8, escuro='#5a4630'), tampas=False, ang=80); q.modifiers.new('s', 'SOLIDIFY').thickness = .002; aplica(q)
 @item('traje-de-artista')
 def _():
     R = Roupa(VELUDO('#b3202a', padrao=junta_p(metade('#e0a21c'), faixas(('borda', .006, .022, '#2a1650')))), barra=.80, mangas=1.0, boca=.046, bufo=.035, gola=(.070, .076, -.05), saia=(.20, .17, .31, .27), pregas=(.10, 11), aperta=.8, dobra=.12); R.vivo(.003, ouro()); R.fim(); cinto3(R.T, 1.05, .030, COURO('#2a1650'), ouro(), ponta=0)
     botoes(R, 0, np.linspace(1.33, 1.10, 6), .0085, ouro())
-    # gola franzida
-    L = [l for l in beiras(R.F) if R.V[l][:, 2].mean() > 1.33][0]; P = R.V[L]; c0 = P.mean(0); an = np.unwrap(np.arctan2(P[:, 1] - c0[1], P[:, 0] - c0[0])); o = np.argsort(an % (2 * np.pi)); m = 300; a = np.linspace(0, 2 * np.pi, m, endpoint=False); B_ = np.stack([np.interp(a, (an % (2 * np.pi))[o], P[o][:, i], period=2 * np.pi) for i in range(3)], 1); B_ = ndi.gaussian_filter1d(B_, 6, axis=0, mode='wrap'); rd = np.stack([np.cos(a), np.sin(a), 0 * a], 1)
-    for cam_ in (0, 1): A = [B_ + rd * (.052 - .010 * cam_) * t + np.array([0, 0, 1]) * (.006 + .018 * cam_ + .014 * t ** .6 * np.sin(a * 24 + cam_ * 3))[:, None] for t in np.linspace(0, 1, 8)]; q = loft(A, LINHO('#f2ead8', sujo=.8, escuro='#5a4630'), tampas=False, ang=80); q.modifiers.new('s', 'SOLIDIFY').thickness = .002; aplica(q)
+    rufo(R)
     # guizos na barra
     L = beiras(R.F)[0]; p = R.V[L]; d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]
     for t in np.linspace(0, d[-1], 22)[:-1]: q = np.array([np.interp(t, d, p[:, i]) for i in range(3)]) - [0, 0, .014]; esfera(q, .0105, ouro(), 20); poe(caixa((0, 0, 0), (.015, .004, .003), liso('#1a0c04', .8), .0005), q + [0, -.0085, -.004])
@@ -125,7 +127,7 @@ def _():
             c = ndi.gaussian_filter1d(np.array(c), 1.2, axis=0, mode='nearest'); u = np.sin(np.linspace(0, np.pi, 14)) ** .6; tubo(c, np.stack([.0135 * u + .0004, .008 * u + .0004], 1), br, 14, cima=(s, -.3, .3))
             [tubo(c + np.stack([k * .0145 * u, 0 * u - .002, 0 * u], 1), .0019, ouro(), 6) for k in (-1, 1)]
     # gola de renda e punhos
-    R.gola(br, .055, abre=.10, bico=.010, nb=19, fora=.009, frente=.5)
+    rufo(R, .034, 30, .009, 2)
     for L in beiras(R.F):
         P = R.V[L]; c = P.mean(0)
         if abs(c[0]) < .25: continue

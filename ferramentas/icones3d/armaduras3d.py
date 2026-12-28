@@ -200,6 +200,27 @@ def ombreira_placa(lado, aco_, met, k=5, alto=True):
     for i in range(k)[::-1]: A = capa_b(a, u, lado, -.082 + i * .032, -.082 + i * .032 + (.095 if i == 0 else .050), .046 if i == 0 else .094 - .004 * i, .102 - .005 * i, aco_, ang=2.0 - .12 * i, arco=-.018, bojo=.030 if i == 0 else .003, vivo=met, raio=.0022, esp=.0032, bico=.004); cravos_em(A, -4, (5, 28, 50), .0042, met)
     if alto:   # guarda-pescoço levantado
         n1, n2 = quadro_b(u, lado); f = np.linspace(-1.15, .75, 40); o_ = a + u * -.070; G = [o_ + (n1 * np.cos(f)[:, None] + n2 * np.sin(f)[:, None]) * (.076 + .004 * t) + np.array([-.10 * lado * t, 0, 1])[None] * (.062 * t * np.cos(f / 1.25) ** .7)[:, None] for t in np.linspace(0, 1, 9)]; q = loft(np.nan_to_num(np.array(G)), aco_, fecha=False, tampas=False, ang=60); s_ = q.modifiers.new('s', 'SOLIDIFY'); s_.thickness = .003; aplica(q); atrib(q, 'borda', np.full(len(q.data.vertices), 9.)); tubo(np.nan_to_num(G[-1]), .0024, met, 8)
+def anel_perna(lado, z, fora, quina=.0, n=64, tras=1.0):
+    """Contorno da perna numa altura, com vinco na frente (medido no corpo)."""
+    Z = [.05, .10, .20, .30, .40, .45, .50, .60, .70, .75]; x = np.interp(z, Z, [.176, .172, .165, .157, .151, .134, .127, .119, .108, .104]); y = np.interp(z, Z, [.055, .052, .061, .054, .038, .015, .0, -.014, -.026, -.024]); rx = np.interp(z, Z, [.034, .032, .040, .054, .050, .053, .058, .070, .080, .084]); ry = np.interp(z, Z, [.045, .044, .042, .056, .058, .063, .066, .080, .088, .096])
+    a = np.linspace(0, 2 * np.pi, n, endpoint=False) - np.pi / 2; c, s = np.cos(a), np.sin(a); f = quina * np.exp(-((a + np.pi / 2 + np.pi) % (2 * np.pi) - np.pi) ** 2 / .10); return np.stack([lado * (x + (rx + fora) * c), y + (ry * np.where(s > 0, tras, 1) + fora + f) * s, np.full(n, z)], 1)
+def casca(G, aco_, met, vivos=(0, -1), esp=.0032, raio=.0022, fecha=True):
+    q = loft(G, aco_, fecha=fecha, tampas=False, ang=60); s = q.modifiers.new('s', 'SOLIDIFY'); s.thickness = esp; aplica(q); atrib(q, 'borda', np.full(len(q.data.vertices), 9.)); [tubo(np.array(G[i]), raio, met, 8, fecha) for i in vivos]; return q
+def perna_de_placa(s, ac, met, calca):
+    """Coxote, joelheira com asa, greva e sapato de lâminas."""
+    loft([anel_perna(s, z, .004) for z in np.linspace(.80, .07, 40)], calca, ang=80); L = np.linspace
+    casca([anel_perna(s, z, .014 + .006 * ((.745 - z) / .20) ** 2 + .004 * (z > .735), .010) for z in L(.755, .545, 24)], ac, met); casca([anel_perna(s, z, .013 + .007 * abs((z - .27) / .155) ** 3, .013) for z in L(.425, .115, 34)], ac, met)
+    for z0, z1, f in ((.560, .515, .020), (.440, .395, .019)): casca([anel_perna(s, z, f + .002 * u, .012) for u, z in zip(L(0, 1, 6), L(z0, z1, 6))], ac, met, (0, -1), raio=.0018)
+    G = [anel_perna(s, z, .016 + .020 * math.sin(math.pi * u) ** .8, .016) for u, z in zip(L(0, 1, 18), L(.532, .422, 18))]; casca(G, ac, met); an = anel_perna(s, .477, .036, .016); cravo(an[0] + [0, -.003, 0], .008, met, (0, -1, 0))
+    # asa de fora do joelho
+    c = an[16 if s > 0 else 16] + [s * .004, .004, 0]; t = L(0, 2 * np.pi, 60); rr = .046 * (1 + .18 * np.cos(2 * t)); W = [c + np.stack([s * (.010 * (1 - q * q) + .003 * q * np.cos(3 * t)), rr * q * np.sin(t), rr * q * np.cos(t)], 1) for q in L(1, .02, 9)]; casca(W, ac, met, (0,), .003); cravo(W[-1].mean(0) + [s * .003, 0, 0], .007, met, (s, 0, 0))
+    # sapato: lâminas que se cobrem, do tornozelo à ponta
+    p0, p1 = np.array([s * .172, .070]), np.array([s * .222, -.165]); d = p1 - p0; no = np.array([-d[1], d[0]]) / np.linalg.norm(d); hw = lambda u: np.interp(u, [0, .25, .55, .78, .92, 1], [.041, .044, .052, .050, .034, .010]); hh = lambda u: np.interp(u, [0, .2, .45, .7, .9, 1], [.120, .118, .078, .052, .036, .022]); N = 8
+    for k in range(N):
+        u0, u1 = .02 + .95 * k / N, .02 + .95 * (k + 1.28) / N; G = []
+        for q in L(0, 1, 7): u = min(1.0, u0 + (u1 - u0) * q); th = L(-.06, np.pi + .06, 34); w = hw(u) + .004 * (1 - q); h = hh(u) + .004 * (1 - q); m = p0 + d * u; r = np.stack([m[0] + no[0] * w * np.cos(th), m[1] + no[1] * w * np.cos(th), .004 + h * np.clip(np.sin(th), 0, 1) ** .72 * (1 + .10 * np.exp(-((th - np.pi / 2) / .22) ** 2))], 1); G.append(r)
+        casca(G, ac, met, (-1,), .0026, .0015, False)
+    casca([anel_perna(s, z, f, .012) for z, f in ((.150, .014), (.125, .018), (.100, .026), (.080, .032))], ac, met, (-1,), raio=.0018)
 @item('armadura-completa', giro=20, inc=3)
 def _():
     met = metal_f('#e0a848', .24, sujo='#3a1c08'); ac = metal_f('#c6cad3', .20, gasto=.55, bandas=(('borda', .006, .022, 9.),)); al = metal_f('#c6cad3', .20, gasto=.55); ga = LINHO('#3a2c22', esc=8, escuro='#0c0604', uv='caixa'); R = Roupa(ga, barra=.70, mangas=.36, boca=.050, folga=.012, aperta=.4, dobra=.12, saia=(.205, .175, .245, .215)); malha_f(R, metal_f('#8f939c', .34, gasto=.9, sorte=.15), .0056, ((0, .34),)); R.fim(.002)
@@ -212,7 +233,7 @@ def _():
     for s in (-1, 1):
         for L in ([(s * .022, 1.225), (s * .040, 1.28), (s * .085, 1.335)], [(s * .034, 1.19), (s * .075, 1.245), (s * .125, 1.285)]): tubo(J.linha(L, .0040, 40), np.r_[np.linspace(.0008, .0030, 20), np.linspace(.0030, .0008, 20)], met, 8)
     broche(J.p(0, 1.285, .010), .020, met, gema('#b01024')); J.fim(.0034); G = fraldao(J, al, met); gorjal(al, met)
-    for s in (-1, 1): escarcela(s, G, al, met); ombreira_placa(s, al, met, alto=False); manga_de_placa(s, al, met, couro_f('#2a1a12'))
+    for s in (-1, 1): escarcela(s, G, al, met); perna_de_placa(s, al, met, ga); ombreira_placa(s, al, met, alto=False); manga_de_placa(s, al, met, couro_f('#2a1a12'))
     capacete(al, met, pelo_m('#8c0f1e', '#d83040', .3)); cinto3(np.vstack([J.T[J.T[:, 2] < 1.08] * [1.06, 1.07, 1]]), 1.048, .026, couro_f('#2a1408'), met, folga=.012, ponta=0)
 
 # ================================================================ acolchoada, peles, malha parcial, peitoral, loriga, talas, elmo, manopla
