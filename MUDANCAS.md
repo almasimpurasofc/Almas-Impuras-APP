@@ -17,7 +17,7 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
-## 2026-12-28 · Ficha 0.44.0 · Mapa: jogador da sala que não aparecia para os outros (falta o OK do dono para publicar)
+## 2026-12-28 · Ficha 0.44.0 · Mapa: jogador da sala que não aparecia para os outros (publicada com o OK do dono)
 Sessão na web, branch `claude/affectionate-thompson-k7owh8`. Pedido do dono: um dos três jogadores não aparecia, nem o que ele fazia, nem as rolagens.
 - Causa: o aparelho dele não consegue a linha direta (WebRTC) com o do mestre. Ele jogava pela nuvem, que só leva mudanças de itens; com o mestre presente, o "oi" dele era jogado fora e as rolagens, a seleção e o mouse não tinham por onde ir. Achado por leitura e repetido em teste; não foi conferido no aparelho dele.
 - `mapa/src/ponte.js` (novo): sem linha direta, a linha passa pela conta (`linhaConta`, recados de `rede.js` em pacotes `{t:'lin'}` pelas caixas, com senha trocada no pedido). Para o resto do mapa é uma linha comum. Cerca de um segundo de atraso. O mouse e o arraste vão por outro jogador que tenha a linha direta (`PT`, a ponte), se os dois aparelhos se ligarem.
@@ -27,7 +27,7 @@ Sessão na web, branch `claude/affectionate-thompson-k7owh8`. Pedido do dono: um
 - Todos precisam da versão nova: o mestre antigo não responde o pedido pela conta.
 - Testes: `teste/mapa_rede_nuvem.py` `PARTE=8`.
 
-## 2026-12-28 · Ficha 0.44.0 · Ícones das condições e faixa do que está ativo no mapa (falta o OK do dono para publicar)
+## 2026-12-28 · Ficha 0.44.0 · Ícones das condições e faixa do que está ativo no mapa (publicada com o OK do dono)
 Branch `claude/affectionate-thompson-k7owh8`. Pedido do dono: "melhorar essa interface de efeitos e condições, colocando os ícones aqui também, deixando mais dinâmico" e melhorar os ícones das condições.
 - **13 condições** no estilo entalhado: `ferramentas/emblemas/condicoes.py` → `condicoes/<id>.webp` (app) e `public/cond/` (extensão). Só elas: `faz.py <pasta> cond` e `empacota.py <pasta> <extensão> cond`. Traço mais grosso, porque aparecem com 20 px em volta do token (`-t` = versão do medalhão).
 - **Na ficha**: ícone nas condições e magias ativas da aba Combate, na janela Condição, no Modo sessão e na aba Mestre (`HabIco.cond(nome)`, `HabIco.vale(nome)`). Confuso e Sangramento entraram na lista (já existiam no mapa).
