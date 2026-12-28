@@ -17,7 +17,7 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
-## 2026-12-28 · Ficha 0.43.0 · Ícones de magias, habilidades e efeitos em emblema entalhado (falta o OK do dono para publicar)
+## 2026-12-28 · Ficha 0.43.0 · Ícones de magias, habilidades e efeitos em emblema entalhado (publicada com o OK do dono)
 Branch `claude/affectionate-thompson-k7owh8`. Pedido do dono: melhorar os símbolos das habilidades de classe no estilo de uma imagem que ele mandou (dez das nossas magias refeitas). A imagem é só referência: não está no repositório.
 - **Desenho**: refeitos do zero os 95 das habilidades, os 61 das magias e os 39 símbolos de efeito (× 9 elementos). Um objeto por ícone, simétrico, com pontas e facetas, traço de giz na cor do elemento sobre couro escuro riscado, sem moldura e sem o miolo branco de neon. As magias guardam o símbolo de antes.
 - **Katanas** (correção pedida no meio do trabalho, com fotos): curva contínua, fio para fora, kissaki, tsuba e cabo trançado; todas as armas com traço firme.
