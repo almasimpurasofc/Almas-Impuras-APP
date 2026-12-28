@@ -51,3 +51,20 @@ def flecha(z0=0, z1=4, r=.035, ponta_=None, penas=('#b01c26', '#e8dcc4'), hm=Non
     anel(z0 + .1, r, .06, pano(penas[0]), .012); anel(z0 + 1.0, r, .07, pano(penas[0]), .012); torno([(r * 1.1, z0), (r * 1.25, z0 + .03), (r, z0 + .1)], osso(), 14)
 def fivela(p, l, a, mat, g=.03, rot=(0, 0, 0)):
     c = [(-l, 0, -a), (l, 0, -a), (l, 0, a), (-l, 0, a)]; P = np.vstack([np.linspace(c[i], c[(i + 1) % 4], 9)[:-1] for i in range(4)]); return poe(tubo(P, g, mat, 10, fecha=True), p, rot), poe(tubo(curva([(-l, -.02, 0), (l * .9, -.03, 0)], 6), g * .6, mat, 8), p, rot)
+def roteiro(cam, n=400):
+    """Quadro ao longo de um caminho: pontos, tangente e dois lados, sem torção."""
+    P = np.asarray(cam, float); d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; D = np.linspace(0, d[-1], n); P = np.stack([np.interp(D, d, P[:, i]) for i in range(3)], 1); T = np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1)[:, None]; u = np.array([1., 0, 0]); X = np.zeros_like(P)
+    for i in range(n): u = u - T[i] * (u @ T[i]); u /= np.linalg.norm(u); X[i] = u
+    return D, P, T, X, np.cross(T, X)
+def pau(cam, raio, mat, seg=56, n=260, uv=(1.0, 1.0)):
+    """Vara de madeira com UV ao longo do veio. raio(t, ang) → (n, seg), t de 0 a 1; devolve também o quadro."""
+    D, P, T, X, Y = roteiro(cam, n); a = np.linspace(0, 2 * np.pi, seg, endpoint=False); R = raio((D / D[-1])[:, None], a[None]); R = R if isinstance(R, tuple) else (R, R); V = P[:, None] + X[:, None] * (R[0] * np.cos(a))[..., None] + Y[:, None] * (R[1] * np.sin(a))[..., None]; o = loft(V, mat, ang=60)
+    from scipy.spatial import cKDTree as K_; L = np.empty(len(o.data.loops), int); o.data.loops.foreach_get('vertex_index', L); v = np.empty(len(o.data.vertices) * 3); o.data.vertices.foreach_get('co', v); _, j = K_(V.reshape(-1, 3)).query(v.reshape(-1, 3)[L]); i, k = np.divmod(j, seg); k = k.astype(float); s = np.array([p.loop_start for p in o.data.polygons]); t = np.array([p.loop_total for p in o.data.polygons]); q = np.repeat(k[s], t); k = np.where(k - q > seg / 2, k - seg, np.where(q - k > seg / 2, k + seg, k))
+    o.data.uv_layers.new(name='UVMap').data.foreach_set('uv', np.stack([k / seg * uv[0], D[i] * uv[1]], 1).ravel()); return o, (D / D[-1], P, T, X, Y, R)
+def enrola(q, a, b, mat, larg=.075, grosso=.014, cobre=.12, folga=.004, seg=44):
+    """Tira de couro justa ao cabo, acompanhando a curva dele. q = quadro devolvido por pau(); a, b = de onde a onde (0 a 1)."""
+    t, P, T, X, Y, (R0, R1) = q; comp = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))][-1]; v = (b - a) * comp / (larg * (1 - cobre)); m = int(v * seg); f = np.linspace(0, 1, m); an = f * v * 2 * np.pi; s = a + (b - a) * f; dl = larg / comp; A = []; g = np.random.default_rng(3); ph = g.uniform(0, 6, 3)
+    pf = [(-.5, 0), (-.48, .7), (-.40, 1), (-.15, 1.1), (.15, 1.0), (.40, .85), (.48, .6), (.5, 0)]; ns = R0.shape[1]
+    for w, h in pf:
+        S_ = np.clip(s + w * dl, 0, 1); I_ = lambda M: np.stack([np.interp(S_, t, M[:, i]) for i in range(3)], 1); j = (an % (2 * np.pi)) / (2 * np.pi) * ns; j0 = j.astype(int) % ns; ii = np.clip(S_ * (len(t) - 1), 0, len(t) - 1).astype(int); r0, r1 = R0[ii, j0], R1[ii, j0]; al = folga + grosso * h + (w + .5) * grosso * .8 + .0016 * np.sin(an * 3.1 + ph[0]) + .001 * np.sin(an * 11 + ph[1] + w * 4); A.append(I_(P) + I_(X) * ((r0 + al) * np.cos(an))[:, None] + I_(Y) * ((r1 + al) * np.sin(an))[:, None])
+    return loft(np.stack(A, 1), mat, fecha=False, tampas=False, ang=50)

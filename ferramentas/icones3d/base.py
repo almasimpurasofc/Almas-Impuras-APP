@@ -319,6 +319,8 @@ def pontos():
     for o in bpy.context.scene.objects:
         if o.type == 'MESH' and not o.get('fora'):
             v = np.empty(len(o.data.vertices) * 3); o.data.vertices.foreach_get('co', v); v = v.reshape(-1, 3); M = np.array(o.matrix_world); P.append(v @ M[:3, :3].T + M[:3, 3])
+        elif o.type == 'CURVES':
+            v = np.empty(len(o.data.points) * 3, np.float32); o.data.attributes['position'].data.foreach_get('vector', v); v = v.reshape(-1, 3)[::3]; M = np.array(o.matrix_world); P.append(v @ M[:3, :3].T + M[:3, 3])
     return np.vstack(P)
 
 def fotografa(arq, tam=512, margem=.045, luz=1.0, lente=90, amostras=96, prepara=None):
