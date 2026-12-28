@@ -17,6 +17,11 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
+## 2026-12-28 · Ícones das magias em traço de luz: 4 amostras (NO BRANCH, espera avaliação do dono)
+- Pedido do dono, com imagens de Neverwinter Nights e Baldur's Gate 3: símbolo em linhas acesas sobre fundo escuro. As imagens são só referência de estilo; todos os desenhos são nossos.
+- `ferramentas/icones_magias/`: `luz.py` (traço, halo, placa iluminada pelo símbolo, cor por elemento em `COR`, numeral I/II só para magia que tem no nome), `desenhos.py` (um `@magia` por ícone), `faz.py <pasta> <tamanho> [ids]`. Prontas: Mãos Flamejantes, Flecha Gélida, Golpe Elétrico e Palma de Thenebris I. Substitui a ideia em relevo (`icones3d/magias.py`).
+- Pendente: aprovação, as outras magias e pôr no app. Nada mudou no app.
+
 ## 2026-12-28 · Ficha 0.40.0 · ícones 3D e itens mundanos (publicada com o OK do dono)
 Branch `claude/affectionate-thompson-k7owh8`. Pedido do dono: ícones no espírito dos RPGs clássicos (Baldur's Gate, Icewind Dale, Neverwinter Nights), renderizados em 3D, para todos os equipamentos. Aprovados por ele e publicados em 2026-12-28.
 - `ferramentas/icones3d/`: cenas próprias em Blender (`bpy`), `render.py` (pasta, tamanho, ids), `lapis.py` (desenho a lápis do mesmo modelo, para o pergaminho do item; ainda fora do app) e `empacota.py` (→ `itens/<id>.webp` 320 px e `src/itens-3d.js`, GERADO). Proporções das armas tiradas de fotos reais (Met Museum em acesso aberto e fotos do dono); nada de jogo ou livro.
