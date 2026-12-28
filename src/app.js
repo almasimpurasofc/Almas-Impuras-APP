@@ -482,7 +482,7 @@ function escolherTalento(){let cat='';const tem=new Set((S.l.tal||[]).map(t=>t.n
 const GRP=k=>k=='arm'?ARMAS.map(([g,l])=>[g,'',l]):ARMADURAS;
 function linhaDoLivro(k,g,j){const[grupo,,L]=GRP(k)[g],x=L[j];
   if(k=='arm'){const[n,dano,pr,e,custo]=x,br=pr.match(/Brutal \((\d*d\d+)\)/),al=pr.match(/Alcance ([\d,]+) m/),ar=pr.match(/Arremesso ([\d,]+) m/);
-    return {n,d:dano,c:'20'+(br?' (+'+(br[1][0]=='d'?'1'+br[1]:br[1])+')':''),a:al?al[1]+' m':ar?'1,5 m · arremesso '+ar[1]+' m':/Extensão/.test(pr)?'3 m':'1,5 m',e,k:custo,p:pr,s:e?'corpo':'',lv:grupo}}
+    return {n,d:dano,c:'20'+(br?' (+'+(br[1][0]=='d'?'1'+br[1]:br[1])+')':''),a:al?al[1]+' m':ar?'1,5 m · arremesso '+ar[1]+' m':/Extensão/.test(pr)?'3 m':'1,5 m',e,k:custo,p:pr,s:e?'corpo':'',lv:grupo,...ARMA_TX[n]&&{t:ARMA_TX[n]}}}
   const[n,ca,fo,e,pen,custo]=x,esc_=/Escudo/.test(grupo),med=/médias/.test(grupo),pes=/pesadas/.test(grupo);
   return {n,c:ca,m:esc_?'':med?'+2':pes?'0':'Sem limite',f:fo,x:pen,l:med||pes?'−3 m':'',e,k:custo,
     p:[{'Armaduras leves':'Armadura leve','Armaduras médias':'Armadura média','Armaduras pesadas':'Armadura pesada','Escudos':'Escudo'}[grupo],GRP(k)[g][1],n=='Escudo de Corpo'?'−2 nas jogadas de ataque; prender ou desprender exige Ação Padrão':''].filter(Boolean).join(' · '),s:'corpo',lv:grupo}}
@@ -622,7 +622,7 @@ const tbI=(k,L,g)=>L.map(([n,v,req,espaco,extra,preco],j)=>{
   const props=arma?Object.keys(PROPS).filter(p=>(req||'').split(', ').some(a=>a===p||a.startsWith(p+' '))):[];
   return `<details class="card sis volume" data-q="${esc(semAc([n,grupo[0],req].join(' ')))}">
     <summary>${Itens.mini(Itens.arte(k,{n,lv:grupo[0]}))}<span class="nm">${esc(n)}<span class="tg">${esc(resumo)}</span></span><button class="mais" data-sa="${k},${g},${j}" aria-label="Adicionar ${esc(n)} à ficha">＋</button></summary>
-    <div class="livro">${cabLivro(grupo[0],n,pagDe('eq',arma?'armas':'armaduras'))}${dados.filter(([,v])=>v).map(([l,v])=>`<p><b>${esc(l)}</b> ${esc(v)}</p>`).join('')}
+    <div class="livro">${cabLivro(grupo[0],n,pagDe('eq',arma?'armas':'armaduras'))}${dados.filter(([,v])=>v).map(([l,v])=>`<p><b>${esc(l)}</b> ${esc(v)}</p>`).join('')}${arma&&ARMA_TX[n]?`<p>${esc(ARMA_TX[n])}</p>`:''}
     ${props.length?'<h3>Propriedades</h3>'+props.map(p=>`<p><b>${esc(p)}.</b> ${esc(PROPS[p])}</p>`).join(''):''}</div></details>`;
 }).join('');
 function tabelaEquip(arma){

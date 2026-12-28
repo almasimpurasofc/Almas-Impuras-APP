@@ -14,6 +14,8 @@ const ARMAS=[
     ['Maça','1d6 Cc','Brutal (d6)','1','6 PO'],
     ['Machadinha','1d6 Ct','Arremesso 3 m., Leve','0,5','5 PO'],
     ['Manopla','1d3 Cc','Luva, Leve, Especial','','2 PO'],
+    // descrita no livro junto das armaduras, sem linha na tabela: preço e peso (2,5 kg = 0,5 espaço) do Pathfinder 1e
+    ['Manopla de Segurança','1d3 Cc','Luva, Leve, Especial','0,5','8 PO'],
     ['Martelo Leve','1d4 Cc','Arremesso 6 m., Leve','0,5','2 PO']]],
   ['Armas simples à distância',[
     ['Arco Curto','1d6 Pf','Alcance 18 m., Duas Mãos, Munição (Flecha)','1','25 PO'],
@@ -94,6 +96,9 @@ const PROPS={'Acuidade':'Usa o mod. de Destreza em vez do de Força nas jogadas 
   'Oculta':'Escondida em luva, bota, bengala...; sacar ou guardar é Ação Bônus. Achar numa revista: Investigação CD 20.',
   'Pesada':'Criaturas Pequenas ou Minúsculas recebem Perdição nos ataques com ela.',
   'Recarga':'Depois de cada ataque, recarregar exige Ação de Movimento ou Ação Bônus.'};
+
+// descrição própria da arma (vai para o campo Descrição ao pôr na ficha)
+const ARMA_TX={'Manopla de Segurança':'Tem correntes, travas e cintas de couro que prendem a arma à mão. A arma presa recebe +4 nas salvaguardas contra Desarmar. Prender ou soltar a arma é uma Ação Completa. Com a arma presa, essa mão não faz componentes somáticos (a outra, se estiver livre, faz). Causa o mesmo dano da manopla comum. O preço é de uma só. Com uma armadura que já tem manoplas, ela substitui a da armadura e não ocupa espaço.'};
 
 const POCOES=[
   {n:'Poção de Vida Menor',d:'Ao beber, você restaura 1d8 + 2 Pontos de Vida.',e:'0,5',k:'50 PO'},
