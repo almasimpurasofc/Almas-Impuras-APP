@@ -15,10 +15,10 @@ def osso_c(P, Q, R, chato=1.0, lado=None):
         w = t * t * (3 - 2 * t); r = R[i][0] * (1 - w) + R[i][1] * w - R[i][2] * 4 * t * (1 - t); e = np.sqrt(sum(x * x for x in v)) - r; d = e if d is None else su(d, e, .10)
     return d
 #            nó da mão            compr. dos ossos    grossura             fecha
-DED = dict(ind=((-3.05, 1.45, 8.45), (4.30, 2.55, 2.2), (1.12, 1.13, 1.10, .96), (81, 101, 60), .020),
-           med=((-.92, 1.75, 8.80), (4.65, 2.80, 2.35), (1.14, 1.16, 1.12, .98), (83, 99, 62), -.010),
-           anu=((1.18, 1.60, 8.45), (4.35, 2.60, 2.3), (1.10, 1.12, 1.08, .94), (84, 98, 62), -.030),
-           min=((3.08, 1.25, 7.75), (3.60, 1.95, 2.0), (1.00, 1.00, .97, .84), (84, 97, 60), -.060))
+DED = dict(ind=((-3.05, 1.45, 8.45), (4.30, 2.55, 2.2), (1.12, 1.13, 1.10, .96), (81, 98, 90), .020),
+           med=((-.92, 1.75, 8.80), (4.65, 2.80, 2.35), (1.14, 1.16, 1.12, .98), (83, 96, 95), -.010),
+           anu=((1.18, 1.60, 8.45), (4.35, 2.60, 2.3), (1.10, 1.12, 1.08, .94), (84, 95, 95), -.030),
+           min=((3.08, 1.25, 7.75), (3.60, 1.95, 2.0), (1.00, 1.00, .97, .84), (84, 95, 92), -.060))
 def cadeia(n):
     b, L, r, a, ab = DED[n]; Q = [np.array(b)]; g = 0; dirs = []
     for l, x in zip(L, a): g += math.radians(x); d = np.array([ab * (1 if len(Q) < 2 else 1.6), -math.sin(g), math.cos(g)]); d /= np.linalg.norm(d); Q.append(Q[-1] + d * l); dirs.append(d)
@@ -37,15 +37,17 @@ def _():
         # linhas da palma
         for A, f in ((curva([(-.55, 0, 6.6), (-.45, 0, 4.6), (-.25, 0, 2.6), (-.15, 0, .7)], 30), .07), (curva([(3.7, 0, 5.4), (2.2, 0, 5.2), (.8, 0, 5.8)], 24), .11), (curva([(3.4, 0, 3.6), (1.7, 0, 4.0), (.2, 0, 5.0)], 24), .10)):
             d = np.min([np.hypot(X - a[0], Z - a[2]) for a in A], 0); m = m + f * np.clip((cy - .3 - Y) / 1.1, 0, 1) * np.exp(-(d / .17) ** 2)
+        for z0, x0, x1, am in ((1.5, -3.9, -1.2, .05), (2.15, -4.1, -1.1, .055), (2.85, -4.3, -1.2, .05), (3.5, -4.3, -1.7, .04), (1.1, 1.2, 3.9, .04), (2.0, 1.6, 4.1, .04)): u = np.clip((X - x0) / (x1 - x0), 0, 1); m = m + am * np.exp(-((Z - z0 - .55 * u * (1 if x0 < 0 else -.6) - .05 * np.sin(X * 4 + z0)) / .055) ** 2) * np.sin(np.pi * u) * (Y < cy)
         # tendões e nós no dorso
         for n, (Q, r, D) in J.items(): m = su(m, el(tuple(Q[0] + [0, .22, .16]), (.86, .95, .92)), .38)
         ds = None
         for n, (Q, r, D) in J.items():
             d = osso_c(P, Q, [(r[0], r[1], .04), (r[1], r[2], .0), (r[2], r[3], .0)], .97, (1, 0, 0)); o = (D[0] - D[1]); o /= np.linalg.norm(o)
             for s in (-1, 1): d = su(d, el(tuple(Q[1] + o * .13 + [s * .34, 0, 0]), (.54 * r[1], .80 * r[1], .80 * r[1])), .25)
-            o2 = D[1] - D[2]; o2 /= np.linalg.norm(o2); d = su(d, el(tuple(Q[2] + o2 * .10), (.90 * r[2], .90 * r[2], .90 * r[2])), .22)
+            o2 = D[1] - D[2]; o2 /= np.linalg.norm(o2); 
+            for s in (-1, 1): d = su(d, el(tuple(Q[2] + o2 * .10 + [s * .38, 0, 0]), (.64 * r[2], .90 * r[2], .92 * r[2])), .22)
             # pregas da pele sobre a junta do meio e a da ponta
-            for (j, off, fr) in ((2, .0, .030), (2, .17, .022), (2, -.18, .022)): u = D[1]; z = sum((P[k] - Q[j][k]) * u[k] for k in range(3)) if j == 2 else -sum((Q[1][k] + D[1][k] * -off - P[k]) * u[k] for k in range(3)); z = z - off if j == 2 else z; d = d + fr * np.exp(-((z + .04 * np.sin(X * 7 + j)) / .045) ** 2) * (Y < Q[1][1] + .2)
+            for (j, off, fr) in ((2, -.42, .050), (2, -.24, .030), (2, .02, .042), (2, .24, .024), (1, .30, .022), (1, .52, .022)): u = D[1]; z = sum((P[k] - Q[j][k]) * u[k] for k in range(3)) if j == 2 else -sum((Q[1][k] + D[1][k] * -off - P[k]) * u[k] for k in range(3)); z = z - off if j == 2 else z; d = d + fr * np.exp(-((z + .04 * np.sin(X * 7 + j)) / .045) ** 2) * (Y < Q[1][1] + .2)
             ds = d if ds is None else su(ds, d, .045)
         m = su(m, ds, .10)
         # polegar por cima
@@ -69,5 +71,5 @@ def _():
         G.append(lin)
     G = np.array(G); un = No('unha'); ps = un('SeparateXYZ', 0, Vector=un('TexCoord', 3)); loft(np.concatenate([G, (G - dn * .05)[::-1]]), liso('#c98a68', .34, coat=.25), ang=80)
     [(q.data.transform(Matrix.Scale(.01, 4)), q.data.update()) for q in S().objects if q.type == 'MESH']; lin = LINHO_('#ecd6b0'); B = np.array(A).reshape(-1, 3) * .01; H = V[(V[:, 2] < 1.6)] * .01; g = np.random.default_rng(6); den = np.vstack([B + (np.roll(B, 0, 0) - B), H]); fino = np.array(A); dz = np.repeat(np.linspace(-.104, .012, 260), 160); tt_ = np.tile(np.linspace(0, 2 * np.pi, 160, endpoint=False), 260); rx = np.interp(dz, Zs * .01, np.abs(fino[:, :, 0]).max(1) * .01); y0 = np.interp(dz, Zs * .01, fino[:, :, 1].min(1) * .01); y1 = np.interp(dz, Zs * .01, fino[:, :, 1].max(1) * .01); D_ = np.vstack([np.stack([rx * np.cos(tt_), (y0 + y1) / 2 + (y1 - y0) / 2 * np.sin(tt_), dz], 1), H])
-    for k, d in enumerate(np.linspace(-.076, -.016, 4)): faixa_pano(D_, np.array([0, .0105, d]), (.12 * math.sin(k * 2.1), .10 * math.cos(k * 1.7), 1), .025, lin, (0, 1, 0), folga=.0016 + .0008 * (k % 2), seed=k)
+    for k, d in enumerate(np.linspace(-.080, -.016, 5)): faixa_pano(D_, np.array([0, .0105, d]), (.12 * math.sin(k * 2.1), (.07 * math.cos(k * 1.7)), 1), .026, lin, (0, 1, 0), folga=.0016 + .0008 * (k % 2), seed=k)
     escala_tudo(10)
