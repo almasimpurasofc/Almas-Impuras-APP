@@ -9,6 +9,14 @@ window.HabIco = (function () {
   const AURA_EL = { fogo: 'fogo', agua: 'agua', terra: 'terra', ar: 'ar', raio: 'eletricidade', trevas: 'trevas', luz: 'luz', gelo: 'agua' };
   const id = n => { const k = icoId(n); return tem.has(k) ? k : OUTRO[k] || ''; };
   const img = (src, c = '') => `<span class="mgico habico${c}" aria-hidden="true"><img src="${src}.webp" alt="" loading="lazy" decoding="async" onerror="this.parentNode.remove()"></span>`;
+  /* condições (0.44.0): os mesmos 13 desenhos do mapa, em condicoes/<id>.webp; vale o começo do nome ('Exaustão 2') */
+  const COND = 'agarrado amedrontado caido cego confuso contido envenenado exaustao incapacitado inconsciente morrendo sangramento surdo'.split(' ');
+  const cond = (n, c) => { const k = icoId(n).split('-')[0]; return COND.includes(k) ? img('condicoes/' + k, c) : ''; };
+  /* o que está valendo na ficha: condição, magia, habilidade ou um efeito criado pelo jogador com esse nome */
+  function vale(n) {
+    const k = icoId(n), h = id(n), e = ((S && S.efc) || []).find(x => x && icoId(x.n) === k);
+    return cond(n) || (ICOMS.has(k) ? img('magias/' + k) : '') || (h ? img('habilidades/' + h) : '') || img(e ? caminho(e, mana()) : 'efeitos/estrela-' + (EL[mana()] || 'neutro'));
+  }
   /* o símbolo que combina com o efeito, quando o jogador não escolheu nenhum */
   function tipo(p) {
     if (ICOE[p.k]) return p.k;
@@ -25,7 +33,7 @@ window.HabIco = (function () {
     return `efeitos/${t}-${e}`;
   }
   const mana = () => (S && S.f && S.f.mana) || '';
-  return { id, tipo, caminho, um: (n, c) => { const k = id(n); return k ? img('habilidades/' + k, c) : ''; }, efeito: (p, c) => img(caminho(p, mana()), c),
+  return { id, tipo, caminho, cond, vale, um: (n, c) => { const k = id(n); return k ? img('habilidades/' + k, c) : ''; }, efeito: (p, c) => img(caminho(p, mana()), c),
     /* os ícones para escolher, por grupo: [valor, caminho, nome] */
     grupos(p) {
       const nome = k => k.replace(/-/g, ' ').replace(/^./, c => c.toUpperCase());

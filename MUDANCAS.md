@@ -17,6 +17,15 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
+## 2026-12-28 · Ficha 0.44.0 · Ícones das condições e faixa do que está ativo no mapa (falta o OK do dono para publicar)
+Branch `claude/affectionate-thompson-k7owh8`. Pedido do dono: "melhorar essa interface de efeitos e condições, colocando os ícones aqui também, deixando mais dinâmico" e melhorar os ícones das condições.
+- **13 condições** no estilo entalhado: `ferramentas/emblemas/condicoes.py` → `condicoes/<id>.webp` (app) e `public/cond/` (extensão). Só elas: `faz.py <pasta> cond` e `empacota.py <pasta> <extensão> cond`. Traço mais grosso, porque aparecem com 20 px em volta do token (`-t` = versão do medalhão).
+- **Na ficha**: ícone nas condições e magias ativas da aba Combate, na janela Condição, no Modo sessão e na aba Mestre (`HabIco.cond(nome)`, `HabIco.vale(nome)`). Confuso e Sangramento entraram na lista (já existiam no mapa).
+- **No mapa**: menu do token da extensão 0.45.0 (ver o `MUDANCAS.md` de lá).
+- Corrigido: no Modo sessão, os contadores com ícone jogavam o ✕ para outra linha.
+- Apagados `ferramentas/icones_magias/` e `ferramentas/icones_habilidades/` (geradores antigos, o dono aprovou o estilo novo).
+- Testes `teste/icones_condicoes.py` e `teste/mapa_ativos.py`. Endereço de teste do mapa (VTT) ainda na versão da 0.42.0.
+
 ## 2026-12-28 · Ficha 0.43.0 · Ícones de magias, habilidades e efeitos em emblema entalhado (publicada com o OK do dono)
 Branch `claude/affectionate-thompson-k7owh8`. Pedido do dono: melhorar os símbolos das habilidades de classe no estilo de uma imagem que ele mandou (dez das nossas magias refeitas). A imagem é só referência: não está no repositório.
 - **Desenho**: refeitos do zero os 95 das habilidades, os 61 das magias e os 39 símbolos de efeito (× 9 elementos). Um objeto por ícone, simétrico, com pontas e facetas, traço de giz na cor do elemento sobre couro escuro riscado, sem moldura e sem o miolo branco de neon. As magias guardam o símbolo de antes.

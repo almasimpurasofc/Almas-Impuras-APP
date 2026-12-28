@@ -54,7 +54,7 @@
       <span class="ml-n"><span><b>${esc(f.ca || '—')}</b>CA</span><span><b>${esc(String(c.pp || '—'))}</b>Perc.</span></span></button>
       ${jog ? '' : `<span class="ml-pm"><button type="button" data-me="pv+" aria-label="PV mais 1">+</button><button type="button" data-me="pv-" aria-label="PV menos 1">−</button></span>`}</article>`;
   }
-  const conds = x => { const L = ((x.ss && x.ss.cond) || []).map(k => `<i>${esc(k.n)}${k.r ? ' ' + k.r : ''}</i>`).join(''); return L ? `<span class="me-cond">${L}</span>` : ''; };
+  const conds = x => { const L = ((x.ss && x.ss.cond) || []).map(k => `<i>${HabIco.cond(k.n)}${esc(k.n)}${k.r ? ' ' + k.r : ''}</i>`).join(''); return L ? `<span class="me-cond">${L}</span>` : ''; };
   function cartao(x, jog, fecha) {
     const c = calc(x), f = x.f, det = [f.raca, classesDe(x), nivelDe(x) ? 'nível ' + nivelDe(x) : ''].filter(Boolean).join(' · ');
     const foto = x.foto ? `<img src="${x.foto}" alt="">` : `<span>${esc(nomeDe(x)[0] || '?')}</span>`;

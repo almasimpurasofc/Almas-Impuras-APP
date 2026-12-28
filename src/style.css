@@ -1349,3 +1349,11 @@ html:has(#vtt.on){overflow:hidden}html:has(#vtt.on) body>:not(#vtt){visibility:h
 .ss-mg:has(.mgico),.ss-opcoes button:has(.mgico){display:grid;grid-template-columns:auto 1fr;column-gap:9px;align-content:center;align-items:center}
 :is(.ss-mg,.ss-opcoes button,.cr-o) .mgico{grid-row:span 2;width:42px;height:42px}
 .cr-o:has(.mgico){display:grid;grid-template-columns:auto 1fr;column-gap:11px;align-items:center;padding-block:6px}
+/* condições com desenho (0.44.0) */
+.ss-chip-n:has(.mgico){padding-left:4px;gap:8px}.ss-chip-n .mgico{width:34px;height:34px;border-radius:9px}
+.ss-chip:has(.mgico){border-radius:12px}
+.ss-condg{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.ss-condg button,.ss-condg button:has(.mgico){display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 4px;text-align:center;border-radius:12px;transition:transform .12s}.ss-condg button:active{transform:scale(.95)}.ss-condg .mgico{width:56px;height:56px}.ss-condg b{font-size:12.5px}
+.me-cond i:has(.mgico){display:inline-flex;align-items:center;gap:5px;padding:2px 9px 2px 3px}.me-cond .mgico{width:22px;height:22px;box-shadow:none}
+/* contador com ícone no Modo sessão: a coluna do desenho faltava e os botões caíam para a linha de baixo */
+.ss-cont:has(>.mgico){grid-template-columns:36px minmax(0,1fr) 36px 50px 36px 26px}.ss-cont>.mgico{width:36px;height:36px;border-radius:9px}.ss-cont>span:not(.mgico){min-width:0;overflow-wrap:anywhere}

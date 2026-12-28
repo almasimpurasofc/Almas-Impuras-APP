@@ -1,17 +1,28 @@
 """python empacota.py <pasta do faz.py> [pasta da extensão]   arredonda os cantos e grava:
-   app: habilidades/ e magias/ (288 px), efeitos/ (192 px), src/habilidades-ico.js e src/magias-ico.js; extensão: public/habilidades e public/magias (160 px), public/efeitos (128 px) e os mesmos dois arquivos em src/."""
+   app: habilidades/ e magias/ (288 px), efeitos/ (192 px), src/habilidades-ico.js e src/magias-ico.js; extensão: public/habilidades e public/magias (160 px), public/efeitos (128 px) e os mesmos dois arquivos em src/.
+   Condições: condicoes/ no app (192 px); na extensão, public/cond/<id>.webp (128 px, painéis) e public/cond/<id>.png (medalhão redondo com aro, em volta do token). Só elas: python empacota.py <pasta> <extensão> cond"""
 import sys, os
 from PIL import Image, ImageDraw
 from multiprocessing import Pool
-AQUI = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.join(AQUI, '..', '..'); org = os.path.abspath(sys.argv[1]); ext = os.path.abspath(sys.argv[2]) if len(sys.argv) > 2 else ''; os.chdir(RAIZ)
+AQUI = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.join(AQUI, '..', '..'); org = os.path.abspath(sys.argv[1]); ext = os.path.abspath(sys.argv[2]) if len(sys.argv) > 2 else ''; SO = sys.argv[3:]; os.chdir(RAIZ)
 SAI = {q: [(d, a, 76)] + ([(f'{ext}/public/{d}', b, 72)] if ext else []) for q, d, a, b in (('hab', 'habilidades', 288, 160), ('mag', 'magias', 288, 160), ('ef', 'efeitos', 192, 128))}
-L = {q: sorted(f[:-4] for f in os.listdir(f'{org}/{q}') if f.endswith('.png')) for q in SAI}
+L = {} if SO else {q: sorted(f[:-4] for f in os.listdir(f'{org}/{q}') if f.endswith('.png')) for q in SAI}
 def um(t):
     q, k = t; im = Image.open(f'{org}/{q}/{k}.png').convert('RGB'); n = im.width; a = Image.new('L', (n * 2, n * 2)); ImageDraw.Draw(a).rounded_rectangle((0, 0, n * 2 - 1, n * 2 - 1), n * .30, fill=255); im.putalpha(a.resize((n, n), 1))
     return [(im.resize((s, s), Image.LANCZOS).save(f'{d}/{k}.webp', quality=c, alpha_quality=70, method=6), os.path.getsize(f'{d}/{k}.webp'))[1] for d, s, c in SAI[q]]
+def condicoes_(C, COR):
+    os.makedirs('condicoes', exist_ok=True); n = 288
+    for k, (_, _, cor) in C.items():
+        im = Image.open(f'{org}/cond/{k}.png').convert('RGB'); a = Image.new('L', (n * 2, n * 2)); ImageDraw.Draw(a).rounded_rectangle((0, 0, n * 2 - 1, n * 2 - 1), n * .30, fill=255); im.putalpha(a.resize((n, n), 1)); im.resize((192, 192), Image.LANCZOS).save(f'condicoes/{k}.webp', quality=76, alpha_quality=70, method=6)
+        if not ext: continue
+        im.resize((128, 128), Image.LANCZOS).save(f'{ext}/public/cond/{k}.webp', quality=74, alpha_quality=70, method=6)
+        t = Image.open(f'{org}/cond/{k}-t.png').convert('RGB').resize((n * 2, n * 2), Image.LANCZOS); a = Image.new('L', t.size); ImageDraw.Draw(a).ellipse((2, 2, n * 2 - 3, n * 2 - 3), fill=255); d = ImageDraw.Draw(t); d.ellipse((2, 2, n * 2 - 3, n * 2 - 3), outline='#0a0506', width=14); d.ellipse((14, 14, n * 2 - 15, n * 2 - 15), outline=COR[cor][0], width=17); t.putalpha(a); t.resize((128, 128), Image.LANCZOS).save(f'{ext}/public/cond/{k}.png', optimize=True)
+    print('condições', len(C))
 if __name__ == '__main__':
-    sys.path.insert(0, AQUI); from faz import H, EL, magias, efeitos
-    hab = {k for k in H if k not in magias.M and H[k][0].__module__ != 'prova'}; assert set(L['hab']) == hab and set(L['mag']) == set(magias.M) and len(L['ef']) == len(efeitos.F) * len(EL), {q: len(v) for q, v in L.items()}
+    sys.path.insert(0, AQUI); from faz import H, EL, COR, magias, efeitos, condicoes
+    condicoes_(condicoes.C, COR)
+    if SO == ['cond']: sys.exit()
+    hab = {k for k in H if k not in magias.M and H[k][0].__module__ not in ('prova', 'condicoes')}; assert set(L['hab']) == hab and set(L['mag']) == set(magias.M) and len(L['ef']) == len(efeitos.F) * len(EL), {q: len(v) for q, v in L.items()}
     for v in SAI.values(): [os.makedirs(d, exist_ok=True) for d, *_ in v]
     with Pool(3) as p: T = {q: p.map(um, [(q, k) for k in L[q]], 8) for q in SAI}
     C = '/* GERADO por ferramentas/emblemas/empacota.py do APP: habilidades em habilidades/<id>.webp; símbolos dos efeitos criados em efeitos/<tipo>-<elemento>.webp. */\n'

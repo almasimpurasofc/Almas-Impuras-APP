@@ -71,7 +71,7 @@
   const titulo = (t, extra) => `<div class="rt-h"><h3>${t}</h3>${extra || ''}</div>`;
   const H = {
     combate() {
-      const o = S.ss || {}, cond = o.cond || [], mag = o.mag || [], le = soLe(), chip = (x, i, k) => `<span class="rt-chip ${k}"><button type="button" data-rt="ver-${k}" data-i="${i}">${esc(x.n)}${x.r ? ` <i>${x.r} rod.</i>` : ''}</button>${le ? '' : `<button type="button" data-rt="tira-${k}" data-i="${i}" aria-label="Tirar ${esc(x.n)}">×</button>`}</span>`;
+      const o = S.ss || {}, cond = o.cond || [], mag = o.mag || [], le = soLe(), chip = (x, i, k) => `<span class="rt-chip ${k}"><button type="button" data-rt="ver-${k}" data-i="${i}">${k === 'cond' ? HabIco.cond(x.n) : HabIco.vale(x.n)}${esc(x.n)}${x.r ? ` <i>${x.r} rod.</i>` : ''}</button>${le ? '' : `<button type="button" data-rt="tira-${k}" data-i="${i}" aria-label="Tirar ${esc(x.n)}">×</button>`}</span>`;
       const arm = (S.l.arm || []).map((w, i) => [w, i]).filter(([w]) => w && (w.n || w.d));
       const b = bs('bc', 0), ex = ataques(b).split(' / ').length;
       return `${cond.length || mag.length ? `<div class="rt-chips">${cond.map((c, i) => chip(c, i, 'cond')).join('')}${mag.map((c, i) => chip(c, i, 'mag')).join('')}</div>` : ''}

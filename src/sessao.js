@@ -11,7 +11,7 @@
     ['Cego', 'Não enxerga: falha automaticamente em testes de Sabedoria (Percepção) que dependem da visão. −2 nas jogadas de ataque; ataques contra você recebem +2 (menos de quem também está cego).'],
     ['Contido', 'Preso, congelado ou impedido de se mover: deslocamento 0, −2 nas jogadas de ataque e criaturas recebem +2 para atacar você.']
   ];
-  const COND_CITADAS = [['Amedrontado', ''], ['Envenenado', ''], ['Exaustão', ''], ['Incapacitado', ''], ['Inconsciente', ''], ['Morrendo', 'Os Pontos de Vida chegaram a 0.'], ['Surdo', '']];
+  const COND_CITADAS = [['Amedrontado', ''], ['Confuso', ''], ['Envenenado', ''], ['Exaustão', ''], ['Incapacitado', ''], ['Inconsciente', ''], ['Morrendo', 'Os Pontos de Vida chegaram a 0.'], ['Sangramento', 'Ataque Furtivo (talento): perde, no início de cada turno, Pontos de Vida iguais ao valor (d6 sacrificados), por metade do nível + 1 rodadas, a menos que recupere todos os PV.'], ['Surdo', '']];
   const SVG = {
     dado: '<svg viewBox="0 0 24 24"><path d="M12 2 21 7v10l-9 5-9-5V7z"/><path d="M12 2 7.5 9.5h9zM3 7l4.5 2.5L12 22l4.5-12.5L21 7"/></svg>',
     volta: '<svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg>',
@@ -68,9 +68,9 @@
     const sal = SV.map(([n, , p]) => `<button class="ss-teste" data-ssr="${p}_t" data-rot="Salvaguarda de ${n}"><span>${n}</span><b>${esc(tela(p + '_t') || '+0')}</b></button>`).join('');
     const atq = BB.map(([n, , p]) => `<button class="ss-teste" data-ssr="${p}_t" data-rot="Ataque ${n.toLowerCase()}"><span>${n}</span><b>${esc(tela(p + '_t') || '+0')}</b></button>`).join('');
     const armas = (S.l.arm || []).filter(w => (w.n || '').trim()).map((w, i) => `<button class="ss-arma" data-ra="${(S.l.arm || []).indexOf(w)}">${Itens.quadro('arm', w)}<span><b>${esc(w.n)}</b><small>${esc([String(w.b ?? '').trim() !== '' ? fm(num(w.b)) : fm(ataqueAuto(w)), w.d].filter(Boolean).join(' · '))}</small></span></button>`).join('');
-    const conds = o.cond.map((c, i) => `<div class="ss-chip ss-cond"><button class="ss-chip-n" data-ss="vercond" data-i="${i}">${esc(c.n)}${c.r ? `<i>${c.r}</i>` : ''}</button><button class="ss-chip-x" data-ss="tiracond" data-i="${i}" aria-label="Tirar ${esc(c.n)}">${SVG.x}</button></div>`).join('');
+    const conds = o.cond.map((c, i) => `<div class="ss-chip ss-cond"><button class="ss-chip-n" data-ss="vercond" data-i="${i}">${HabIco.cond(c.n)}${esc(c.n)}${c.r ? `<i>${c.r}</i>` : ''}</button><button class="ss-chip-x" data-ss="tiracond" data-i="${i}" aria-label="Tirar ${esc(c.n)}">${SVG.x}</button></div>`).join('');
     const conts = o.cont.map((c, i) => `<div class="ss-cont">${c.hab ? HabIco.um(Usos.nomeHab(c.hab)) : ''}<span>${esc(c.n)}</span><button data-ss="cmenos" data-i="${i}">${SVG.menos}</button><b>${c.v}${c.max ? `<small>/${c.max}</small>` : ''}</b><button data-ss="cmais" data-i="${i}">${SVG.mais}</button><button class="ss-x" data-ss="tiracont" data-i="${i}" aria-label="Tirar contador">${SVG.x}</button></div>`).join('');
-    const mags = o.mag.map((m, i) => `<div class="ss-chip ss-mag"><button class="ss-chip-n" data-ss="vermag" data-i="${i}">${esc(m.n)}${m.r ? `<i>${m.r}</i>` : ''}</button><button class="ss-chip-x" data-ss="tiramag" data-i="${i}" aria-label="Encerrar ${esc(m.n)}">${SVG.x}</button></div>`).join('');
+    const mags = o.mag.map((m, i) => `<div class="ss-chip ss-mag"><button class="ss-chip-n" data-ss="vermag" data-i="${i}">${HabIco.vale(m.n)}${esc(m.n)}${m.r ? `<i>${m.r}</i>` : ''}</button><button class="ss-chip-x" data-ss="tiramag" data-i="${i}" aria-label="Encerrar ${esc(m.n)}">${SVG.x}</button></div>`).join('');
     const log = o.log.slice(0, 30).map(l => `<li class="${l.crit ? 'crit' : l.falha ? 'falha' : ''}"><b>${l.total}</b><span>${esc(l.rot || 'Rolagem')}</span><small>${esc(l.txt)}</small></li>`).join('');
     box.innerHTML = `<div class="ss-moldura" aria-hidden="true"><i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i></div>
     <div class="ss-topo"><button class="ss-voltar" data-ss="sair" aria-label="Sair do modo sessão">${SVG.volta}<span>Ficha</span></button><span class="ss-selo">Modo sessão</span><button class="ss-dado" data-ss="dados" aria-label="Abrir os dados">${SVG.dado}</button></div>
@@ -134,8 +134,8 @@
   function janelaCond() {
     const ja = new Set(ss().cond.map(c => c.n));
     modal(`<h2 class="titulo">Condição</h2><p class="nt">Do livro (com a regra) ou uma sua. Rodadas: opcional, para contar a duração.</p>
-      <h3 class="ss-mh">Do livro</h3><div class="ss-opcoes">${COND_LIVRO.map(([n, d]) => `<button data-cd="${esc(n)}" ${ja.has(n) ? 'disabled' : ''}><b>${esc(n)}</b><small>${esc(d)}</small></button>`).join('')}</div>
-      <h3 class="ss-mh">Citadas no livro</h3><div class="ss-opcoes curtas">${COND_CITADAS.map(([n]) => `<button data-cd="${esc(n)}" ${ja.has(n) ? 'disabled' : ''}><b>${esc(n)}</b></button>`).join('')}</div>
+      <h3 class="ss-mh">Do livro</h3><div class="ss-opcoes">${COND_LIVRO.map(([n, d]) => `<button data-cd="${esc(n)}" ${ja.has(n) ? 'disabled' : ''}>${HabIco.cond(n)}<b>${esc(n)}</b><small>${esc(d)}</small></button>`).join('')}</div>
+      <h3 class="ss-mh">Citadas no livro</h3><div class="ss-opcoes ss-condg">${COND_CITADAS.map(([n]) => `<button data-cd="${esc(n)}" ${ja.has(n) ? 'disabled' : ''}>${HabIco.cond(n)}<b>${esc(n)}</b></button>`).join('')}</div>
       <h3 class="ss-mh">Nova</h3><div class="g"><input id="cdn" placeholder="Nome da condição"><textarea id="cdd" placeholder="Efeito (opcional)" style="min-height:60px"></textarea></div>
       <div class="g g2" style="margin-top:8px"><input id="cdr" type="number" inputmode="numeric" min="0" placeholder="Rodadas (opcional)"><button class="btn main" id="cdok">Adicionar</button></div>
       <button class="btn o" data-fecha style="margin-top:8px;width:100%">Fechar</button>`);
@@ -158,8 +158,8 @@
     $('#modal').addEventListener('click', e => { const b = e.target.closest('[data-mg]'); if (b) add(b.dataset.mg); });
     $('#mgok').onclick = () => { const n = $('#mgn').value.trim(); if (n) add(n); else tt('Escolha ou escreva a magia.'); };
   }
-  function mostra(titulo, texto, rod) {
-    modal(`<h2 class="titulo">${esc(titulo)}</h2>${rod ? `<p class="nt">Faltam ${rod} rodada(s).</p>` : ''}<p>${esc(texto || 'Sem descrição. Combine o efeito com o mestre.')}</p><button class="btn o" data-fecha style="width:100%">Fechar</button>`);
+  function mostra(titulo, texto, rod, ico = '') {
+    modal(`${ico ? `<div class="mg-cab">${ico}<h2 class="titulo">${esc(titulo)}</h2></div>` : `<h2 class="titulo">${esc(titulo)}</h2>`}${rod ? `<p class="nt">Faltam ${rod} rodada(s).</p>` : ''}<p>${esc(texto || 'Sem descrição. Combine o efeito com o mestre.')}</p><button class="btn o" data-fecha style="width:100%">Fechar</button>`);
   }
 
   // só o que tem duração conta: chega a zero → termina (avisando o que acabou)
@@ -197,7 +197,7 @@
     else if (a === 'cura' || a === 'recupera') { const k = a === 'cura' ? 'pv' : 'pm', q = qtd(k); MODO[k] = a; const max = num(v(k + 'm')) || Infinity; setF(k, Math.min(max, num(v(k)) + q)); if (k === 'pv') o.cond = o.cond.filter(c => c.n !== 'Morrendo'); grava(); }
     else if (a === 'temp') { const k = b.dataset.k, base = k.slice(0, 2), q = qtd(base); MODO[base] = 'temp'; setF(k, q); grava(); tt(q + ' temporários.'); }
     else if (a === 'addcond') janelaCond();
-    else if (a === 'vercond') mostra(o.cond[i].n, o.cond[i].d, o.cond[i].r);
+    else if (a === 'vercond') mostra(o.cond[i].n, o.cond[i].d, o.cond[i].r, HabIco.cond(o.cond[i].n));
     else if (a === 'tiracond') { o.cond.splice(i, 1); grava(); }
     else if (a === 'addcont') janelaCont();
     else if (a === 'cmenos' || a === 'cmais') { const c = o.cont[i]; c.v = c.v + (a === 'cmais' ? 1 : -1); if (c.max) c.v = Math.min(c.max, c.v); c.v = Math.max(0, c.v); grava(); }
