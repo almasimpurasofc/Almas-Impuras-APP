@@ -190,26 +190,26 @@ def _():
     A = np.array(A); loft(A, v, fecha=False, tampas=False, ang=80); B = A * [.985, .985, 1] + [0, -.012, .0]; loft(B, pano('#2a1a24'), fecha=False, tampas=False, ang=80); [tubo(A[:, i], .026, ouro(), 8) for i in (0, -1)]; tubo(A[-1], .026, ouro(), 8)
     for i in range(5): b = np.linspace(-2.1, 2.1, 90); r = .30 + .085 * i ** .8; c = np.stack([r * np.sin(b), -.0 + r * .8 * np.cos(b) * 1.0, 1.17 - .055 * i + .05 * np.cos(b) * (3 - i) * .4], 1); tubo(c, .085, v, 16)
     [esfera((s * .30, -.24, .98), .10, ouro(), 28, (1, .5, 1)) for s in (-1, 1)]; [esfera((s * .30, -.29, .98), .05, gema('#1a7a40'), 20, (1, .6, 1)) for s in (-1, 1)]; corrente(curva([(-.27, -.29, .95), (0, -.36, .82), (.27, -.29, .95)], 40), .032, ouro(), .3)
+def bota(x, g, m=None, e=None):
+    m = m or couro('#5a3018'); e = e or couro('#2c160c')
+    o0 = set(bpy.context.scene.objects); a = np.linspace(0, 2 * np.pi, 90, endpoint=False)
+    C = [(0, 0, 1.35, .37, .36), (0, 0, 1.0, .34, .33), (0, .01, .55, .285, .28), (0, .02, .15, .25, .255), (0, -.02, -.10, .255, .30), (0, -.16, -.32, .265, .44), (0, -.30, -.50, .28, .60), (0, -.33, -.62, .285, .64)]
+    C = np.array(C); t = np.linspace(0, 1, 60); q = [PchipInterpolator(np.linspace(0, 1, len(C)), C[:, i])(t) for i in range(5)]; e_ = 2 / 2.3; S = Sup(np.stack([np.stack([q[0][i] + q[3][i] * np.sign(np.cos(a)) * abs(np.cos(a)) ** e_, q[1][i] + q[4][i] * np.sin(a), 0 * a + q[2][i] - .16 * np.clip(-np.sin(a), 0, 1) ** 2 * np.clip((t[i] - .75) / .25, 0, 1) * 0], 1) for i in range(60)])); S.malha(m, lambda l, v, P: .016 * np.sin(l * 16 + 3 * np.sin(v * 6.28)) * np.exp(-((l - 1.35) / .35) ** 2) + .01 * np.sin(l * 9))
+    D = Sup(np.stack([np.stack([k * .40 * np.cos(a), k * .39 * np.sin(a), 0 * a + z], 1) for z, k in ((1.38, .90), (1.42, 1.0), (1.38, 1.06), (1.10, 1.03), (1.05, .98))])); D.malha(e); [poe(cp_(p, .045, e), (0, 0, 0)) for p in ()]
+    so = Polygon([(.29 * math.cos(b) * (1.0 if math.sin(b) > 0 else 1.02), -.33 + .67 * math.sin(b)) for b in np.linspace(0, 6.28, 60)[:-1]]); s_ = chapa(np.array(so.exterior.coords), lambda d, x, z: .045, e); poe(s_, (0, 0, -.68), (-90, 0, 0)); deforma(s_, lambda v: v * [1, -1, 1] if False else v); caixa((0, .13, -.80), (.42, .40, .20), e, .05)
+    [cinto_(S, l, .05, couro('#3a1c10'), .03, latao(), False) for l in (.55, 1.12, 1.52)]; [poe(o, (x, 0, 0), (0, 0, g)) for o in list(bpy.context.scene.objects) if o not in o0]
 @item('botas', rot=0, giro=0, inc=0)
 def _():
-    m = couro('#5a3018'); e = couro('#2c160c')
-    def bota(x, g):
-        o0 = set(bpy.context.scene.objects); a = np.linspace(0, 2 * np.pi, 90, endpoint=False)
-        C = [(0, 0, 1.35, .37, .36), (0, 0, 1.0, .34, .33), (0, .01, .55, .285, .28), (0, .02, .15, .25, .255), (0, -.02, -.10, .255, .30), (0, -.16, -.32, .265, .44), (0, -.30, -.50, .28, .60), (0, -.33, -.62, .285, .64)]
-        C = np.array(C); t = np.linspace(0, 1, 60); q = [PchipInterpolator(np.linspace(0, 1, len(C)), C[:, i])(t) for i in range(5)]; e_ = 2 / 2.3; S = Sup(np.stack([np.stack([q[0][i] + q[3][i] * np.sign(np.cos(a)) * abs(np.cos(a)) ** e_, q[1][i] + q[4][i] * np.sin(a), 0 * a + q[2][i] - .16 * np.clip(-np.sin(a), 0, 1) ** 2 * np.clip((t[i] - .75) / .25, 0, 1) * 0], 1) for i in range(60)])); S.malha(m, lambda l, v, P: .016 * np.sin(l * 16 + 3 * np.sin(v * 6.28)) * np.exp(-((l - 1.35) / .35) ** 2) + .01 * np.sin(l * 9))
-        D = Sup(np.stack([np.stack([k * .40 * np.cos(a), k * .39 * np.sin(a), 0 * a + z], 1) for z, k in ((1.38, .90), (1.42, 1.0), (1.38, 1.06), (1.10, 1.03), (1.05, .98))])); D.malha(e); [poe(cp_(p, .045, e), (0, 0, 0)) for p in ()]
-        so = Polygon([(.29 * math.cos(b) * (1.0 if math.sin(b) > 0 else 1.02), -.33 + .67 * math.sin(b)) for b in np.linspace(0, 6.28, 60)[:-1]]); s_ = chapa(np.array(so.exterior.coords), lambda d, x, z: .045, e); poe(s_, (0, 0, -.68), (-90, 0, 0)); deforma(s_, lambda v: v * [1, -1, 1] if False else v); caixa((0, .13, -.80), (.42, .40, .20), e, .05)
-        [cinto_(S, l, .05, couro('#3a1c10'), .03, latao(), False) for l in (.55, 1.12, 1.52)]; [poe(o, (x, 0, 0), (0, 0, g)) for o in list(bpy.context.scene.objects) if o not in o0]
     bota(-.36, 38); [poe(o, (0, .42, .05)) for o in bpy.context.scene.objects]; bota(.36, 38); gira_tudo(0, 0, 18)
+def mao_aberta(X, Y, Z):
+    d = une(elipse(X, Y, Z, (0, 0, .15), (.36, .17, .42)), capsula(X, Y, Z, (0, 0, -.15), (0, 0, -.55), .24, .25), .15)
+    for a, h, r in ((-.25, .86, .088), (-.085, .98, .092), (.085, .94, .092), (.25, .80, .084)): d = une(d, capsula(X, Y, Z, (a * .95, 0, .40), (a * 1.22, -.05, h), r * 1.05, r * .92), .035)
+    return une(d, capsula(X, Y, Z, (.24, -.02, -.02), (.50, -.10, .36), .115, .085), .07)
 @item('luvas', rot=0, giro=0, inc=0)
 def _():
     m = couro('#7a4a28'); e = couro('#3c2012')
     def luva(x, y, z, s, g):
         o0 = set(bpy.context.scene.objects)
-        def f(X, Y, Z):
-            d = une(elipse(X, Y, Z, (0, 0, .15), (.36, .17, .42)), capsula(X, Y, Z, (0, 0, -.15), (0, 0, -.55), .24, .25), .15)
-            for a, h, r in ((-.25, .86, .088), (-.085, .98, .092), (.085, .94, .092), (.25, .80, .084)): d = une(d, capsula(X, Y, Z, (a * .95, 0, .40), (a * 1.22, -.05, h), r * 1.05, r * .92), .035)
-            return une(d, capsula(X, Y, Z, (.24, -.02, -.02), (.50, -.10, .36), .115, .085), .07)
-        macico(f, ((-.6, .75), (-.4, .4), (-.85, 1.15)), .016, m); torno([(.27, -.45), (.30, -.50), (.36, -.72), (.42, -1.02), (.40, -1.03), (.33, -.72), (.25, -.5)], e, 50, suave=3, achata=.72, tampas=False); [tubo(curva([(a, -.165, .10), (a * 1.05, -.16, .36)], 10), .013, corda_m('#d8b880'), 8) for a in (-.17, 0, .17)]; S = Sup(np.stack([np.stack([.275 * np.cos(b), .21 * np.sin(b), 0 * b + q], 1) for q in (-.34, -.42, -.5) for b in [np.linspace(0, 6.28, 100)[:-1]]])); cinto_(S, .08, .055, e, .03, latao(), False)
+        macico(mao_aberta, ((-.6, .75), (-.4, .4), (-.85, 1.15)), .016, m); torno([(.27, -.45), (.30, -.50), (.36, -.72), (.42, -1.02), (.40, -1.03), (.33, -.72), (.25, -.5)], e, 50, suave=3, achata=.72, tampas=False); [tubo(curva([(a, -.165, .10), (a * 1.05, -.16, .36)], 10), .013, corda_m('#d8b880'), 8) for a in (-.17, 0, .17)]; S = Sup(np.stack([np.stack([.275 * np.cos(b), .21 * np.sin(b), 0 * b + q], 1) for q in (-.34, -.42, -.5) for b in [np.linspace(0, 6.28, 100)[:-1]]])); cinto_(S, .08, .055, e, .03, latao(), False)
         [poe(o, (x, y, z), (0, g, 0), (s, 1, 1)) for o in list(bpy.context.scene.objects) if o not in o0]
     luva(.34, .25, .12, 1, 18); luva(-.26, -.12, -.08, -1, -14); gira_tudo(0, 10, 4)
