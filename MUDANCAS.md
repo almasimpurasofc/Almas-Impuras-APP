@@ -17,7 +17,7 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
-## 2026-12-28 · Ficha 0.42.0 · Mestre novo, XP, tesouro, letra, "Olhem aqui" e ícones das habilidades (na branch, falta o OK do dono)
+## 2026-12-28 · Ficha 0.42.0 · Mestre novo, XP, tesouro, letra, "Olhem aqui" e ícones das habilidades (publicada com o OK do dono)
 Branch `claude/affectionate-thompson-k7owh8`. Tudo a pedido do dono.
 - **Aba Mestre** (`src/mestre.js`, `src/mestre.css`, `src/mesa.js`): telas Painel, Combate, Elenco, Mesas e Diário (`data-mir`, `Mestre.vai(tela)`); NPCs e jogadores em linhas (`.me-ln`) que abrem no cartão completo. A mesa aberta tem abas (`data-mzs`).
 - **XP** (`src/xp.js`, `window.XP`): tabela total por nível, janela com histórico e desfazer. O mestre manda, o jogador toca para somar; nada sobe de nível sozinho.
