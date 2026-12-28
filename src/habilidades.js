@@ -1,4 +1,4 @@
-/* Ícones das habilidades e dos efeitos criados (0.42.0), no traço de luz das magias. Imagens e listas: ferramentas/icones_habilidades (habilidades-ico.js é gerado).
+/* Ícones das habilidades e dos efeitos criados (0.42.0), no traço de luz das magias. Imagens e listas: ferramentas/emblemas (habilidades-ico.js é gerado).
    HabIco.um(nome)      ícone de uma habilidade de classe, '' se não há
    HabIco.efeito(p)     ícone de um efeito criado: p.ic = '' (escolhido sozinho pelo visual, aura ou modificador) | 'e:<símbolo>' (pintado no elemento) | 'm:<magia>' | 'h:<habilidade>'
    Mesma conta em src/simbolo.js da extensão: mudou aqui, mudar lá. */

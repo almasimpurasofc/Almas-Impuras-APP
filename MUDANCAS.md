@@ -17,6 +17,14 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
+## 2026-12-28 · Ficha 0.43.0 · Ícones de magias, habilidades e efeitos em emblema entalhado (falta o OK do dono para publicar)
+Branch `claude/affectionate-thompson-k7owh8`. Pedido do dono: melhorar os símbolos das habilidades de classe no estilo de uma imagem que ele mandou (dez das nossas magias refeitas). A imagem é só referência: não está no repositório.
+- **Desenho**: refeitos do zero os 95 das habilidades, os 61 das magias e os 39 símbolos de efeito (× 9 elementos). Um objeto por ícone, simétrico, com pontas e facetas, traço de giz na cor do elemento sobre couro escuro riscado, sem moldura e sem o miolo branco de neon. As magias guardam o símbolo de antes.
+- **Katanas** (correção pedida no meio do trabalho, com fotos): curva contínua, fio para fora, kissaki, tsuba e cabo trançado; todas as armas com traço firme.
+- **Só 2D**: uma versão com figuras posadas em 3D foi feita e descartada, porque tirava o estilo.
+- **Como é feito**: `ferramentas/emblemas/` (`faz.py`, `empacota.py`). `icones_magias/` e `icones_habilidades/` são os geradores antigos, sem uso; apagar quando o dono aprovar o novo.
+- Ids, nomes e cores iguais: nenhum código do app mudou. Junto: extensão 0.44.0 com os mesmos ícones.
+
 ## 2026-12-28 · Ficha 0.42.0 · Mestre novo, XP, tesouro, letra, "Olhem aqui" e ícones das habilidades (publicada com o OK do dono)
 Branch `claude/affectionate-thompson-k7owh8`. Tudo a pedido do dono.
 - **Aba Mestre** (`src/mestre.js`, `src/mestre.css`, `src/mesa.js`): telas Painel, Combate, Elenco, Mesas e Diário (`data-mir`, `Mestre.vai(tela)`); NPCs e jogadores em linhas (`.me-ln`) que abrem no cartão completo. A mesa aberta tem abas (`data-mzs`).
