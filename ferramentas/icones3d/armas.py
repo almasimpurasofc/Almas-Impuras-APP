@@ -51,39 +51,42 @@ def _():
     punho(-1.05, -.05, .085, couro('#20140f'), ouro(), 11, .013); torno([(0, -1.3), (.08, -1.28), (.13, -1.2), (.13, -1.1), (.08, -1.02)], ouro(), suave=4)
 
 arco_ = lambda a, sag, n=9: [(-4 * sag * a * (k / (n - 1)) ** 2, a * k / (n - 1)) for k in range(n)]  # curva japonesa: nasce reta no cabo e recua para o dorso; o fio fica do lado de fora
-def nipo(comp, larg, sag, cabo, corm, tsuba=.30, fita='#101014', same='#e8dfc8'):
-    """Medidas do Met: 1,5 a 3 cm de curva em 70 cm de fio (2 a 4%), cabo de um terço da lâmina."""
-    pt = larg * 1.35 / comp; fio(arco_(comp, sag), [(0, larg * .5), (1, larg * .40)], [(0, larg * .5), (1 - pt, larg * .42), (1 - pt * .5, larg * .22), (1, -larg * .40)], acoc(), larg * .20, 'nipo', n=140, ang=12, afina=[1, .95, .9, .85, .5])
-    torno([(0, -.04), (tsuba * .92, -.04), (tsuba, -.02), (tsuba, .02), (tsuba * .92, .04), (0, .04)], negro(), 56, achata=.9); torno([(tsuba * .95, -.03), (tsuba * 1.05, -.012), (tsuba * 1.05, .012), (tsuba * .95, .03)], ouro(), 56, achata=.9); torno([(0, .03), (larg * .70, .03), (larg * .62, .16), (0, .16)], ouro(), 24, achata=.6)
-    c = -cabo; r = larg * .62; torno([(r * .94, c), (r, c * .72), (r * .90, c * .45), (r, -.05)], liso(same, .6), 32, achata=.74, suave=5); v = cabo / (r * 2.3)
-    for s in (1, -1): tubo(helice(c + .04, -.08, r * 1.08, v, ach=.78, sent=s, fase=-math.pi / 2), [(r * .30, r * .11)] * (int(abs(v) * 26) + 2), couro(fita, '#050304', 3, .5, .15), 10)
-    torno([(0, c - .12), (r * .9, c - .11), (r * 1.14, c - .02), (r * 1.12, c + .08), (0, c + .08)], corm, 32, achata=.8, suave=3); torno([(r * 1.05, -.16), (r * 1.14, -.14), (r * 1.14, -.05), (r * 1.05, -.04)], corm, 32, achata=.8)
+def hamon(L_, e, d, esp, afina, n=140):
+    """Linha de têmpera: faixa fosca e ondulada colada ao fio, dos dois lados."""
+    P = curva(L_, n); T = np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1)[:, None]; N = np.stack([T[:, 2], 0 * T[:, 0], -T[:, 0]], 1); t = np.linspace(0, 1, n); g = lambda l: PchipInterpolator(np.array(l)[:, 0], np.array(l)[:, 1])(t); L, R = g(e), g(d); K = PchipInterpolator(np.linspace(0, 1, len(afina)), afina)(t); z = P[:, 2] / np.mean(L + R)
+    a = .50 + .075 * np.sin(z * 4.1 + .8 * np.sin(z * 1.7)) + .035 * np.sin(z * 9.7); m = metal('#eef1f5', .46, gasto=.05, risco=.02, grao=.03)
+    for s in (-1, 1): loft(np.array([[P[i] + N[i] * (-L[i] + (u + 1) / 2 * (L[i] + R[i])) + [0, s * (np.interp(u, [.18, 1], [.82, 0]) * esp * K[i] + .0025), 0] for u in np.linspace(a[i], .995, 8)] for i in range(4, n - 1)]), m, fecha=False, tampas=False, ang=80)
+def nipo(comp, larg, sag, cabo, tsuba=.30, fita='#121214', same='#efe6d0', guarda=None):
+    """Pelas fotos do dono: cabo de trança preta com losangos claros, menuki dourado, guarda escura, habaki de latão."""
+    pt = larg * 1.35 / comp; e, d = [(0, larg * .5), (1, larg * .40)], [(0, larg * .5), (1 - pt, larg * .42), (1 - pt * .5, larg * .22), (1, -larg * .40)]; L_ = arco_(comp, sag); fio(L_, e, d, metal('#c2c7d0', .27, gasto=.08, risco=.05, grao=.03), larg * .20, 'nipo', n=140, ang=12, afina=[1, .95, .9, .85, .5]); hamon(L_, e, d, larg * .20, [1, .95, .9, .85, .5])
+    g = guarda or negro(); torno([(0, -.04), (tsuba * .92, -.04), (tsuba, -.02), (tsuba, .02), (tsuba * .92, .04), (0, .04)], g, 56, achata=.9); torno([(tsuba * .95, -.03), (tsuba * 1.04, -.010), (tsuba * 1.04, .010), (tsuba * .95, .03)], latao() if guarda else negro(), 56, achata=.9); torno([(0, .03), (larg * .60, .03), (larg * .55, .30), (0, .30)], latao(), 24, achata=.42)
+    c = -cabo; r = larg * .62; torno([(r * .94, c), (r, c * .72), (r * .90, c * .45), (r, -.05)], pedra(same, '#d0c4a8', 9, .7), 32, achata=.74, suave=5); v = round((cabo - .28) / (r * 1.7)) / 2; k = pano(fita, '#050506', 2.2, .6, veludo=.15)
+    for s in (1, -1):
+        for q in (0, 1): tubo(helice(c + .10, -.18, r * (1.045 + .02 * s), v, ach=.78, sent=s, fase=-math.pi / 2 + q * math.pi), [(r * .38, r * .06)] * (int(abs(v) * 26) + 2), k, 10)
+    n = negro(); o = ouro(); torno([(0, c - .10), (r * .95, c - .09), (r * 1.14, c - .02), (r * 1.12, c + .12), (0, c + .12)], n, 32, achata=.8, suave=2); torno([(r * 1.05, -.20), (r * 1.14, -.18), (r * 1.14, -.05), (r * 1.05, -.04)], n, 32, achata=.8); [esfera((r * 1.0 * math.cos(a), -r * .90 * abs(math.sin(a)) - .0, -.12), r * .16, o, 10, (1.4, .6, .8)) for a in np.linspace(.35, math.pi - .35, 6)]; [esfera((x, -r * .92, c * .52 + z), r * .20, o, 14, (.8, .6, 1.5)) for x, z in ((-r * .08, .05), (r * .10, -.05))]; aro_ = np.linspace(0, 2 * np.pi, 24, endpoint=False); tubo(np.stack([r * .34 * np.cos(aro_), 0 * aro_ - r * .95, c + .03 + r * .22 * np.sin(aro_)], 1), .012, o, 8, True)
+def sageo(P, i, larg, cor='#121214'):
+    """Cordão da bainha: voltas em torno da laca, laço e duas pontas com franja."""
+    m = pano(cor, '#050506', 2.2, .6, veludo=.15); c = P[i]; t = np.linspace(0, 1, 160); w = 6; T = P[i + 4] - P[i]; T /= np.linalg.norm(T); N = np.array([T[2], 0, -T[0]]); q = c + np.outer(t * .30, T) + np.outer(larg * .84 * np.cos(t * 2 * np.pi * w), N); q[:, 1] += larg * .56 * np.sin(t * 2 * np.pi * w); tubo(q, [(.030, .022)] * 160, m, 10); f = c + np.array([0, -larg * .66, 0]) + T * .06
+    for s in (-1, 1): tubo(curva([f, f + T * .30 + N * s * larg * .9, f + T * .10 + N * s * larg * 1.15, f - T * .02], 40), [(.034, .020)] * 40, m, 10)
+    esfera(f, .065, m, 18, (1.1, .7, 1.1))
+    for s, L in ((-1, .55), (.6, .80)):
+        G = curva([f, f - T * L * .5 + N * s * larg * .75, f - T * L + N * s * larg * .55], 30); tubo(G, [(.034, .020)] * 30, m, 10); [tubo(np.array([G[-1], G[-1] - T * .14 + N * k]), [.014, .008], m, 6) for k in np.linspace(-.05, .05, 5)]
 def bainha(comp, larg, sag, cor, x, corm, y=0.0, z=.0):
     P = curva([(x + a, y, z + b) for a, b in arco_(comp, sag)], 80); tubo(P, [(larg * .74, larg * .46)] * 80, liso(cor, .16, coat=1.0), 28); k = lambda i, d, m: tubo(P[i:i + d], [(larg * .82, larg * .54)] * d, m, 28); k(0, 4, corm); k(75, 5, corm); k(17, 3, corm); return P
 def cabeca(cima, baixo, mat, bojo=.25, esp=.13, fio_=.16, olho=.30):
     """Cabeça de machado: grossa no olho, afina até a face e termina num chanfro só no corte."""
     U = np.r_[np.linspace(0, 1 - fio_, 22), np.linspace(1 - fio_, 1, 7)[1:]]; g = lambda q: PchipInterpolator(np.linspace(0, 1, len(q)), np.array(q, float))(U); A, B = g(cima), g(baixo); V = np.linspace(0, 1, 60); h = np.where(U < 1 - fio_, .055 * esp / .13 + (esp - .055 * esp / .13) * np.exp(-(U / olho) ** 2 * 2.2), 0); f = h[21]; h = np.where(U >= 1 - fio_, f * (1 - U) / fio_ + .002, h); P = A[:, None] * (1 - V)[None, :, None] + B[:, None] * V[None, :, None]; P[..., 0] += bojo * (U ** 2.2)[:, None] * (4 * V * (1 - V))[None] ** .9
     q = lambda s: np.stack([P[..., 0], s * h[:, None] * np.ones(60), P[..., 1]], -1); F = q(-1); C = q(1); return loft(np.concatenate([F, C[:, ::-1]], 1), mat, ang=14)
-@item('katana', giro=10, inc=-4, gordo=1.12)
-def _():
-    nipo(4.3, .24, .030, 1.45, ouro(), .30); bainha(4.4, .24, .030, '#0c0c12', .74, ouro(), .05, -.55); t = np.linspace(0, 1, 120); m = pano('#8a1420'); tubo(np.stack([.72 + .20 * np.cos(t * 2 * np.pi * 4), .05 + .135 * np.sin(t * 2 * np.pi * 4), .22 + .24 * t], 1), .032, m, 10); [tubo(curva([(.66, -.13, .28), (.62 + .10 * k, -.17, -.02), (.72 + .16 * k, -.15, -.50)], 40), .032, m, 10) for k in (0, 1)]
-def _():
-    nipo(3.3, .29, .24, 1.05, ouro()); bainha(3.35, .29, .24, '#0c0c12', .74, ouro()); t = np.linspace(0, 1, 120); tubo(np.stack([.72 + .235 * np.cos(t * 2 * np.pi * 4), .16 * np.sin(t * 2 * np.pi * 4), .55 + .22 * t], 1), .032, pano('#8a1420'), 10); [tubo(curva([(.62, -.15, .62), (.60 + .12 * k, -.19, .25), (.72 + .16 * k, -.17, -.25)], 40), .034, pano('#8a1420'), 10) for k in (0, 1)]
-@item('wakizashi', giro=10, inc=-4, gordo=1.1)
-def _():
-    nipo(2.45, .26, .024, .95, ouro(), .30, fita='#6a1218'); bainha(2.55, .26, .024, '#5a0c14', .72, ouro(), .05, -.25); m = pano('#c89a3a')
-    tubo(curva([(.84, -.10, .28), (.98, -.14, .10), (.90, -.13, -.12), (1.0, -.12, -.42)], 50), .032, m, 10); tubo(curva([(.84, -.10, .32), (1.06, -.14, .22), (1.10, -.13, -.05), (1.16, -.12, -.30)], 50), .032, m, 10); [torno([(.02, 0), (.065, -.05), (.085, -.28), (.0, -.28)], m, 14) and poe(bpy.context.scene.objects[-1], p) for p in ((1.0, -.12, -.40), (1.16, -.12, -.28))]
-def _():
-    nipo(1.75, .30, .16, .80, ouro(), .30, fita='#6a1218'); P = bainha(1.85, .30, .16, '#5a0c14', .66, ouro())
-    tubo(curva([(.82, -.12, .5), (.95, -.16, .30), (.86, -.15, .05), (.98, -.14, -.25), (.90, -.12, -.6)], 60), .035, pano('#c89a3a'), 10); tubo(curva([(.82, -.12, .55), (1.02, -.16, .42), (1.06, -.15, .1), (1.10, -.14, -.1), (1.08, -.12, -.45)], 60), .035, pano('#c89a3a'), 10); [torno([(.02, 0), (.07, -.05), (.09, -.3), (.0, -.3)], pano('#c89a3a'), 14) and poe(bpy.context.scene.objects[-1], p) for p in ((.90, -.12, -.58), (1.08, -.12, -.43))]
-@item('odachi', giro=10, inc=-4, gordo=1.45)
-def _():
-    nipo(6.1, .25, .034, 2.35, prata(), .34, fita='#1c3a34', same='#d8c8a0'); m = pano('#a01420')
-    for b in ((.95, -.12, -.75), (.70, -.12, -1.15)): tubo(curva([(.10, -.14, -.12), (.42, -.2, -.22), (b[0] - .04, -.18, -.45), b], 50), .036, m, 10); poe(torno([(.03, .02), (.09, -.04), (.12, -.42), (.0, -.42)], m, 16), b, (0, -10, 0))
-def _():
-    nipo(4.6, .30, .62, 1.75, prata(), .36, fita='#1c3a34', same='#d8c8a0'); fio([(-.02, .12), (-.12, .8)], [(0, .17), (1, .15)], [(0, .17), (1, .15)], pano('#a8842c', veludo=.1), .075, 'losango')
-    for i, (a, b) in enumerate((((.0, -.12, -.05), (.75, -.12, -1.0)), ((.0, -.12, -.05), (.5, -.12, -1.25)))): tubo(curva([a, (a[0] + .30, -.2, -.30), (b[0] - .1, -.18, -.62), b], 50), .04, pano('#a01420'), 10); o = torno([(.03, .02), (.10, -.04), (.13, -.42), (.0, -.42)], pano('#a01420'), 16); poe(o, b, (0, -12, 0))
-
+def bainhar(comp, larg, sag, cor, pos, rot, i0, topo=None):
+    """Bainha de laca com o cordão, virada em torno da boca."""
+    o0 = len(bpy.context.scene.objects); P = bainha(comp, larg, sag, cor, 0, negro()); sageo(P, i0, larg)
+    M = Matrix.Translation(Vector(pos)) @ Matrix.Rotation(math.radians(rot), 4, 'Y'); [o.data.transform(M) for o in list(bpy.context.scene.objects)[o0:]]
+@item('katana', giro=10, inc=-4, gordo=1.0)
+def _(): nipo(4.9, .235, .030, 1.80, .29); bainhar(5.0, .235, .030, '#08080a', (.74, .05, -1.0), 0, 9)
+@item('wakizashi', giro=10, inc=-4, gordo=1.0)
+def _(): nipo(3.75, .195, .028, 1.20, .245); bainhar(3.85, .195, .028, '#08080a', (.62, .05, -.62), 0, 10)
+@item('odachi', giro=10, inc=-4, gordo=1.2)
+def _(): nipo(7.4, .25, .036, 2.25, .32, same='#e8d8b0', guarda=cobre() if 'cobre' in globals() else latao()); bainhar(7.5, .25, .036, '#2a1a12', (1.15, .25, -1.0), -8, 7)
 @item('azagaia', giro=18, gordo=1.7)
 def _():
     # haste lisa e fina, sem penas; ponta pequena de alvado e correia de arremesso (amento) no meio

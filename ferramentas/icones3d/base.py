@@ -84,7 +84,7 @@ def guarda(f):
     return g
 
 @guarda
-def metal(cor='#c9ccd2', rug=.24, sujo='#3a322c', gasto=.55, risco=.25, bisel=.012, martelo=0.0, fio=(1, 1, 1)):
+def metal(cor='#c9ccd2', rug=.24, sujo='#3a322c', gasto=.55, risco=.25, bisel=.012, martelo=0.0, fio=(1, 1, 1), grao=.25):
     """Aço, ferro, ouro: brilho com riscos finos, sujeira nos cantos e aresta gasta mais clara."""
     n = No('metal'); c = srgb(cor); d = srgb(sujo); v = n.mapa()
     g = n.ruido(3.2, 8, .4, v); g2 = n.ruido(26, 5, 0, v); ris = n.ruido(1.0, 3, 0, n.mapa((90, 90, 5)))
@@ -93,7 +93,7 @@ def metal(cor='#c9ccd2', rug=.24, sujo='#3a322c', gasto=.55, risco=.25, bisel=.0
     mancha = n.conta('MULTIPLY', n.rampa(g, (.45, 0.0), (.75, 1.0)), .35 * gasto); suj = n.conta('ADD', n.conta('MULTIPLY', ao, .75 * gasto), n.conta('ADD', mancha, n.conta('MULTIPLY', canto, .5 * gasto)), prende=True)
     base = n.mist(suj, c, d); base = n.mist(n.conta('MULTIPLY', quina, .6), base, tuple(min(1, x * 1.35 + .04) for x in c))
     r = n.conta('ADD', n.conta('MULTIPLY', suj, .35), n.conta('ADD', n.conta('MULTIPLY', g2, .10), rug - .05), prende=True)
-    alt = n.conta('ADD', n.conta('MULTIPLY', ris, risco), n.conta('MULTIPLY', g2, .25))
+    alt = n.conta('ADD', n.conta('MULTIPLY', ris, risco), n.conta('MULTIPLY', g2, grao))
     if martelo: alt = n.conta('ADD', alt, n.conta('MULTIPLY', n('TexVoronoi', 0, dict(feature='SMOOTH_F1'), Vector=v, Scale=9.0), martelo * 6))
     b = n('Bevel', 0, dict(samples=4), Radius=bisel); nn = n.relevo(alt, .16 + martelo * .3, .02, b)
     return n.fim(n('BsdfPrincipled', Base_Color=base, Metallic=n.conta('SUBTRACT', 1.0, n.conta('MULTIPLY', suj, .45)), Roughness=r, Normal=nn))
