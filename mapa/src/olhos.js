@@ -26,9 +26,9 @@ const olhouDeNovo = () => { if (!OLHAR.t) OLHAR.t = setTimeout(contaOlho, 250); 
 function contaSel(sempre) { if (!conversa()) return; const l = OLHAR.meu ? [...E.sel].slice(0, 60) : [], s = l.join(); if (s === OLHAR.sel && !sempre) return; OLHAR.sel = s; todosOlho({ k: 'sel', l, de: RD.eu }, null, true); }
 /* quem manda: o jogador, ao mestre; o mestre, a todos, sem o que está escondido */
 function todosOlho(m, menos, certo) {
-  if (visita()) return solitario() ? aosColegas(m, !certo) : certo ? fala(mestreQ(), m) : sopra(mestreQ(), JSON.stringify(m)); if (!hospeda()) return; const vale = id => daVer(itens().get(id)), o = { ...m };
+  if (visita()) return solitario() ? aosColegas(m, !certo) : certo && !(mestreQ().conta && m.k === 'olho') ? fala(mestreQ(), m) : sopra(mestreQ(), JSON.stringify(m)); if (!hospeda()) return; const vale = id => daVer(itens().get(id)), o = { ...m };
   if (menos && !Array.isArray(o.a)) delete o.a; if (o.a) { o.a = o.a.slice(0, 60).filter(a => Array.isArray(a) && vale(a[0]) && (!menos || podeJog(menos, ['m', a[0], { d: { x: 0 }, x: [] }], itens().get(a[0])))); if (!o.a.length) { delete o.a; delete o.g; } } if (menos) m.a = o.a; if (o.k === 'sel') { o.l = (Array.isArray(o.l) ? o.l : []).slice(0, 60).filter(vale); if (menos) m.l = o.l; }
-  const t = JSON.stringify(o); certo = certo || o.k === 'sel' || !o.p && !o.a; for (const q of RD.q.values()) if (q.dentro && q !== menos) certo ? fala(q, o) : sopra(q, t);
+  const t = JSON.stringify(o); certo = certo || o.k === 'sel' || !o.p && !o.a; for (const q of RD.q.values()) if (q.dentro && q !== menos) certo && !(q.conta && o.k === 'olho') ? fala(q, o) : sopra(q, t);
 }
 
 /* ---------- o que os outros fazem ---------- */

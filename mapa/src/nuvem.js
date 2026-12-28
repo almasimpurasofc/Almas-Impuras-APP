@@ -28,7 +28,7 @@ async function sobeNuvem() {
   const n = NV, s = E.sala, vale = () => n === NV && hospeda() && E.sala === s; if (!hospeda()) return; if (n.vai) { n.outra = true; return; } n.vai = true; n.desde = 0;
   try {
     const S = await acheSinal(); if (!S.nuvem) { n.estado = 'sem'; return; } n.N = n.N || S.nuvem(RD.cod); n.b = await uidsDe(S, s.barra || []); n.g = (await uidsDe(S, [...(s.deixa || []), ...daMesa(s)])).filter(u => !n.b.includes(u)).slice(0, 200); s.nuvem = s.nuvem || { im: {} }; await releNuvem(s, n.N); if (!vale()) return;
-    await guardaRetrato(n, s, retrato(n, s)); if (!vale()) return; const era = n.estado; n.estado = 'sim'; if (era !== 'sim') { ouveMudancas(n); atualizaGente(); } if (await sobeImagens(n, s, vale) && vale()) await guardaRetrato(n, s, retrato(n, s)); gravaSala(s);
+    await guardaRetrato(n, s, retrato(n, s)); if (!vale()) return; const era = n.estado; n.estado = 'sim'; if (era !== 'sim') { ouveMudancas(n); atualizaGente(); } if (await sobeImagens(n, s, vale) && vale()) await guardaRetrato(n, s, retrato(n, s)); gravaSala(s); if (vale()) for (const q of RD.q.values()) if (q.conta) mandaImagens(q);
   } catch (e) { if (n !== NV) return; const era = n.estado; n.estado = negou(e) ? 'sem' : 'erro'; if (!n.desde) n.desde = Date.now(); if (era !== n.estado) { console.warn('nuvem', e); atualizaGente(); } setTimeout(() => n === NV && agendaNuvem(true), 300000); } finally { n.vai = false; if (n.outra && n === NV) { n.outra = false; agendaNuvem(); } }
 }
 /* a sala andou por outro aparelho: o que está na nuvem dela é o que a cabeça diz (nv) */
@@ -80,7 +80,7 @@ async function chegaNuvem(n, h) {
   const d = await abreNuvem(n, h); if (n !== NV || !solitario() || h.at < n.at) return; n.at = h.at; n.d = d; poeNuvem(); mostraNuvem(d); chamaJa(pri);
 }
 /* a nuvem mudou: o mestre está no mapa. Em vez de esperar a próxima tentativa, chama agora */
-function chamaJa(pri) { const q = mestreQ(); if (pri || RD.semLinha || (q && (q.re || q.viva || Date.now() - q.em < 6000))) return; if (q) { RD.vez++; q.fecha(); } tenta(); }
+function chamaJa(pri) { const q = mestreQ(); if (pri || (q && (q.re || q.viva || Date.now() - q.em < 6000))) return; if (q) { RD.vez++; q.fecha(); } tenta(); }
 /* põe na tela o que o mestre mudou, menos o que alguém aqui mexeu e ele ainda não leu */
 function poeNuvem() {
   const n = NV, d = n.d; if (!d || !solitario()) return; if (d.c.id !== E.cena.id) { RD.solto.clear(); RD.metas = []; chegaCena({ c: d.c, ims: d.ims, copia: 1 }); return guardaCopia(); }
@@ -91,7 +91,7 @@ function poeNuvem() {
 function acabaSala(t) { esqueceCopia(RD.cod); if (visita()) saiSala(); janela(`<h2>Fim da sala</h2><p>${esc(t)}</p><div class="pes"><button class="bt cheio" data-fecha>Certo</button></div>`); }
 async function puxaNuvem() {
   const n = NV; if (n.puxa || !n.N) return; n.puxa = true; const ord = p => (p.m.c === 'mapa' ? 0 : 1);
-  try { for (;;) { const l = [...RD.partes].filter(([, p]) => p.m.nv && !p.falhou).sort((a, b) => ord(a[1]) - ord(b[1])); if (!l.length || n !== NV || !solitario()) return; const [id, p] = l[0], { k, l: L } = p.m.nv, bl = []; p.tem = 0; try { for (const a of L) { const B = []; for (let i = 0; i < a.p; i += 3) { const u = await Promise.all([0, 1, 2].filter(j => i + j < a.p).map(j => n.N.parte(`${k}_${a.a}_${i + j}`))); if (u.some(b => !b)) throw new Error('sem ' + id); B.push(...u); p.tem += u.reduce((t, b) => t + b.length, 0); andaCarga(); } bl[a.a] = new Blob(B, { type: tipoIm(a.tipo) }); } if (n !== NV) return; if (RD.partes.get(id) === p) poeChegou(id, p, bl[0], bl[1], p.m.nv.sa ? p.m.t + '/s' : p.m.t + '/' + p.m.a); } catch (e) { console.warn('nuvem', e); p.falhou = 1; } } } finally { n.puxa = false; }
+  try { for (;;) { const l = [...RD.partes].filter(([, p]) => p.m.nv && !p.falhou).sort((a, b) => ord(a[1]) - ord(b[1])); if (!l.length || n !== NV || !(solitario() || soConta())) return; const [id, p] = l[0], { k, l: L } = p.m.nv, bl = []; p.tem = 0; try { for (const a of L) { const B = []; for (let i = 0; i < a.p; i += 3) { const u = await Promise.all([0, 1, 2].filter(j => i + j < a.p).map(j => n.N.parte(`${k}_${a.a}_${i + j}`))); if (u.some(b => !b)) throw new Error('sem ' + id); B.push(...u); p.tem += u.reduce((t, b) => t + b.length, 0); andaCarga(); } bl[a.a] = new Blob(B, { type: tipoIm(a.tipo) }); } if (n !== NV) return; if (RD.partes.get(id) === p) poeChegou(id, p, bl[0], bl[1], p.m.nv.sa ? p.m.t + '/s' : p.m.t + '/' + p.m.a); } catch (e) { console.warn('nuvem', e); p.falhou = 1; } } } finally { n.puxa = false; }
 }
 
 /* ---------- imagens que os jogadores põem com o mestre fora ---------- */

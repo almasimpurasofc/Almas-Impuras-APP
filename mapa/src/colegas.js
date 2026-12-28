@@ -28,8 +28,8 @@ async function chamaPar(con) {
   const n = NV; if (!solitario() || CO.q.has(con) || CO.q.size >= MAXCO || !await ehDaSala(con) || !solitario() || n !== NV || CO.q.has(con)) return; const q = linhaPar(con); q.n = novoId();
   try { await q.pc.setLocalDescription(await q.pc.createOffer()); await enderecos(q.pc); if (CO.q.get(con) === q) await recadoPar(con, { n: q.n, of: q.pc.localDescription.sdp }); } catch (e) { console.warn('par', e); q.fecha(); }
 }
-async function chegaPar(d) {
-  const con = limpaCod(d.de); if (!con || con !== d.de || !solitario() || Math.abs(Date.now() - (d.quando || 0)) > 75000) return; let q = CO.q.get(con);
+async function chegaPar(d, vivo) {
+  const con = limpaCod(d.de); if (!con || con !== d.de || !solitario() || !(vivo || Math.abs(Date.now() - (d.quando || 0)) < 75000)) return; let q = CO.q.get(con);
   if (d.re) { if (q && q.n && q.n === d.n && !q.re) { q.re = 1; q.pc.setRemoteDescription({ type: 'answer', sdp: d.re }).catch(() => q.fecha()); } return; } if (!d.of) return;
   if (!await ehDaSala(con)) { await new Promise(ok => setTimeout(ok, 2500)); if (!await ehDaSala(con)) return; } if (!solitario()) return; q = CO.q.get(con); if (q) { if (!q.viva && q.n && RD.eu < con) return; CO.q.delete(con); q.fecha('troca'); } if (CO.q.size >= MAXCO) return;   // os dois chamaram ao mesmo tempo: vale um só
   q = linhaPar(con); try { await q.pc.setRemoteDescription({ type: 'offer', sdp: d.of }); await q.pc.setLocalDescription(await q.pc.createAnswer()); await enderecos(q.pc); if (CO.q.get(con) === q) await recadoPar(con, { n: String(d.n || ''), re: q.pc.localDescription.sdp }); } catch (e) { console.warn('par', e); q.fecha(); }

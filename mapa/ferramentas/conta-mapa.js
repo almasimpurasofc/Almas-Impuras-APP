@@ -30,7 +30,8 @@ export function sinal() {
       uid: () => auth.currentUser?.uid || '', nuvem: nuvem(f, db, () => auth.currentUser.uid), salas: salas(f, db, () => auth.currentUser.uid), async dono(cod) { const d = await f.getDoc(dono(cod)); return d.exists() ? d.data() : null; },
       async registra(cod) { const d = await f.getDoc(dono(cod)), uid = auth.currentUser.uid; if (d.exists()) return d.data().uid === uid; await f.setDoc(dono(cod), { uid, criado: Date.now(), app: 'ficha-mapa' }); return true; },
       manda: (cod, x) => f.addDoc(caixa(cod), { ...x, quando: Date.now() }),
-      ouve: (cod, tem, falha) => f.onSnapshot(caixa(cod), s => { for (const c of s.docChanges()) if (c.type === 'added') { const d = c.doc.data(); f.deleteDoc(c.doc.ref).catch(() => { }); tem(d); } }, falha)
+      /* vivo = chegou depois de a caixa já estar aberta (não é recado velho, mesmo com o relógio de quem mandou errado) */
+      ouve(cod, tem, falha) { let vivo = false; return f.onSnapshot(caixa(cod), s => { const v = vivo; vivo = true; for (const c of s.docChanges()) if (c.type === 'added') { const d = c.doc.data(); f.deleteDoc(c.doc.ref).catch(() => { }); tem(d, v); } }, falha); }
     };
   })().catch(e => { pronto = null; throw e; }));
 }
