@@ -27,6 +27,11 @@ with sync_playwright() as pw:
     c, p, er = nova({'heroi': 'kanzai'}); p.wait_for_selector('.ab-arte canvas.on', timeout=20000); p.wait_for_selector('[data-abx=continuar]')
     confere('escolha vale na abertura, com nome e classe', 'kanzai' in p.evaluate("document.querySelector('.ab-arte img').src") and 'Kanzai' in p.inner_text('.ab-status') and 'Samurai' in p.inner_text('.ab-status'), p.inner_text('.ab-status'))
     if SAIDA: p.wait_for_timeout(700); p.screenshot(path=SAIDA / 'abertura.png')
+    # tela larga (PC): a arte 3:4 fica inteira na altura e o cenário continua dos lados
+    m = "[...document.querySelectorAll('.ab-arte img,.ab-arte canvas')].map(e=>{const r=e.getBoundingClientRect();return [r.width/r.height,r.height/innerHeight,r.right/innerWidth]})"
+    p.set_viewport_size({'width': 1920, 'height': 1017}); p.wait_for_timeout(500); r = p.evaluate(m); confere('no PC o personagem aparece inteiro', len(r) == 2 and all(abs(a - .75) < .01 and abs(h - 1) < .01 and d < .6 for a, h, d in r) and p.evaluate("getComputedStyle(document.querySelector('.cen')).display") == 'block', r)
+    if SAIDA: p.screenshot(path=SAIDA / 'abertura-pc.png')
+    p.set_viewport_size({'width': 390, 'height': 844}); p.wait_for_timeout(300); r = p.evaluate(m); confere('no celular continua enchendo a tela', all(d == 1 and h == 1 for a, h, d in r) and p.evaluate("getComputedStyle(document.querySelector('.cen')).display") == 'none', r)
     p.click('[data-abx=continuar]'); p.wait_for_function("document.querySelector('#abertura').hidden"); p.evaluate("fecharModal();aba(6)")
     confere('configurações: 11 opções e a escolhida marcada', p.locator('.heroi').count() == 11 and p.get_attribute('.heroi.on', 'data-heroi') == 'kanzai')
     p.locator('.heroi').first.scroll_into_view_if_needed(); p.wait_for_timeout(500)

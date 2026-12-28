@@ -142,7 +142,7 @@ async function monta(cv, o) {
     const dpr = (o.dpr || Math.min(2, window.devicePixelRatio || 1)) * corte, Wc = Math.round(cv.clientWidth * dpr) || cv.width, Hc = Math.round(cv.clientHeight * dpr) || cv.height;
     if (cv.width !== Wc || cv.height !== Hc) { cv.width = Wc; cv.height = Hc; }
     if (FW !== Wc || FH !== Hc) { FW = Wc; FH = Hc; liga(tF, 0); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, Wc, Hc, 0, g.RGBA, g.UNSIGNED_BYTE, null); g.bindFramebuffer(g.FRAMEBUFFER, fb); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, tF, 0); }
-    const m = 14, zo = 1 - .012 * (1 + sen(t * .23)); let w = Math.min(864 - 2 * m, o.largura || 620) * zo, hh = w * Hc / Wc; if (hh > 1152 - 2 * m) { hh = 1152 - 2 * m; w = hh * Wc / Hc; }
+    const m = 14, zo = 1 - .012 * (1 + sen(t * .23)); let w = Math.min(864 - 2 * m, o.inteiro && o.inteiro() ? 864 : o.largura || 620) * zo, hh = w * Hc / Wc; if (hh > 1152 - 2 * m) { hh = 1152 - 2 * m; w = hh * Wc / Hc; }
     const x = Math.max(m, Math.min(864 - m - w, (o.foco || [440, 0])[0] + (o.passeio || 0) * Math.cos(t * .2) - w / 2)), y = Math.max(m, Math.min(1152 - m - hh, (o.foco || [440, 0])[1]));
     px += (tx - px) * .06; py += (ty - py) * .06; const cx = px + 5 * sen(t * .31), cy = py + 2.4 * sen(t * .24 + 1), u = t / 12;
     const base = p => { g.useProgram(p.p); g.uniform4f(p.u('q'), x, y, w, hh); g.uniform1f(p.u('u'), u % 1); g.uniform1f(p.u('z'), u % 256); };

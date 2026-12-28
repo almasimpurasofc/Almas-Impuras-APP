@@ -23,13 +23,13 @@
      abertura. A imagem parada fica embaixo: aparece antes do shader, sem WebGL, com pouco movimento pedido no aparelho ou no modo Desempenho
      ligado. Só personagens do livro entram aqui, nunca o do jogador. */
   let H = Herois.escolhe();
-  const foto = q('.ab-arte img'), poeFoto = () => { foto.style.objectPosition = H.pos; foto.src = H.img; };
+  const foto = q('.ab-arte img'), poeFoto = () => { foto.style.objectPosition = H.pos; foto.src = H.img; Herois.cenario(foto.parentNode, H); };
   foto.onerror = () => { if (H.id === 'amalia') return; desligaArte(); H = Herois.um('amalia'); poeFoto(); ligaArte(); if (tela.classList.contains('espera')) legenda(); };   // sem internet e fora do cache: a que sempre está guardada
   poeFoto();
   const legenda = () => { q('.ab-status').innerHTML = `${esc(H.nome)}<small>${esc(H.classe)}${H.credito ? ' · ' + esc(H.credito) : ''}</small>`; };
-  let arte = null, pedido = 0;
+  let arte = null, pedido = 0; const largo = matchMedia('(min-width:900px) and (min-height:560px)');   // tela larga: a arte aparece inteira, com o cenário dela continuando dos lados (style.css)
   const parado = () => { let cfg = {}; try { cfg = JSON.parse(localStorage.getItem('ficha:cfg') || '{}'); } catch (e) { /* padrão */ } return cfg.desempenho === 'on' || matchMedia('(prefers-reduced-motion: reduce)').matches; };
-  const anima = (cv, h) => { const leve = document.documentElement.classList.contains('leve'); return Vivo.monta(cv, { ...h, dpr: leve ? 1 : 0, fps: leve ? 30 : 60 }); };
+  const anima = (cv, h) => { const leve = document.documentElement.classList.contains('leve'); return Vivo.monta(cv, { ...h, inteiro: () => largo.matches, dpr: leve ? 1 : 0, fps: leve ? 30 : 60 }); };
   function ligaArte() {
     const L = q('.ab-arte'); if (arte || pedido || !L || !window.Vivo || parado()) return;
     const cv = document.createElement('canvas'), n = pedido = Date.now();
@@ -39,7 +39,7 @@
   // "Ver agora" das Configurações: o personagem em tela cheia, sem os botões; um toque fecha
   function previa(h) {
     const d = document.createElement('div'); d.id = 'abprevia'; d.setAttribute('role', 'dialog'); d.innerHTML = `<img src="${h.img}" alt="" style="object-position:${h.pos}"><canvas></canvas><p>${esc(h.nome)}<small>${esc(h.classe)}${h.credito ? ' · ' + esc(h.credito) : ''}</small></p><button class="btn o" type="button">Fechar</button>`;
-    document.body.appendChild(d); let v = null, fim = false; const fecha = () => { if (fim) return; fim = true; if (v) v.para(); d.remove(); removeEventListener('keydown', tecla); }, tecla = e => { if (e.key === 'Escape') fecha(); };
+    Herois.cenario(d, h); document.body.appendChild(d); let v = null, fim = false; const fecha = () => { if (fim) return; fim = true; if (v) v.para(); d.remove(); removeEventListener('keydown', tecla); }, tecla = e => { if (e.key === 'Escape') fecha(); };
     d.onclick = fecha; addEventListener('keydown', tecla); d.querySelector('button').focus();
     if (!parado()) anima(d.querySelector('canvas'), h).then(a => { if (!a) return; if (fim) a.para(); else { v = a; d.querySelector('canvas').classList.add('on'); } }).catch(() => {});
   }

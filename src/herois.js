@@ -175,5 +175,7 @@ function escolhe() {
   let u = ''; try { u = localStorage.getItem('ficha:heroi') || ''; } catch (e) { /* sem armazenamento */ }
   const r = L.filter(h => h.id !== u), h = r[Math.floor(Math.random() * r.length)]; try { localStorage.setItem('ficha:heroi', h.id); } catch (e) { /* sem armazenamento */ } return h;
 }
-return { lista, um, pref, escolhe };
+/* tela larga: a arte (3:4) fica inteira e o cenário dela, sem o personagem, continua espelhado dos dois lados (CSS .cen) */
+function cenario(el, h) { let c = el.querySelector('.cen'); if (!c) { c = document.createElement('i'); c.className = 'cen'; c.innerHTML = '<b></b><b></b><b></b>'; el.prepend(c); } c.style.setProperty('--arte', `url("${h.fundo}")`); }
+return { lista, um, pref, escolhe, cenario };
 })();

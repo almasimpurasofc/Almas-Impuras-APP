@@ -259,6 +259,7 @@ html.abrindo,html.abrindo body{overflow:hidden;overscroll-behavior:none}
 #abprevia p{position:absolute;left:0;right:0;bottom:calc(78px + var(--sb));margin:0;padding:60px 20px 8px;text-align:center;color:#f3e6d6;font:600 16px/1.4 'Montserrat',sans-serif;text-shadow:0 1px 8px #000,0 0 2px #000}#abprevia p small{display:block;font-size:12.5px;opacity:.85}
 html[data-tema] #abprevia .btn{position:absolute;left:50%;bottom:calc(22px + var(--sb));transform:translateX(-50%);min-width:150px;background:#0d0608cc;color:#f3e6d6}
 .herois{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}.heroi{display:flex;flex-direction:column;align-items:center;gap:5px;padding:7px 4px 8px;border:1px solid var(--tBorda);border-radius:12px;background:none;color:inherit;cursor:pointer;font:600 12px/1.25 var(--body);text-align:center;min-width:0}
+.cen{display:none}@media (min-width:900px){.cen{display:block;position:absolute;left:50%;top:-1%;width:min(100%,75vh);height:102%;translate:-50% 0;filter:blur(7px) brightness(.86);pointer-events:none}.cen b{position:absolute;top:0;left:0;width:100%;height:100%;background:var(--arte) 50%/100% 100%}.cen b:first-child{left:-99.8%;scale:-1 1}.cen b:last-child{left:99.8%;scale:-1 1}}
 .heroi img,.heroi .hr-al{width:64px;height:64px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1px var(--tBorda)}.heroi .hr-al{display:grid;place-items:center;background:linear-gradient(160deg,var(--tC),var(--tD));color:#fff}.heroi .hr-al svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
 .heroi small{font-weight:500;font-size:11px;opacity:.75}.heroi.on{border-color:var(--ouro);box-shadow:0 0 0 1px var(--ouro)}
 .ab-status i{font-style:normal;animation:abPonto 1.2s infinite}.ab-status i:nth-child(2){animation-delay:.2s}.ab-status i:nth-child(3){animation-delay:.4s}
@@ -281,7 +282,11 @@ html[data-tema] #abertura .ab-botoes small{color:#d8c3b4;font-family:'Montserrat
 .login .ab-logo{width:150px}
 @media (max-height:760px){.login .ab-logo{display:none}}@media (max-height:560px){.ab-logo{width:150px}}
 @media (min-width:900px) and (min-height:560px){#abertura{align-items:flex-end;padding:40px 6vw}#abertura.login .ab-in{margin:auto 0}.ab-arte{right:34vw}
-  .ab-veu,#abertura.login .ab-veu{background:linear-gradient(90deg,#0d060800 34%,#0d0608 65.6%),linear-gradient(#0d060800 60%,#0d0608b0)}}
+  /* a arte é em pé (3:4): inteira na altura da tela, com o cenário dela continuando espelhado dos dois lados (.cen, Herois.cenario) */
+  .ab-arte,#abprevia{overflow:hidden}
+  :is(.ab-arte,#abprevia) :is(img,canvas){inset:0 auto auto 50%;width:min(100%,75vh);translate:-50% 0;-webkit-mask-image:linear-gradient(90deg,#0000,#000 13% 87%,#0000);mask-image:linear-gradient(90deg,#0000,#000 13% 87%,#0000)}
+  #abprevia p{left:auto;right:40px;padding:0;text-align:right}html[data-tema] #abprevia .btn{left:auto;right:40px;transform:none}
+  .ab-veu,#abertura.login .ab-veu{background:linear-gradient(90deg,#0d060800 46%,#0d0608 65.6%),linear-gradient(#0d060800 72%,#0d060890)}}
 @keyframes abPonto{0%,100%{opacity:.2}50%{opacity:1}}
 @keyframes abEntra{from{opacity:0;transform:translateY(10px)}}
 @media (prefers-reduced-motion:reduce){.ab-in,.ab-status i{animation:none!important;opacity:1}}

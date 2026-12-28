@@ -22,6 +22,7 @@ Branch `claude/affectionate-thompson-k7owh8`. Pedido do dono: "melhorar essa int
 - **13 condições** no estilo entalhado: `ferramentas/emblemas/condicoes.py` → `condicoes/<id>.webp` (app) e `public/cond/` (extensão). Só elas: `faz.py <pasta> cond` e `empacota.py <pasta> <extensão> cond`. Traço mais grosso, porque aparecem com 20 px em volta do token (`-t` = versão do medalhão).
 - **Na ficha**: ícone nas condições e magias ativas da aba Combate, na janela Condição, no Modo sessão e na aba Mestre (`HabIco.cond(nome)`, `HabIco.vale(nome)`). Confuso e Sangramento entraram na lista (já existiam no mapa).
 - **No mapa**: menu do token da extensão 0.45.0 (ver o `MUDANCAS.md` de lá).
+- **Personagem inteiro no PC** (pedido do dono, com print): em tela larga a arte (3:4) cabe na altura e o cenário sem o personagem continua espelhado dos lados (`Herois.cenario`, `.cen`; `o.inteiro` em `vivo.js` desliga o zoom). Vale na abertura, na prévia das Configurações e no início do mapa. Celular igual a antes.
 - Corrigido: no Modo sessão, os contadores com ícone jogavam o ✕ para outra linha.
 - Apagados `ferramentas/icones_magias/` e `ferramentas/icones_habilidades/` (geradores antigos, o dono aprovou o estilo novo).
 - Testes `teste/icones_condicoes.py` e `teste/mapa_ativos.py`. Endereço de teste do mapa (VTT) ainda na versão da 0.42.0.
