@@ -27,7 +27,7 @@ with sync_playwright() as pw:
     add='[data-la=eq]'
     p.locator(add).evaluate('b=>b.closest("details").open=true')
     tap(add)
-    assert p.locator('.inv-lista h3').all_text_contents()==['Itens mundanos','Poções','Itens da mesa',*p.evaluate("GRP('arm').map(g=>g[0])"),'Escudos','Armaduras leves','Armaduras médias','Armaduras pesadas']
+    assert p.locator('.inv-lista h3').all_text_contents()==['Itens mundanos','Poções','Itens da mesa',*p.evaluate('MUNDANOS.map(g=>g[0])'),*p.evaluate("GRP('arm').map(g=>g[0])"),'Escudos','Armaduras leves','Armaduras médias','Armaduras pesadas']
     assert p.locator('.inv-caixa').evaluate('x=>x.scrollWidth<=x.clientWidth')
     p.screenshot(path='/tmp/catalogo110.png')
     p.fill('.inv-caixa input','adaga')
@@ -51,10 +51,10 @@ with sync_playwright() as pw:
     assert len(linhas('eq'))==3
     p.evaluate('document.querySelector("nav [data-t=\\"2\\"]").click()');p.wait_for_timeout(450)
     tap('[data-sm="6"]')
-    assert p.locator('#sp6 .volume').count()==2
+    assert p.locator('#sp6 .volume').count()==2+p.evaluate('MUNDANOS.flatMap(g=>g[1]).length')
     tap('#sp6 .nm')
     assert '1d8 + 2 Pontos de Vida' in p.locator('#sp6 .livro').first.inner_text()
-    tap('[data-pocao="1"]')
+    tap('[data-pocao="p,1"]')
     assert linhas('eq')[-1]['k']=='50 PO' and linhas('eq')[-1]['e']=='0,5'
     tap('nav [data-t="0"]')
     tap('[data-entrega]')
@@ -103,7 +103,7 @@ with sync_playwright() as pw:
     p.locator('.inv-ab').first.drag_to(p.locator('.inv-alvo'))
     p.wait_for_timeout(350)
     assert len(linhas('arm'))==2
-    for k,abas in [('arm',['Tudo','Simples','Marciais','Exóticas','Corpo a corpo','À distância']),('arv',['Tudo','Leves','Médias','Pesadas','Escudos']),('eq',['Tudo','Mundanos','Poções','Da mesa','Armas','Armaduras'])]:
+    for k,abas in [('arm',['Tudo','Simples','Marciais','Exóticas','Corpo a corpo','À distância']),('arv',['Tudo','Leves','Médias','Pesadas','Escudos']),('eq',['Tudo','Mundanos','Poções','Da mesa',*p.evaluate('MUNDANOS.map(g=>g[0])'),'Armas','Armaduras'])]:
         chave='[data-la='+k+']'
         p.locator(chave).evaluate('b=>b.closest("details").open=true')
         p.wait_for_timeout(700)

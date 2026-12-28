@@ -17,6 +17,14 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
+## 2026-12-28 · Ficha 0.40.0 · ícones 3D e itens mundanos (NO BRANCH, ainda não publicado)
+Branch `claude/affectionate-thompson-k7owh8`. Pedido do dono: ícones no espírito dos RPGs clássicos (Baldur's Gate, Icewind Dale, Neverwinter Nights), renderizados em 3D, para todos os equipamentos. **Espera a aprovação dele (PDF enviado na conversa).**
+- `ferramentas/icones3d/`: modelos próprios em Blender (`bpy`), `render.py` (pasta, tamanho, ids), `lapis.py` (desenho a lápis do mesmo modelo, para o pergaminho do item; ainda fora do app) e `empacota.py` (→ `itens/<id>.webp` 256 px e `src/itens-3d.js`, GERADO). Proporções das armas tiradas de fotos reais (Met Museum em acesso aberto e fotos do dono); nada de jogo, livro ou banco de imagens.
+- `src/mundanos.js`: 152 itens mundanos do Pathfinder 1e em 7 grupos (só números e resumos próprios). Espaços convertidos do peso por nós (até 250 g não ocupa; 2,5 kg = 0,5; 5 kg = 1; +1 a cada 5 kg) e perícias trocadas pelas do Almas Impuras: confirmar com o dono.
+- `src/itens.js` usa a imagem quando existe e volta ao vetor sem internet; `src/inventario.js` com um grupo por tipo e Sistema › Itens (era Poções).
+- Testes: `itens.py`, `inventario.py`, `itens_magia.py` adaptados às imagens.
+- Pendente: ícones das 61 magias (`magias.py`, pausado a pedido do dono), desenho a lápis na janela do item, publicar só com o OK.
+
 ## 2026-12-27 · Ficha 0.39.0.1 (publicada): arrastar itens
 Conta: almasimpurasofc. Branch `claude/affectionate-thompson-k7owh8`. Pedido do dono: demorava para o item ficar arrastável e o arraste pesava.
 - Dedo: segurar 150 ms (eram 280 em Equipamentos e 300 na lista de adicionar) ou puxar para o lado, que levanta na hora. Para cima e para baixo continua rolando. Levantar e soltar no mesmo lugar vale como toque.

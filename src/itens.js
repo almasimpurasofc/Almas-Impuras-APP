@@ -44,6 +44,8 @@ const Itens=(()=>{
       a=k==='arm'?(/municao|alcance \d/.test(p)?'arco-longo':/extensao/.test(p)?'lanca':'espada-longa'):k==='arv'?(/escudo/.test(p)?'escudo-medio':/pesada/.test(p)?'armadura-completa':/media/.test(p)?'cota-de-malha-parcial':'couro'):'bau'}
     if(guarda.size>400)guarda.clear();guarda.set(ch,a);return a;
   }
+  // sem internet e com a imagem ainda não guardada: volta ao desenho em vetor
+  document.addEventListener('error',e=>{const i=e.target;if(!i.classList?.contains('i3')||i.dataset.falha)return;i.dataset.falha=1;const a=i.getAttribute('src').slice(6,-5),v=ICX[a]?a:'bau';I3.delete(a);i.outerHTML=svg(v)},true);
   const svg=a=>I3.has(a)?`<img class="i3" src="itens/${a}.webp" alt="" loading="lazy" decoding="async" draggable="false">`:`<svg viewBox="${ICX[a][0]} ${ICX[a][1]} ${ICX[a][2]} ${ICX[a][2]}" aria-hidden="true"><g transform="rotate(${ICONES[a][2]} 24 24)">${ICONES[a][1]}</g></svg>`;
   const mini=(a,cl='')=>`<span class="it-q ${cl}" data-ico="${a}">${svg(a)}</span>`;
 

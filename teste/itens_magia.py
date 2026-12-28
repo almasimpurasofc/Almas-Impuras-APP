@@ -60,7 +60,7 @@ with sync_playwright() as pw:
         p.reload(); p.click('[data-abx=continuar]', timeout=25000); confere('ao reabrir, sai a ilustração sem dono', p.evaluate("!S.itim.orfa&&Object.keys(S.itim).length===2&&!!Itens.foto(S.l.arm[0])"))
         # referência ainda não baixada: ícone; e tirar
         confere('sem a imagem, volta ao ícone', p.evaluate("(()=>{const g=S.itim;S.itim={_im:{[S.l.arm[0].ft]:'0'.repeat(32)}};Itens.arruma(S);const h=Itens.quadro('arm',S.l.arm[0]),f=!!S.itim?._im;S.itim=g;return f&&h.includes('<svg')&&!h.includes('<img')})()"))
-        p.evaluate("Itens.abrir('arm',0)"); T('[data-iar=abre]'); T('[data-ift=tira]'); confere('tirar a ilustração', p.evaluate("!('ft' in S.l.arm[0])") and p.locator('.it-gt .it-q img').count() == 0)
+        p.evaluate("Itens.abrir('arm',0)"); T('[data-iar=abre]'); T('[data-ift=tira]'); confere('tirar a ilustração', p.evaluate("!('ft' in S.l.arm[0])") and p.locator('.it-gt .it-q img:not(.i3)').count() == 0)
         p.evaluate('fecharModal()'); p.wait_for_timeout(200); p.evaluate("aba(3)"); n = p.evaluate("new Promise(r=>{let n=0;const o=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(){if(this.canvas.className==='fxc')n++;return o.apply(this,arguments)};setTimeout(()=>{CanvasRenderingContext2D.prototype.drawImage=o;r(n)},700)})"); confere('fora da tela não gasta', n <= 4, n); p.close()
     b.close()
 print('FALHAS:', falhas) if falhas else print('OK · ilustração e efeitos mágicos dos itens'); sys.exit(bool(falhas))
