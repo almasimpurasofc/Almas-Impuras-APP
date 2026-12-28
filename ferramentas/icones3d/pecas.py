@@ -58,7 +58,7 @@ def roteiro(cam, n=400):
     return D, P, T, X, np.cross(T, X)
 def pau(cam, raio, mat, seg=56, n=260, uv=(1.0, 1.0)):
     """Vara de madeira com UV ao longo do veio. raio(t, ang) → (n, seg), t de 0 a 1; devolve também o quadro."""
-    D, P, T, X, Y = roteiro(cam, n); a = np.linspace(0, 2 * np.pi, seg, endpoint=False); R = raio((D / D[-1])[:, None], a[None]); R = R if isinstance(R, tuple) else (R, R); V = P[:, None] + X[:, None] * (R[0] * np.cos(a))[..., None] + Y[:, None] * (R[1] * np.sin(a))[..., None]; o = loft(V, mat, ang=60)
+    D, P, T, X, Y = roteiro(cam, n); a = np.linspace(0, 2 * np.pi, seg, endpoint=False); R = raio((D / D[-1])[:, None], a[None]); R = R if isinstance(R, tuple) else (R, R); R = tuple(np.broadcast_to(x, (n, seg)) + 0.0 for x in R); V = P[:, None] + X[:, None] * (R[0] * np.cos(a))[..., None] + Y[:, None] * (R[1] * np.sin(a))[..., None]; o = loft(V, mat, ang=60)
     from scipy.spatial import cKDTree as K_; L = np.empty(len(o.data.loops), int); o.data.loops.foreach_get('vertex_index', L); v = np.empty(len(o.data.vertices) * 3); o.data.vertices.foreach_get('co', v); _, j = K_(V.reshape(-1, 3)).query(v.reshape(-1, 3)[L]); i, k = np.divmod(j, seg); k = k.astype(float); s = np.array([p.loop_start for p in o.data.polygons]); t = np.array([p.loop_total for p in o.data.polygons]); q = np.repeat(k[s], t); k = np.where(k - q > seg / 2, k - seg, np.where(q - k > seg / 2, k + seg, k))
     o.data.uv_layers.new(name='UVMap').data.foreach_set('uv', np.stack([k / seg * uv[0], D[i] * uv[1]], 1).ravel()); return o, (D / D[-1], P, T, X, Y, R)
 def enrola(q, a, b, mat, larg=.075, grosso=.014, cobre=.12, folga=.004, seg=44):

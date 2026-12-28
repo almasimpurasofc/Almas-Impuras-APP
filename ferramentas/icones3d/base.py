@@ -104,7 +104,7 @@ def metal(cor='#c9ccd2', rug=.24, sujo='#3a322c', gasto=.55, risco=.25, bisel=.0
     pt = n('NewGeometry', 7); canto = n.rampa(pt, (.44, 1.0), (.50, 0.0)); quina = n.rampa(pt, (.52, 0.0), (.60, 1.0))
     ao = n.rampa(n('AmbientOcclusion', 1, dict(samples=6), Distance=.35), (.25, 1.0), (.85, 0.0))
     mancha = n.conta('MULTIPLY', n.rampa(g, (.45, 0.0), (.75, 1.0)), .35 * gasto); suj = n.conta('ADD', n.conta('MULTIPLY', ao, .75 * gasto), n.conta('ADD', mancha, n.conta('MULTIPLY', canto, .5 * gasto)), prende=True)
-    fo = n.det('metal_plate', .55); c = c if fo is None else n.mist(.40, c, n.mist(1.0, c, n.cinza(fo), 'MULTIPLY')); base = n.mist(suj, c, d); c = srgb(cor); base = n.mist(n.conta('MULTIPLY', quina, .6), base, tuple(min(1, x * 1.35 + .04) for x in c))
+    fo = n.det('rust_coarse_01', .45); c = c if fo is None else n.mist(.32, c, n.mist(1.0, c, n.cinza(fo), 'MULTIPLY')); base = n.mist(suj, c, d); c = srgb(cor); base = n.mist(n.conta('MULTIPLY', quina, .6), base, tuple(min(1, x * 1.35 + .04) for x in c))
     r = n.conta('ADD', n.conta('MULTIPLY', suj, .35), n.conta('ADD', n.conta('MULTIPLY', g2, .10), rug - .05), prende=True)
     alt = n.conta('ADD', n.conta('MULTIPLY', ris, risco), n.conta('MULTIPLY', g2, grao))
     if martelo: alt = n.conta('ADD', alt, n.conta('MULTIPLY', n('TexVoronoi', 0, dict(feature='SMOOTH_F1'), Vector=v, Scale=9.0), martelo * 6))
