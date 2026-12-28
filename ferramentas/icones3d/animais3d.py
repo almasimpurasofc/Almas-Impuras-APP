@@ -56,7 +56,11 @@ def cavalo(cor='#6e3a1c', claro='#8e5228', foc='#1c100a', crina='#120c0a', cr2='
     M = pelagem_m(cor, claro, foc, crina, manchas); o.data.materials.clear(); o.data.materials.append(M); [setattr(p, 'material_index', 0) for p in o.data.polygons]
     f = lambda p: forma(np.asarray(p, float)) if forma else np.asarray(p, float); t0 = arvore(o); olho_ = []
     for s in (-1, 1): h = t0.ray_cast(Vector((s * 1.5, -.383, .652)), Vector((-s, 0, 0))); olho_.append(np.array(h[0]) + [-s * .030, 0, 0])
-    if orelha: w = np.clip((v[:, 2] - .84) / .16, 0, 1) * ((v[:, 1] < -.10) & (v[:, 1] > -.30)); v = v + np.stack([0 * w, .16 * w ** 1.5 * (orelha - 1) * .5, w * .18 * orelha], 1); poe_v(o, v)
+    if orelha: w = np.clip((v[:, 2] - .84) / .16, 0, 1) * ((v[:, 1] < -.10) & (v[:, 1] > -.30)); v = v + np.stack([0 * w, .16 * w ** 1.5 * (orelha - 1) * .5, w * .18 * orelha], 1)
+    if orelha:
+        for s in (-1, 1):
+            k = np.where((w > .02) & (v[:, 0] * s > 0) & (v[:, 2] > .88))[0]; q = (v[k, 2] - .88) / (v[k, 2].max() - .88); c = np.stack([np.polyval(np.polyfit(q, v[k, i], 2), q) for i in (0, 1)], 1); v[k, :2] = c + (v[k, :2] - c) * (1 + 1.15 * np.sin(np.pi * np.clip(q, 0, 1) ** .8) ** .8)[:, None]
+    if orelha: poe_v(o, v)
     if forma: poe_v(o, f(v))
     ol = No('olho'); fr = ol('LayerWeight', 1, Blend=.3); ol = ol.fim(ol('BsdfPrincipled', Base_Color=ol.rampa(fr, (.0, srgb('#0a0504')), (.7, srgb('#3a1c0c'))), Roughness=.10, Coat_Weight=1.0, Coat_Roughness=.05)); [esfera(tuple(f(p[None])[0]), (.041), ol) for p in olho_]
     V, N = verts(o).copy(), normais(o).copy(); mc = pelo_m(crina, cr2, .4); g = np.random.default_rng(3)

@@ -181,8 +181,10 @@ def _():
 
 # ---------------------------------------------------------------- objetos
 def trancada(c, r, mat, passo, fios=3):
-    d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(c, axis=0), axis=1))]; n = int(d[-1] / passo * 10); s = np.linspace(0, d[-1], n); c = np.stack([np.interp(s, d, c[:, i]) for i in range(3)], 1); T = np.gradient(c, axis=0); T /= np.linalg.norm(T, axis=1)[:, None]; u = np.array([.13, .9, .4]); N = np.cross(T, u); N /= np.linalg.norm(N, axis=1)[:, None]; B = np.cross(T, N); w = 2 * np.pi * s / passo
-    return [tubo(c + (N * np.cos(w + f)[:, None] + B * np.sin(w + f)[:, None]) * r * .52, r * .56, mat, 8) for f in np.arange(fios) * 2 * np.pi / fios]
+    d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(c, axis=0), axis=1))]; n = int(d[-1] / passo * 10); s = np.linspace(0, d[-1], n); c = np.stack([np.interp(s, d, c[:, i]) for i in range(3)], 1); T = np.gradient(c, axis=0); T /= np.linalg.norm(T, axis=1)[:, None] + 1e-12; k = np.cross(T[0], (.13, .9, .4)); N = np.empty_like(T); N[0] = k / np.linalg.norm(k)
+    for i in range(1, n): k = N[i - 1] - T[i] * (N[i - 1] @ T[i]); N[i] = k / np.linalg.norm(k)
+    B = np.cross(T, N); w = 2 * np.pi * s / passo
+    return [tubo(c + (N * np.cos(w + f)[:, None] + B * np.sin(w + f)[:, None]) * r * .52, r * .56, mat, 14) for f in np.arange(fios) * 2 * np.pi / fios]
 @item('corda', rot=0, giro=0, inc=0)
 def _():
     m = corda_m('#c09a5c'); t = np.linspace(0, 1, 1200); a = t * 2 * np.pi * 7; z = -.42 + .13 * 1.0 * t * 7; r = 1.0 + .04 * np.sin(t * 40); q = np.stack([r * np.cos(a), r * np.sin(a) * .98, z + .02 * np.sin(a * 3)], 1); trancada(q, .085, m, .34)

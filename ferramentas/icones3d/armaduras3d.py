@@ -164,16 +164,21 @@ def manga_de_placa(lado, aco_, met, cor, mao_=True, so_mao=False):
         for s in np.linspace(1, .02, 9): G.append(b + n2 * (-.060 - .006 * (1 - s ** 2)) * 1 + (um * (rr * s * np.cos(t))[:, None] + n1 * (rr * s * np.sin(t))[:, None]) + n1 * .006 - n2 * .004 * np.cos(3 * t)[:, None] * s)
         q = loft(G, aco_, tampas=False, ang=60); s = q.modifiers.new('s', 'SOLIDIFY'); s.thickness = .003; aplica(q); atrib(q, 'borda', np.full(len(q.data.vertices), 9.)); tubo(G[0], .0022, met, 8, True); cravo(G[-1].mean(0) - n2 * .003, .007, met, -n2)
     if not mao_: return
-    capa_b(b, u2, lado, L2 * .72, L2 * 1.10, .064, .043, aco_, fecha=True, vivo=None, bojo=-.004); A = capa_b(b, u2, lado, L2 * .72, L2 * .73, .064, .063, aco_, fecha=True); tubo(A[0], .0026, met, 8, True)
+    if not so_mao: capa_b(b, u2, lado, L2 * .72, L2 * 1.10, .064, .043, aco_, fecha=True, vivo=None, bojo=-.004); A = capa_b(b, u2, lado, L2 * .72, L2 * .73, .064, .063, aco_, fecha=True); tubo(A[0], .0026, met, 8, True)
     P, F = mao(.93); M = np.stack([MW, MH, MD]) ; J = juntas3(P); W = lambda q: (MO + q @ M) * [lado, 1, 1]; o = malha_de(W(P + 0), [tuple(f) if lado > 0 else tuple(f)[::-1] for f in F.tolist()], 'luva', cor); poe_v(o, verts(o) + normais(o) * .0022)
     for n, Q in J.items():
         Q = np.array([W(q) for q in Q]); pal = MH * [lado, 1, 1]
         for j in range(3):
             d = Q[j + 1] - Q[j]; l = np.linalg.norm(d); d = d / l; no = -pal - d * (-pal @ d); no /= np.linalg.norm(no); la = np.cross(d, no); r = (.0125, .0112, .0100)[j] * (1.12 if n == 'pol' else 1)
             for k in range(2 if j < 2 else 1): f = np.linspace(-1.5, 1.5, 16); s0 = l * (.05 + .48 * k) if j < 2 else 0; s1 = s0 + l * (.56 if j < 2 else .95); G = [Q[j] + d * (s0 + (s1 - s0) * s) + (no * np.cos(f)[:, None] + la * np.sin(f)[:, None]) * (r + .0012 * (1 - s)) * (1 if s < .8 or j < 2 else (1 - ((s - .8) / .2) ** 2 * .55)) for s in np.linspace(0, 1, 8)]; q = loft(G, aco_, fecha=False, tampas=False, ang=60); s_ = q.modifiers.new('s', 'SOLIDIFY'); s_.thickness = .0014; aplica(q); atrib(q, 'borda', np.full(len(q.data.vertices), 9.))
+    m0 = (J['med'][0] + J['anu'][0]) / 2; k = abs(P[:, 2] - m0[2] + .098) < .010; cw = (P[k].min(0) + P[k].max(0)) / 2; dw = lambda d_: (cw[0] - m0[0]) * np.clip(-d_ / .098, 0, 1.12) ** 1.15
+    if so_mao:
+        f = np.linspace(0, 2 * np.pi, 80, endpoint=False); G = []
+        for s in np.linspace(0, 1, 26): d_ = m0[2] - .190 + .118 * s; e_ = .5 * (1 - s) ** 1.5; rw, rh = .0400 + .040 * e_ + .003 * s ** 8, .0310 + .042 * e_ + .003 * s ** 8; G.append(W(np.stack([cw[0] + rw * np.cos(f), cw[1] + rh * np.sin(f), 0 * f + d_ + .012 * np.sin(f) * (1 - s)], 1)))
+        q = loft(G if lado > 0 else G[::-1], aco_, tampas=False, ang=60); s_ = q.modifiers.new('s', 'SOLIDIFY'); s_.thickness = .0022; aplica(q); atrib(q, 'borda', np.full(len(q.data.vertices), 9.)); tubo(G[0], .0028, met, 10, True); tubo(G[-1], .0016, met, 8, True); tubo(G[8], .0014, met, 8, True); tubo(G[9], .0014, met, 8, True); [cravo(G[4][i], .0040, met, G[4][i] - np.mean(G[4], 0)) for i in range(0, 80, 8)]
     # dorso da mão: três lâminas
     pal = MH * [lado, 1, 1]; c0, c1 = W((J['med'][0] + J['anu'][0]) / 2 + [0, 0, -.062]), W((J['med'][0] + J['anu'][0]) / 2 + [0, 0, .004]); d = (c1 - c0) / np.linalg.norm(c1 - c0); la = MW * [lado, 1, 1]
-    for k in range(-2, 4): f = np.linspace(-1, 1, 22); G = [c0 + d * (.0215 * k + .027 * s) + la * (f * ((.040 + .002 * k) if k >= 0 else .037 + .001 * k))[:, None] - pal * ((.0195 - .010 * f ** 2 + .0012 * (1 - s))[:, None]) for s in np.linspace(0, 1, 7)]; q = loft(G, aco_, fecha=False, tampas=False, ang=60); s_ = q.modifiers.new('s', 'SOLIDIFY'); s_.thickness = .0016; aplica(q); atrib(q, 'borda', np.full(len(q.data.vertices), 9.)); tubo(G[-1], .0010, met, 6)
+    for k in range(-2, 4): f = np.linspace(-1, 1, 22); G = [c0 + d * (.0215 * k + .027 * s) + la * dw(-.062 + .0215 * k + .027 * s) + la * (f * ((.040 + .002 * k) if k >= 0 else .037 + .001 * k))[:, None] - pal * ((.0195 - .010 * f ** 2 + .0012 * (1 - s))[:, None]) for s in np.linspace(0, 1, 7)]; q = loft(G, aco_, fecha=False, tampas=False, ang=60); s_ = q.modifiers.new('s', 'SOLIDIFY'); s_.thickness = .0016; aplica(q); atrib(q, 'borda', np.full(len(q.data.vertices), 9.)); tubo(G[-1], .0010, met, 6)
 from corpo3d import mao, juntas3, MO, MW, MH, MD
 def quilha(k=.012, bojo=.022):
     """Peito de aço: barriga para a frente e aresta no meio."""
@@ -273,7 +278,7 @@ def peitoral(ac, met, z0=1.03, **k): J = Roupa(ac, **{**dict(barra=z0, folga=.03
 @item('couraca-de-peitoral', giro=20, inc=3)
 def _():
     met = metal_f('#e0a848', .24, sujo='#3a1c08'); ac = metal_f('#c6cad3', .20, gasto=.55, bandas=(('borda', .006, .022, 9.),)); li = LINHO('#8a1c22', esc=8, escuro='#1c0406'); R = Roupa(li, barra=.70, mangas=.44, boca=.080, folga=.014, aperta=.4, dobra=.2, saia=(.205, .175, .25, .22)); R.vivo(.003, LINHO('#c89a3a')); R.fim(); J = peitoral(ac, met); c1, c2 = couro_f('#4a2612'), couro_f('#33190a')
-    for s in (-1, 1): [tubo(J.linha(L, .0040, 40), np.r_[np.linspace(.0008, .0030, 20), np.linspace(.0030, .0008, 20)], met, 8) for L in ([(s * .018, 1.13), (s * .06, 1.19), (s * .070, 1.27)], [(s * .070, 1.27), (s * .10, 1.30), (s * .135, 1.26)], [(s * .020, 1.10), (s * .085, 1.14), (s * .125, 1.21)])]
+    for s in (-1, 1): [tubo(J.linha(L, .0040, 40), np.r_[np.linspace(.0008, .0030, 20), np.linspace(.0030, .0008, 20)], met, 8) for L in ([(s * .014, 1.205), (s * .024, 1.180), (s * .062, 1.168), (s * .105, 1.182), (s * .132, 1.225), (s * .134, 1.262)], [(s * .016, 1.155), (s * .055, 1.142), (s * .098, 1.120), (s * .112, 1.092)])]
     broche(J.p(0, 1.235, .014), .026, met, gema('#b01024')); J.fim(.0034); fraldao(J, metal_f('#c6cad3', .20, gasto=.55), met, k=2)
     abas(R, c1, .985, .19, 13, .044, 1, fora=.030, met=(met, (14, 18)), costura=corda_m('#c8a468'), fase=0); [ombreira(s, c1, met, 3, r=.094, comp=.062, passo=.034, vivo=c2, ang=1.7) for s in (-1, 1)]; cinto3(J.T[J.T[:, 2] < 1.08], 1.05, .030, c2, met, folga=.010, ponta=0)
 @item('placas-parcial', giro=20, inc=3)
