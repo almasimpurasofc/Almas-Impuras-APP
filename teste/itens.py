@@ -31,6 +31,7 @@ with sync_playwright() as pw:
         confere('todo ícone tem quadro e desenho', p.evaluate("Object.keys(ICONES).every(a=>ICX[a]?.length===3&&ICX[a][2]>10)&&Object.keys(ICX).length===Object.keys(ICONES).length"))
         confere('todo item mundano tem ícone próprio, texto e nome único', p.evaluate("(()=>{const L=MUNDANOS.flatMap(g=>g[1]);return L.length>140&&new Set(L.map(r=>r[0])).size===L.length&&L.every(r=>r[4].length>10&&Itens.temI(r[3])&&Itens.arte('eq',{n:r[0]})===r[3])})()"), p.evaluate("MUNDANOS.flatMap(g=>g[1]).filter(r=>!Itens.temI(r[3])||Itens.arte('eq',{n:r[0]})!==r[3]).map(r=>r[0]+':'+r[3])"))
         confere('todo item do app tem imagem 3D', p.evaluate("Object.keys(ICONES).every(a=>ICO3.includes(a))"), p.evaluate("Object.keys(ICONES).filter(a=>!ICO3.includes(a))"))
+        confere('cada ofício tem a sua ferramenta', p.evaluate("['Ferramentas de ferreiro','Ferramentas de Alfaiate obra-prima','Ferramenta de oleiro'].map(n=>Itens.arte('eq',{n})).join()==='ferramenta-ferreiro,ferramenta-alfaiate,ferramenta-oleiro'&&Itens.arte('eq',{n:'Ferramentas de artesão'})==='ferramenta'"))
         confere('nome de item mundano não troca o de arma', p.evaluate("Itens.arte('arm',{n:'Pá de guerra'})!=='pa'"))
         confere('item inventado acha pelo nome', p.evaluate("[['Punhal negro','adaga'],['Machado do avô','machado-de-guerra'],['Escudo torto','escudo-medio']].every(([n,a])=>Itens.arte('arm',{n})===a)&&Itens.arte('eq',{n:'Coisa'})==='bau'&&Itens.arte('eq',{n:'Coisa',im:'constructor'})==='bau'&&Itens.arte('eq',{n:'Ração de viagem'})==='comida'"))
         p.click('#rtab button:has-text("Itens")'); p.evaluate("document.querySelectorAll('#fh details.card').forEach(d=>d.open=true)"); p.wait_for_timeout(500); foto('itens')
@@ -39,7 +40,7 @@ with sync_playwright() as pw:
         # total acompanha o atributo
         a = p.locator('#L_arm .it-ro b').first.inner_text(); p.evaluate("S.f.for='20';upd()"); d = p.locator('#L_arm .it-ro b').first.inner_text(); confere('o ataque acompanha a Força', int(d) == int(a) + 2, (a, d))
         # janela da arma
-        T('[data-item="arm,1"]'); p.wait_for_timeout(350); foto('tridente'); cx = p.locator('.it-caixa'); confere('abre a arma', cx.locator('.it-n').input_value() == 'Tridente' and cx.locator('.it-q[data-ico=tridente] img.i3').evaluate('i=>i.decode().then(()=>i.naturalWidth)') == 256)
+        T('[data-item="arm,1"]'); p.wait_for_timeout(350); foto('tridente'); cx = p.locator('.it-caixa'); confere('abre a arma', cx.locator('.it-n').input_value() == 'Tridente' and cx.locator('.it-q[data-ico=tridente] img.i3').evaluate('i=>i.decode().then(()=>i.naturalWidth)') == 320)
         confere('explica as propriedades', cx.locator('.it-ex p').count() >= 1); confere('janela cabe na tela', cx.evaluate('e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&e.scrollWidth<=e.clientWidth+1}'))
         T('[data-ls="arm,1,corpo"]'); confere('guardar no corpo', p.evaluate("S.l.arm[1].s") == 'corpo' and p.locator('#l_corpo [data-ip="arm,1"]').count() == 1)
         T('[data-iar=abre]'); foto('galeria'); T('[data-iar=lanca]'); confere('trocar o ícone', p.evaluate("S.l.arm[1].im") == 'lanca' and p.locator('[data-item="arm,1"] [data-ico=lanca]').count() == 1); T('[data-iar=abre]'); T('[data-iar=""]'); confere('voltar ao desenho do nome', p.evaluate("!('im' in S.l.arm[1])"))
