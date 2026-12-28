@@ -34,10 +34,11 @@ const Itens=(()=>{
   const POR=eq=>(POR.l||=[Object.keys(ICONES),[...new Set([...Object.keys(ICONES),...ICO3])]].map(l=>l.sort((a,b)=>b.length-a.length)))[+!!eq];
   const guarda=new Map();
   const arte=(k,r)=>{const a=acha(k,r);return temI(a)?a:'bau'};
+  const OFI=/ferrament.*\b(alfaiate|carpinteiro|coureiro|cozinheiro|escriba|ferreiro|joalheiro|lavrador|oleiro|pedreiro|pintor|serralheiro|vidreiro)/;
   function acha(k,r){
     if(temI(r.im))return r.im;
     const n=limpa(r.n),ch=k+'|'+n+'|'+(r.lv||'')+'|'+(n?'':r.p||'');if(guarda.has(ch))return guarda.get(ch);
-    const eq=k==='eq'&&n.replace(/-/g,' ');let a=eq&&mun().n.get(n)||(temI(n)&&(eq||Object.hasOwn(ICONES,n))?n:'')||eq&&(PEQ.find(([p])=>p.test(eq))||[])[1];
+    const eq=k==='eq'&&n.replace(/-/g,' ');let a=eq&&mun().n.get(n)||(temI(n)&&(eq||Object.hasOwn(ICONES,n))?n:'')||eq&&OFI.test(eq)&&'ferramenta-'+OFI.exec(eq)[1]||eq&&(PEQ.find(([p])=>p.test(eq))||[])[1];
     if(!a)a=POR(eq).find(s=>('-'+n+'-').includes('-'+s+'-'));
     if(!a){const t=n.replace(/-/g,' ');a=(PAL.find(([p])=>p.test(t))||[])[1]}
     if(!a){const p=semAc((r.p||'')+' '+(r.lv||'')+' '+(r.a||''));

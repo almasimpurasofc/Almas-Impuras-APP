@@ -306,7 +306,7 @@ def _(): besta3()
 def _(): besta3(3.1, 1.55, 1.6, ESC_(), metal('#4a4d56', .30, gasto=.8), guincho=True)
 @item('besta-de-mao', rot=45, giro=20, inc=-26)
 def _():
-    m = madeira('#6a3020', '#1c0a06', 1.2, .3); l = lavrado(); besta3(1.75, .95, .92, m, lavrado('#e8ae4a'), estribo=False, cabo_=False); C = curva([(0, .02, -.90), (0, .16, -1.02), (0, .40, -1.12), (0, .66, -1.18)], 40); q = pau(C, lambda t, a: (.135 * (1 + .10 * np.sin(t * 3.1)) + 0 * a, .150 * (1 + .10 * np.sin(t * 3.1)) + 0 * a), m, 44, 120)[1]; enrola(q, .30, .84, couro('#2a130c'), .080, .012); esfera(C[-1], .165, l, 40); [enrola(q, u, u + .06, l, .05, .016) for u in (.24, .84)]; loft(np.array([[[x, y, z] for x, y in elipse_s(.150 * g, .172 * g, 40, 3.6)] for z, g in ((-1.02, .8), (-.99, 1.05), (-.90, 1.08), (-.88, .98))]), l, ang=40)
+    m = madeira('#6a3020', '#1c0a06', 1.2, .3); l = lavrado(); besta3(1.75, .95, .92, m, lavrado('#e8ae4a'), estribo=False, cabo_=False); C = curva([(0, .02, -.90), (0, .10, -1.10), (0, .30, -1.38), (0, .58, -1.62), (0, .74, -1.72)], 60); q = pau(C, lambda t, a: (.120 * (1 + .12 * np.sin(t * 3.1)) + 0 * a, .150 * (1 + .12 * np.sin(t * 3.1)) + 0 * a), m, 44, 140)[1]; enrola(q, .30, .86, couro('#2a130c'), .080, .012); esfera(C[-1], .150, l, 40, (.95, 1.0, .85)); loft(np.array([[[x, y, z] for x, y in elipse_s(.150 * g, .172 * g, 40, 3.6)] for z, g in ((-1.02, .8), (-.99, 1.05), (-.90, 1.08), (-.88, .98))]), l, ang=40)
 # ================================================================ escudos
 def chapa_b(pol, y, mat, esp=.05, beira=.02, passo=.035, uv=1.0, rel=None, furo=None):
     """Tampo curvo de escudo: triangula o contorno, com relevo rel(d, x, z)."""
