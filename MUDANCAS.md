@@ -17,7 +17,7 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
-## 2026-12-28 · Ficha 0.41.0 · ícone próprio em cada magia (NO BRANCH, espera o OK do dono para publicar)
+## 2026-12-28 · Ficha 0.41.0 · ícone próprio em cada magia (publicada com o OK do dono)
 Branch `claude/affectionate-thompson-k7owh8`. Pedido do dono, com imagens de Neverwinter Nights e Baldur's Gate 3 (só referência de estilo; todos os desenhos são nossos): aprovou 4 amostras e pediu "todas as magias nesse estilo" no APP, no mapa e na extensão.
 - `ferramentas/icones_magias/`: `luz.py` (traço, halo, placa iluminada pelo símbolo, `COR` por elemento; cada `Camada` pode ter `cor` própria), `pecas.py` (mão, pessoa, seta, espada, rocha, gelo, gota, portal, vento), `desenhos.py` (um `@magia` por ícone, 61), `faz.py <pasta> <tamanho> [ids]` e `empacota.py <pasta> [pasta da extensão]`. Precisa de numpy, scipy, scikit-image, shapely, pillow e fonttools.
 - Escolhas de cor: magias de sangue em vermelho (no livro são Água), Invocar Espírito da Natureza em verde, Envolver Elemento com as cores dos elementos, Equinócio metade luz, metade trevas. Numeral só em quem tem I ou II no nome.
