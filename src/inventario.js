@@ -3,18 +3,22 @@ const Inventario=(()=>{
   const tipos={arm:'Armas',arv:'Armaduras e escudos',eq:'Equipamentos'};
   const editavel=()=>S && (!VER || VER.ed);
   function sistema(){
-    $('#sp6').innerHTML=POCOES.map((r,i)=>`<details class="card sis volume">
-      <summary>${Itens.mini(Itens.arte('eq',r))}<span class="nm">${esc(r.n)}<span class="tg">${r.e} espaço · ${r.k}</span></span>
-      <button class="mais" data-pocao="${i}" aria-label="Adicionar ${r.n} à ficha">＋</button></summary>
-      <div class="livro">${cabLivro('Poções',r.n)}<p>${esc(r.d)}</p><p><b>Ocupação</b> ${r.e} espaço</p><p><b>Custo</b> ${r.k}</p></div>
-      </details>`).join('');
+    const esp=e=>e?`${e} espaço${e==='1'||e==='0,5'?'':'s'}`:'Sem espaço';
+    const volume=(g,r,ch)=>`<details class="card sis volume">
+      <summary>${Itens.mini(Itens.arte('eq',r))}<span class="nm">${esc(r.n)}<span class="tg">${[esp(r.e),r.k].filter(Boolean).join(' · ')}</span></span>
+      <button class="mais" data-pocao="${ch}" aria-label="Adicionar ${esc(r.n)} à ficha">＋</button></summary>
+      <div class="livro">${cabLivro(g,r.n)}<p>${esc(r.d)}</p><p><b>Ocupação</b> ${esp(r.e)}</p>${r.k?`<p><b>Custo</b> ${r.k}</p>`:''}</div>
+      </details>`;
+    const L=[['Poções',POCOES.map((r,i)=>[r,'p,'+i])],...MUNDANOS.map(([g,l],a)=>[g,l.map((_,i)=>[mundano(g,i),a+','+i])])];
+    $('#sp6').innerHTML=L.map(([g,l])=>`<h3 class="vol-g">${g}</h3>`+l.map(([r,ch])=>volume(g,r,ch)).join('')).join('');
     $('#sp6').onclick=e=>{
       const b=e.target.closest('[data-pocao]');
       if(!b)return;
       e.preventDefault();
-      if(editavel())inserir('eq',{...POCOES[b.dataset.pocao]});
+      if(editavel()){const [g,i]=b.dataset.pocao.split(',');inserir('eq',g==='p'?{...POCOES[i]}:mundano(MUNDANOS[g][0],i))}
     };
   }
+  const mundano=(g,i)=>{const [n,k,e,,d]=MUNDANOS.find(x=>x[0]===g)[1][i];return {n,d,e,k}};
   // seções do catálogo: [nome, abas em que aparece]
   function catalogo(tipo){
     const secoes=[],itens=[];
@@ -32,6 +36,7 @@ const Inventario=(()=>{
       const mun=sec('Itens mundanos',['Mundanos']),poc=sec('Poções',['Poções']),mesa=sec('Itens da mesa',['Da mesa']);
       incluir(mun,'eq',{n:'Aljava',s:'corpo',d:'Capacidade de 20 flechas.'});
       incluir(mun,'eq',{n:'Flecha comum',d:'0,5 espaço por grupo de até 10 flechas.'});
+      for(const [g,L] of MUNDANOS){const s=sec(g,['Mundanos',g]);L.forEach((_,i)=>incluir(s,'eq',mundano(g,i)))}
       POCOES.forEach(r=>incluir(poc,'eq',r));
       for(const m of [...Object.values(B.mesas||{}),...Object.values(B.mesasJ||{}).map(j=>j.e)])
         for(const r of m?.itens||[])incluir(mesa,'eq',{n:r.n,e:r.e,k:r.k,d:r.d});
@@ -41,7 +46,7 @@ const Inventario=(()=>{
       }
       doLivro('arm',()=>['Armas']);doLivro('arv',()=>['Armaduras']);
     }
-    const abas=tipo==='arm'?['Simples','Marciais','Exóticas','Corpo a corpo','À distância']:tipo==='arv'?['Leves','Médias','Pesadas','Escudos']:['Mundanos','Poções','Da mesa','Armas','Armaduras'];
+    const abas=tipo==='arm'?['Simples','Marciais','Exóticas','Corpo a corpo','À distância']:tipo==='arv'?['Leves','Médias','Pesadas','Escudos']:['Mundanos','Poções','Da mesa',...MUNDANOS.map(g=>g[0]),'Armas','Armaduras'];
     return {secoes,itens,abas:abas.filter(x=>secoes.some((s,i)=>s.abas.includes(x)&&itens.some(y=>y.grupo===i)))};
   }
   function inserir(k,r){

@@ -303,3 +303,6 @@ html[data-tema] .it-mgs h3,html[data-tema] .it-ga h3{margin:4px 0 0;font:600 16p
 .it-co{display:flex;flex-wrap:wrap;gap:10px}.it-co button{width:36px;height:36px;padding:0;border-radius:50%;border:2px solid var(--rf);background:var(--c);box-shadow:0 0 0 1.5px var(--rl);cursor:pointer}.it-co .on{box-shadow:0 0 0 2.5px var(--ouro)}
 .corte.it-q{display:block;border-radius:24px;width:280px}.corte.it-q>img{width:auto;height:auto;max-width:none;object-fit:fill;position:absolute}
 @media(min-width:760px){.it-gr.fx{grid-template-columns:repeat(auto-fill,minmax(82px,1fr))}}
+/* ícone em imagem (itens/<nome>.webp, 0.40.0) */
+.it-q>img.i3{width:92%;height:92%;object-fit:contain;filter:drop-shadow(0 2px 2px #000a)}
+.vol-g{margin:18px 4px 8px;font:600 15px/1.2 var(--rti,var(--rtx));color:var(--ouro);letter-spacing:.04em;text-transform:uppercase}

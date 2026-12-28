@@ -13,7 +13,7 @@ const Entrega=(()=>{
       exigir(['string','number'].includes(typeof r[k]),'Item inválido.');
       limpo[k]=String(r[k]);
     }
-    if(r.im&&Object.hasOwn(ICONES,r.im))limpo.im=r.im;
+    if(r.im&&Itens.temI(r.im))limpo.im=r.im;
     if(tipo!=='eq'&&r.t)limpo.t=String(r.t);
     if(r.fx===0)limpo.fx=0;else if(ItensFx.certo(r.fx)){limpo.fx={k:r.fx.k};if(/^#[0-9a-f]{6}$/i.test(r.fx.c||''))limpo.fx.c=r.fx.c;}
     const mg=Itens.magias(r).slice(0,20).map(m=>({n:String(m.n||'').slice(0,80),d:String(m.d||'').slice(0,3000),k:Itens.kDe(m)}));

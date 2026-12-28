@@ -9,9 +9,13 @@
      Quem desenha um item usa `quadro(k,r)`; `mini(ícone)` é só para o que não é item.
    - Ícones: `ICONES` (src/itens-icones.js), vetor. `r.im` = ícone escolhido pelo jogador; sem ele, `arte` acha pelo nome. */
 const Itens=(()=>{
-  const temI=a=>!!a&&Object.hasOwn(ICONES,a);
-  const lug=k=>SPN[k]||'';
   const limpa=n=>semAc(String(n||'')).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  // ICO3 (src/itens-3d.js) = ícones em imagem, em itens/<nome>.webp; o vetor de ICONES fica para quem ainda não tem imagem
+  const I3=new Set(ICO3),temI=a=>!!a&&typeof a==='string'&&(I3.has(a)||Object.hasOwn(ICONES,a));
+  // nome exato do item mundano → ícone (n) e ícone → nome (i); montado no primeiro uso, porque `semAc` vem depois, em app.js
+  const mun=()=>{if(mun.v)return mun.v;const n=new Map(),i={};for(const [,L] of MUNDANOS)for(const r of L){n.set(limpa(r[0]),r[3]);i[r[3]]||=r[0].replace(/ \(.*/,'')}return mun.v={n,i}};
+  const nomeI=a=>ICONES[a]?.[0]||mun().i[a]||a;
+  const lug=k=>SPN[k]||'';
   // palavras de itens criados pelo jogador; o nome exato do livro vem antes (POR)
   const PAL=[[/pocao|frasco|elixir|oleo|veneno|antidoto|unguento|tonico|agua benta/,'pocao'],[/aljava/,'aljava'],[/flecha|virote/,'flecha'],[/grimorio|livro|diario|tomo|codice/,'livro'],[/pergaminho|mapa|carta|documento|contrato/,'pergaminho'],
     [/chave|gazua/,'chave'],[/corda|gancho/,'corda'],[/tocha/,'tocha'],[/lanterna|lampiao|lamparina/,'lanterna'],[/vela|castical|candelabro/,'castical'],[/anel|alianca/,'anel'],[/amuleto|colar|medalha|talisma|simbolo|broche|pingente/,'colar'],
@@ -26,20 +30,21 @@ const Itens=(()=>{
   const PEQ=[[/(pocao|frasco|elixir|tonico).*(mana|magia|arcan)/,'pocao-mana'],[/(pocao|frasco|elixir|tonico).*(arrefec|frio|gelo|gelad|resfri|friagem)/,'pocao-fria'],[/veneno|antidoto|acido|toxic|peconha/,'frasco-veneno'],[/\boleo\b|unguento|pomada/,'frasco-oleo'],[/elixir|tonico|invisibil/,'frasco-elixir'],
     [/caixa.*fogo|pederneira|isqueiro|fogueira/,'caixa-de-fogo'],[/(estojo|tubo|porta|canudo).*(mapa|pergaminho)/,'estojo-de-mapa'],[/componente|algibeira/,'bolsa-de-componentes'],[/(kit|estojo|bolsa).*(cura|curandeir|medic|socorro)|bandagem|atadura/,'kit-de-cura'],[/saco de dormir|cobertor|manta/,'saco-de-dormir'],
     [/barraca|tenda|acampamento/,'lugar-tenda'],[/carroca|carruagem|carreta|treno|trailer/,'lugar-carroca'],[/cavalo|egua|montaria|\bmula\b|\bburro\b|jumento|potro/,'lugar-cavalo'],[/\bcasa\b|quarto|estalagem|taverna|cabana|castelo|mansao/,'lugar-casa'],[/navio|barco|bote|canoa|caravela/,'lugar-navio'],[/\bcinto|cinturao/,'lugar-cinto'],[/^corpo$/,'lugar-corpo'],[/^bolsa|bornal|sacola/,'lugar-bolsa'],[/\bsaco\b/,'saco']];
-  const POR=()=>POR.l||=Object.keys(ICONES).sort((a,b)=>b.length-a.length);
+  // pedaço do nome: nos equipamentos valem também os mundanos; nas armas não (o Martelo de carpinteiro não é um Martelo de Guerra)
+  const POR=eq=>(POR.l||=[Object.keys(ICONES),[...new Set([...Object.keys(ICONES),...ICO3])]].map(l=>l.sort((a,b)=>b.length-a.length)))[+!!eq];
   const guarda=new Map();
   const arte=(k,r)=>{const a=acha(k,r);return temI(a)?a:'bau'};
   function acha(k,r){
     if(temI(r.im))return r.im;
     const n=limpa(r.n),ch=k+'|'+n+'|'+(r.lv||'')+'|'+(n?'':r.p||'');if(guarda.has(ch))return guarda.get(ch);
-    const eq=k==='eq'&&n.replace(/-/g,' ');let a=temI(n)?n:eq&&(PEQ.find(([p])=>p.test(eq))||[])[1];
-    if(!a)a=POR().find(s=>('-'+n+'-').includes('-'+s+'-'));
+    const eq=k==='eq'&&n.replace(/-/g,' ');let a=eq&&mun().n.get(n)||(temI(n)&&(eq||Object.hasOwn(ICONES,n))?n:'')||eq&&(PEQ.find(([p])=>p.test(eq))||[])[1];
+    if(!a)a=POR(eq).find(s=>('-'+n+'-').includes('-'+s+'-'));
     if(!a){const t=n.replace(/-/g,' ');a=(PAL.find(([p])=>p.test(t))||[])[1]}
     if(!a){const p=semAc((r.p||'')+' '+(r.lv||'')+' '+(r.a||''));
       a=k==='arm'?(/municao|alcance \d/.test(p)?'arco-longo':/extensao/.test(p)?'lanca':'espada-longa'):k==='arv'?(/escudo/.test(p)?'escudo-medio':/pesada/.test(p)?'armadura-completa':/media/.test(p)?'cota-de-malha-parcial':'couro'):'bau'}
     if(guarda.size>400)guarda.clear();guarda.set(ch,a);return a;
   }
-  const svg=a=>`<svg viewBox="${ICX[a][0]} ${ICX[a][1]} ${ICX[a][2]} ${ICX[a][2]}" aria-hidden="true"><g transform="rotate(${ICONES[a][2]} 24 24)">${ICONES[a][1]}</g></svg>`;
+  const svg=a=>I3.has(a)?`<img class="i3" src="itens/${a}.webp" alt="" loading="lazy" decoding="async" draggable="false">`:`<svg viewBox="${ICX[a][0]} ${ICX[a][1]} ${ICX[a][2]} ${ICX[a][2]}" aria-hidden="true"><g transform="rotate(${ICONES[a][2]} 24 24)">${ICONES[a][1]}</g></svg>`;
   const mini=(a,cl='')=>`<span class="it-q ${cl}" data-ico="${a}">${svg(a)}</span>`;
 
   /* ---------- ilustração e efeitos mágicos ---------- */
@@ -150,7 +155,7 @@ const Itens=(()=>{
       <p class="nt">Imagem com fundo transparente fica solta no quadro, com o efeito por trás.</p>
       <h3>Efeito no quadro</h3>${grade(f&&f.k,svg(arte(k,r)))}
       ${f?`<div class="it-co" role="group" aria-label="Cor do efeito"><button type="button" data-ifc="" class="${f.c?'':'on'}" style="--c:${ItensFx.LISTA[f.k][2]}" aria-label="Cor original"></button>${CORES.map(c=>`<button type="button" data-ifc="${c}" class="${f.c===c?'on':''}" style="--c:${c}" aria-label="Cor ${c}"></button>`).join('')}</div>`:''}
-      <h3>Ícone</h3>${im?'<p class="nt">O ícone aparece se você tirar a ilustração.</p>':''}<div class="it-gr"><button type="button" data-iar="" class="${r.im?'':'on'}">${mini(arte(k,{...r,im:''}))}<small>Pelo nome</small></button>${Object.keys(ICONES).map(a=>`<button type="button" data-iar="${a}" class="${r.im===a?'on':''}">${mini(a)}<small>${esc(ICONES[a][0])}</small></button>`).join('')}</div></div>`;
+      <h3>Ícone</h3>${im?'<p class="nt">O ícone aparece se você tirar a ilustração.</p>':''}<div class="it-gr"><button type="button" data-iar="" class="${r.im?'':'on'}">${mini(arte(k,{...r,im:''}))}<small>Pelo nome</small></button>${[...new Set([...Object.keys(ICONES),...ICO3])].map(a=>`<button type="button" data-iar="${a}" class="${r.im===a?'on':''}">${mini(a)}<small>${esc(nomeI(a))}</small></button>`).join('')}</div></div>`;
     J.m.querySelector('.mbox').scrollTop=0;
   }
   // a janela de recorte toma o lugar da do item, que volta em seguida
@@ -203,5 +208,5 @@ const Itens=(()=>{
   }
   document.addEventListener('click',e=>{const b=e.target.closest('[data-item]');if(!b)return;const [k,i]=b.dataset.item.split(',');abrir(k,+i)});
   const lugar=(k,n)=>k==='corpo'||k==='cinto'||k==='bolsa'?'lugar-'+k:arte('eq',{n});
-  return {props,lugar,arte,mini,quadro,magias,kDe,foto,boa,guardaFoto,arruma,enxuta,cartao,peca,abrir,mudou,confere,totais,nome,total,aberto,desenha};
+  return {temI,props,lugar,arte,mini,quadro,magias,kDe,foto,boa,guardaFoto,arruma,enxuta,cartao,peca,abrir,mudou,confere,totais,nome,total,aberto,desenha};
 })();
