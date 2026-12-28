@@ -3,7 +3,7 @@ import sys, os, time, traceback; AQUI = os.path.dirname(os.path.abspath(__file__
 from base import *
 import importlib
 I = {}
-for m in ('armas', 'vestes', 'coisas', 'mundanos'):
+for m in ('armas', 'vestes', 'coisas', 'mundanos', 'roupas3d', 'corpo3d', 'armaduras3d', 'animais3d', 'comidas3d', 'armas3d', 'coisas3d', 'mundanos3d'):
     if os.path.exists(os.path.join(AQUI, m + '.py')): I.update(importlib.import_module(m).I)
 if __name__ == '__main__':
     pasta, tam = sys.argv[1], int(sys.argv[2]); ids = sys.argv[3:] or list(I)
