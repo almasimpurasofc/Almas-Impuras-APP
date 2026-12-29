@@ -17,7 +17,7 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
-## 2026-12-29 · Ficha 0.46.0 · "O que faz" nos efeitos, aura sempre à vista, uma aba só no mapa (falta o OK do dono para publicar)
+## 2026-12-29 · Ficha 0.46.0 · "O que faz" nos efeitos, aura sempre à vista, uma aba só no mapa (publicada com o OK do dono)
 Sessão na web, branch `claude/affectionate-thompson-k7owh8`. Pedido do dono (foto): faltava escolher a aura ao criar um efeito; nem toda magia dá Dano ou Cura; unir com os modificadores temporários.
 - `src/efeitos.js`: aura, animação e modificadores ficavam escondidos no Instantâneo (o padrão). Agora sempre à vista, e escolher um deles põe 1 minuto (`dura`); voltar a Instantâneo tira aura e animação.
 - "Dados/São de" e "Modificadores" viraram a lista **O que faz** (`FAZ` + `CAMPOS`), até 8 linhas. Formato novo `faz: [{t,q}]`; número inteiro num campo, com duração, vai para `mods`; o resto é só anotação, nada rola. `rol`/`rt` continuam lidos (`fazDe`) e gravados para versões antigas. Vale também para a magia criada.
