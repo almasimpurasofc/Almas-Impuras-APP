@@ -17,6 +17,14 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
+## Ficha 0.49.0.1 · Mana não abre o mapa, teclado não abre sozinho · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-29 (falta o OK para publicar)
+
+- Vídeo e foto do dono: tocar em "Ar" (Mana primordial) abria o mapa e criava uma sala "Mesa". Os botões da mana e o de abrir o mapa da mesa usavam o mesmo `data-mp`, e cada um disparava os dois. Agora `data-mapamesa`/`data-mapasala` (`mapa.js`, `mestre.js`). No outro sentido, abrir o mapa pela mesa gravava o id dela em `f.mana`.
+- Mesma causa: a presença na sessão usava `data-s` (a estrela do Grimório) e gravava 'vou', 'talvez' ou 'nao' em `known`; agora `data-pres`. `arruma` limpa a mana que não existe e esses três nomes.
+- Salas criadas pelo defeito (`DEMANA`, `tiraVazias`, `tiraVaziasConta` em `mapa/src/guarda.js`): só saem as chamadas "Mesa", sem capa, fechadas aos jogadores e sem nenhum item; as outras ficam e só perdem a ligação.
+- Pedido do dono: abrir uma janela (editar sala, por exemplo) não chama mais o teclado no celular (`temTeclado()` na ficha, no mapa e na extensão 0.48.2). Ficou só no valor de PV e PM, na busca e no lápis de texto.
+- Testes em `caca2.py` (inclui a conferência de nomes repetidos entre botões) e `mapa_caca.py`.
+
 ## Ficha 0.49.0 · Caça aos erros na ficha e no mapa · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-29 (publicada com o OK do dono)
 
 - Pedido do dono: "Procure mais possíveis erros no VTT e no APP", e um vídeo da ficha do token mudando de tamanho sem parar no mapa.

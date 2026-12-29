@@ -86,7 +86,7 @@ function salaJan(s) {
 }
 /* primeira vez com salas: o que já existia no aparelho vira uma sala; sem nada, começa vazio (em teste.html, entra a sala de teste) */
 async function preparaSalas(salas, uCena) {
-  SL.l = salas; const soltas = E.cenas.filter(c => !SL.l.some(s => s.id === c.sala)); if (soltas.length) { const s = novaSala(SL.l.length ? 'Cenas sem sala' : 'Minha mesa', { cena: uCena, ...(SL.l.length ? {} : { rid: 'mapa' }) }); for (const c of soltas) { c.sala = s.id; pede('cenas', 'readwrite', l => l.put(embala(c))); } }
+  SL.l = salas; tiraVazias(); const soltas = E.cenas.filter(c => !SL.l.some(s => s.id === c.sala)); if (soltas.length) { const s = novaSala(SL.l.length ? 'Cenas sem sala' : 'Minha mesa', { cena: uCena, ...(SL.l.length ? {} : { rid: 'mapa' }) }); for (const c of soltas) { c.sala = s.id; pede('cenas', 'readwrite', l => l.put(embala(c))); } }
   if (typeof cenaInicial === 'function' && !SL.l.length && !lerLocal('mapa:salas', 0)) { const s = E.sala = novaSala('Mesa de teste', { rid: 'mapa' }); cenaInicial(); for (let k = 0, falta = () => [...itens().values()].some(i => i.im && E.imagens.has(i.im) && !(TX.get(i.im) || {}).t); k < 25 && gl; k++) { pinta(performance.now()); if (!falta()) break; await new Promise(r => setTimeout(r, 60)); } s.auto = tiraFoto(780, 340); s.cena = E.cena.id; fotoDaCena(); gravaJa(); gravaSala(s); E.sala = null; E.cena = cenaVazia(''); }
   try { localStorage.setItem('mapa:salas', '1'); } catch (e) { /* sem espaço */ }
 }

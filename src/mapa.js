@@ -50,7 +50,7 @@
   function marca() { try { if (!NATIVO && !passo()) history.pushState({ vtt: 1 }, ''); } catch (e) { /* sem histórico */ } }
   function fecha() {
     if (!aberto) return; aberto = false; if (passo()) history.back(); const v = vtt(); if (v) v.pausa(true); q.classList.remove('on'); raiz.classList.remove('mapa-frente'); cheia(false);
-    scrollTo(0, y); try { if (foco && foco.isConnected) foco.focus({ preventScroll: true }); else window.focus(); } catch (e) { /* sem foco */ }
+    scrollTo(0, y); try { if (foco && foco.isConnected && (temTeclado() || !foco.matches('input,textarea,select'))) foco.focus({ preventScroll: true }); else window.focus(); } catch (e) { /* sem foco */ }
   }
   /* Voltar do aparelho com o mapa à frente: primeiro fecha o que estiver aberto nele */
   function volta() { if (!aberto) return false; const v = vtt(); if (!v || !v.volta()) fecha(); return true; }
@@ -66,10 +66,11 @@
   const codDe = id => cod(abertas[id]);
   addEventListener('storage', e => { if (e.key !== 'mapa:abertas') return; const a = abertas; abertas = leAbertas(); for (const id of new Set([...Object.keys(a), ...Object.keys(abertas)])) if (a[id] !== abertas[id] && (B.mesas || {})[id] && window.Mesa) { Mesa.difunde(id); Mesa.render(); } });
   const cartaoMesa = (m, mestre) => {
-    if (mestre) return `<div class="card mz-sec"><h3>Mapa</h3><p class="nt">${codDe(m.id) ? 'A sala está aberta: os jogadores desta mesa já têm o botão para entrar.' : 'A sala do mapa desta mesa fica neste aparelho. No mapa, toque em Jogar online para os jogadores entrarem.'}</p><button type="button" class="btn main lg" data-mp="${esc(m.id)}">${codDe(m.id) ? 'Voltar ao mapa' : 'Abrir o mapa'}</button></div>`;
-    const c = cod((m.e || {}).mapa); return c ? `<div class="card mz-sec"><h3>Mapa</h3><p class="nt">O mapa do mestre está aberto.</p><button type="button" class="btn main lg" data-mpe="${c}" data-nome="${esc(m.nome || '')}">Entrar no mapa</button></div>` : '';
+    if (mestre) return `<div class="card mz-sec"><h3>Mapa</h3><p class="nt">${codDe(m.id) ? 'A sala está aberta: os jogadores desta mesa já têm o botão para entrar.' : 'A sala do mapa desta mesa fica neste aparelho. No mapa, toque em Jogar online para os jogadores entrarem.'}</p><button type="button" class="btn main lg" data-mapamesa="${esc(m.id)}">${codDe(m.id) ? 'Voltar ao mapa' : 'Abrir o mapa'}</button></div>`;
+    const c = cod((m.e || {}).mapa); return c ? `<div class="card mz-sec"><h3>Mapa</h3><p class="nt">O mapa do mestre está aberto.</p><button type="button" class="btn main lg" data-mapasala="${c}" data-nome="${esc(m.nome || '')}">Entrar no mapa</button></div>` : '';
   };
-  document.addEventListener('click', e => { const b = e.target.closest('[data-mp],[data-mpe]'); if (!b) return; if (b.dataset.mpe) { const K = window.Conta; if (K && !K.ligada()) return tt('Entre na sua conta para jogar no mapa.'); abrir({ entra: b.dataset.mpe, nome: b.dataset.nome }); } else abrir({ id: b.dataset.mp, nome: ((B.mesas || {})[b.dataset.mp] || {}).nome }); });
+  /* nome próprio (0.49.0.1): com data-mp, o mesmo dos botões de Mana primordial (app.js), tocar em Ar abria o mapa e criava uma sala, e abrir o mapa trocava a mana da ficha */
+  document.addEventListener('click', e => { const b = e.target.closest('[data-mapamesa],[data-mapasala]'); if (!b) return; if (b.dataset.mapasala) { const K = window.Conta; if (K && !K.ligada()) return tt('Entre na sua conta para jogar no mapa.'); abrir({ entra: b.dataset.mapasala, nome: b.dataset.nome }); } else abrir({ id: b.dataset.mapamesa, nome: ((B.mesas || {})[b.dataset.mapamesa] || {}).nome }); });
 
   /* convite: link (página sala/ do site → almasimpuras://sala/CÓDIGO) ou chamado de um amigo (amigos.js). Espera a abertura e a conta */
   let pend = null, solto = false; const logado = () => !!(window.Conta && Conta.user());

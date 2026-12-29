@@ -4,6 +4,7 @@
 (function () {
   'use strict';
   const R = {
+    '0.49.0.1': 'm:portal|Mana sem abrir o mapa|Tocar num elemento não abre mais o mapa;As salas "Mesa" vazias saem sozinhas;Abrir o mapa da mesa não mexe na sua mana;O teclado não abre mais sozinho no celular',
     '0.49.0': 'h:rastrear|Caça aos erros|No mapa, a ficha do token parou de piscar;O mestre edita sem apagar o que você gastou;Dano da arma lido direito, sem somar o crítico;Botões respondem no primeiro toque;Desfazer só mexe no que você mudou',
     '0.48.0': 'e:arma-neutro|Itens desenhados à mão|231 ícones de itens a lápis e aquarela;O lugar Bolsa agora é a Mochila, com o ícone dela;Notas mais limpas: só Resumo e Completa',
     '0.47.0': 'm:aprimorar-inteligencia|Equipamentos em página própria|Botão Itens na barra de baixo;Animações novas nos 14 efeitos dos itens mágicos;Pote de óleo e mais 18 ícones com modelo novo;Notas de atualização com Resumo e Completa',

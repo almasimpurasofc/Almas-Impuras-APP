@@ -1499,7 +1499,9 @@ $('#veu').addEventListener('click', fechaPopups); $('#veu').addEventListener('po
 $('#popup').addEventListener('pointerdown', e => { const h = e.target.closest('header'); if (h && !e.target.closest('button')) leva($('#popup'), e, $('#popup'), naPagina, q => { if (innerWidth <= 760) popEm = q; }); });
 document.addEventListener('pointerdown', e => { const t = e.target; if (!t.closest('#aviso')) $('#aviso').classList.remove('on'); if (!$('#popup').hidden && !t.closest('#popup,#veu') && t.closest('[data-a]')?.dataset.a !== $('#popup').dataset.ch) fechaPopups(); if (U.ext && JAN.has('acao') && t !== tela && !t.closest('.xjan,[data-xacao]')) tocouVazio(); }, true);
 addEventListener('resize', () => { for (const [el, n] of [[$('#popup'), 'pop:' + $('#popup').getAttribute('aria-label')], [$('#fpf'), 'pf']]) if (el && el.classList.contains('medida')) { poeTam(el, tamDe(n)); if (!el.hidden) poeEm(el, el.offsetLeft, el.offsetTop); } if (!$('#popup').hidden && $('#popup').classList.contains('folha') !== innerWidth <= 760) fechaPopups(); });
-function janela(html, ligar) { const j = $('#janela'), nova = j.hidden; j.innerHTML = `<div class="cx" role="dialog" aria-modal="true">${html}</div>`; j.hidden = false; if (nova) abreSuave(j.firstChild); if (ligar) ligar(j); const f = $('input[type=text],textarea', j); if (f) f.focus(); }
+/* abrir uma janela nunca chama o teclado na tela (pedido do dono): o campo só recebe o foco sozinho em quem usa mouse e teclado */
+const temTeclado = () => matchMedia('(hover:hover) and (pointer:fine)').matches;
+function janela(html, ligar) { const j = $('#janela'), nova = j.hidden; j.innerHTML = `<div class="cx" role="dialog" aria-modal="true">${html}</div>`; j.hidden = false; if (nova) abreSuave(j.firstChild); if (ligar) ligar(j); const f = temTeclado() && $('input[type=text],textarea', j); if (f) f.focus(); }
 const fechaJanela = () => { if ($('#janela').dataset.preso) { delete $('#janela').dataset.preso; AC.ger = null; } $('#janela').hidden = true; $('#janela').innerHTML = ''; };
 $('#janela').addEventListener('click', e => { if ($('#janela').dataset.preso) return; if (e.target.id === 'janela' || e.target.closest('[data-fecha]')) fechaJanela(); });
 const cores = (a, c) => `<div class="cores">${CORES.map(x => `<button type="button" data-${a}="${x}" class="${x === c ? 'on' : ''}" style="background:${x}" aria-label="Cor ${x}"></button>`).join('')}</div>`;
@@ -1739,7 +1741,7 @@ function gerente(aba) {
 }
 function fechaGer() { AC.ger = null; const j = $('#janela'); delete j.dataset.preso; fechaJanela(); docaUi(); }
 /* pequena pergunta por cima da janela aberta */
-function pergunta(html, ligar) { $$('.pergunta').forEach(p => p.remove()); const d = document.createElement('div'); d.className = 'pergunta'; d.innerHTML = `<div class="cx" role="dialog" aria-modal="true">${html}</div>`; document.body.append(d); d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-fecha]')) d.remove(); }); const f = $('input', d); if (f && f.type === 'text') f.focus(); ligar(d); return d; }
+function pergunta(html, ligar) { $$('.pergunta').forEach(p => p.remove()); const d = document.createElement('div'); d.className = 'pergunta'; d.innerHTML = `<div class="cx" role="dialog" aria-modal="true">${html}</div>`; document.body.append(d); d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-fecha]')) d.remove(); }); const f = $('input', d); if (f && f.type === 'text' && temTeclado()) f.focus(); ligar(d); return d; }
 const escolheCor = c => `<div class="cores">${CORCOL.map(x => `<button type="button" data-pcor="${x}" class="${x === c ? 'on' : ''}" style="background:${x}" aria-label="Cor ${x}"></button>`).join('')}</div>`;
 function pedeNome(tit, nome, cor0, pronto, apaga) { let c = cor0; pergunta(`<h2>${tit}</h2><input type="text" class="largo" id="pn" maxlength="40" value="${esc(nome)}" placeholder="Nome">${escolheCor(c)}<div class="pes">${apaga ? '<button class="bt" id="px">Apagar</button>' : ''}<button class="bt" data-fecha>Cancelar</button><button class="bt cheio" id="pk">Pronto</button></div>`, d => { d.addEventListener('click', e => { const b = e.target.closest('[data-pcor]'); if (b) { c = b.dataset.pcor; $$('[data-pcor]', d).forEach(x => x.classList.toggle('on', x === b)); } }); const ok = () => { const v = $('#pn', d).value.trim(); if (!v) return; d.remove(); pronto(v, c); }; $('#pk', d).onclick = ok; $('#pn', d).onkeydown = e => { if (e.key === 'Enter') ok(); }; if (apaga) $('#px', d).onclick = () => { d.remove(); apaga(); }; }); }
 /* em quais abas os Tokens do APP aparecem: pelo menos uma */
@@ -2571,7 +2573,7 @@ $('#dadoscartas').addEventListener('click', e => {
 function notaPop(de, txt = '') {
   const L = [...NOTA].sort((a, b) => (b.fx || 0) - (a.fx || 0));
   popup(de, `<form class="dnota" data-dn="form"><div><input id="dnota" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="2d6+3" value="${esc(txt)}" aria-label="Rolagem"><button class="bt cheio">Rolar</button></div><p class="erro" id="dnerro" role="alert"></p><p class="exp"><b>2d20kh1</b> fica com o maior · <b>kl1</b> com o menor · <b>3d6!</b> explode · <b>d%</b> é o d100</p></form>${L.length ? `<h3>Usadas</h3>${L.map(n => `<div class="dn"><button type="button" class="op" data-dn="rola" data-v="${esc(n.v)}"><span><b>${esc(n.v)}</b></span></button><button type="button" class="ico" data-dn="fixa" data-v="${esc(n.v)}" aria-pressed="${!!n.fx}" title="${n.fx ? 'Desafixar' : 'Fixar no alto'}">${ic(n.fx ? 'alfinetado' : 'alfinete')}</button></div>`).join('')}` : ''}`, 'Escrever a rolagem');
-  const i = $('#dnota'); if (matchMedia('(hover:hover)').matches || txt) { i.focus(); i.setSelectionRange(9999, 9999); }
+  const i = $('#dnota'); if (temTeclado() || txt) { i.focus(); i.setSelectionRange(9999, 9999); }
 }
 function rolaNota(v) { const r = leNotacao(v); if (r.erro) { $('#dnerro').textContent = r.erro; return; } const t = textoTermos(r.T, r.mod), j = NOTA.findIndex(n => n.v === t), n = j < 0 ? { v: t } : NOTA.splice(j, 1)[0]; NOTA.unshift(n); while (NOTA.length > 12) { const k = NOTA.map(n => !n.fx).lastIndexOf(true); NOTA.splice(k < 0 ? 11 : k, 1); } guardar('mapa:notacao', NOTA); rolaTermos(r.T, r.mod); }
 async function bolsaPop(de) {
@@ -3287,10 +3289,16 @@ async function perdeSala(S, s) { soltaVez(); if (RD.papel) fechaRede(true); cons
 async function sincSalas(forca) {
   if (!naConta() || GC.vai) return; if (!forca && Date.now() - GC.at < 60000 && !SL.l.some(sujaSala)) return; GC.vai = true;
   try {
-    const S = await gcS(), eu = S.uid(); GC.lista = await S.salas.lista(); GC.at = Date.now(); for (const h of GC.lista) if (h.x) { const s = SL.l.find(s => s.id === h.id); if (s && s !== E.sala && s.conta && s.conta.uid === eu && !sujaSala(s)) apagaLocal(s); } inicioSe();
+    const S = await gcS(), eu = S.uid(); GC.lista = await S.salas.lista(); GC.at = Date.now(); for (const h of GC.lista) if (h.x) { const s = SL.l.find(s => s.id === h.id); if (s && s !== E.sala && s.conta && s.conta.uid === eu && !sujaSala(s)) apagaLocal(s); } await tiraVaziasConta(S); inicioSe();
     for (const s of [...SL.l].sort((a, b) => (b.uso || 0) - (a.uso || 0))) if (s !== E.sala && sujaSala(s) && noInicio()) await guardaConta(s);
   } catch (e) { console.warn('conta', e); GC.erro = 'erro'; } finally { GC.vai = false; }
 }
+/* até a 0.49.0, tocar numa Mana primordial na ficha criava aqui uma sala "Mesa" ligada ao nome do elemento. As que ficaram vazias saem sozinhas,
+   deste aparelho e da conta; com qualquer coisa dentro (ou com outro nome, capa ou aberta aos jogadores), a sala fica e só perde a ligação */
+const DEMANA = new Set(['Ar', 'Fogo', 'Terra', 'Água', 'Eletricidade', 'Luz', 'Trevas', 'Criação', 'Sem Mana']);
+const nadaDentro = (s, cenas) => s.nome === 'Mesa' && !s.capa && !s.aberta && cenas.length < 2 && cenas.every(c => !(c.itens instanceof Map ? c.itens.size : (c.itens || []).length));
+function tiraVazias() { for (const s of [...SL.l]) if (DEMANA.has(s.mesa) && s !== E.sala) { if (nadaDentro(s, cenasDaSala(s))) apagaLocal(s); else { delete s.mesa; mexeu(s); gravaSala(s); } } }
+async function tiraVaziasConta(S) { for (const h of GC.lista.filter(h => !h.x && DEMANA.has(h.mesa) && h.nome === 'Mesa' && !SL.l.some(s => s.id === h.id))) { const r = await abreGuardada(S, h.id, h).catch(() => null); if (r && nadaDentro(r.sala, r.cenas)) await apagaDaConta(h.id); } }
 const sujaSala = s => !s.conta || s.conta.m !== (s.mod || 1);
 function apagaLocal(s) { for (const c of cenasDaSala(s)) { pede('cenas', 'readwrite', l => l.delete(c.id)); pede('explorado', 'readwrite', l => l.delete(c.id)); } E.cenas = E.cenas.filter(c => c.sala !== s.id); SL.l = SL.l.filter(x => x !== s); pede('salas', 'readwrite', l => l.delete(s.id)); try { localStorage.removeItem(chaveSala(s)); } catch (x) { /* sem espaço */ } }
 /* apagada pelo mestre: some de todos os aparelhos dele */
@@ -3625,7 +3633,7 @@ function salaJan(s) {
 }
 /* primeira vez com salas: o que já existia no aparelho vira uma sala; sem nada, começa vazio (em teste.html, entra a sala de teste) */
 async function preparaSalas(salas, uCena) {
-  SL.l = salas; const soltas = E.cenas.filter(c => !SL.l.some(s => s.id === c.sala)); if (soltas.length) { const s = novaSala(SL.l.length ? 'Cenas sem sala' : 'Minha mesa', { cena: uCena, ...(SL.l.length ? {} : { rid: 'mapa' }) }); for (const c of soltas) { c.sala = s.id; pede('cenas', 'readwrite', l => l.put(embala(c))); } }
+  SL.l = salas; tiraVazias(); const soltas = E.cenas.filter(c => !SL.l.some(s => s.id === c.sala)); if (soltas.length) { const s = novaSala(SL.l.length ? 'Cenas sem sala' : 'Minha mesa', { cena: uCena, ...(SL.l.length ? {} : { rid: 'mapa' }) }); for (const c of soltas) { c.sala = s.id; pede('cenas', 'readwrite', l => l.put(embala(c))); } }
   if (typeof cenaInicial === 'function' && !SL.l.length && !lerLocal('mapa:salas', 0)) { const s = E.sala = novaSala('Mesa de teste', { rid: 'mapa' }); cenaInicial(); for (let k = 0, falta = () => [...itens().values()].some(i => i.im && E.imagens.has(i.im) && !(TX.get(i.im) || {}).t); k < 25 && gl; k++) { pinta(performance.now()); if (!falta()) break; await new Promise(r => setTimeout(r, 60)); } s.auto = tiraFoto(780, 340); s.cena = E.cena.id; fotoDaCena(); gravaJa(); gravaSala(s); E.sala = null; E.cena = cenaVazia(''); }
   try { localStorage.setItem('mapa:salas', '1'); } catch (e) { /* sem espaço */ }
 }

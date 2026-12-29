@@ -122,7 +122,7 @@
     const top=t.getBoundingClientRect().top;
     muda(()=>{ S[id]=todos; sync(); });
     const novo=document.querySelector('[data-gr="'+id+'"][data-op="'+t.dataset.op+'"]');
-    if(novo) { novo.focus({preventScroll:true}); window.scrollBy(0,novo.getBoundingClientRect().top-top); }
+    if(novo) { if(temTeclado()) novo.focus({preventScroll:true}); window.scrollBy(0,novo.getBoundingClientRect().top-top); }
   }
 
   /* cria/ajusta os contadores das habilidades; devolve se mudou */

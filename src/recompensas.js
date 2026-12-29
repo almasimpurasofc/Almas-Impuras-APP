@@ -35,7 +35,7 @@
     w.addEventListener('input', conta); w.addEventListener('click', e => { const b = e.target.closest('[data-xm]'); if (b) { modo = b.dataset.xm; w.querySelectorAll('[data-xm]').forEach(x => x.classList.toggle('on', x === b)); Q.placeholder = modo === 'total' ? 'XP total do encontro' : 'Quanto XP?'; conta(); } });
     w.querySelector('#rcOk').onclick = () => { const q = cada(), para = quem(), txt = w.querySelector('#rcT').value.trim(); if (!q) { tt('Digite quanto XP.'); return Q.focus(); } if (!para.length) return tt('Escolha quem recebe.');
       (m.xps = m.xps || []).push({ id: I.nid(), q, txt, t: Date.now(), para }); m.xps = m.xps.slice(-20); I.sis(m, `✨ +${mil(q)} XP para ${para.length === js.length ? 'todos' : para.map(c => m.jog[c].nome).join(', ')}${txt ? ': ' + txt : ''}.`); I.muda(m, { aviso: `✨ ${m.nome}: +${mil(q)} XP` }); fecharModal(); I.render(); tt('XP enviado.'); };
-    setTimeout(() => Q.focus(), 60);
+    if (temTeclado()) setTimeout(() => Q.focus(), 60);
   }
 
   /* ---------- tesouro: o que vai aos jogadores ---------- */
@@ -66,7 +66,7 @@
   /* ---------- toques (chamados por mesa.js, com a mesa aberta) ---------- */
   const tesDe = (m, b) => (m.tes || []).find(t => t.id === (b.closest('[data-tid]') || { dataset: {} }).dataset.tid);
   function toqueMestre(m, a, b) {
-    if (a === 'tnovo') { (m.tes = m.tes || []).push({ id: I.nid(), n: '', txt: '', on: false, its: [], moe: {}, tot: {}, log: [] }); m.tes = m.tes.slice(-20); I.grava(m); I.render(); const e = document.querySelector('#me [data-rct=n]'); if (e) e.focus(); return true; }
+    if (a === 'tnovo') { (m.tes = m.tes || []).push({ id: I.nid(), n: '', txt: '', on: false, its: [], moe: {}, tot: {}, log: [] }); m.tes = m.tes.slice(-20); I.grava(m); I.render(); const e = document.querySelector('#me [data-rct=n]'); if (e && temTeclado()) e.focus(); return true; }
     const t = tesDe(m, b); if (!t) return false; const pronto = () => { if (t.on) I.muda(m); else I.grava(m); I.render(); };
     if (a === 'tq') { const i = t.its.find(i => i.id === b.dataset.iid); if (i) { i.q = Math.max(0, Math.min(999, i.q + +b.dataset.n)); if (!i.q) t.its = t.its.filter(x => x !== i); pronto(); } return true; }
     if (a === 'tapaga') { if (!I.confirma('ta' + t.id)) return true; m.tes = m.tes.filter(x => x !== t); I.muda(m); I.render(); return true; }
@@ -74,7 +74,7 @@
     if (a === 'tlivro') { Inventario.abrir('eq', '', { titulo: 'Pôr no tesouro', pega: poe }); return true; }
     if (a === 'tescreve') {
       const w = modal(`<h2 class="titulo">Escrever um item</h2><input id="teN" maxlength="80" placeholder="Nome do item" aria-label="Nome"><textarea id="teD" rows="3" maxlength="2000" placeholder="O que é e o que faz" aria-label="Descrição"></textarea><div class="g g3"><input id="teQ" type="number" inputmode="numeric" min="1" value="1" aria-label="Quantidade"><input id="teE" inputmode="decimal" placeholder="Espaços" aria-label="Espaços"><input id="teK" placeholder="Custo" aria-label="Custo"></div><div class="g g2" style="margin-top:10px"><button class="btn o" data-fecha>Cancelar</button><button class="btn main" id="teOk">Pôr no tesouro</button></div>`), v = id => w.querySelector('#' + id).value.trim();
-      w.querySelector('#teOk').onclick = () => { if (!v('teN')) return tt('Escreva o nome do item.'); const L = [{ k: 'eq', r: { n: v('teN'), d: v('teD'), e: v('teE'), k: v('teK') }, q: Math.max(1, num(v('teQ'))) }]; fecharModal(); poe(L); }; setTimeout(() => w.querySelector('#teN').focus(), 60); return true;
+      w.querySelector('#teOk').onclick = () => { if (!v('teN')) return tt('Escreva o nome do item.'); const L = [{ k: 'eq', r: { n: v('teN'), d: v('teD'), e: v('teE'), k: v('teK') }, q: Math.max(1, num(v('teQ'))) }]; fecharModal(); poe(L); }; if (temTeclado()) setTimeout(() => w.querySelector('#teN').focus(), 60); return true;
     }
     return false;
   }

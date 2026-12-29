@@ -80,7 +80,7 @@ with sync_playwright() as pw:
     # mapa: o nosso (teste/mapa_no_app.py cuida dele por dentro)
     m = p.evaluate("""()=>{Mapa.abrir();const a=[Mapa.aberto(),document.querySelector('#vtt iframe').getAttribute('src'),getComputedStyle(document.querySelector('header')).visibility];Mapa.fecha();return [...a,Mapa.aberto()]}""")
     confere('Mapa abre o nosso, por cima da ficha, e fecha', m == [True, 'vtt/index.html', 'hidden', False], m)
-    c = p.evaluate("""()=>{B.mesas={M2:{id:'M2',nome:'Minha',jog:{FBBBBBB:{nome:'Beto',estado:'jogador'}},iniOn:true}};aba(7);const x=document.createElement('div');x.innerHTML=Mapa.cartaoMesa(B.mesas.M2,true);return [x.querySelector('[data-mp]').dataset.mp,/owlbear/i.test(x.innerText)]}""")
+    c = p.evaluate("""()=>{B.mesas={M2:{id:'M2',nome:'Minha',jog:{FBBBBBB:{nome:'Beto',estado:'jogador'}},iniOn:true}};aba(7);const x=document.createElement('div');x.innerHTML=Mapa.cartaoMesa(B.mesas.M2,true);return [x.querySelector('[data-mapamesa]').dataset.mapamesa,/owlbear/i.test(x.innerText)]}""")
     confere('a mesa do mestre abre a sala dela', c == ['M2', False], c)
     # total digitado pelo jogador chega ao mestre
     d = p.evaluate("""()=>{Mesa.recebe({mid:'M2',op:'ini',fid:'x1',pn:'Bea',v:13,b:2},'FBBBBBB','Beto',true);return B.mestre.ini.lista.map(x=>[x.n,x.v,x.ref])}""")

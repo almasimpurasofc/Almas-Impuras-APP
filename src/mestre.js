@@ -132,7 +132,7 @@
   function painel() {
     const T = Mesa.todas(), o = daVez(), m = o && o.k === 'm' ? o.x : null, J = o && o.k === 'j' ? o.x : null, d = m ? `data-mz="vai" data-mid="${esc(m.id)}"` : J ? `data-mz="vai" data-mid="${esc(J.id)}"` : '', ini = Combate.publica(), vez = ini && ini.lista[ini.vez];
     const fichas = m ? Mesa.fichas(m) : [], T2 = T.length > 1 ? `<div class="me-qual" role="group" aria-label="Mesa da vez">${T.map(q => `<button type="button" data-mvez="${esc(q.x.id)}" class="${q.x.id === o.x.id ? 'on' : ''}">${esc(q.x.nome)}</button>`).join('')}</div>` : '';
-    const ac = m ? [[`data-mir="combate"`, 'espadas', 'Combate'], [`${d} data-sub="testes"`, 'dado', 'Pedir teste'], [`data-mz="xp" data-mid="${esc(m.id)}"`, 'estrela', 'Dar XP'], [`${d} data-sub="tesouro"`, 'bau', 'Tesouro'], [`data-mp="${esc(m.id)}"`, 'mapa', 'Mapa'], [`${d} data-sub="coisas"`, 'envia', 'Compartilhar'], [`${d} data-sub="chat"`, 'fala', 'Conversa'], ['id="meNovo"', 'soma', 'Novo NPC']]
+    const ac = m ? [[`data-mir="combate"`, 'espadas', 'Combate'], [`${d} data-sub="testes"`, 'dado', 'Pedir teste'], [`data-mz="xp" data-mid="${esc(m.id)}"`, 'estrela', 'Dar XP'], [`${d} data-sub="tesouro"`, 'bau', 'Tesouro'], [`data-mapamesa="${esc(m.id)}"`, 'mapa', 'Mapa'], [`${d} data-sub="coisas"`, 'envia', 'Compartilhar'], [`${d} data-sub="chat"`, 'fala', 'Conversa'], ['id="meNovo"', 'soma', 'Novo NPC']]
       : J ? [[`${d} data-sub="combate"`, 'espadas', 'Combate'], [`${d} data-sub="tesouro"`, 'bau', 'Tesouro'], [`${d} data-sub="coisas"`, 'envia', 'Recebidos'], [`${d} data-sub="chat"`, 'fala', 'Conversa']] : [];
     return `${Mesa.convitesHtml()}${T2}${o ? Mesa.faixa(o.k, o.x, true) : ''}
       ${m && m.sessao ? Mesa.presenca(m) : ''}${ac.length ? `<div class="rt-ac me-ac">${ac.map(a => acao(...a)).join('')}</div>` : ''}
@@ -192,7 +192,7 @@
       }
       gravar(); if (window.Conta) Conta.touch(); fecharModal(); render(); tt(q > 1 ? q + ' NPCs criados.' : 'NPC criado.');
     };
-    setTimeout(() => { const n = document.getElementById('mnN'); if (n) n.focus(); }, 50);
+    setTimeout(() => { const n = document.getElementById('mnN'); if (n && temTeclado()) n.focus(); }, 50);
   }
   function copiaPersonagem() {
     const L = lista().filter(x => !x.npc);
@@ -211,7 +211,7 @@
     const di = e.target.closest('[data-di]');
     if (di) {
       const a = di.dataset.di, art = di.closest('[data-did]'), id = art && art.dataset.did;
-      if (a === 'nova') { const n = entradas().length + 1, x = { id: uid(), t: Date.now(), at: Date.now(), data: hoje(), titulo: 'Sessão ' + n, txt: '' }; DI().e[x.id] = x; gravaDia(); diaAberto = x.id; render(); const t = document.querySelector(`[data-did="${x.id}"] textarea`); if (t) t.focus(); return; }
+      if (a === 'nova') { const n = entradas().length + 1, x = { id: uid(), t: Date.now(), at: Date.now(), data: hoje(), titulo: 'Sessão ' + n, txt: '' }; DI().e[x.id] = x; gravaDia(); diaAberto = x.id; render(); const t = document.querySelector(`[data-did="${x.id}"] textarea`); if (t && temTeclado()) t.focus(); return; }
       if (a === 'env' && DI().e[id]) return enviaDia(DI().e[id]);
       if (a === 'apaga' && DI().e[id]) { if (confirmaDia !== id) { confirmaDia = id; di.textContent = 'Toque de novo'; setTimeout(() => { confirmaDia = ''; }, 3000); return; } delete DI().e[id]; DI().x[id] = Date.now(); confirmaDia = ''; gravaDia(); render(); return; }
     }

@@ -97,10 +97,16 @@ async function perdeSala(S, s) { soltaVez(); if (RD.papel) fechaRede(true); cons
 async function sincSalas(forca) {
   if (!naConta() || GC.vai) return; if (!forca && Date.now() - GC.at < 60000 && !SL.l.some(sujaSala)) return; GC.vai = true;
   try {
-    const S = await gcS(), eu = S.uid(); GC.lista = await S.salas.lista(); GC.at = Date.now(); for (const h of GC.lista) if (h.x) { const s = SL.l.find(s => s.id === h.id); if (s && s !== E.sala && s.conta && s.conta.uid === eu && !sujaSala(s)) apagaLocal(s); } inicioSe();
+    const S = await gcS(), eu = S.uid(); GC.lista = await S.salas.lista(); GC.at = Date.now(); for (const h of GC.lista) if (h.x) { const s = SL.l.find(s => s.id === h.id); if (s && s !== E.sala && s.conta && s.conta.uid === eu && !sujaSala(s)) apagaLocal(s); } await tiraVaziasConta(S); inicioSe();
     for (const s of [...SL.l].sort((a, b) => (b.uso || 0) - (a.uso || 0))) if (s !== E.sala && sujaSala(s) && noInicio()) await guardaConta(s);
   } catch (e) { console.warn('conta', e); GC.erro = 'erro'; } finally { GC.vai = false; }
 }
+/* até a 0.49.0, tocar numa Mana primordial na ficha criava aqui uma sala "Mesa" ligada ao nome do elemento. As que ficaram vazias saem sozinhas,
+   deste aparelho e da conta; com qualquer coisa dentro (ou com outro nome, capa ou aberta aos jogadores), a sala fica e só perde a ligação */
+const DEMANA = new Set(['Ar', 'Fogo', 'Terra', 'Água', 'Eletricidade', 'Luz', 'Trevas', 'Criação', 'Sem Mana']);
+const nadaDentro = (s, cenas) => s.nome === 'Mesa' && !s.capa && !s.aberta && cenas.length < 2 && cenas.every(c => !(c.itens instanceof Map ? c.itens.size : (c.itens || []).length));
+function tiraVazias() { for (const s of [...SL.l]) if (DEMANA.has(s.mesa) && s !== E.sala) { if (nadaDentro(s, cenasDaSala(s))) apagaLocal(s); else { delete s.mesa; mexeu(s); gravaSala(s); } } }
+async function tiraVaziasConta(S) { for (const h of GC.lista.filter(h => !h.x && DEMANA.has(h.mesa) && h.nome === 'Mesa' && !SL.l.some(s => s.id === h.id))) { const r = await abreGuardada(S, h.id, h).catch(() => null); if (r && nadaDentro(r.sala, r.cenas)) await apagaDaConta(h.id); } }
 const sujaSala = s => !s.conta || s.conta.m !== (s.mod || 1);
 function apagaLocal(s) { for (const c of cenasDaSala(s)) { pede('cenas', 'readwrite', l => l.delete(c.id)); pede('explorado', 'readwrite', l => l.delete(c.id)); } E.cenas = E.cenas.filter(c => c.sala !== s.id); SL.l = SL.l.filter(x => x !== s); pede('salas', 'readwrite', l => l.delete(s.id)); try { localStorage.removeItem(chaveSala(s)); } catch (x) { /* sem espaço */ } }
 /* apagada pelo mestre: some de todos os aparelhos dele */

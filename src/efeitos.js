@@ -366,7 +366,7 @@
       if (mais) {
         if (m.querySelectorAll('.efc-mod').length >= 8) return tt('Cabem até 8 linhas.');
         const t = mais.dataset.emais; $('#efms').insertAdjacentHTML('beforeend', linha(t, '')); if (CAMPOS[t]) dura(t === 'pvt' ? 'os PV temporários' : 'o modificador');
-        ajusta(); $('#efms').lastElementChild.querySelector('input').focus({ preventScroll: true }); return;
+        ajusta(); if (temTeclado()) $('#efms').lastElementChild.querySelector('input').focus({ preventScroll: true }); return;
       }
       const ig = e.target.closest('[data-icg]'), iv = e.target.closest('[data-icv]'), d = $('#efic');
       if (ig) { d.dataset.g = ig.dataset.icg; d.dataset.sig = ''; $('#eficl .efc-gr').scrollTop = 0; return icone(ler()); }
@@ -388,7 +388,7 @@
     if (window.ResizeObserver) { let l = palc.clientWidth + 'x' + palc.clientHeight; new ResizeObserver(() => { const n = palc.clientWidth + 'x' + palc.clientHeight; if (n !== l && palc.isConnected) { l = n; atualizaPalco(palc, palc._p); } }).observe(palc); }
     const cv = $('#efcp .tkc');
     if (window.Token && Token.anima) Token.anima(cv, 320).catch(() => { });
-    if (i == null && !mag && matchMedia('(pointer:fine)').matches) $('#efn').focus();   // no celular o teclado cobriria a janela
+    if (i == null && !mag && temTeclado()) $('#efn').focus();
   }
 
   /* magia criada: o elemento dela e um começo tirado do alcance e da duração escritos */

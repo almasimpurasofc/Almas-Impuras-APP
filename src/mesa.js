@@ -219,7 +219,7 @@
   function presJog(J) {
     const e = J.e || {}; if (!e.sessao) return '';
     const meu = J.presenca && J.presenca.ses === e.sessao ? J.presenca.s : '';
-    return `<div class="card mz-sec"><h3>Você vai na sessão?</h3><p class="nt">${esc(quando(e.sessao))}${e.local ? ' · ' + esc(e.local) : ''}</p><div class="ch mz-pres">${Object.entries(PRES).map(([k, [ic, n]]) => `<button data-mz="pres" data-s="${k}" class="${meu === k ? 'on' : ''}">${ic} ${n}</button>`).join('')}</div>
+    return `<div class="card mz-sec"><h3>Você vai na sessão?</h3><p class="nt">${esc(quando(e.sessao))}${e.local ? ' · ' + esc(e.local) : ''}</p><div class="ch mz-pres">${Object.entries(PRES).map(([k, [ic, n]]) => `<button data-mz="pres" data-pres="${k}" class="${meu === k ? 'on' : ''}">${ic} ${n}</button>`).join('')}</div>
       ${(e.jog || []).length ? `<div class="mz-presl">${(e.jog || []).map(j => `<span class="p-${j.pres || 'x'}">${j.pres ? PRES[j.pres][0] : '—'} ${esc(j.nome)}${j.cod === eu() ? ' (você)' : ''}</span>`).join('')}</div>` : ''}</div>`;
   }
   function presMestre(m) {
@@ -386,7 +386,7 @@
     if (a === 'nova') {
       modal(`<h2 class="titulo">Nova mesa</h2><input id="mzN" placeholder="Nome da mesa (ex.: Os Corvos de Ferro)" maxlength="60"><input id="mzD" placeholder="Descrição (opcional)" maxlength="300" style="margin-top:8px">
         <p class="nt">Depois é só convidar os amigos em Jogadores.</p><div class="g g2" style="margin-top:10px"><button class="btn o" data-fecha>Cancelar</button><button class="btn main" id="mzOk">Criar</button></div>`);
-      setTimeout(() => { const n = document.getElementById('mzN'); if (n) n.focus(); }, 50);
+      setTimeout(() => { const n = document.getElementById('mzN'); if (n && temTeclado()) n.focus(); }, 50);
       document.getElementById('mzOk').onclick = () => { const n = document.getElementById('mzN').value.trim() || 'Mesa', x = { id: 'M' + nid(), nome: n, desc: document.getElementById('mzD').value.trim(), at: Date.now(), criada: Date.now(), jog: {}, npcs: [], itens: [], magias: [], hab: [], avisos: [], log: [], cena: {}, iniOn: true, rolar: true };
         MS()[x.id] = x; sis(x, 'Mesa criada.'); guarda(); fecharModal(); aberta = { k: 'm', id: x.id }; sub = 'grupo'; render(); tt('Mesa criada. Convide os amigos.'); };
       return;
@@ -407,8 +407,8 @@
         const bn = bonusDe(x.tipo);
         if (x.sec) { const d = sorteia(20); mandaResultado(J.id, x, (d === 20 ? 25 : d === 1 ? -5 : d) + bn, d); tt('Rolado em segredo: o resultado foi só para o mestre.'); return; }
         rolaTeste = { mid: J.id, x }; Dados3D.rolarCom({ pool: { d20: 1 }, mod: bn, rotulo: 'Teste: ' + (x.nome || nomeTipo(x.tipo)) }); return; }
-      if (a === 'pres') { const e2 = J.e || {}; if (!e2.sessao || !PRES[b.dataset.s]) return; J.presenca = { s: b.dataset.s, ses: e2.sessao }; J.at = Date.now();
-        envia(J.mestre, { op: 'presenca', mid: J.id, s: b.dataset.s, ses: e2.sessao }).then(() => tt('O mestre foi avisado: ' + PRES[b.dataset.s][1] + '.')).catch(() => tt('Sem conexão: tente de novo.')); guarda(); render(); return; }
+      if (a === 'pres') { const e2 = J.e || {}; if (!e2.sessao || !PRES[b.dataset.pres]) return; J.presenca = { s: b.dataset.pres, ses: e2.sessao }; J.at = Date.now();
+        envia(J.mestre, { op: 'presenca', mid: J.id, s: b.dataset.pres, ses: e2.sessao }).then(() => tt('O mestre foi avisado: ' + PRES[b.dataset.pres][1] + '.')).catch(() => tt('Sem conexão: tente de novo.')); guarda(); render(); return; }
       if (a === 'vernpc') { const v = (J.npcs || {})[b.dataset.id]; if (v) verFicha(v.f, J.mnome + ' (mestre)'); return; }
       if (a === 'pegaitem') { const x = ((J.e || {}).itens || []).find(y => y.id === b.dataset.id); if (!x || !S) return; guardaItem(x); return; }
       if (a === 'pegamag') { const s = ((J.e || {}).magias || []).find(y => y.n === b.dataset.id); if (!magBoa(s)) return; if ((B.custom || []).some(z => z.n === s.n)) { tt('Essa magia já está no seu grimório.'); return; }

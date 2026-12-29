@@ -120,7 +120,7 @@ $('#dadoscartas').addEventListener('click', e => {
 function notaPop(de, txt = '') {
   const L = [...NOTA].sort((a, b) => (b.fx || 0) - (a.fx || 0));
   popup(de, `<form class="dnota" data-dn="form"><div><input id="dnota" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="2d6+3" value="${esc(txt)}" aria-label="Rolagem"><button class="bt cheio">Rolar</button></div><p class="erro" id="dnerro" role="alert"></p><p class="exp"><b>2d20kh1</b> fica com o maior · <b>kl1</b> com o menor · <b>3d6!</b> explode · <b>d%</b> é o d100</p></form>${L.length ? `<h3>Usadas</h3>${L.map(n => `<div class="dn"><button type="button" class="op" data-dn="rola" data-v="${esc(n.v)}"><span><b>${esc(n.v)}</b></span></button><button type="button" class="ico" data-dn="fixa" data-v="${esc(n.v)}" aria-pressed="${!!n.fx}" title="${n.fx ? 'Desafixar' : 'Fixar no alto'}">${ic(n.fx ? 'alfinetado' : 'alfinete')}</button></div>`).join('')}` : ''}`, 'Escrever a rolagem');
-  const i = $('#dnota'); if (matchMedia('(hover:hover)').matches || txt) { i.focus(); i.setSelectionRange(9999, 9999); }
+  const i = $('#dnota'); if (temTeclado() || txt) { i.focus(); i.setSelectionRange(9999, 9999); }
 }
 function rolaNota(v) { const r = leNotacao(v); if (r.erro) { $('#dnerro').textContent = r.erro; return; } const t = textoTermos(r.T, r.mod), j = NOTA.findIndex(n => n.v === t), n = j < 0 ? { v: t } : NOTA.splice(j, 1)[0]; NOTA.unshift(n); while (NOTA.length > 12) { const k = NOTA.map(n => !n.fx).lastIndexOf(true); NOTA.splice(k < 0 ? 11 : k, 1); } guardar('mapa:notacao', NOTA); rolaTermos(r.T, r.mod); }
 async function bolsaPop(de) {
