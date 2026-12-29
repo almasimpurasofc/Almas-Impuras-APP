@@ -17,6 +17,12 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
+## 2026-12-29 · Ficha 0.45.0.1 · Movimento na aba Mestre (falta o OK do dono para publicar)
+Sessão na web, branch `claude/affectionate-thompson-k7owh8`. Pedido do dono (vídeo): "A aba do mestre não tem transição entre as opções".
+- `src/mestre.js`: `move()` tira a foto dos botões antes do toque (clique em captura) e `anima()` roda no quadro seguinte, com a tela já redesenhada. Vale para as cinco telas, abrir e fechar a mesa, partes da mesa, mesa da vez, filtro do Elenco, cartão do Elenco e o Voltar do Android. Só transform, opacity e cor; nada no modo desempenho nem quando a tela se atualiza sozinha.
+- Corrigido: a tela Mesas usava só dois terços da largura, porque a classe `me-mesas` também era a da fileira de escolher mesa (agora `me-qual`).
+- Teste novo `teste/mestre_movimento.py` (`LARG=390|1280`, `TEMA`).
+
 ## 2026-12-29 · Teste do mapa no Android: emulador que não fecha (só no branch de trabalho, nada muda no app)
 Sessão na web, branch `claude/affectionate-thompson-k7owh8`. Pedido do dono: ver se o teste do mapa no Android passou.
 - A rodada da 0.45.0 falhou porque o emulador fechou nas 3 tentativas, antes do mapa. Dez rodadas com a mesma montagem em 5 configurações: `-gpu swiftshader_indirect` na imagem google_apis caiu 6 de 6 (também com dois emuladores antigos); `swangle_indirect` e a imagem sem os serviços do Google passaram 2 de 2 cada, com todas as verificações.

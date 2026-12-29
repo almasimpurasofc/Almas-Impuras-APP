@@ -145,6 +145,7 @@ Condições (0.44.0): `condicoes/<id>.webp`, desenhos em `ferramentas/emblemas/c
 
 ## Mestre, combate, inventário (0.2.19)
 Aba Mestre em telas (0.42.0): `data-mir` painel/combate/elenco/mesas/diario, `Mestre.vai(tela)`; linhas `.me-ln` abrem o cartão; estilos em `src/mestre.css`. `src/xp.js` (`XP`) e `src/recompensas.js` (`Recompensa`): XP e tesouro vão pela mesa (`t:'mesa'`), o aparelho do mestre decide a ordem, nada entra na ficha nem sobe de nível sem o toque do jogador. Tamanho da letra = `cfg.letra`, `html.letra` com `--lt` (zoom no conteúdo): medida em vh/vw ali dentro divide por `--lt`, e o que tem largura fixa volta ao normal como `.rt-num`. Teste `teste/mestre.py`.
+Movimento da aba Mestre (0.45.0.1): fileira nova de botões entra em `GRUPOS` e no seletor do clique de `move` (`mestre.js`). `me-<tela>` é a classe de cada tela: não usar para outra coisa. Teste `teste/mestre_movimento.py`.
 `src/mestre.js`: aba Mestre (nav `data-t=7`, `#tme`), NPCs = fichas `npc:true` (fora de Personagens), cartões rápidos, jogadores = fichas visíveis dos amigos; `Iniciativa` (em `combate.js`; Mestre em `B.mestre.ini`, sessão em `S.ss.ini`); `Magia.lancar`. A iniciativa nunca sorteia (pedido do dono, 0.21.0.2): `v:''` até alguém digitar o total.
 `src/ferramentas.js`: inventário visual (`#inv`, embrulha `rs`) e versões da ficha (`ficha:hist:<id>`, via `Desfazer.marca`).
 

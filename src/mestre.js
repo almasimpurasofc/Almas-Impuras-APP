@@ -37,7 +37,26 @@
   const ic = k => IC[k] ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[k]}"/></svg>` : Retrato.ic(k);
   const TELAS = [['painel', 'Painel', 'painel'], ['combate', 'Combate', 'espadas'], ['elenco', 'Elenco', 'gente'], ['mesas', 'Mesas', 'mesa'], ['diario', 'Diário', 'diario']];
   let tela = (() => { try { const t = sessionStorage.getItem('ficha:me'); return TELAS.some(([k]) => k === t) ? t : 'painel'; } catch (e) { return 'painel'; } })();
-  function vai(t) { tela = t; try { sessionStorage.setItem('ficha:me', t); } catch (e) { /* sem armazenamento */ } render(); scrollTo(0, 0); }
+  function vai(t) { move(); tela = t; try { sessionStorage.setItem('ficha:me', t); } catch (e) { /* sem armazenamento */ } render(); scrollTo(0, 0); }
+  /* ---------- movimento entre as opções (pedido do dono): o conteúdo desliza para o lado da opção tocada e a marca corre até ela.
+     Tira uma foto dos botões antes do toque e anima no quadro seguinte, com a tela já redesenhada; só transform, opacity e cor ---------- */
+  const GRUPOS = ['.me-nav', '.me-sub', '.me-qual', '.me-filtro .ch'], CURVA = 'cubic-bezier(.2,.8,.3,1)';
+  let foto = null;
+  const olha = () => Object.fromEntries(GRUPOS.map(g => { const p = document.querySelector('#me ' + g), b = p && p.querySelector('.on'); return [g, b ? { i: [...p.children].indexOf(b), b, r: b.getBoundingClientRect(), cor: getComputedStyle(b).color } : null]; }));
+  function move(id) { if (foto || Config.calmo() || aba.n !== 7) return; foto = { g: olha(), id }; requestAnimationFrame(() => { const f = foto; foto = null; try { anima(f); } catch (e) { console.warn('movimento', e); } }); }
+  function anima(f) {
+    const box = document.getElementById('me'), d = olha(), entra = (L, dir) => L.filter(x => x && x.animate).slice(0, 10).forEach((x, i) => x.animate([{ opacity: 0, transform: `translateX(${dir * 30}px)` }, { opacity: 1, transform: 'none' }], { duration: 280, delay: i * 18, easing: CURVA, fill: 'backwards' }));
+    if (f.id) { const c = box.querySelector(`[data-id="${CSS.escape(f.id)}"]`); if (c) c.animate([{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: CURVA }); return; }
+    if (!f.g['.me-nav'] !== !d['.me-nav']) return entra([...box.children], d['.me-nav'] ? -1 : 1);   // abriu ou fechou uma mesa
+    const g = GRUPOS.find(k => f.g[k] && d[k] && f.g[k].i !== d[k].i); if (!g) return;
+    const a = f.g[g], n = d[g], dir = n.i > a.i ? 1 : -1, grupo = n.b.parentElement, cab = g === '.me-filtro .ch' ? grupo.parentElement : grupo, L = []; for (let x = cab.nextElementSibling; x; x = x.nextElementSibling) L.push(x);
+    entra(L, dir);
+    const cs = getComputedStyle(n.b), m = document.createElement('i'); m.className = 'me-anda';
+    m.style.cssText = `left:${n.b.offsetLeft}px;top:${n.b.offsetTop}px;width:${n.b.offsetWidth}px;height:${n.b.offsetHeight}px;background:${cs.background};border:${cs.border};border-radius:${cs.borderRadius}`;
+    grupo.append(m); n.b.classList.add('me-vem'); n.b.animate([{ color: a.cor }, { color: cs.color }], { duration: 280, easing: 'ease-in' });
+    m.animate([{ transform: `translate(${a.r.left - n.r.left}px,${a.r.top - n.r.top}px) scaleX(${a.r.width / (n.r.width || 1)})` }, { transform: 'none' }], { duration: 300, easing: CURVA }).finished.catch(() => {}).then(() => { m.remove(); n.b.classList.remove('me-vem'); });
+  }
+  document.addEventListener('click', e => { const b = e.target.closest?.('#me :is([data-mir],[data-mzs],[data-mvez],[data-mf],[data-me=mais],[data-mz=abre],[data-mz=fecha],[data-mz=vai],[data-mz=vaicomb])'); if (b) move(b.dataset.me ? b.closest('[data-id]')?.dataset.id : ''); }, true);
   const abertos = new Set(); // linhas do Elenco abertas em cartão
   let filtro = '', busca = '';
   const M = () => (B.mestre = B.mestre || { ini: { lista: [], rod: 1, vez: 0 } });
@@ -112,7 +131,7 @@
   const NOVOS = () => `<div class="rt-ac me-ac">${acao('id="meNovo"', 'soma', 'Novo NPC')}${acao('id="meAle"', 'aleat', 'NPC aleatório')}${acao('id="meCopia"', 'copia', 'Copiar personagem')}</div>`;
   function painel() {
     const T = Mesa.todas(), o = daVez(), m = o && o.k === 'm' ? o.x : null, J = o && o.k === 'j' ? o.x : null, d = m ? `data-mz="vai" data-mid="${esc(m.id)}"` : J ? `data-mz="vai" data-mid="${esc(J.id)}"` : '', ini = Combate.publica(), vez = ini && ini.lista[ini.vez];
-    const fichas = m ? Mesa.fichas(m) : [], T2 = T.length > 1 ? `<div class="me-mesas" role="group" aria-label="Mesa da vez">${T.map(q => `<button type="button" data-mvez="${esc(q.x.id)}" class="${q.x.id === o.x.id ? 'on' : ''}">${esc(q.x.nome)}</button>`).join('')}</div>` : '';
+    const fichas = m ? Mesa.fichas(m) : [], T2 = T.length > 1 ? `<div class="me-qual" role="group" aria-label="Mesa da vez">${T.map(q => `<button type="button" data-mvez="${esc(q.x.id)}" class="${q.x.id === o.x.id ? 'on' : ''}">${esc(q.x.nome)}</button>`).join('')}</div>` : '';
     const ac = m ? [[`data-mir="combate"`, 'espadas', 'Combate'], [`${d} data-sub="testes"`, 'dado', 'Pedir teste'], [`data-mz="xp" data-mid="${esc(m.id)}"`, 'estrela', 'Dar XP'], [`${d} data-sub="tesouro"`, 'bau', 'Tesouro'], [`data-mp="${esc(m.id)}"`, 'mapa', 'Mapa'], [`${d} data-sub="coisas"`, 'envia', 'Compartilhar'], [`${d} data-sub="chat"`, 'fala', 'Conversa'], ['id="meNovo"', 'soma', 'Novo NPC']]
       : J ? [[`${d} data-sub="combate"`, 'espadas', 'Combate'], [`${d} data-sub="tesouro"`, 'bau', 'Tesouro'], [`${d} data-sub="coisas"`, 'envia', 'Recebidos'], [`${d} data-sub="chat"`, 'fala', 'Conversa']] : [];
     return `${Mesa.convitesHtml()}${T2}${o ? Mesa.faixa(o.k, o.x, true) : ''}
