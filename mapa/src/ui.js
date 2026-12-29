@@ -56,8 +56,8 @@ function menuSel() {
       if (geral() && L.every(i => i.t === 'img' && (i.camada === 'personagem' || i.camada === 'montaria'))) { const na = L.every(i => ordemG().l.some(x => x.tok === i.id)); p = ln('data-a="naordem"', ic('espadas'), 'Iniciativa', na ? 'Na ordem' : '', na) + p; }
       if ((!U.ext || geral()) && L.every(i => i.t === 'img' && i.camada !== 'mapa')) p += ln('data-a="aura"', ic('aura'), 'Aura', u.aura ? 'Ligada' : '', !!u.aura); if (im && gente && mestre) p += ln('data-a="lembrar"', ic(u.lembra ? 'lembrado' : 'lembra'), 'Guardar para outras cenas', u.lembra ? 'Guardado' : '', !!u.lembra);
       if (im && mestre && RD.papel) p += ln('data-a="mostrar"', ic('olho'), 'Mostrar na tela dos jogadores');
-      if (im && !mapa && u.camada !== 'teto') p += linhaImagens(u);
     }
+    if (im && !mapa && u.camada !== 'teto' && trocaIm(u)) p += linhaImagens(u);
     if (um && ehPf() && podePf(u) && fichaG(u).pf) b = btr('fichapf', 'ficha', 'Ficha', 'Abrir a ficha') + b; const mais = p || tem; if (mais) b += btr('lado', 'maisv', 'Mais', U.lado ? 'Fechar a lista' : 'Iniciativa, luz, estatísticas e o resto', U.lado); else U.lado = false;
     if (m.dataset.h !== b) { $('#ms-b').innerHTML = b; m.dataset.h = b; $('#ms-b').style.setProperty('--n', $('#ms-b').childElementCount); } const l = $('#ms-l'); if (l.dataset.h !== p) { l.innerHTML = p; l.dataset.h = p; }
     $('#ms-p').hidden = !U.lado; m.hidden = !b; const t = $('#ms-t'); t.hidden = !tem; t.setAttribute('aria-expanded', !!U.painel); t.innerHTML = `${ic('status')}<span>Estatísticas</span>${ic(U.painel ? 'seta' : 'vai')}`; if (geral()) painelG(L); else if (U.ext) embutido(L);

@@ -81,15 +81,17 @@ const GENTE_C = ['personagem', 'montaria', 'acessorio'], LIVRES = ['x', 'y', 'r'
 /* num token, o que o jogador não pode mudar é deixado de lado e o resto vale: uma ficha ligada não se perde por causa de um campo a mais */
 /* o mestre deixa os jogadores porem mapas e tokens (padrão) ou não: sala.por. O que cada um pôs (quem) é dele: move, muda e apaga */
 const jogPoe = () => !E.sala || E.sala.por !== false, podePor = () => !!E.sala && (E.papel === 'mestre' || (visita() && jogPoe())), meu = i => visita() && !!i && i.quem === Hs.eu && (i.t !== 'img' || jogPoe()), mexeEm = i => E.papel === 'mestre' || meu(i), doJog = (q, v) => v.quem === q.id && (v.t !== 'img' || jogPoe());
+/* o token de quem joga: posto por ele ou com a ficha dele (jog, marcado pelo mestre ou ao ligar a ficha), mesmo que o mestre o tenha posto na mesa. Troca a imagem (pedido do dono) */
+const fichaDele = (i, eu) => { if (!i || i.t !== 'img' || !GENTE_C.includes(i.camada)) return false; const f = (i.meta || {})[FICHA]; return i.quem === eu || !!f && Array.isArray(f.jog) && f.jog.includes(eu); }, temFichaDele = eu => [...itens().values()].some(i => fichaDele(i, eu)), trocaIm = i => mexeEm(i) || visita() && (fichaDele(i, Hs.eu) || geral() && temFichaG(i) && fichaG(i).ver === 'usa');
 function soJog(q, [t, id, o], v) {
   if (t !== 'm' || !v || !o || !o.d || !GENTE_C.includes(v.camada) || doJog(q, v)) return [t, id, o]; const d = {}; for (const k in o.d) if (LIVRES.includes(k) && !(v.trav && (k === 'x' || k === 'y' || k === 'r')) && !(NOMES[k] && !(typeof o.d[k] === 'string' && o.d[k].length <= 120))) d[k] = o.d[k];
-  return [t, id, { d, x: (Array.isArray(o.x) ? o.x : []).filter(k => k === 'preso'), m: o.m }];
+  return [t, id, { d, x: (Array.isArray(o.x) ? o.x : []).filter(k => k === 'preso' || k === 'pxi'), m: o.m }];
 }
 function podeJog(q, [t, id, o], v) {
   if (t === 'p') return !v && !!o && (o.t === 'img' ? jogPoe() && o.vis !== false && !['nevoa', 'parede'].includes(o.camada) : ['kit', 'des', 'txt'].includes(o.t) && !['mapa', 'nevoa', 'parede', 'teto'].includes(o.camada)); if (!v || !daVer(v)) return false; if (t === 'x') return doJog(q, v);
   if (doJog(q, v) && !daParede(v) && v.t !== 'nev') return !('t' in o.d) && !('quem' in o.d) && o.d.vis !== false && !['nevoa', 'parede'].includes(o.d.camada);
   if (v.t === 'par') return v.tipo === 'porta' && !v.tranca && Object.keys(o.d).every(k => k === 'aberta' || (k === 'tranca' && !o.d[k])) && !o.x.length && !o.m;
-  if (daParede(v) || v.t === 'nev' || v.camada === 'mapa' || v.camada === 'teto') return false; if (!GENTE_C.includes(v.camada)) return false; const anda = ['x', 'y', 'r'].some(k => k in o.d); return !(anda && v.trav) && Object.keys(o.d).every(k => LIVRES.includes(k)) && o.x.every(k => k === 'preso');
+  if (daParede(v) || v.t === 'nev' || v.camada === 'mapa' || v.camada === 'teto') return false; if (!GENTE_C.includes(v.camada)) return false; const anda = ['x', 'y', 'r'].some(k => k in o.d); return !(anda && v.trav) && Object.keys(o.d).every(k => LIVRES.includes(k)) && o.x.every(k => k === 'preso' || k === 'pxi');
 }
 function confereOps(q, l, I) {
   const P = [], agora = new Map(); for (const o0 of l) { if (!Array.isArray(o0)) continue; const id = o0[1], v = agora.has(id) ? agora.get(id) : I.get(id) || null, o = soJog(q, o0, v); if (o[0] === 'm' && v && o0[3]) o[2] = semConflito(o[2], v, o0[3]); if (!podeJog(q, o, v) || (o[0] === 'm' && nada(o[2]))) continue; const n = o[0] === 'x' ? null : itemBom(o[0] === 'p' ? { ...o[2], quem: q.id } : juntaDif(v, o[2]), id); if (n !== undefined) { agora.set(id, n); P.push([id, n]); } }
@@ -122,7 +124,7 @@ function anotaImagens(o, de) { for (const id in o || {}) { const m = o[id], e = 
 const minhaIm = id => { const e = E.imagens.get(id); return !!e && !e.rede && !!(e.blob || e.tela); };
 function ofereceImagens(L, tem) { const q = mestreQ(); if (!q || !q.viva) return; const o = imsDe(L), n = {}; if (q.conta) return void mandaMinhas(Object.keys(o).filter(id => minhaIm(id) && !(tem && tem[id]))); for (const id in o) if (minhaIm(id) && !(tem && tem[id])) n[id] = o[id]; if (Object.keys(n).length) fala(q, { k: 'ims', o: n }); }
 function chegaOferta(q, o) {
-  if (!jogPoe() || !o || typeof o !== 'object') return; const n = {}; for (const id of Object.keys(o).slice(0, 200)) if (o[id] && +o[id].t < 6e7 && !RD.partes.has(id)) n[id] = o[id]; anotaImagens(n, q);
+  const livre = jogPoe(); if (!o || typeof o !== 'object' || !(livre || temFichaDele(q.id))) return; const n = {}; for (const id of Object.keys(o).slice(0, 200)) if (o[id] && (livre || GENTE_C.includes(o[id].c)) && +o[id].t < 6e7 && !RD.partes.has(id)) n[id] = o[id]; anotaImagens(n, q);
   const l = [...RD.partes].filter(([, p]) => p.de === q && !p.pediu).map(([id, p]) => { p.pediu = 1; return id; }); if (l.length) fala(q, { k: 'quero', l });
 }
 function mandaImagens(q) { if (!q.dentro) return; let o = imsDe([...itens().values()].filter(daVer).concat(q.conta ? mostraIm() : [])); const n = {}; if (q.conta) o = comNuvem(o, true); q.tem = q.tem || new Set(); for (const id in o) { const k = id + '|' + o[id].t; if (!q.tem.has(k)) { q.tem.add(k); n[id] = o[id]; } } if (Object.keys(n).length) fala(q, { k: 'ims', o: n }); }
