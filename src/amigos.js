@@ -118,7 +118,7 @@ function recebe(d){const s=So(),de=limpaCod(d.de);if(!de||de==s.cod)return;const
       if(!(ver==de&&aba.n==5&&document.visibilityState=='visible')){NL[de]=(NL[de]||0)+1;gravaNL();avisa(nome+': '+t,de,'msg')}break}
     case 'ficha':{if(!a||a.estado!='amigo')break;const fid=String(d.fid||'').slice(0,40);if(!fid||typeof d.f!='string'||d.f.length>400000)break;
       let f;try{f=JSON.parse(d.f)}catch(e){break}if(!f||typeof f!='object'||!f.f)break;
-      const o=s.fichas[de]=s.fichas[de]||{},at=+d.at||ag;if(o[fid]&&(o[fid].at||0)>at)break;const nova=!o[fid]||o[fid].off;o[fid]={f,at,mesas:Array.isArray(d.mesas)?d.mesas.slice(0,20).map(String):[]};
+      const o=s.fichas[de]=s.fichas[de]||{},at=+d.at||ag;if(o[fid]&&(o[fid].at||0)>at)break;const nova=!o[fid]||o[fid].off;o[fid]={f,at,mesas:Array.isArray(d.mesas)?d.mesas.slice(0,20).map(String):[]};verChegou(de,fid,f);
       if(nova)avisa(nome+' deixou você ver a ficha de '+(((f.f||{}).nome||'').trim()||'um personagem')+'.',de,'fichas');break}
     case 'fichaoff':{const fid=String(d.fid||'').slice(0,40),o=s.fichas[de]=s.fichas[de]||{};o[fid]={off:1,at:+d.at||ag};break}
   }

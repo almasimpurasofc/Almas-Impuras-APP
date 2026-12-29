@@ -224,7 +224,7 @@
     if (a === 'ver' && jog) { verFicha(jog.f, jog.de, jog.f.vme && jog.mesas.length ? { cod: jog.cod, fid: jog.fid, mid: jog.mesas[0] } : null); return; }
     if (a === 'dup' && x) { const c = JSON.parse(JSON.stringify(x)); c.id = uid(); c.criada = c.atualizado = Date.now(); const m = nomeDe(x).match(/^(.*?)(\s+(\d+))?$/); c.f.nome = m[1] + ' ' + ((+m[3] || 1) + 1); c.ordem = (x.ordem ?? x.criada) + .5; delete c.ss; B.fichas[c.id] = c; gravar(); if (window.Conta) Conta.touch(); render(); return; }
     if (a === 'apaga' && x) { if (confirmaApaga !== id) { confirmaApaga = id; b.textContent = 'Toque de novo'; setTimeout(() => { confirmaApaga = ''; }, 3000); return; }
-      delete B.fichas[id]; B.apagadas[id] = Date.now(); if (B.atual === id) { const o = lista().find(y => !y.npc); if (o) { B.atual = o.id; S = o; preencher(); } } gravar(); if (window.Conta) Conta.touch(); render(); return; }
+      delete B.fichas[id]; B.apagadas[id] = Date.now(); if (B.atual === id) { const o = proxima(); B.atual = o.id; S = o; preencher(); window.Desfazer?.base(); } gravar(); if (window.Conta) Conta.touch(); render(); return; }
     if (a === 'ini' || a === 'addini') { const fx = x || (jog && jog.f); if (!fx) return; const mod = num(calc(fx).ini); const onde = Combate.entraFicha(fx, id, M().ini); gravar();
       render(); tt(`${nomeDe(fx)} ${onde === 'mapa' ? 'vai para a iniciativa do mapa' : 'entrou no combate'} (bônus ${fm(mod)}). Digite o total rolado.`); }
   });
@@ -238,7 +238,7 @@
 
 
   /* ---------- Magia com um toque: gasta os PM, rola o dano/cura do texto e mostra a CD ---------- */
-  const textoMagia = s => (s.d || []).map(b => b.t || '').join(' ').replace(/[\u0000-\u001f]/g, ' ');
+  const textoMagia = s => magTexto(s).replace(/[\u0000-\u001f]/g, ' ');
   function rodadasDe(u) {
     const t = semAc(u || ''); if (!t || /instant/.test(t)) return 0;
     let m = t.match(/(\d+)\s*rodada/); if (m) return +m[1];

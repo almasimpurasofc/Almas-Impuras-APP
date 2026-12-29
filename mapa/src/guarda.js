@@ -2,6 +2,7 @@
    users/{uid}/mapaSalas/{sala} = cabeça pequena {nome, at, n, mb, capa, z, p: [pedaços], v: versão, ap: aparelho, vez: {ap, at}, larga, x: apagada}; …/partes = a sala e as imagens,
    até 900 KB cada. Só o dono lê (regra users/{uid}/{resto=**}); nada aqui vai aos jogadores, para eles é nuvem.js.
    s.conta = {v, m, b, im, uid}: v = versão que os dois lados tinham em comum, m = s.mod daquela hora, b = resumo (hash) da sala e de cada cena naquela versão, im = imagens que estão lá.
+   s.pre = imagens que já subiram inteiras numa tentativa que não terminou (a rede caiu): a próxima aproveita, em vez de mandar tudo de novo e deixar pedaços soltos na conta.
    Os dois lados mudaram: vale a comparação com b. Cena mudada em um só lado, fica a mudada; nos dois, a mais nova, e a outra vira uma cena a mais. Nada se perde calado.
    Uma sala fica aberta em um aparelho só: quem abre depois pede a vez, e o outro guarda e sai. */
 const GC = { lista: null, at: 0, vai: null, t: 0, desde: 0, off: null, erro: '', fila: null }, CONTA_MAX = 200e6, LOTE_CO = 4;
@@ -14,7 +15,7 @@ const resCena = c => { const { cam, mini, ...o } = c; return resumo(o); }, resSa
 const chaveSala = s => (s.rid ? 'mapa:sala' : 'mapa:sala:' + s.id), idSala = s => s.hid || s.rid || 'mapa:' + s.id, dadosSala = s => (s === E.sala ? Hs.sala : guardado(chaveSala(s), {})) || {};
 /* tudo o que a sala tem, menos as imagens. O que é só deste aparelho fica de fora */
 function pacoteSala(s) {
-  const { nuvem, conta, uid, mod, apagada, online, rid, ...o } = s, cenas = cenasDaSala(s).map(embala), ids = new Set(); o.hid = idSala(s); if (nuvem) o.nv = nuvem.fech ? 2 : 1;
+  const { nuvem, conta, uid, mod, apagada, online, rid, pre, ...o } = s, cenas = cenasDaSala(s).map(embala), ids = new Set(); o.hid = idSala(s); if (nuvem) o.nv = nuvem.fech ? 2 : 1;
   for (const c of cenas) for (const i of c.itens) { if (i.im) ids.add(i.im); for (const x of i.ims || []) ids.add(x.im || x); if (i.lembra) ids.add(i.lembra); } for (const id of [...ids]) { const e = E.imagens.get(id), m = e && e.modelo; if (m && m.i) for (const i of [m.i, ...(m.p || [])]) if (i && i.im) ids.add(i.im); }
   return { v: 1, sala: o, hs: dadosSala(s), cenas, ims: [...ids].filter(id => { const e = E.imagens.get(id); return e && !e.fixa; }) };
 }
@@ -32,17 +33,17 @@ async function guardaUma(s, vez = 0) {
   if (s === E.sala) gravaLembrados(); const mod = s.mod || 1, p = pacoteSala(s), R = resumos(p); if (s.conta && s.conta.m === mod) return; if (s.conta && !s.conta.falta && JSON.stringify(R) === JSON.stringify(s.conta.b)) { s.conta.m = mod; gravaSala(s); return; }
   const h = await S.salas.le(s.id), v0 = (s.conta || {}).v || ''; if (h && !h.x && h.v !== v0) { await junta(S, s, h); if (vez < 3) return guardaUma(s, vez + 1); throw new Error('conflito'); }
   /* imagens novas; o que passar do limite da conta fica marcado (falta) */
-  const im = { ...((s.conta || {}).im || {}) }, fora = [], outras = (GC.lista || []).reduce((t, x) => t + (x.id !== s.id && !x.x ? (x.mb || 0) * 1e6 : 0), 0); let falta = 0; if (h && h.x) for (const k in im) delete im[k];
+  const im = { ...((s.conta || {}).im || {}) }, fora = [], outras = (GC.lista || []).reduce((t, x) => t + (x.id !== s.id && !x.x ? (x.mb || 0) * 1e6 : 0), 0); let falta = 0; if (h && h.x) { for (const k in im) delete im[k]; delete s.pre; } const pre = s.pre = s.pre || {};
   for (const k in im) if (!p.ims.includes(k)) { if (im[k].l) fora.push(...nomesDe(im[k])); delete im[k]; }
   for (const id of p.ims) {
-    const e = E.imagens.get(id), a = im[id]; if (!e) continue; if (!e.blob && !e.tela && !e.anim) { im[id] = { ...a, m: metaIm(e) }; continue; } const v = verIm(e); if (a && a.l && a.v === v) { a.m = metaIm(e); continue; }
+    const e = E.imagens.get(id), a = im[id]; if (!e) continue; if (!e.blob && !e.tela && !e.anim) { im[id] = { ...a, m: metaIm(e) }; continue; } const v = verIm(e); if (a && a.l && a.v === v) { a.m = metaIm(e); continue; } if (pre[id] && pre[id].v === v) { if (a && a.l) fora.push(...nomesDe(a)); im[id] = { ...pre[id], m: metaIm(e) }; continue; }
     const bl = [await leve(e), e.anim && e.anim.size <= ANIM_MAX ? e.anim : null], n = bl.reduce((t, b) => t + (b ? b.size : 0), 0); if (a && a.l) fora.push(...nomesDe(a)); im[id] = { v, m: metaIm(e) }; if (!n) continue; if (outras + pesoDe(im) + n > CONTA_MAX) { falta++; continue; }
-    const i = { k: novoId(), v, m: metaIm(e), l: [] }; for (const [q, b] of bl.entries()) if (b) { i.l.push({ a: q, n: b.size, tipo: b.type, p: Math.ceil(b.size / PEDACO) }); for (const [k, u] of pedacos(new Uint8Array(await b.arrayBuffer())).entries()) await S.salas.sobe(s.id, `${i.k}_${q}_${k}`, u); } im[id] = i;
+    const i = { k: novoId(), v, m: metaIm(e), l: [] }; for (const [q, b] of bl.entries()) if (b) { i.l.push({ a: q, n: b.size, tipo: b.type, p: Math.ceil(b.size / PEDACO) }); for (const [k, u] of pedacos(new Uint8Array(await b.arrayBuffer())).entries()) await S.salas.sobe(s.id, `${i.k}_${q}_${k}`, u).catch(x => { S.salas.tira(s.id, nomesDe(i)).catch(() => { }); throw x; }); } im[id] = i; if (pre[id]) fora.push(...nomesDe(pre[id])); pre[id] = i; gravaSala(s);
   }
   const [u, z] = await comprime(JSON.stringify({ ...p, ims: im })), k = novoId(), l = pedacos(u).map((b, i) => ['c' + k + '_' + i, b]), v = novoId(), at = Date.now(); for (const [id, b] of l) await S.salas.sobe(s.id, id, b);
   const cab = { nome: String(s.nome).slice(0, 60), at, n: p.cenas.length, mb: Math.round((pesoDe(im) + u.length) / 1e4) / 100, capa: await capaLeve(s), z, p: l.map(x => x[0]), v, ap: meuAp(), falta, sis: s.sistema || '', uso: s.uso || at, mesa: s.mesa || '', vez: s === E.sala ? { ap: meuAp(), at } : null };
   if (!await S.salas.poe(s.id, cab, h && !h.x ? h.v : '')) { await S.salas.tira(s.id, l.map(x => x[0])); if (vez < 3) return guardaUma(s, vez + 1); throw new Error('conflito'); }
-  s.conta = { v, m: mod, b: R, im, uid: eu, at, ...(falta ? { falta } : {}) }; gravaSala(s); anotaLista({ ...cab, id: s.id }); const velho = [...((h && h.p) || []), ...fora]; if (velho.length) S.salas.tira(s.id, velho).catch(e => console.warn('conta', e)); if (s === E.sala && !GC.off) vigiaVez(S, s); if ((s.mod || 1) !== mod) agendaConta();
+  s.conta = { v, m: mod, b: R, im, uid: eu, at, ...(falta ? { falta } : {}) }; for (const k in pre) if (!im[k] || im[k].k !== pre[k].k) fora.push(...nomesDe(pre[k])); delete s.pre; gravaSala(s); anotaLista({ ...cab, id: s.id }); const velho = [...((h && h.p) || []), ...fora]; if (velho.length) S.salas.tira(s.id, velho).catch(e => console.warn('conta', e)); if (s === E.sala && !GC.off) vigiaVez(S, s); if ((s.mod || 1) !== mod) agendaConta();
 }
 async function capaLeve(s) { const c = s.capa || (s === E.sala && !E.casa && tiraFoto(400, 175)) || capaDe(s); if (!c) return ''; try { const i = new Image(); i.src = c; await i.decode(); const k = Math.max(400 / i.naturalWidth, 175 / i.naturalHeight), w = 400 / k, h = 175 / k; return novaTela(400, 175, x => { x.imageSmoothingQuality = 'high'; x.drawImage(i, (i.naturalWidth - w) / 2, (i.naturalHeight - h) / 2, w, h, 0, 0, 400, 175); }).toDataURL('image/webp', .7); } catch (e) { return ''; } }
 function anotaLista(h) { if (!GC.lista) return; GC.lista = GC.lista.filter(x => x.id !== h.id).concat(h); inicioSe(); }

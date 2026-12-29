@@ -240,6 +240,7 @@
   });
   document.addEventListener('change', e => {
     const t = e.target; if (!t.dataset || !t.dataset.uso || !t.closest('#usox,#outx') || soLe()) return;
+    const muda = fn => { fn(lista()); save(); const id = S.id; depoisToque(() => { if (S.id === id) comFoco(t.closest('#fh') || document.getElementById('fh'), () => { desenha(); if (window.Sessao && Sessao.aberto && Sessao.aberto()) Sessao.render(); }); }); };   // o valor entra na hora; a lista se refaz depois do toque
     if (t.dataset.uso === 'n') return muda(l => { l[+t.dataset.ui].n = t.value.trim().slice(0, 30) || 'Sem nome'; });
     if (t.dataset.uso === 'cor') return muda(l => { l[+t.dataset.ui].cor = t.value; });
     const i = +t.dataset.ui, v = Math.max(0, Math.round(nu(t.value)));

@@ -29,6 +29,7 @@
 
     // ---- página: fundo de pergaminho, moldura dupla e losangos nos cantos ----
     function novaPagina() {
+      const ft = pag && doc.getFont(), tm = pag && doc.getFontSize(), ct = pag && doc.getTextColor();   // o texto que continua na outra página segue com a letra dele
       if (pag) doc.addPage();
       pag++;
       cor(C.papel, 'f'); doc.rect(0, 0, W, H, 'F');
@@ -37,6 +38,7 @@
       [[9, 9], [W - 9, 9], [9, H - 9], [W - 9, H - 9]].forEach(([x, yy]) => losango(x, yy, 2.2, C.ouro));
       fonte('Montserrat', 6.5); cor(C.fraca);
       doc.text(`${nomeDe(S)} · Almas Impuras 2e`, M, H - 11.5); doc.text(`${pag}`, X1, H - 11.5, { align: 'right' });
+      if (pag > 1) { doc.setFont(ft.fontName, ft.fontStyle); doc.setFontSize(tm); doc.setTextColor(ct); }
       y = M + 2;
     }
     function losango(x, yy, r, c) { cor(c, 'f'); doc.lines([[r, r], [-r, r], [-r, -r], [r, -r]], x, yy - r, [1, 1], 'F', true); }

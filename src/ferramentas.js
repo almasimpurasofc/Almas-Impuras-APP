@@ -81,7 +81,7 @@
       nova.invRev=x.invRev;
       nova.camp=x.camp; nova.pasta=x.pasta;
       B.fichas[id] = arruma(nova); if (B.atual === id) S = B.fichas[id];
-      gravar(); if (window.Conta) Conta.touch(); fecharModal(); if (B.atual === id) preencher(); if (aba.n === 3) rp(); tt('Ficha voltou para a versão de ' + new Date(v.t).toLocaleString('pt-BR', { hour: '2-digit', minute: '2-digit' }) + '.');
+      gravar(); if (window.Conta) Conta.touch(); fecharModal(); if (B.atual === id) { preencher(); window.Desfazer?.base(); } if (aba.n === 3) rp(); tt('Ficha voltou para a versão de ' + new Date(v.t).toLocaleString('pt-BR', { hour: '2-digit', minute: '2-digit' }) + '.');
     });
   }
   document.addEventListener('click', e => { const b = e.target.closest('[data-hist]'); if (b) janela(b.dataset.hist || B.atual); });

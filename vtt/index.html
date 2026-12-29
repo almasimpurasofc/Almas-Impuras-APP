@@ -432,7 +432,7 @@ function comPresos(ids, montaria) {
 }
 function duplica(lista, dx = G / 2, dy = G / 2) {
   const de = new Map(lista.map(i => [i.id, novoId()])); let z = topo();
-  return poe(lista.map(i => Object.assign({}, i, { id: de.get(i.id), x: i.x + dx, y: i.y + dy, z: z++, preso: i.preso ? de.get(i.preso) || i.preso : undefined })));
+  return poe(lista.map(i => Object.assign({}, i, { id: de.get(i.id), x: i.x + dx, y: i.y + dy, z: z++, preso: i.preso ? de.get(i.preso) || i.preso : undefined, ...(i.lembra && (E.imagens.get(i.lembra) || {}).unico ? { lembra: undefined } : {}) })));   // o token único continua sendo só o primeiro
 }
 
 /* ---------- geometria ---------- */
@@ -850,7 +850,7 @@ function textura(id) {
   (async () => {
     let f = e.tela; const mi = !f && !e.url && !e.blob && e.mini; if (mi) { f = new Image(); f.src = mi; await f.decode(); } if (!f && e.url && !e.blob) { f = new Image(); f.src = e.url; await f.decode(); } if (!f) { const m = MAXTEX(), k = Math.min(1, m / Math.max(e.w, e.h)), b = e.blob; f = await createImageBitmap(b, k < 1 ? { resizeWidth: Math.round(e.w * k), resizeHeight: Math.round(e.h * k), resizeQuality: 'high', premultiplyAlpha: 'premultiply' } : { premultiplyAlpha: 'premultiply' }); }
     if (TX.get(id) !== t) return; t.t = sobe(f); if (f.close) f.close(); suja();
-  })().catch(() => { t.falhou = true; });
+  })().catch(() => { t.falhou = true; if (e.url && !e.blob) setTimeout(() => { if (TX.get(id) === t) { TX.delete(id); suja(); } }, 15000); });   // imagem de endereço sem rede: tenta de novo
   return null;
 }
 /* textos viram textura; a nitidez acompanha o zoom em degraus */
@@ -1115,6 +1115,8 @@ const nevoaSel = () => Ferr.nome === 'nevoa' && modoAtual() === 'selecionar';
 const paredeSel = () => Ferr.nome === 'parede' && modoAtual() === 'selecionar';
 const pegavel = i => !!i && (nevoaSel() ? i.t === 'nev' : paredeSel() ? daParede(i) : i.t !== 'nev' && !daParede(i)) && (mexeEm(i) || i.camada === 'personagem' || i.camada === 'montaria' || i.camada === 'acessorio');
 
+const aVista = i => (i.vis || E.papel === 'mestre') && !escondido(i);   // o que está no escuro ou escondido não se seleciona em grupo
+
 /* ---------- formas ---------- */
 function forma(tipo, a, b) {
   if (tipo === 'linha') return [a, b]; if (tipo === 'ret') return [a, [b[0], a[1]], b, [a[0], b[1]]];
@@ -1165,7 +1167,7 @@ function encaixeLivre(e) { return !E.cena.grade.encaixe !== !!(e && (e.ctrlKey |
 tela.addEventListener('pointerdown', e => {
   if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); fechaPopups();
   embalo++; rastro.length = 0; acabaAssento(); const p = pos(e); try { tela.setPointerCapture(e.pointerId); } catch (x) { /* teste */ } dedos.set(e.pointerId, p);
-  if (dedos.size === 2) { cancela(); const [a, b] = [...dedos.values()]; G0 = { d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }; return; }
+  if (dedos.size === 2) { if (acao && acao.volta && performance.now() - acao.em < 400) acao.volta(); cancela(); const [a, b] = [...dedos.values()]; G0 = { d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }; return; }
   if (dedos.size > 2) return; const w = daTela(...p), rato = e.pointerType === 'mouse';
   if (e.button === 1 || espaco || (rato && e.button === 2)) { acao = { t: 'pan', p, clique: e.button === 2 ? w : null, ini: p }; return; }
   comeca(e, p, w);
@@ -1184,19 +1186,21 @@ function comeca(e, p, w) {
     if (i && e.shiftKey && e.pointerType === 'mouse') acao.pan = null; return;
   }
   if (f === 'parede' && m !== 'apagar') {
-    if (m === 'luz') { acao = { t: 'nada' }; const q = encaixeLivre(e) ? w : encaixaPonto(w[0], w[1]), [id] = poe({ t: 'luz', camada: 'parede', x: q[0], y: q[1], luz: { ...LUZES[1][2] } }); Ferr.modo.parede = 'selecionar'; seleciona([id]); if (!luzLigada()) avisa('Para valer, ligue a Visão dinâmica'); return; }
-    if (m === 'parede' || m === 'cortina') { const s = pontaPerto(w, e), l = Ferr.pol || (Ferr.pol = []), junto = q => q && Math.hypot(q[0] - s[0], q[1] - s[1]) < 12 / cam().z; if (l.length > 2 && junto(l[0])) { acao = null; return fimPoligono(true, true); } if (l.length > 1 && junto(l[l.length - 1])) { acao = null; return fimPoligono(true); } if (!junto(l[l.length - 1])) l.push(s); acao = { t: 'parede', p }; tracoPar(); avisoPol(); return; }
+    if (m === 'luz') { acao = { t: 'luz', p, w: encaixeLivre(e) ? w : encaixaPonto(w[0], w[1]) }; return; }   // só ao soltar: o primeiro dedo de uma pinça não pode deixar uma luz no mapa
+    if (m === 'parede' || m === 'cortina') { const s = pontaPerto(w, e), l = Ferr.pol || (Ferr.pol = []), junto = q => q && Math.hypot(q[0] - s[0], q[1] - s[1]) < 12 / cam().z; if (l.length > 2 && junto(l[0])) { acao = null; return fimPoligono(true, true); } if (l.length > 1 && junto(l[l.length - 1])) { acao = null; return fimPoligono(true); } acao = { t: 'parede', p }; if (!junto(l[l.length - 1])) { l.push(s); desfazPonto(); } tracoPar(); avisoPol(); return; }
     acao = { t: 'vao', a: m === 'sala' ? pontaPerto(w, e) : sobreParede(w, e), m }; return;
   }
   const s = encaixeLivre(e) ? w : encaixaPonto(w[0], w[1]);
   if (f === 'ponteiro' && m === 'olhem' && hospeda()) { acao = { t: 'olhem', p, w }; return; }
   if (f === 'ponteiro') { Ferr.laser.push([w[0], w[1], performance.now(), true]); OLHAR.laser.push([w[0], w[1], 0, true]); acao = { t: 'laser' }; suja(1); return; }
   if (f === 'texto' || f === 'nota') { acao = { t: f, p, w }; return; }
-  if (m === 'apagar') { acao = { t: 'apaga', ids: new Set() }; apaga(w, folga); return; }
-  if (m === 'pol') { const l = Ferr.pol || (Ferr.pol = []); if (l.length > 2 && Math.hypot(l[0][0] - s[0], l[0][1] - s[1]) < 18 / cam().z) return fimPoligono(true); l.push(s); poligono(s); acao = { t: 'pol' }; avisoPol(); return; }
+  if (m === 'apagar') { acao = { t: 'apaga', ids: new Set(), em: performance.now(), volta() { for (let k = this.ids.size; k > 0; k--) desfaz(); } }; apaga(w, folga); return; }
+  if (m === 'pol') { const l = Ferr.pol || (Ferr.pol = []); if (l.length > 2 && Math.hypot(l[0][0] - s[0], l[0][1] - s[1]) < 18 / cam().z) return fimPoligono(true); l.push(s); poligono(s); acao = { t: 'pol' }; desfazPonto(); avisoPol(); return; }
   if (m === 'livre') { acao = { t: 'livre', pts: [w] }; Ferr.previa = base([w], 'livre'); suja(1); return; }
   acao = { t: 'forma', a: s, m }; Ferr.previa = null;
 }
+/* dois dedos para aproximar o mapa no meio de uma forma: o ponto que o primeiro dedo pôs sai */
+function desfazPonto() { acao.em = performance.now(); acao.volta = () => { const l = Ferr.pol; if (!l) return; l.pop(); if (!l.length) { Ferr.pol = Ferr.previa = Ferr.traco = null; } else if (Ferr.nome === 'parede') tracoPar(); else poligono(l[l.length - 1]); avisoPol(); }; }
 function poligono(ponta) { const l = Ferr.pol; if (!l) return; const p = l.concat([ponta]); Ferr.previa = Ferr.nome === 'nevoa' ? (l.length > 2 ? base(l.slice(), 'pol') : null) : { ...base(p, 'linha'), cor: Ferr.cor, esp: Math.max(2, Ferr.esp) }; if (Ferr.nome === 'nevoa') Ferr.regua = null; suja(1); }
 function apaga(w, folga) { const t = Ferr.nome === 'nevoa' ? 'nev' : 'des', i = acha(w[0], w[1], folga, i => (Ferr.nome === 'parede' ? daParede(i) : i.t === t) && !i.trav && !acao.ids.has(i.id)); if (i) { acao.ids.add(i.id); tira([i.id]); } }
 /* o que o mouse diz (só no computador): seta no vazio, dedo sobre o que dá para pegar, mão aberta nos pontos de girar e de luz, mão fechada ao arrastar */
@@ -1267,10 +1271,11 @@ function solta(e) {
       if (a.i) { if (a.soma) E.sel.has(a.i.id) ? E.sel.delete(a.i.id) : E.sel.add(a.i.id); else { E.sel.clear(); E.sel.add(a.i.id); } } else if (!a.soma) E.sel.clear(); mudou(); break; }
     case 'arrasta': U.calado = true; pousa(a); break;
     case 'gira': case 'escala': case 'facho': fimArrasto(a); break;
-    case 'area': { const [x0, y0, x1, y1] = Ferr.area, q = [Math.min(x0, x1), Math.min(y0, y1), Math.max(x0, x1), Math.max(y0, y1)]; Ferr.area = null; U.calado = false; E.sel.clear(); for (const i of itens().values()) if (!i.trav && pegavel(i) && (i.vis || E.papel === 'mestre')) { const b = caixaMundo([i]); if (b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1]) E.sel.add(i.id); } mudou(); break; }
+    case 'area': { const [x0, y0, x1, y1] = Ferr.area, q = [Math.min(x0, x1), Math.min(y0, y1), Math.max(x0, x1), Math.max(y0, y1)]; Ferr.area = null; U.calado = false; E.sel.clear(); for (const i of itens().values()) if (!i.trav && pegavel(i) && aVista(i)) { const b = caixaMundo([i]); if (b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1]) E.sel.add(i.id); } mudou(); break; }
     case 'parede': if (a.moveu && a.b && Ferr.pol) { const l = Ferr.pol, j = q => Math.hypot(q[0] - a.b[0], q[1] - a.b[1]) < 1; if (l.length > 2 && j(l[0])) fimPoligono(true, true); else { if (!j(l[l.length - 1])) l.push(a.b); tracoPar(); } } break;
     case 'vao': Ferr.traco = null; if (a.b && Math.hypot(a.b[0] - a.a[0], a.b[1] - a.a[1]) > 8 / cam().z) { if (a.m !== 'sala') poePar(novaPar([a.a, a.b], a.m)); else if (a.a[0] !== a.b[0] && a.a[1] !== a.b[1]) poePar(novaPar(forma('ret', a.a, a.b), 'parede', true)); } suja(); break;
     case 'ponta': Ferr.traco = null; if (a.pts) { const c = comCentro({ pts: a.pts }); muda([a.i.id], () => ({ pts: c.pts, x: c.x, y: c.y, r: 0, s: 1 })); } suja(); break;
+    case 'luz': { const [id] = poe({ t: 'luz', camada: 'parede', x: a.w[0], y: a.w[1], luz: { ...LUZES[1][2] } }); Ferr.modo.parede = 'selecionar'; seleciona([id]); if (!luzLigada()) avisa('Para valer, ligue a Visão dinâmica'); break; }
     case 'texto': pedeTexto(a.w); break; case 'nota': notaJan(a.w); break; case 'olhem': if (Math.hypot(...pos(e).map((v, k) => v - a.p[k])) < 24) olhemAqui(a.w); break;
     case 'livre': { const l = simplifica(a.pts, .8 / cam().z); Ferr.previa = null; poe(comCentro(base(l, 'livre'))); break; }
     case 'forma': Ferr.previa = null; if (a.b && Math.hypot(a.b[0] - a.a[0], a.b[1] - a.a[1]) > 6 / cam().z && (a.m !== 'ret' || (a.b[0] !== a.a[0] && a.b[1] !== a.a[1]))) poe(comCentro(base(forma(a.m, a.a, a.b), a.m))); else suja(); break;
@@ -1296,7 +1301,7 @@ addEventListener('keydown', e => {
   if (Ferr.nome.startsWith('ext:')) { Hs.chama('onKeyDown', { key: e.key, code: e.code, altKey: e.altKey, shiftKey: e.shiftKey, ctrlKey: e.ctrlKey, metaKey: e.metaKey, repeat: e.repeat }); if (k === 'escape' || k === 'enter') return e.preventDefault(); }
   if (k === ' ') { espaco = true; if (!acao) tela.style.cursor = curs(cursAgora = 'grab'); } else if (c && k === 'z') e.shiftKey ? refaz() : desfaz(); else if (c && k === 'y') refaz();
   else if (c && k === 'c') E.copia = s.map(id => itens().get(id)).filter(Boolean); else if (c && k === 'v' && Q) { if (E.copia.length) seleciona(duplica(E.copia)); } else if (c && k === 'd' && D && Q) FAZ.dup();
-  else if (c && k === 'k' && Q) abreBusca(); else if (c && k === 'i' && Q) gerente(); else if (c && k === 'a') seleciona([...itens().values()].filter(i => !i.trav && pegavel(i)).map(i => i.id));
+  else if (c && k === 'k' && Q) abreBusca(); else if (c && k === 'i' && Q) gerente(); else if (c && k === 'a') seleciona([...itens().values()].filter(i => !i.trav && pegavel(i) && aVista(i)).map(i => i.id));
   else if (c || e.altKey) ok = false;
   else if ((k === 'delete' || k === 'backspace') && D) FAZ.apaga(); else if (k === 'escape') { MIRA.sai(); if (Ferr.pol) fimPoligono(); Ferr.regua = null; E.sel.clear(); fechaPopups(); mudou(); } else if (k === 'enter' && Ferr.pol) fimPoligono(true);
   else if (/^arrow/.test(k) && s.length) { const p = E.cena.grade.encaixe && !e.shiftKey ? G : 10, d = { arrowleft: [-p, 0], arrowright: [p, 0], arrowup: [0, -p], arrowdown: [0, p] }[k]; if (M || s.every(id => { const i = itens().get(id); return livre([i.x, i.y], [i.x + d[0], i.y + d[1]]); })) muda(comPresos(s.filter(id => !itens().get(id).trav), true), i => ({ x: i.x + d[0], y: i.y + d[1] })); }
@@ -1516,7 +1521,7 @@ const AJUDA = [['Jogar com os outros', 'O mestre toca nas duas pessoas, no alto,
 const novidadesJan = () => janela(`<h2>Novidades</h2><ul class="lista">${NOVO.map(t => `<li>${t}</li>`).join('')}</ul><div class="pes"><button class="bt cheio" data-fecha>Fechar</button></div>`), ajudaJan = () => janela(`<h2>Ajuda e atalhos</h2><dl>${AJUDA.map(([a, t]) => `<dt>${a}</dt><dd>${t}</dd>`).join('')}</dl><div class="pes"><button class="bt cheio" data-fecha>Fechar</button></div>`);
 async function espacoJan() { const e = navigator.storage && navigator.storage.estimate ? await navigator.storage.estimate().catch(() => null) : null, m = v => (v / 1048576).toFixed(v < 1e7 ? 1 : 0).replace('.', ',') + ' MB', L = [...E.imagens.values()].filter(i => i.blob && !i.fixa), n = L.reduce((a, i) => a + i.blob.size + (i.anim ? i.anim.size : 0), 0); janela(`<h2>Armazenamento</h2><p>Cenas e imagens ficam neste aparelho${contaHtml() ? ' e na sua conta' : ''}. Da sala aberta aos jogadores, a cena atual fica também na nuvem, sem o que está escondido.</p><table><tr><td>Imagens enviadas</td><td>${L.length}</td></tr><tr><td>Espaço das imagens</td><td>${m(n)}</td></tr>${e ? `<tr><td>Usado pelo mapa</td><td>${m(e.usage || 0)}</td></tr><tr><td>Limite do navegador</td><td>${m(e.quota || 0)}</td></tr>` : ''}</table>${contaHtml()}<div class="pes">${E.sala ? '<button class="bt" id="eg">Abrir o gerenciador</button>' : ''}<button class="bt cheio" data-fecha>Fechar</button></div>`, j => { if ($('#egc', j)) $('#egc', j).onchange = e => { guardar('mapa:naconta', e.target.checked); if (e.target.checked) { GC.at = 0; noInicio() ? sincSalas(true) : agendaConta(true); } espacoJan(); }; if (E.sala) $('#eg', j).onclick = () => { fechaJanela(); gerente(); }; }); }
 $('#popup').addEventListener('input', e => {
-  const k = e.target.dataset.g; if (k) { const g = { ...E.cena.grade }, v = e.target.value; g[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.type === 'range' ? +v : k === 'escala' ? (parseFloat(v.replace(',', '.')) || g.escala) : v; E.cena.grade = g; suja(); grava(); if (k === 'encaixe') avisa(g.encaixe ? 'Ímã ligado: gruda perto do centro da casa ou do cruzamento' : 'Ímã desligado: o token fica onde você soltar'); }
+  const k = e.target.dataset.g; if (k) { const g = { ...E.cena.grade }, v = e.target.value; g[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.type === 'range' ? +v : k === 'escala' ? (parseFloat(v.replace(',', '.')) > 0 ? parseFloat(v.replace(',', '.')) : g.escala) : v; E.cena.grade = g; suja(); grava(); if (k === 'encaixe') avisa(g.encaixe ? 'Ímã ligado: gruda perto do centro da casa ou do cruzamento' : 'Ímã desligado: o token fica onde você soltar'); }
   const t = e.target.dataset.t; if (t) { Ferr[t] = +e.target.value; suja(); }
 });
 $('#popup').addEventListener('click', e => {
@@ -1694,7 +1699,7 @@ addEventListener('dragover', e => e.preventDefault()); addEventListener('drop', 
 /* ---------- tokens lembrados: o token inteiro (tamanho, etiqueta, ficha, aura, luz, acessórios), para usar em outra cena ---------- */
 const semId = ({ id, z, preso, lembra, ...i }) => i;
 function pacoteDe(i) { return { i: semId(i), p: [...itens().values()].filter(a => a.preso === i.id).map(a => ({ ...semId(a), x: a.x - i.x, y: a.y - i.y })) }; }
-function lembraToken(i, unico) { const e = E.imagens.get(i.im), n = registraImagem({ id: i.lembra || 'lem' + novoId(), nome: i.etq || i.nome, camada: i.camada, mini: e.mini, w: e.w, h: e.h, casas: i.w * i.s / G, modelo: pacoteDe(i), unico, criada: Date.now() }, true); muda([i.id], () => ({ lembra: n.id })); docaUi(); avisa(unico ? 'Este token volta como ficou, em qualquer cena' : 'Modelo guardado no acervo'); }
+function lembraToken(i, unico) { const e = E.imagens.get(i.im); if (!e) return avisa('A imagem deste token ainda não chegou'); const n = registraImagem({ id: i.lembra || 'lem' + novoId(), nome: i.etq || i.nome, camada: i.camada, mini: e.mini, w: e.w, h: e.h, casas: i.w * i.s / G, modelo: pacoteDe(i), unico, criada: Date.now() }, true); muda([i.id], () => ({ lembra: n.id })); docaUi(); avisa(unico ? 'Este token volta como ficou, em qualquer cena' : 'Modelo guardado no acervo'); }
 function poeLembrado(ent, x, y) {
   if (ent.unico) { const j = [...itens().values()].find(i => i.lembra === ent.id); if (j) { avisa(ent.nome + ' já está nesta cena'); cam().x = j.x; cam().y = j.y; seleciona([j.id], true); return j.id; } }
   const { i, p } = ent.modelo, [a, b] = E.cena.grade.encaixe ? encaixa(x, y, ent.casas) : [x, y], id = novoId(); poe([{ ...i, id, x: a, y: b, lembra: ent.id }, ...p.map(q => ({ ...q, x: a + q.x, y: b + q.y, preso: id }))]); Ferr.nome = 'mover'; seleciona([id], true); registraImagem(ent, true); return id;
@@ -1718,7 +1723,7 @@ function escolheImagem(id) {
 function gravaLembrados() { for (const i of itens().values()) if (i.lembra && LV.get(i.lembra) !== i) { LV.set(i.lembra, i); const e = E.imagens.get(i.lembra); if (e && e.unico) { e.modelo = pacoteDe(i); e.casas = i.w * i.s / G; e.nome = i.etq || i.nome; registraImagem(e, true); } } }
 function lembraPop(de, u) { const e = E.imagens.get(u.lembra), op = (k, n, d) => `<button class="op ${e && e.unico === (k === 'sim') ? 'on' : ''}" data-lembra="${k}"><span><b>${n}</b><small>${d}</small></span></button>`; popup(de, `${op('sim', 'Único', 'Volta como ficou: vida, condições, tamanho e acessórios')}${op('nao', 'Modelo', 'Cada cópia entra nova, como está agora')}${e ? '<button class="op" data-lembra="esquece">Esquecer</button>' : ''}`, 'Guardar este token'); }
 $('#popup').addEventListener('click', e => { const b = e.target.closest('[data-lembra]'); if (!b) return; const u = itens().get([...E.sel][0]), k = b.dataset.lembra; fechaPopups(); if (!u) return; if (k === 'esquece') { apagaImagem(u.lembra); muda([u.id], () => ({ lembra: undefined })); avisa(quem([u]) + ' saiu dos guardados'); } else lembraToken(u, k === 'sim'); });
-function apagaImagem(id) { const e = E.imagens.get(id); if (!e || e.fixa) return; const usada = E.cenas.some(c => [...c.itens.values()].some(i => i.im === id || (i.ims || []).includes(id))); if (usada) { e.fora = true; registraImagem(e, true); } else { soltaAnim(id); E.imagens.delete(id); pede('imagens', 'readwrite', l => l.delete(id)); } docaUi(); return usada; }
+function apagaImagem(id) { const e = E.imagens.get(id); if (!e || e.fixa) return; const de = i => i.im === id || (i.ims || []).includes(id), usada = E.cenas.some(c => [...c.itens.values()].some(de)) || [...E.imagens.values()].some(x => x !== e && x.modelo && [x.modelo.i, ...x.modelo.p].some(de));   /* em alguma cena ou num token guardado */ if (usada) { e.fora = true; registraImagem(e, true); } else { soltaAnim(id); E.imagens.delete(id); pede('imagens', 'readwrite', l => l.delete(id)); } docaUi(); return usada; }
 
 /* ---------- gerenciador em tela cheia ---------- */
 function gerente(aba) {
@@ -1783,7 +1788,7 @@ function cenasJan() {
   fotoDaCena(); janela(`<h2>Cenas</h2><p>Sala: <b>${esc(E.sala.nome)}</b></p><div class="linhas cs">${cenasDaSala().map(c => `<div><button class="bt ${c === E.cena ? 'on' : ''}" data-cena="${c.id}"><i class="cmini"${c.mini ? ` style="background-image:url(${c.mini})"` : ''}></i>${esc(c.nome)}</button>${cenasDaSala().length > 1 ? `<button class="bt" style="flex:none" data-cx="${c.id}" aria-label="Apagar ${esc(c.nome)}">${ic('apaga')}</button>` : ''}</div>`).join('')}</div><label>Nome desta cena<input type="text" id="cnome" value="${esc(E.cena.nome)}" maxlength="60"></label><div class="pes"><button class="bt" id="csaida">${ic('casa')}Início</button><button class="bt" id="cnova">Nova cena</button><button class="bt cheio" data-fecha>Pronto</button></div>`, j => {
     $('#cnome', j).addEventListener('input', e => { E.cena.nome = e.target.value || 'Cena'; mudou(); docaUi(); }); $('#cnova', j).addEventListener('click', () => { fechaJanela(); novaCena(); });
     $('#csaida', j).onclick = () => saiSala();
-    j.firstChild.addEventListener('click', e => { const a = e.target.closest('[data-cena]'), x = e.target.closest('[data-cx]'); if (a) { fechaJanela(); abreCena(E.cenas.find(c => c.id === a.dataset.cena)); docaUi(); } if (x) { if (!x.dataset.sim) { x.dataset.sim = 1; x.textContent = 'Apagar?'; return; } const c = E.cenas.find(c => c.id === x.dataset.cx); E.cenas = E.cenas.filter(o => o !== c); pede('cenas', 'readwrite', l => l.delete(c.id)); pede('explorado', 'readwrite', l => l.delete(c.id)); if (c === E.cena) abreCena(cenasDaSala()[0]); cenasJan(); docaUi(); } });
+    j.firstChild.addEventListener('click', e => { const a = e.target.closest('[data-cena]'), x = e.target.closest('[data-cx]'); if (a) { fechaJanela(); abreCena(E.cenas.find(c => c.id === a.dataset.cena)); docaUi(); } if (x) { if (!x.dataset.sim) { x.dataset.sim = 1; x.textContent = 'Apagar?'; return; } const c = E.cenas.find(c => c.id === x.dataset.cx); E.cenas = E.cenas.filter(o => o !== c); pede('cenas', 'readwrite', l => l.delete(c.id)); pede('explorado', 'readwrite', l => l.delete(c.id)); mexeu(); if (c === E.cena) abreCena(cenasDaSala()[0]); cenasJan(); docaUi(); } });
   });
 }
 
@@ -2343,14 +2348,17 @@ const PN = [];
 function novoQuadro(url) {
   const q = document.createElement('iframe'); q.title = 'Estatísticas'; q.hidden = true; q.dono = url; q.src = url; prontaJan(q);
   q.addEventListener('load', () => {
-    const d = q.contentDocument, p = d && d.getElementById('painel'); if (!p) return; const s = d.createElement('style'); s.textContent = 'html{background:none}body.embed:not(.av){overflow:hidden auto}body.embed:not(.av) .painel{min-height:0;border:0;background:none;padding:4px 3px 2px}'; d.head.append(s);
-    new q.contentWindow.ResizeObserver(() => { q.alt = p.offsetHeight; if (!q.vivo && p.querySelector('.bls')) { q.vivo = true; $('#ms-x').classList.remove('espera'); } if (!q.hidden) altoPainel(q); }).observe(p);
+    const d = q.contentDocument, p = d && d.getElementById('painel'); if (!p) return; const s = d.createElement('style'); s.textContent = 'html{background:none}html,body.embed:not(.av){overflow:hidden;overscroll-behavior:auto}body.embed:not(.av) .painel{min-height:0;border:0;background:none;padding:4px 3px 2px}'; d.head.append(s);
+    new q.contentWindow.ResizeObserver(() => { q.alt = Math.ceil(p.getBoundingClientRect().height);   /* para cima: meio pixel a menos dava ao quadro uma rolagem só dele, que prendia o dedo e cortava a última linha */
+      if (!q.vivo && p.querySelector('.bls')) { q.vivo = true; $('#ms-x').classList.remove('espera'); } if (!q.hidden) altoPainel(q); }).observe(p);
   });
   $('#ms-x').append(q); PN.push(q); return q;
 }
 const soltaQuadro = q => { PN.splice(PN.indexOf(q), 1); q.remove(); };
 Hs.selDe = w => { const q = w.frameElement; return !q || !q.dono ? Hs.sel.slice() : q.tok ? [q.tok] : new Promise(r => { q.dado = r; }); };
-function altoPainel(q) { const h = Math.max(120, q.alt || 220) + 'px'; if (q.style.height !== h) q.style.height = h; } // inteiro: quem rola é a lateral
+/* se o conteúdo pede de volta, na hora, a altura menor que acabou de ter, é uma barra de rolagem aparecendo e sumindo: fica a maior, senão a ficha
+   muda de tamanho sem parar (vídeo do dono, 2026-12-29) */
+function altoPainel(q) { const h = Math.max(120, q.alt || 220), t = performance.now(); if (q.h === h) return; if (h < q.h && h === q.hAntes && t - q.hEm < 250) return; q.hAntes = q.h; q.hEm = t; q.h = h; q.style.height = h + 'px'; } // inteiro: quem rola é a lateral
 let preparo = 0;
 function preparaQuadro() { clearTimeout(preparo); preparo = setTimeout(() => { const m = Hs.menus.find(m => m.embed); if (m && U.painel && !PN.some(q => !q.tok)) novoQuadro(m.embed.url); }, 1200); }
 function embutido(L) {
@@ -2403,11 +2411,11 @@ async function montaApp(L, uid, so) {
   for (const x of L) {
     const nome = m.nomeFicha(x), id = 'app:' + (x.id || chaveTxt(nome).replace(/\W+/g, '-')); ids.add(id); const v = [x.atualizado || 0, nome, x.camp, x.pasta, (x.foto || '').length, JSON.stringify(x.tkc || '').length, uid, x.tkc && x.tkc.selo !== undefined ? '' : 'sem selo'].join('|'), j = E.imagens.get(id); if (j && j.v === v && !j.fora) continue;
     let cv; try { cv = await fazToken({ ...x, f: x.f || {}, cls: x.cls || [] }).imagem(384); } catch (e) { console.error('token', e); continue; }
-    const blob = await new Promise(ok => cv.toBlob(ok, 'image/webp', .9)), { foto, tkc, ...dados } = x, tipo = m.tipoFicha(x), det = [m.classes(x), x.f.raca].filter(Boolean).join(' · ');
+    const blob = await new Promise(ok => cv.toBlob(ok, 'image/webp', .9)), { foto, tkc, ...dados } = x, tipo = m.tipoFicha(x), det = [m.classes(x), (x.f || {}).raca].filter(Boolean).join(' · ');
     registraImagem({ ...(j || {}), id, nome, camada: 'personagem', blob, anim: undefined, w: 384, h: 384, casas: (tkc && +tkc.cel) || 1, mini: mini(cv), etq: nome, criada: j ? j.criada : Date.now(), app: { fid: x.id, uid, tipo, camp: x.camp || '', pasta: x.pasta || '', det }, x: dados, v, fora: undefined }, true); n++;
     const t = TX.get(id); if (t) { TX.delete(id); if (t.t) gl.deleteTexture(t.t); } soltaAnim(id);
   }
-  if (uid && !so) for (const e of [...E.imagens.values()]) if (e.app && e.app.uid === uid && !ids.has(e.id)) apagaImagem(e.id); if (n) { docaUi(); suja(); if (AC.ger) gerente(); } filmes(L); return n;
+  if (uid && !so) for (const e of [...E.imagens.values()]) if (e.app && e.app.uid === uid && !ids.has(e.id)) apagaImagem(e.id); if (n) { docaUi(); suja(); if (AC.ger && $('#janela .gerente')) gerente(); } filmes(L); return n;
 }
 /* ficha com token animado: o filme dele é gerado aqui uma vez, um por vez e sem travar o mapa, e guardado com a imagem */
 let filmando = null;
@@ -2843,7 +2851,7 @@ const solitario = () => visita() && !(mestreQ() && mestreQ().viva); let recadoT 
 function contaMeta(o) { if (!solitario()) return fala(mestreQ(), o); o.i = novoId(); CO.me.add(o.i); aosColegas(o); RD.metas.push(o); if (RD.metas.length > 60) RD.metas.shift(); agendaCarta(); }
 function agendaCarta() { if (recadoT || !solitario()) return; recadoT = setTimeout(() => { recadoT = 0; mandaCarta().catch(e => { console.warn('carta', e); RD.carta = null; }); }, 1500); }
 async function mandaCarta() {
-  if (RD.carta || !solitario() || !(RD.solto.size + RD.metas.length)) return; const eu = RD.carta = {}, cod = RD.cod, c = E.cena.id, foi = [], L = [], me = RD.metas.slice(), vale = () => RD.carta === eu && RD.cod === cod && E.cena.id === c;
+  if (RD.carta || !solitario() || !(RD.solto.size + RD.metas.length)) return; const eu = RD.carta = {}, cod = RD.cod, c = E.cena.id, foi = [], L = [], me = RD.metas.slice(), vale = () => { if (RD.carta === eu && RD.cod === cod && E.cena.id === c) return true; if (RD.carta === eu) { RD.carta = null; agendaCarta(); } return false; };   /* a cena trocou no meio: as próximas cartas não podem ficar presas nesta */
   for (const [id, a] of RD.solto) { const v = itens().get(id) || null; foi.push([id, v]); if (!a) { if (v) L.push(['p', id, v]); } else if (!v) L.push(['x', id]); else { const o = difere(a, v); if (!nada(o)) L.push(['m', id, o, comoEra(a, o)]); } }
   await sobeMinhas(L, vale); if (!vale()) return; const G = [[]]; let n = 0; for (const o of L) { const t = JSON.stringify(o).length; if (t > 6e5) continue; if (n + t > 6e5) { G.push([]); n = 0; } G[G.length - 1].push(o); n += t; }
   const S = await acheSinal(), nv = NV; for (const [k, l] of G.entries()) { const x = { t: 'muda', n: novoId(), de: RD.eu, id: Hs.eu, sala: cod, c, l: JSON.stringify(l), me: k ? '[]' : JSON.stringify(me) }; nv.vistas.add(x.n); let foiNv = false; if (nv.h && nv.N) try { await nv.N.carta(x.n, x); foiNv = true; } catch (e) { if (!negou(e)) throw e; } if (!foiNv) { await S.manda(cod, x); for (const p of RD.pares) S.manda(p.con, x).catch(() => { }); } if (!vale()) return; }
@@ -2859,7 +2867,7 @@ function leCartas() {
     for (const m of JSON.parse(d.me || '[]').slice(0, 60)) { if (m.i && CO.me.has(m.i)) continue; if (m.i) CO.me.add(m.i); const u = limpoMeta(m.u), x = Array.isArray(m.x) ? m.x : []; RD.de = q; try { if (m.em === 'sala') Hs.poeSala(u, x); else if (C === E.cena) Hs.poeCena(u, x); else { C.meta = { ...C.meta, ...u }; for (const k of x) delete C.meta[k]; } } finally { RD.de = null; } }
     if (C !== E.cena) pede('cenas', 'readwrite', l => l.put(embala(C))); mudei = mudei || P.length > 0;
   } catch (e) { console.warn('carta', e); }
-  if (M && L.length) agendaNuvem(); if (M && mudei) { gravaJa(); for (const q of RD.q.values()) mandaImagens(q); if (antes) avisa('Chegou o que os jogadores mudaram enquanto você estava fora'); }
+  if (M && L.length) agendaNuvem(); if (M && mudei) { mexeu(s); gravaJa(); for (const q of RD.q.values()) mandaImagens(q); if (antes) avisa('Chegou o que os jogadores mudaram enquanto você estava fora'); }
 }
 /* cópia da sala, para quem já entrou uma vez: com o mapa do mestre fechado, a mesa abre do jeito que estava e as mudanças esperam por ele */
 let copiaT = 0; const esqueceCopia = cod => pede('copias', 'readwrite', l => l.delete(cod));
@@ -3103,7 +3111,7 @@ function poeNuvem() {
 function acabaSala(t) { esqueceCopia(RD.cod); if (visita()) saiSala(); janela(`<h2>Fim da sala</h2><p>${esc(t)}</p><div class="pes"><button class="bt cheio" data-fecha>Certo</button></div>`); }
 async function puxaNuvem() {
   const n = NV; if (n.puxa || !n.N) return; n.puxa = true; const ord = p => (p.m.c === 'mapa' ? 0 : 1);
-  try { for (;;) { const l = [...RD.partes].filter(([, p]) => p.m.nv && !p.falhou).sort((a, b) => ord(a[1]) - ord(b[1])); if (!l.length || n !== NV || !(solitario() || soConta())) return; const [id, p] = l[0], { k, l: L } = p.m.nv, bl = []; p.tem = 0; try { for (const a of L) { const B = []; for (let i = 0; i < a.p; i += 3) { const u = await Promise.all([0, 1, 2].filter(j => i + j < a.p).map(j => n.N.parte(`${k}_${a.a}_${i + j}`))); if (u.some(b => !b)) throw new Error('sem ' + id); B.push(...u); p.tem += u.reduce((t, b) => t + b.length, 0); andaCarga(); } bl[a.a] = new Blob(B, { type: tipoIm(a.tipo) }); } if (n !== NV) return; if (RD.partes.get(id) === p) poeChegou(id, p, bl[0], bl[1], p.m.nv.sa ? p.m.t + '/s' : p.m.t + '/' + p.m.a); } catch (e) { console.warn('nuvem', e); p.falhou = 1; } } } finally { n.puxa = false; }
+  try { for (;;) { const l = [...RD.partes].filter(([, p]) => p.m.nv && !(p.volta > Date.now())).sort((a, b) => ord(a[1]) - ord(b[1])); if (!l.length || n !== NV || !(solitario() || soConta())) return; const [id, p] = l[0], { k, l: L } = p.m.nv, bl = []; p.tem = 0; try { for (const a of L) { const B = []; for (let i = 0; i < a.p; i += 3) { const u = await Promise.all([0, 1, 2].filter(j => i + j < a.p).map(j => n.N.parte(`${k}_${a.a}_${i + j}`))); if (u.some(b => !b)) throw new Error('sem ' + id); B.push(...u); p.tem += u.reduce((t, b) => t + b.length, 0); andaCarga(); } bl[a.a] = new Blob(B, { type: tipoIm(a.tipo) }); } if (n !== NV) return; if (RD.partes.get(id) === p) poeChegou(id, p, bl[0], bl[1], p.m.nv.sa ? p.m.t + '/s' : p.m.t + '/' + p.m.a); } catch (e) { console.warn('nuvem', e); p.falhou = (p.falhou || 0) + 1; p.volta = Date.now() + Math.min(60000, 4000 * 2 ** p.falhou); } } } finally { n.puxa = false; const v = [...RD.partes.values()].filter(p => p.volta).map(p => p.volta - Date.now()); if (v.length && n === NV) { clearTimeout(n.repete); n.repete = setTimeout(() => n === NV && (solitario() || soConta()) && puxaNuvem(), Math.max(500, Math.min(...v) + 100)); } }   /* a rede falhou no meio de uma imagem: tenta de novo daqui a pouco */
 }
 
 /* ---------- imagens que os jogadores põem com o mestre fora ---------- */
@@ -3182,6 +3190,7 @@ addEventListener('pagehide', () => { for (const q of CO.q.values()) fala(q, { k:
    users/{uid}/mapaSalas/{sala} = cabeça pequena {nome, at, n, mb, capa, z, p: [pedaços], v: versão, ap: aparelho, vez: {ap, at}, larga, x: apagada}; …/partes = a sala e as imagens,
    até 900 KB cada. Só o dono lê (regra users/{uid}/{resto=**}); nada aqui vai aos jogadores, para eles é nuvem.js.
    s.conta = {v, m, b, im, uid}: v = versão que os dois lados tinham em comum, m = s.mod daquela hora, b = resumo (hash) da sala e de cada cena naquela versão, im = imagens que estão lá.
+   s.pre = imagens que já subiram inteiras numa tentativa que não terminou (a rede caiu): a próxima aproveita, em vez de mandar tudo de novo e deixar pedaços soltos na conta.
    Os dois lados mudaram: vale a comparação com b. Cena mudada em um só lado, fica a mudada; nos dois, a mais nova, e a outra vira uma cena a mais. Nada se perde calado.
    Uma sala fica aberta em um aparelho só: quem abre depois pede a vez, e o outro guarda e sai. */
 const GC = { lista: null, at: 0, vai: null, t: 0, desde: 0, off: null, erro: '', fila: null }, CONTA_MAX = 200e6, LOTE_CO = 4;
@@ -3194,7 +3203,7 @@ const resCena = c => { const { cam, mini, ...o } = c; return resumo(o); }, resSa
 const chaveSala = s => (s.rid ? 'mapa:sala' : 'mapa:sala:' + s.id), idSala = s => s.hid || s.rid || 'mapa:' + s.id, dadosSala = s => (s === E.sala ? Hs.sala : guardado(chaveSala(s), {})) || {};
 /* tudo o que a sala tem, menos as imagens. O que é só deste aparelho fica de fora */
 function pacoteSala(s) {
-  const { nuvem, conta, uid, mod, apagada, online, rid, ...o } = s, cenas = cenasDaSala(s).map(embala), ids = new Set(); o.hid = idSala(s); if (nuvem) o.nv = nuvem.fech ? 2 : 1;
+  const { nuvem, conta, uid, mod, apagada, online, rid, pre, ...o } = s, cenas = cenasDaSala(s).map(embala), ids = new Set(); o.hid = idSala(s); if (nuvem) o.nv = nuvem.fech ? 2 : 1;
   for (const c of cenas) for (const i of c.itens) { if (i.im) ids.add(i.im); for (const x of i.ims || []) ids.add(x.im || x); if (i.lembra) ids.add(i.lembra); } for (const id of [...ids]) { const e = E.imagens.get(id), m = e && e.modelo; if (m && m.i) for (const i of [m.i, ...(m.p || [])]) if (i && i.im) ids.add(i.im); }
   return { v: 1, sala: o, hs: dadosSala(s), cenas, ims: [...ids].filter(id => { const e = E.imagens.get(id); return e && !e.fixa; }) };
 }
@@ -3212,17 +3221,17 @@ async function guardaUma(s, vez = 0) {
   if (s === E.sala) gravaLembrados(); const mod = s.mod || 1, p = pacoteSala(s), R = resumos(p); if (s.conta && s.conta.m === mod) return; if (s.conta && !s.conta.falta && JSON.stringify(R) === JSON.stringify(s.conta.b)) { s.conta.m = mod; gravaSala(s); return; }
   const h = await S.salas.le(s.id), v0 = (s.conta || {}).v || ''; if (h && !h.x && h.v !== v0) { await junta(S, s, h); if (vez < 3) return guardaUma(s, vez + 1); throw new Error('conflito'); }
   /* imagens novas; o que passar do limite da conta fica marcado (falta) */
-  const im = { ...((s.conta || {}).im || {}) }, fora = [], outras = (GC.lista || []).reduce((t, x) => t + (x.id !== s.id && !x.x ? (x.mb || 0) * 1e6 : 0), 0); let falta = 0; if (h && h.x) for (const k in im) delete im[k];
+  const im = { ...((s.conta || {}).im || {}) }, fora = [], outras = (GC.lista || []).reduce((t, x) => t + (x.id !== s.id && !x.x ? (x.mb || 0) * 1e6 : 0), 0); let falta = 0; if (h && h.x) { for (const k in im) delete im[k]; delete s.pre; } const pre = s.pre = s.pre || {};
   for (const k in im) if (!p.ims.includes(k)) { if (im[k].l) fora.push(...nomesDe(im[k])); delete im[k]; }
   for (const id of p.ims) {
-    const e = E.imagens.get(id), a = im[id]; if (!e) continue; if (!e.blob && !e.tela && !e.anim) { im[id] = { ...a, m: metaIm(e) }; continue; } const v = verIm(e); if (a && a.l && a.v === v) { a.m = metaIm(e); continue; }
+    const e = E.imagens.get(id), a = im[id]; if (!e) continue; if (!e.blob && !e.tela && !e.anim) { im[id] = { ...a, m: metaIm(e) }; continue; } const v = verIm(e); if (a && a.l && a.v === v) { a.m = metaIm(e); continue; } if (pre[id] && pre[id].v === v) { if (a && a.l) fora.push(...nomesDe(a)); im[id] = { ...pre[id], m: metaIm(e) }; continue; }
     const bl = [await leve(e), e.anim && e.anim.size <= ANIM_MAX ? e.anim : null], n = bl.reduce((t, b) => t + (b ? b.size : 0), 0); if (a && a.l) fora.push(...nomesDe(a)); im[id] = { v, m: metaIm(e) }; if (!n) continue; if (outras + pesoDe(im) + n > CONTA_MAX) { falta++; continue; }
-    const i = { k: novoId(), v, m: metaIm(e), l: [] }; for (const [q, b] of bl.entries()) if (b) { i.l.push({ a: q, n: b.size, tipo: b.type, p: Math.ceil(b.size / PEDACO) }); for (const [k, u] of pedacos(new Uint8Array(await b.arrayBuffer())).entries()) await S.salas.sobe(s.id, `${i.k}_${q}_${k}`, u); } im[id] = i;
+    const i = { k: novoId(), v, m: metaIm(e), l: [] }; for (const [q, b] of bl.entries()) if (b) { i.l.push({ a: q, n: b.size, tipo: b.type, p: Math.ceil(b.size / PEDACO) }); for (const [k, u] of pedacos(new Uint8Array(await b.arrayBuffer())).entries()) await S.salas.sobe(s.id, `${i.k}_${q}_${k}`, u).catch(x => { S.salas.tira(s.id, nomesDe(i)).catch(() => { }); throw x; }); } im[id] = i; if (pre[id]) fora.push(...nomesDe(pre[id])); pre[id] = i; gravaSala(s);
   }
   const [u, z] = await comprime(JSON.stringify({ ...p, ims: im })), k = novoId(), l = pedacos(u).map((b, i) => ['c' + k + '_' + i, b]), v = novoId(), at = Date.now(); for (const [id, b] of l) await S.salas.sobe(s.id, id, b);
   const cab = { nome: String(s.nome).slice(0, 60), at, n: p.cenas.length, mb: Math.round((pesoDe(im) + u.length) / 1e4) / 100, capa: await capaLeve(s), z, p: l.map(x => x[0]), v, ap: meuAp(), falta, sis: s.sistema || '', uso: s.uso || at, mesa: s.mesa || '', vez: s === E.sala ? { ap: meuAp(), at } : null };
   if (!await S.salas.poe(s.id, cab, h && !h.x ? h.v : '')) { await S.salas.tira(s.id, l.map(x => x[0])); if (vez < 3) return guardaUma(s, vez + 1); throw new Error('conflito'); }
-  s.conta = { v, m: mod, b: R, im, uid: eu, at, ...(falta ? { falta } : {}) }; gravaSala(s); anotaLista({ ...cab, id: s.id }); const velho = [...((h && h.p) || []), ...fora]; if (velho.length) S.salas.tira(s.id, velho).catch(e => console.warn('conta', e)); if (s === E.sala && !GC.off) vigiaVez(S, s); if ((s.mod || 1) !== mod) agendaConta();
+  s.conta = { v, m: mod, b: R, im, uid: eu, at, ...(falta ? { falta } : {}) }; for (const k in pre) if (!im[k] || im[k].k !== pre[k].k) fora.push(...nomesDe(pre[k])); delete s.pre; gravaSala(s); anotaLista({ ...cab, id: s.id }); const velho = [...((h && h.p) || []), ...fora]; if (velho.length) S.salas.tira(s.id, velho).catch(e => console.warn('conta', e)); if (s === E.sala && !GC.off) vigiaVez(S, s); if ((s.mod || 1) !== mod) agendaConta();
 }
 async function capaLeve(s) { const c = s.capa || (s === E.sala && !E.casa && tiraFoto(400, 175)) || capaDe(s); if (!c) return ''; try { const i = new Image(); i.src = c; await i.decode(); const k = Math.max(400 / i.naturalWidth, 175 / i.naturalHeight), w = 400 / k, h = 175 / k; return novaTela(400, 175, x => { x.imageSmoothingQuality = 'high'; x.drawImage(i, (i.naturalWidth - w) / 2, (i.naturalHeight - h) / 2, w, h, 0, 0, 400, 175); }).toDataURL('image/webp', .7); } catch (e) { return ''; } }
 function anotaLista(h) { if (!GC.lista) return; GC.lista = GC.lista.filter(x => x.id !== h.id).concat(h); inicioSe(); }
@@ -3349,7 +3358,7 @@ const deVZ = con => { let v = VZ.get(con); if (!v) VZ.set(con, v = { sel: [], n:
 function chegaOlho(m) {
   if (!m.de || m.de === RD.eu) return; const v = deVZ(m.de);
   if (m.k === 'sel') { v.sel = (m.l || []).filter(x => typeof x === 'string'); const j = Hs.jogadores.find(p => p.connectionId === m.de); if (j && !Hs.igual(j.selection, v.sel)) { j.selection = v.sel; Hs.emite('party', Hs.jogadores); } suja(); return; }
-  if (!OLHAR.ver || m.c !== E.cena.id) { v.p = null; v.g = null; return poeOlhos(); } if (m.n < v.n && v.n - m.n < 500) return; v.n = m.n; const agora = performance.now(); v.at = agora; v.toque = !!m.t;
+  if (!OLHAR.ver || m.c !== E.cena.id) { v.p = null; v.g = null; return poeOlhos(); } const agora = performance.now(); if (m.n < v.n && v.n - m.n < 500 && agora - v.at < 1500) return; v.n = m.n; v.at = agora; v.toque = !!m.t;
   if (par2(m.p)) { if (!v.p || Math.hypot(v.p[0] - m.p[0], v.p[1] - m.p[1]) * cam().z > 1600) v.p = m.p.slice(0, 2); v.q = m.p.slice(0, 2); v.fora = 0; } else if (v.p && !v.fora) v.fora = agora;
   const a = Array.isArray(m.a) ? m.a : [], ids = new Set(a.map(x => x[0])); for (const id of v.a) if (!ids.has(id)) { const q = MV.get(id); if (q && q.de === m.de) q.solto = agora; }
   for (const [id, x, y, r] of a) { const i = itens().get(id); if (!i || E.arrasto && E.arrasto.has(id)) continue; const q = MV.get(id) || { v: { x: i.x, y: i.y, r: i.r } }; q.de = m.de; q.at = agora; q.solto = 0; q.fim = false; q.x = numero(x) ? x : i.x; q.y = numero(y) ? y : i.y; q.r = numero(r) ? r : i.r; MV.set(id, q); }
@@ -3418,7 +3427,7 @@ function chegaLance(m) {
 function contaRol(r) { mandaRol({ k: 'rol', r: { id: r.id, T: r.T, mod: r.mod, G: r.G, total: r.total, t: r.t } }); }
 function chegaRol(m) {
   const r = m.r, n = x => numero(x); if (!r || m.de === RD.eu || !n(r.total) || !n(r.mod) || !Array.isArray(r.T) || !gruposBons(r.G)) return;
-  const T = r.T.slice(0, 12).filter(t => t && n(t.n) && n(t.l)); if (T.length !== r.T.length) return; const p = RD.gente.find(p => p.con === m.de), l = r.id && LANCES.get(chaveL(m.de, r.id));
+  const T = r.T.slice(0, 12).filter(t => t && Number.isInteger(t.n) && Number.isInteger(t.l) && t.n >= 1 && t.n <= 40 && t.l >= 1 && t.l <= 1000 && (!t.f || Array.isArray(t.f) && /^[a-z]$/.test(t.f[0]) && Number.isInteger(t.f[1]))); if (T.length !== r.T.length) return; const p = RD.gente.find(p => p.con === m.de), l = r.id && LANCES.get(chaveL(m.de, r.id));
   const poe = () => { if (!E.sala) return; ROL.unshift({ lz: l && l.lz, id: novoId(), at: Date.now(), t: String(r.t || '').slice(0, 80), T, mod: r.mod, G: r.G, total: r.total, n: p ? p.nome : 'Alguém', cor: p && corBoa(p.cor, ''), so: !!m.so }); ROL.length = Math.min(ROL.length, 40); guardar('mapa:rolagens', ROL); DZ.ab = true; cartasUi(true); };
   if (l && l.est !== 'fim') l.carta = poe; else poe();   // os dados ainda estão caindo: o resultado espera
 }
@@ -3727,10 +3736,10 @@ const MIRA = { f: null, pede(t, f) { MIRA.f = f; Ferr.nome = 'mover'; fechaPopup
 $('#mira button').onclick = () => MIRA.sai();
 
 /* ---------- iniciativa ---------- */
-const ordemG = () => { const o = (E.cena.meta || {})[ORDEM] || {}; return { l: (o.l || []).filter(x => !x.tok || itens().has(x.tok)), vez: o.vez || 0, rod: o.rod || 1, on: !!o.on }; };
+const ordemG = () => { const o = (E.cena.meta || {})[ORDEM] || {}, T = o.l || [], fica = x => !x.tok || itens().has(x.tok), l = T.filter(fica), v = T.slice(0, o.vez || 0).filter(fica).length; return { l, vez: v < l.length ? v : 0, rod: o.rod || 1, on: !!o.on }; };
 const poeOrdem = o => { Hs.poeCena({ [ORDEM]: o.l.length ? { ...o, vez: lim(o.vez, 0, o.l.length - 1) } : undefined }, o.l.length ? [] : [ORDEM]); desenhaUi(); const p = $('#popup'); if (!p.hidden && p.dataset.ch === 'ordem') $('.pc', p).innerHTML = ordemHtml(); };
 const ordenaG = o => { const da = o.on && o.l[o.vez]; o.l = o.l.map((x, n) => [x, n]).sort((a, b) => (b[0].v ?? -1e4) - (a[0].v ?? -1e4) || (ehPf() ? (iniPf(b[0].tok) ?? 0) - (iniPf(a[0].tok) ?? 0) : 0) || a[1] - b[1]).map(x => x[0]); if (da) o.vez = o.l.indexOf(da); return o; };
-function entraOrdem(L) { const o = ordemG(), dentro = L.every(i => o.l.some(x => x.tok === i.id)), da = o.on && o.l[o.vez]; if (dentro) o.l = o.l.filter(x => !L.some(i => i.id === x.tok)); else for (const i of L) if (!o.l.some(x => x.tok === i.id)) o.l.push({ id: novoId(), tok: i.id, n: i.nome || i.etq || 'Token', v: null }); if (da) o.vez = Math.max(0, o.l.indexOf(da)); poeOrdem(o); avisa(`${quem(L)}: ${dentro ? 'fora da' : 'na'} iniciativa`); }
+function entraOrdem(L) { const o = ordemG(), dentro = L.every(i => o.l.some(x => x.tok === i.id)), da = o.on && o.l[o.vez]; if (dentro) o.l = o.l.filter(x => !L.some(i => i.id === x.tok)); else for (const i of L) if (!o.l.some(x => x.tok === i.id)) o.l.push({ id: novoId(), tok: i.id, n: i.nome || i.etq || 'Token', v: null }); if (da) { const k = o.l.indexOf(da); o.vez = k >= 0 ? k : o.vez < o.l.length ? o.vez : 0; } poeOrdem(o); avisa(`${quem(L)}: ${dentro ? 'fora da' : 'na'} iniciativa`); }
 function ordemHtml() {
   const o = ordemG(), M = E.papel === 'mestre', bz = (a, i, t) => `<button type="button" class="ico" data-od="${a}" title="${t}" aria-label="${t}">${ic(i)}</button>`;
   const l = o.l.map((x, n) => { const i = itens().get(x.tok), e = i && E.imagens.get(i.im); return !M && i && !i.vis ? '' : `<div class="go${o.on && n === o.vez ? ' on' : ''}"><i${e && e.mini ? ` style="background-image:url(${e.mini})"` : ''}></i><b>${esc(x.n)}${ehPf() && M && iniPf(x.tok) !== null ? `<small>Inic. ${sinalPf(iniPf(x.tok))}</small>` : ''}</b>${M ? `<input type="text" inputmode="numeric" data-ov="${x.id}" value="${x.v ?? ''}" placeholder="—" aria-label="Iniciativa de ${esc(x.n)}"><button type="button" class="ico" data-ox="${x.id}" title="Tirar" aria-label="Tirar ${esc(x.n)}">${ic('fecha')}</button>` : `<strong>${x.v ?? '—'}</strong>`}</div>`; }).join('');
@@ -3928,6 +3937,7 @@ function fichaPfSe() {
   t.innerHTML = `<header><i class="ft"${e && e.mini ? ` style="background-image:url(${e.mini})"` : ''}></i><b>${esc(i.nome || i.etq || 'Token')}<small>${esc(sub)}</small></b>${pfb('rec', FP.rec ? 'cima' : 'seta', FP.rec ? 'Abrir a ficha' : 'Recolher a ficha')}${pfb('fecha', 'fecha', 'Fechar')}</header><nav role="tablist"${FP.rec ? ' hidden' : ''}>${PF_ABAS.map(([k, n]) => `<button type="button" role="tab" data-p="aba" data-k="${k}" aria-selected="${k === FP.aba}">${n}</button>`).join('')}</nav><div class="pfc" data-aba="${FP.aba}"${FP.rec ? ' hidden' : ''}>${PF_H[FP.aba](f, c)}</div>${PEGAS}`;
   const de = $('.pfc', FP.el), outra = de && de.dataset.aba !== FP.aba; if (!FP.el.firstChild || outra) FP.el.replaceChildren(...t.childNodes); else { const A = [...FP.el.childNodes], B = [...t.childNodes]; B.forEach((n, k) => costura(A[k], n)); } FP.el.classList.toggle('rec', FP.rec);
 }
+const pvBarra = f => { let b = f.b.find(y => y.id === PV); if (!b) f.b.unshift(b = barraPf(10)); return b; };   // a barra apagada na ficha geral volta
 const mudaPf = fn => mudaG(FP.id, (f, i) => fn(f.pf, f, i));
 
 /* ---------- toques ---------- */
@@ -3938,8 +3948,8 @@ function ligaPf(d) {
   d.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter' && e.target.nodeName === 'INPUT') e.target.blur(); if (e.key === 'Escape') fechaPf(); }); d.addEventListener('focusin', e => { if (e.target.nodeName === 'INPUT' && e.target.dataset.tx === undefined && e.target.type === 'text') e.target.select(); });
   d.addEventListener('change', e => {
     const x = e.target, k = x.dataset.pc; if (!k) return; const cm = k.split('.'), txt = x.value.trim(), n = txt === '' ? '' : numG(txt), v = x.type === 'checkbox' ? x.checked : x.dataset.tx !== undefined ? x.value : x.nodeName === 'SELECT' ? (/^[\d.]+$/.test(txt) && cm.at(-1) !== 's' ? +txt : txt) : n; FP.visto = '';
-    if (k === 'pv') { const f = fichaG(itens().get(FP.id)), b = acharG(f, PV), t = txt.replace(/[−–]/g, '-'); poeValor(FP.id, PV, /^\+/.test(t) || (/^-/.test(t) && b.v >= 0) ? b.v + nPf(n) : n === '' ? b.v : n); }
-    else if (k === 'pvm') mudaPf((p, f) => { const b = f.b.find(y => y.id === PV), m = Math.max(1, nPf(n)); if (b.v === b.m) b.v = m; b.m = m; b.v = Math.min(b.v, m); });
+    if (k === 'pv') { const f = fichaG(itens().get(FP.id)), b = acharG(f, PV) || barraPf(10), t = txt.replace(/[−–]/g, '-'); poeValor(FP.id, PV, /^\+/.test(t) || (/^-/.test(t) && b.v >= 0) ? b.v + nPf(n) : n === '' ? b.v : n); }
+    else if (k === 'pvm') mudaPf((p, f) => { const b = pvBarra(f), m = Math.max(1, nPf(n)); if (b.v === b.m) b.v = m; b.m = m; b.v = Math.min(b.v, m); });
     else if (cm[0] === 'cd') mudaPf((p, f) => { const a = f.a.find(y => y.id === cm[1]); if (!a) return false; if (a.cd === 'drenado') a.q = Math.max(1, nPf(n)); else a.r = n > 0 ? n : -1; });
     else mudaPf(p => { let o = p; for (const y of cm.slice(0, -1)) o = o[y] ??= {}; o[cm.at(-1)] = v; if (cm[0] === 'cl' && cm[2] === 'c') { const c = p.cl[cm[1]]; c.dom = v === 'clerigo'; } });
     fichaPfSe();
@@ -3953,7 +3963,7 @@ function ligaPf(d) {
     if (a === 'rs' || a === 'rs-' || a === 'rs+') { const x = contaPf(f).rs.find(x => x.k === k), n = a === 'rs' ? (b.classList.contains('on') ? 1 : -1) : a === 'rs-' ? 1 : -1, u = lim(x.u + n, 0, x.m); return mudaPf(p => { if (x.meu) p.rx.find(y => y.id === k).u = u; else p.rs[k] = u; }); }
     if (a === 'esp') return mudaPf(p => { const G = g(p).g ??= {}; G[v] = Math.max(0, nPf(G[v]) + (b.classList.contains('on') ? 1 : -1)); }); if (a === 'lanca') return lancaPf(id, cl, k);
     if (a === 'cl+') return mudaPf(p => { p.cl.push({ c: Object.keys(PF_CL).find(c => !p.cl.some(x => x.c === c)), n: 1 }); }); if (a === 'clx') return mudaPf(p => { p.cl.splice(+k, 1); });
-    if (a === 'media') { const c = contaPf(f); let prim = true; const m = Math.max(1, somaPf(c.C.map(x => { const q = x.d.dv || 8; let s = 0; for (let j = 0; j < x.n; j++) { s += Math.max(1, (prim ? q : q / 2 + 1) + c.m0.con); prim = false; } return s; }))); return mudaPf((p, f) => { const x = f.b.find(y => y.id === PV); if (x.v === x.m || x.v > m) x.v = m; x.m = m; }); }
+    if (a === 'media') { const c = contaPf(f); let prim = true; const m = Math.max(1, somaPf(c.C.map(x => { const q = x.d.dv || 8; let s = 0; for (let j = 0; j < x.n; j++) { s += Math.max(1, (prim ? q : q / 2 + 1) + c.m0.con); prim = false; } return s; }))); return mudaPf((p, f) => { const x = pvBarra(f); if (x.v === x.m || x.v > m) x.v = m; x.m = m; }); }
     if (a === 'pcl') { const at = contaPf(f).per[+k].cl; return mudaPf(p => { (p.pk[k] ??= {}).c = !at; }); }
     ({ ataque: ataqueJan, rsx: usoJan, magia: magiaJan, mais: magiaJan, monta: espacoPfJan, dorme: dormeJan, cola: colaPf, some: someJan })[a]?.(id, a === 'mais' ? null : a === 'monta' ? v : k, cl, v);
   });

@@ -28,6 +28,10 @@ const MAGANT={'Palma de Thenebris':'Palma de Thenebris I','Redirecionar Ataque':
 // 0.35.0: o Criar passo a passo da 0.34.0 guardava a Habilidade Exclusiva em Regras importantes; passa para o campo próprio
 const HEXV='**Habilidade Exclusiva**\n',hexMuda=f=>{if(!f.hex&&typeof f.regras==='string'&&f.regras.startsWith(HEXV)){f.hex=f.regras.slice(HEXV.length);f.regras=''}};
 const arruma=x=>{Itens.arruma(x);x.known=magNomes(x.known);if(Array.isArray(x.foco))x.foco=magNomes(x.foco);if(x.dv&&Array.isArray(x.dv.m))x.dv.m=magNomes(x.dv.m);if(x.ss&&Array.isArray(x.ss.mag))x.ss.mag.forEach(m=>{if(m&&m.n)m.n=magNova(m.n)});if(x.efc)x.efc=Array.isArray(x.efc)?x.efc.filter(p=>p&&typeof p==='object'&&p.n).map(p=>p.u&&Array.isArray(p.mods)?p:{...p,u:p.u||'inst',mods:Array.isArray(p.mods)?p.mods:[]}):[];x.f=x.f||{};hexMuda(x.f);x.pr=x.pr||{};x.known=x.known||[];x.l=x.l||{};for(const k in x.l)if(Array.isArray(x.l[k])&&x.l[k].some(r=>!r||typeof r!=='object'))x.l[k]=x.l[k].filter(r=>r&&typeof r==='object');if(Array.isArray(x.l.eq))x.l.eq.forEach(corrigirPocao);x.cls=x.cls||[];x.sp=x.sp||{};if(!Array.isArray(x.foco))x.foco=[];x.criada=x.criada||Date.now();x.atualizado=x.atualizado||Date.now();return x};
+/* magia criada, venha de onde vier (importada, de amigo, da mesa, do backup): sem um dos textos, a lista do Grimório parava */
+const magBoa=s=>{if(!s||typeof s!=='object'||!String(s.n??'').trim())return null;for(const k of 'necptrkud'){const v=s[k];if(typeof v!=='string')s[k]=Array.isArray(v)?magTexto({d:v}):v==null||typeof v==='object'?'':String(v)}return s};
+/* o texto corrido de uma magia: do livro (blocos) ou criada (texto) */
+const magTexto=s=>typeof s.d==='string'?s.d:(Array.isArray(s.d)?s.d:[]).map(b=>b&&b.t||'').filter(Boolean).join('\n').replace(/[\u0001-\u0004]/g,'');
 let B=null,S=null,VER=null; // VER: vendo a ficha de um amigo (só leitura)
 try{B=JSON.parse(localStorage.getItem(CHAVE))}catch(e){B=null}
 if(!B||!B.fichas){
@@ -36,7 +40,7 @@ if(!B||!B.fichas){
   let o=null;try{o=JSON.parse(localStorage.getItem('ai02')||localStorage.getItem('ai01')||'null')}catch(e){}
   if(o&&o.f){const x=arruma({...novaFicha(),f:o.f,pr:o.pr,known:o.known,l:o.l,cls:o.cls,sp:o.sp});B.fichas[x.id]=x;B.custom=o.custom||[];B.atual=x.id}
 }
-B.apagadas=B.apagadas||{};B.custom=B.custom||[];B.social=B.social||{};
+B.apagadas=B.apagadas||{};B.custom=(Array.isArray(B.custom)?B.custom:[]).filter(magBoa);B.social=B.social||{};
 B.fichas=B.fichas&&typeof B.fichas==='object'?B.fichas:{};for(const id in B.fichas){const x=B.fichas[id];if(!x||typeof x!=='object')delete B.fichas[id];else{if(!x.f||typeof x.f!=='object')x.f={};x.id=x.id||id;arruma(x)}} // uma ficha estragada não impede o app de abrir
 if(!Object.keys(B.fichas).length){const x=novaFicha();B.fichas[x.id]=x}
 if(!B.fichas[B.atual])B.atual=Object.values(B.fichas).sort((a,b)=>a.criada-b.criada)[0].id;
@@ -52,12 +56,14 @@ const save=()=>{if(VER){if(VER.ed)editaMestre();return}if(window.Desfazer)Desfaz
 /* todas as magias que valem para a ficha aberta: livro, as minhas criadas e, na ficha de um amigo, as criadas por ele (S.mc) */
 /* magia de Vários Elementos (ou de elemento variável) aparece em todos os filtros de elemento */
 const variosEl=s=>/Vári|Variáv/i.test(s.e||'')||(typeof ELS!=='undefined'&&ELS.filter(e=>String(s.e).includes(e)).length>2);
-const magTodas=()=>{const l=[...SP,...B.custom];if(S&&Array.isArray(S.mc))S.mc.forEach(s=>{if(s&&s.n&&!l.some(z=>z.n==s.n))l.push({...s,amigo:1})});return l};
+const magTodas=()=>{const l=[...SP,...B.custom];if(S&&Array.isArray(S.mc))S.mc.forEach(s=>{if(magBoa(s)&&!l.some(z=>z.n==s.n))l.push({...s,amigo:1})});return l};
 /* magias criadas que a ficha x usa (conhecidas, Foco, Magia Divina), para ir junto quando ela é compartilhada */
 const magCriadasDe=x=>{const usa=new Set([...(x.known||[]),...(x.foco||[]),...((x.dv&&x.dv.m)||[])]),m=new Map();
   [...(B.custom||[]),...(Array.isArray(x.mc)?x.mc:[])].forEach(s=>{if(s&&usa.has(s.n)&&!m.has(s.n)){const {own,amigo,...r}=s;m.set(s.n,r)}});return [...m.values()]};
 const salvarMagias=()=>{B.customAt=Date.now();gravar();if(window.Conta)Conta.touch()};
 const lista=()=>Object.values(B.fichas).sort((a,b)=>a.criada-b.criada);
+/* a ficha que abre quando a aberta é apagada: um personagem, nunca um NPC */
+const proxima=()=>{let x=lista().find(y=>!y.npc);if(!x){x=novaFicha();B.fichas[x.id]=x}return x};
 const nomeDe=x=>(x.f.nome||'').trim()||'Personagem sem nome';
 const nivelDe=x=>x.cls.reduce((s,c)=>s+Math.floor(nu(c.l)),0);
 const classesDe=x=>x.cls.filter(c=>c.n).map(c=>(c.n=='Outra'?(c.o||'Outra'):c.n)+' '+(Math.floor(nu(c.l))||'')).join(' / ');
@@ -73,7 +79,7 @@ function resumoSinc(x) {
 }
 /* marca de cada parte da ficha (campos de f, magias conhecidas, foco, talentos, classes…), para juntar o que mudou em dois lugares ao mesmo
    tempo (0.45.0): antes valia a ficha inteira mais nova, e a magia marcada no app sumia se o mapa gravasse a vida logo em seguida */
-const FORASINC=new Set(['id','criada','atualizado','f','ss','invRev','foto','tkc','itim','_im','tot','espacos']),marcaSinc=v=>{const s=JSON.stringify(v)||'';let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36)+s.length.toString(36)};
+const FORASINC=new Set(['id','criada','atualizado','f','ss','invRev','foto','tkc','itim','_im','tot']),marcaSinc=v=>{const s=JSON.stringify(v)||'';let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36)+s.length.toString(36)};
 const valeSinc=v=>!(v==null||v===''||(Array.isArray(v)&&!v.length));
 function partesSinc(x){
   const r={};for(const k in x)if(k!=='l'&&!FORASINC.has(k)&&valeSinc(x[k]))r[k]=marcaSinc(x[k]);
@@ -127,7 +133,7 @@ function mesclarMagias(R){
   const X={...B.customX},m=new Map(),novo=(R.customAt||0)>(B.customAt||0);
   for(const [n,t] of Object.entries(R.customX||{}))X[n]=Math.max(X[n]||0,+t||0);
   for(const s of B.custom)if(s&&s.n)m.set(s.n,s);
-  for(const s of R.custom||[])if(s&&s.n){const a=m.get(s.n),d=a?(s.at||0)-(a.at||0):1;if(d>0||(d===0&&novo))m.set(s.n,s)}
+  for(const s of R.custom||[])if(magBoa(s)){const a=m.get(s.n),d=a?(s.at||0)-(a.at||0):1;if(d>0||(d===0&&novo))m.set(s.n,s)}
   const l=[...m.values()].filter(s=>!((X[s.n]||0)>(s.at||0)));
   if(JSON.stringify(l)!==JSON.stringify(B.custom))B.custom=l;
   B.customX=X;B.customAt=Math.max(B.customAt||0,R.customAt||0);
@@ -219,6 +225,9 @@ const LS={arm:[['n','Arma',4],['k','Custo',2],['b','Ataque',2,'auto'],['d','Dano
 const LN={arm:'arma',arv:'armadura ou escudo',eq:'item'};
 const SPC=[['corpo','Corpo'],['cinto','Cinto'],['bolsa','Mochila']];let SPN=Object.fromEntries(SPC);
 const LB=k=>`<div id="L_${k}" class="it-l"></div><button class="btn it-mais" data-la="${k}">＋ Adicionar ${LN[k]}</button>`;
+/* moedas: '1.200' e '1.200,50' são mil e duzentos; '1.5' é um e meio */
+const dinheiro=v=>{let t=String(v??'').replace(/\s/g,'');t=t.includes(',')?t.replace(/\./g,'').replace(',','.'):/^-?\d{1,3}(\.\d{3})+$/.test(t)?t.replace(/\./g,''):t;const n=parseFloat(t);return isFinite(n)?n:0};
+const maisMoeda=(x,k,q)=>{x.f[k]=String(Math.round((dinheiro(x.f[k])+q)*100)/100)};
 const dec=v=>{const x=parseFloat(String(v??'').replace(',','.'));return isFinite(x)&&x>0?x:0};
 const nfm=x=>String(Math.round(x*100)/100).replace('.',',');
 // local de uma linha (a versão antiga dos equipamentos guardava o local escrito à mão em "l")
@@ -577,15 +586,26 @@ function preencher(){
 }
 /* ficha de um amigo: aparece no lugar da sua, com tudo travado (só leitura) */
 function trava(on){$$('#fh input,#fh select,#fh textarea,#fh button').forEach(e=>e.disabled=on&&!e.matches('.it-ab,.inv-p'))}
-let edT=0;function editaMestre(agora){clearTimeout(edT);const go=()=>{if(!VER||!VER.ed||!window.Amigos)return;const e=VER.ed,{id,criada,atualizado,vis,visp,vism,...r}=S;r.vme=true;
-    const so=B.social&&B.social.fichas&&B.social.fichas[e.cod];if(so&&so[e.fid]){so[e.fid].f=JSON.parse(JSON.stringify(r));so[e.fid].at=Date.now();gravar()}
-    Amigos.envia(e.cod,{t:'mesa',op:'edita',mid:e.mid,fid:e.fid,f:JSON.stringify(r)}).catch(()=>tt('Não deu para enviar a mudança ao jogador agora.'))};agora?go():edT=setTimeout(go,1500)}
-function verFicha(f,de,ed){if(!VER)VER={antes:S};VER.ed=ed||null;VER.cur=S=arruma(JSON.parse(JSON.stringify(f)));S.id='ver';
+/* partes que mudaram entre duas versões da mesma ficha ('f.pv', 'l.arm', 'ss.cond', 'cls'…) e como passar só elas de uma para a outra */
+const PARTEM=['f','l','pr','ss'],JAFORA=['id','criada','atualizado','tot','mc','_im'];
+function difPartes(a,b){const m=[],igual=(u,v)=>JSON.stringify(u)===JSON.stringify(v);
+  for(const k of new Set([...Object.keys(a),...Object.keys(b)])){if(JAFORA.includes(k)||igual(a[k],b[k]))continue;
+    if(PARTEM.includes(k)){const u=a[k]||{},v=b[k]||{};for(const i of new Set([...Object.keys(u),...Object.keys(v)]))if(!igual(u[i],v[i]))m.push(k+'.'+i)}else m.push(k)}
+  return m}
+function poePartes(x,de,partes){for(const p of partes){const [k,i]=String(p).split(/\.(.*)/s);if(JAFORA.includes(k)||/^__|^constructor$|^prototype$/.test(k)||/^__/.test(i||''))continue;
+  const o=i===undefined?x:x[k]=x[k]||{},c=i===undefined?k:i,v=i===undefined?de[k]:(de[k]||{})[i];if(v===undefined)delete o[c];else o[c]=structuredClone(v)}}
+let edT=0;function editaMestre(agora){clearTimeout(edT);const go=()=>{edT=0;if(!VER||!VER.ed||!window.Amigos)return;const e=VER.ed,{id,criada,atualizado,vis,visp,vism,...r}=S,mu=difPartes(VER.base,S);if(!mu.length)return;r.vme=true;VER.base=structuredClone(S);
+    const so=B.social&&B.social.fichas&&B.social.fichas[e.cod];if(so&&so[e.fid]&&so[e.fid].f){poePartes(so[e.fid].f,S,mu);gravar()}
+    Amigos.envia(e.cod,{t:'mesa',op:'edita',mid:e.mid,fid:e.fid,mu,f:JSON.stringify(r)}).catch(()=>tt('Não deu para enviar a mudança ao jogador agora.'))};agora?go():edT=setTimeout(go,1500)}
+function verFicha(f,de,ed){if(!VER)VER={antes:S};VER.ed=ed||null;VER.cur=S=arruma(JSON.parse(JSON.stringify(f)));S.id='ver';VER.base=structuredClone(S);
   document.body.classList.add('ver');$('#verb').innerHTML=`<span>Ficha de <b>${esc(de)}</b> · ${ed?'o que você mudar vai para o jogador':'só leitura'}</span><button class="btn o" data-pdf="">PDF</button><button class="btn o" id="vertk">Token</button><button class="btn o" data-t="5">Voltar</button>`;
   $('#vertk').onclick=()=>{if(window.Token)Token.abrir()};
   $('#verb').hidden=false;preencher();trava(!ed);{const tk=$('#tkbtn');if(tk)tk.disabled=false}$$('#fh details.card').forEach((d,i)=>d.open=(d.dataset.i!=null?+d.dataset.i:i)<9);aba(0);scrollTo(0,0)}
-function sairVer(quieto){if(!VER)return;if(VER.ed&&edT)editaMestre(1);S=VER.antes;VER=null;document.body.classList.remove('ver');$('#verb').hidden=true;trava(false);preencher()}
-function abrir(id){sairVer(1);B.atual=id;S=B.fichas[id];gravar();preencher();if($('#t1').classList.contains('on'))lst()}
+/* o jogador mexeu na ficha que o mestre tem aberta: entra o que mudou lá, sem tirar o que o mestre ainda não mandou */
+function verChegou(cod,fid,f){if(!VER||!VER.ed||VER.ed.cod!==cod||VER.ed.fid!==fid)return;const n=arruma(JSON.parse(JSON.stringify(f)));n.id='ver';const meu=new Set(difPartes(VER.base,S)),mu=difPartes(VER.base,n).filter(p=>!meu.has(p));if(!mu.length)return;
+  poePartes(S,n,mu);VER.base=n;const a=document.activeElement;if(a&&a.matches('#fh input,#fh textarea,#fh select')){mu.forEach(p=>{const e=p.startsWith('f.')&&$('#fh [data-f="'+CSS.escape(p.slice(2))+'"]');if(e&&e!==a)e.value=S.f[p.slice(2)]??''});upd()}else preencher()}
+function sairVer(quieto){if(!VER)return;if(VER.ed&&edT)editaMestre(1);S=VER.antes;VER=null;document.body.classList.remove('ver');$('#verb').hidden=true;trava(false);preencher();window.Desfazer?.base()}
+function abrir(id){sairVer(1);B.atual=id;S=B.fichas[id];gravar();preencher();window.Desfazer?.base();if($('#t1').classList.contains('on'))lst()}
 
 /* ---------- lista de personagens ---------- */
 let confirma=null;
@@ -745,7 +765,7 @@ function limpaMagia(){edMag='';fxMag=null;[...'necptrkud'].forEach(k=>{const c=$
 document.addEventListener('toggle',e=>{if(e.target.id==='cm'&&e.target.open)fxMagia()},true);
 document.addEventListener('change',e=>{if(e.target.id==='n_e')fxMagia()});
 function lstSe(){const g=JSON.stringify([S&&S.id,VER?1:0,$('#q').value,[...fc],[...fe],ko,gab,S&&S.known,S&&S.foco,S&&S.dv&&S.dv.m,B.customAt,B.custom.length,S&&S.mc&&S.mc.length,nvEl(),S&&S.cls,S&&S.f&&[S.f.conj,S.f.cd_o]]);if(g===lstSe.g&&$('#ls').childElementCount)return;lstSe.g=g;lst()}
-function lst(){const q=$('#q').value.toLowerCase(),all=magTodas().filter(s=>(!q||(s.q||(s.n+' '+s.d)).toLowerCase().includes(q))&&(!fc.size||fc.has(s.c))&&(!fe.size||variosEl(s)||[...fe].some(x=>s.e.includes(x)))&&(!ko||S.known.includes(s.n))&&(!gab||(S.foco||[]).includes(s.n))).sort((a,b)=>a.n.localeCompare(b.n,'pt'));
+function lst(){const q=$('#q').value.toLowerCase(),all=magTodas().filter(s=>(!q||(s.q||(s.n+' '+s.d)).toLowerCase().includes(q))&&(!fc.size||fc.has(s.c))&&(!fe.size||variosEl(s)||[...fe].some(x=>String(s.e).includes(x)))&&(!ko||S.known.includes(s.n))&&(!gab||(S.foco||[]).includes(s.n))).sort((a,b)=>a.n.localeCompare(b.n,'pt'));
   const el=nvEl()>0;$('#cnt').textContent=all.length+' magia(s) · ★ = conhecida por '+nomeDe(S)+(el?' · ◈ = no Foco Elemental':'')+(window.Usos&&Usos.podeMd()?' · ✠ = Magia Divina':'');
   $('#ls').innerHTML=all.map(s=>{const cd=cdDe(s.c),ec=ELS.find(e=>String(s.e).includes(e));return `<details class="sp sis"${ec&&ECOR[ec]?` style="--ec:${ECOR[ec]}"`:''}><summary>${magImg(s)||`${inicialLivro(s.n)}<span class="sp-ru" aria-hidden="true">${ec?gi(ec):''}</span>`}<span class="nm">${esc(s.n)}<span class="tg">${gis(s.e)}${esc(s.e)} · <span class="cat cat-${semAc(s.c||'')}">${esc(s.c)}</span> · <span class="spm">${esc(s.p)}</span>${cd!=null?` · <span class="cdm">CD ${cd}</span>`:''}${s.own?' · própria':''}${s.amigo?' · criada pelo amigo':''}</span></span>${s.own?'':pgChip(pagDe('m',s.n))}<button class="star${S.known.includes(s.n)?' on':''}" data-s="${esc(s.n)}" aria-label="Conhecida">★</button>${el?`<button class="star foco${(S.foco||[]).includes(s.n)?' on':''}${focoPode(s.c)?'':' nao'}" data-fo="${esc(s.n)}" data-foc="${esc(s.c)}" aria-label="Foco Elemental">◈</button>`:''}${window.Usos&&Usos.podeMd()?`<button class="star mdiv${Usos.temMd(s.n)?' on':''}" data-md="${esc(s.n)}" data-mdc="${esc(s.c)}" aria-label="Magia Divina">✠</button>`:''}</summary><div class="spb" data-spn="${esc(s.n)}"></div></details>`}).join('')||'<p class="nt">Nenhuma magia encontrada.</p>'}
 
@@ -772,6 +792,7 @@ if(window.Conta){
 }
 function juntaBanco(R,base){
       const anterior=S, catalogo=B.custom;
+      window.Desfazer?.fecha();
       if(!mesclar(R,base))return;
       if(VER){VER.antes=S;S=VER.cur}
       else {
@@ -787,7 +808,7 @@ function juntaBanco(R,base){
             if(campo)campo.value=S.f[k]??'';
           }
         }else preencher();
-        window.Sessao?.render();
+        window.Sessao?.render();window.Desfazer?.base();
       }
       rp();
       if($('#t1').classList.contains('on'))lst();
@@ -806,6 +827,12 @@ addEventListener('storage',e=>{
 });
 
 /* ---------- eventos ---------- */
+/* Tocar num botão com um campo ainda aberto: o campo avisa que mudou no meio do toque e, se a tela se redesenha ali, o botão some antes de receber
+   o clique (o jogador tinha de tocar duas vezes). `depoisToque(f)` espera o clique passar; `comFoco(caixa,f)` devolve o cursor ao mesmo campo. */
+let toqueEm=0;addEventListener('pointerdown',()=>{toqueEm=performance.now()},true);addEventListener('click',()=>{setTimeout(()=>{toqueEm=0},0)},true);
+function depoisToque(f){if(!toqueEm||performance.now()-toqueEm>900)return f();let foi=0;const vai=()=>{if(foi)return;foi=1;removeEventListener('click',depois,true);f()},depois=()=>setTimeout(vai,0);addEventListener('click',depois,true);setTimeout(vai,450)}
+function comFoco(cx,f){const a=document.activeElement,q=cx&&a&&cx.contains(a)&&a.matches('input,textarea')&&[...a.attributes].filter(t=>/^data-|^id$/.test(t.name)).map(t=>`[${t.name}="${CSS.escape(t.value)}"]`).join(''),d=q&&a.closest('[data-ii]'),ini=q&&a.type!=='number'&&a.type!=='color'?a.selectionStart:null;
+  f();if(!q||a.isConnected)return;const n=(d?[...cx.querySelectorAll('[data-ii]')].find(e=>e.dataset.ii===d.dataset.ii):cx)?.querySelector(q);if(n&&n!==document.activeElement){n.focus({preventScroll:true});if(n.type==='number')n.select();else if(ini!=null)try{n.setSelectionRange(ini,ini)}catch(e){}}}
 function tt(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt.h);tt.h=setTimeout(()=>e.classList.remove('on'),2800)}
 const ABAS={0:'t0',1:'t1',2:'tsys',3:'tf',4:'tc',5:'tam',6:'tcfg',7:'tme'};
 function aba(n){if(n!=0&&VER)sairVer(1);aba.n=+n;document.body.dataset.aba=n;$$('main>section').forEach(s=>{if(s.classList.contains('on'))s.classList.add('vista');s.classList.toggle('on',s.id==ABAS[n])});$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==n));
@@ -858,7 +885,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(d.fo!=null){e.preventDefault();if(VER)return;S.foco=S.foco||[];const i=S.foco.indexOf(d.fo);if(i<0&&d.foc&&!focoPode(d.foc)){tt(focoMsg(d.foc));return}i<0?S.foco.push(d.fo):S.foco.splice(i,1);save();upd();
     if(gab)lstFica();else t.classList.toggle('on',i<0);if(i<0&&focoUso()>nvEl())tt('Passou do limite do Foco Elemental ('+focoUso()+' de '+nvEl()+' categorias).');return}
   if(d.s){e.preventDefault();if(VER)return;const i=S.known.indexOf(d.s);i<0?S.known.push(d.s):S.known.splice(i,1);save();upd();t.classList.toggle('on',i<0);if(ko)lstFica();tt(i<0?`${d.s}: conhecida por ${nomeDe(S)}.`:`${d.s} saiu das conhecidas.`);return}
-  if(d.x){if(d.cf){B.custom=B.custom.filter(s=>s.n!=d.x);B.customX={...B.customX,[d.x]:Date.now()};if(edMag===d.x)limpaMagia();lista().forEach(x=>{if(x.known.includes(d.x)||(x.foco||[]).includes(d.x))x.atualizado=Date.now();x.known=x.known.filter(n=>n!=d.x);if(x.foco)x.foco=x.foco.filter(n=>n!=d.x)});salvarMagias();save();upd();lst();tt('Magia excluída.')}else{d.cf='1';t.classList.add('cf');t.textContent='Toque de novo para confirmar';setTimeout(()=>{if(t.isConnected){delete t.dataset.cf;t.classList.remove('cf');t.textContent='Excluir'}},4000)}}
+  if(d.x){if(d.cf){B.custom=B.custom.filter(s=>s.n!=d.x);B.customX={...B.customX,[d.x]:Date.now()};if(edMag===d.x)limpaMagia();lista().forEach(x=>{for(const [o,k] of [[x,'known'],[x,'foco'],[x.dv||{},'m']])if(Array.isArray(o[k])&&o[k].includes(d.x)){o[k]=o[k].filter(n=>n!=d.x);x.atualizado=Date.now()}});salvarMagias();save();upd();lst();tt('Magia excluída.')}else{d.cf='1';t.classList.add('cf');t.textContent='Toque de novo para confirmar';setTimeout(()=>{if(t.isConnected){delete t.dataset.cf;t.classList.remove('cf');t.textContent='Excluir'}},4000)}}
   if(t.id=='ad'){const g=i=>$('#n_'+i).value.trim(),n=g('n');if(!n){$('#ms').textContent='Dê um nome à magia.';return}
     if([...SP,...B.custom].some(s=>s.n!==edMag&&s.n.toLowerCase()==n.toLowerCase())){$('#ms').textContent='Já existe uma magia com esse nome.';return}
     const ed=edMag,velha=ed&&B.custom.find(s=>s.n===ed)||{},s={...velha,...leMagia()};for(const k of 'ptrku')s[k]=s[k]||'—';if(fxMag)s.fx=fxMag;else delete s.fx;
@@ -877,12 +904,12 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(d.ap){if(confirma!=d.ap){confirma=d.ap;rp();return}
     confirma=null;if(B.fichas[d.ap].vis&&window.Amigos)Amigos.visMudou({id:d.ap,vis:false});delete B.fichas[d.ap];B.apagadas[d.ap]=Date.now();
     if(!Object.keys(B.fichas).length){const x=novaFicha();B.fichas[x.id]=x}
-    if(!B.fichas[B.atual])B.atual=lista()[0].id;S=B.fichas[B.atual];gravar();if(window.Conta)Conta.touch();preencher();rp();tt('Personagem excluído.')}
+    if(!B.fichas[B.atual])B.atual=proxima().id;S=B.fichas[B.atual];gravar();if(window.Conta)Conta.touch();preencher();window.Desfazer?.base();rp();tt('Personagem excluído.')}
   if(t.id=='ex'){$('#bk').value=JSON.stringify({v:3,fichas:B.fichas,custom:B.custom});$('#bk').select();tt('Texto pronto: copie e guarde.')}
   if(t.id=='im'){try{const o=JSON.parse($('#bk').value);let n=0;
       const add=x=>{const y=arruma({...JSON.parse(JSON.stringify(x)),id:uid(),atualizado:Date.now()});B.fichas[y.id]=y;n++};
-      if(o.fichas)Object.values(o.fichas).forEach(add);else if(o.f)add(o);else throw 0;
-      (o.custom||[]).forEach(s=>{if(s&&s.n&&![...SP,...B.custom].some(z=>z.n==s.n))B.custom.push({...s,at:Date.now()})});salvarMagias();rp();$('#bk').value='';tt(n+' ficha(s) importada(s).')}
+      if(o.fichas)Object.values(o.fichas).filter(x=>x&&typeof x==='object'&&x.f).forEach(add);else if(o.f)add(o);else throw 0;
+      (Array.isArray(o.custom)?o.custom:[]).forEach(s=>{if(magBoa(s)&&![...SP,...B.custom].some(z=>z.n==s.n))B.custom.push({...s,at:Date.now()})});salvarMagias();rp();$('#bk').value='';tt(n+' ficha(s) importada(s).')}
     catch(x){tt('Texto de backup inválido.')}}
   // conta
   const K=window.Conta,em_=()=>($('#cmail').value||'').trim(),pw=()=>$('#csenha').value;
@@ -902,7 +929,7 @@ document.addEventListener('change',async e=>{if(e.target.id!='fotof'||!e.target.
 
 /* botão voltar do Android: volta para a ficha antes de fechar o aplicativo */
 const CAP=window.Capacitor;
-if(CAP&&CAP.Plugins&&CAP.Plugins.App){CAP.Plugins.App.addListener('backButton',()=>{if(window.Mapa&&Mapa.volta())return;if(fecharModal())return;{const dd=document.getElementById('dados');if(dd&&!dd.hidden)return}if(window.Combate&&Combate.fechar())return;if(window.Sessao&&Sessao.fechar())return;const nv=document.querySelector('nav.aberto');if(nv){nv.classList.remove('aberto');return}if(aba.n==7&&window.Mestre&&Mestre.volta())return;if(aba.n==3)CAP.Plugins.App.exitApp();else aba(aba.n==0&&!VER?3:0)})}
+if(CAP&&CAP.Plugins&&CAP.Plugins.App){CAP.Plugins.App.addListener('backButton',()=>{if(window.Mapa&&Mapa.volta())return;if(fecharModal())return;{const dd=document.getElementById('dados');if(dd&&!dd.hidden)return}if(window.Combate&&Combate.fechar())return;if(window.Sessao&&Sessao.fechar())return;const nv=document.querySelector('nav.aberto');if(nv){nv.classList.remove('aberto');return}if(aba.n==7&&window.Mestre&&Mestre.volta())return;if(aba.n==0&&window.Retrato&&Retrato.volta())return;if(aba.n==3)CAP.Plugins.App.exitApp();else aba(aba.n==0&&!VER?3:0)})}
 else if('serviceWorker' in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 // pede ao navegador para não apagar as fichas quando faltar espaço (no Firefox isso abriria uma pergunta: lá fica como está)
 if(navigator.storage&&navigator.storage.persist&&!/Firefox/.test(navigator.userAgent))setTimeout(()=>navigator.storage.persist().catch(()=>{}),8000);

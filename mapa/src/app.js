@@ -10,11 +10,11 @@ async function montaApp(L, uid, so) {
   for (const x of L) {
     const nome = m.nomeFicha(x), id = 'app:' + (x.id || chaveTxt(nome).replace(/\W+/g, '-')); ids.add(id); const v = [x.atualizado || 0, nome, x.camp, x.pasta, (x.foto || '').length, JSON.stringify(x.tkc || '').length, uid, x.tkc && x.tkc.selo !== undefined ? '' : 'sem selo'].join('|'), j = E.imagens.get(id); if (j && j.v === v && !j.fora) continue;
     let cv; try { cv = await fazToken({ ...x, f: x.f || {}, cls: x.cls || [] }).imagem(384); } catch (e) { console.error('token', e); continue; }
-    const blob = await new Promise(ok => cv.toBlob(ok, 'image/webp', .9)), { foto, tkc, ...dados } = x, tipo = m.tipoFicha(x), det = [m.classes(x), x.f.raca].filter(Boolean).join(' · ');
+    const blob = await new Promise(ok => cv.toBlob(ok, 'image/webp', .9)), { foto, tkc, ...dados } = x, tipo = m.tipoFicha(x), det = [m.classes(x), (x.f || {}).raca].filter(Boolean).join(' · ');
     registraImagem({ ...(j || {}), id, nome, camada: 'personagem', blob, anim: undefined, w: 384, h: 384, casas: (tkc && +tkc.cel) || 1, mini: mini(cv), etq: nome, criada: j ? j.criada : Date.now(), app: { fid: x.id, uid, tipo, camp: x.camp || '', pasta: x.pasta || '', det }, x: dados, v, fora: undefined }, true); n++;
     const t = TX.get(id); if (t) { TX.delete(id); if (t.t) gl.deleteTexture(t.t); } soltaAnim(id);
   }
-  if (uid && !so) for (const e of [...E.imagens.values()]) if (e.app && e.app.uid === uid && !ids.has(e.id)) apagaImagem(e.id); if (n) { docaUi(); suja(); if (AC.ger) gerente(); } filmes(L); return n;
+  if (uid && !so) for (const e of [...E.imagens.values()]) if (e.app && e.app.uid === uid && !ids.has(e.id)) apagaImagem(e.id); if (n) { docaUi(); suja(); if (AC.ger && $('#janela .gerente')) gerente(); } filmes(L); return n;
 }
 /* ficha com token animado: o filme dele é gerado aqui uma vez, um por vez e sem travar o mapa, e guardado com a imagem */
 let filmando = null;

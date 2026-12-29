@@ -46,7 +46,7 @@ function comPresos(ids, montaria) {
 }
 function duplica(lista, dx = G / 2, dy = G / 2) {
   const de = new Map(lista.map(i => [i.id, novoId()])); let z = topo();
-  return poe(lista.map(i => Object.assign({}, i, { id: de.get(i.id), x: i.x + dx, y: i.y + dy, z: z++, preso: i.preso ? de.get(i.preso) || i.preso : undefined })));
+  return poe(lista.map(i => Object.assign({}, i, { id: de.get(i.id), x: i.x + dx, y: i.y + dy, z: z++, preso: i.preso ? de.get(i.preso) || i.preso : undefined, ...(i.lembra && (E.imagens.get(i.lembra) || {}).unico ? { lembra: undefined } : {}) })));   // o token único continua sendo só o primeiro
 }
 
 /* ---------- geometria ---------- */

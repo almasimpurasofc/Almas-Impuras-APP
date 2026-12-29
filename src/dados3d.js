@@ -452,7 +452,7 @@
     R.estilo = marcaSaco();
     if (R.amostra) tira(R.amostra);
     const g = criaDado(o.vis, o.vis, o.t), m = g.userData.m;
-    g.quaternion.copy(qFinal(m, m.rot.findIndex(v => String(v) === String(o.v)), o.vis === 'd4')); g.position.set(0, m.raio, 0); g.userData.tipo = o.t;
+    g.quaternion.copy(qFinal(m, Math.max(0, m.rot.findIndex(v => v + (o.vis === 'd10x' ? '0' : '') === String(o.v))), o.vis === 'd4')); g.position.set(0, m.raio, 0); g.userData.tipo = o.t;
     if (o.t === 'd20' && conta({ t: 'd20', val: +o.v }) !== +o.v) trocaNum({ g, t: 'd20', vis: 'd20', val: +o.v, fi: m.rot.indexOf(+o.v) });
     R.scene.add(g); R.amostra = g; arena(1); tamanho();
   }

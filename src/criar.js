@@ -41,7 +41,7 @@
 
   /* ---- janela ---- */
   function abrir() {
-    if (VER) return; const g = le(); D = g ? { ...novo(), ...g.D } : novo(); p = g ? Math.min(PASSOS.length - 1, g.p | 0) : 0; ver = busca = filtro = '';
+    if (VER) return; const g = le(); D = g ? { ...novo(), ...g.D } : novo(); D.known = D.known.filter(n => SP.some(s => s.n === n)); p = g ? Math.min(PASSOS.length - 1, g.p | 0) : 0; ver = busca = filtro = '';
     m = modal(`<div class="cr-h"><button type="button" class="cr-x" data-fecha aria-label="Fechar">✕</button><input id="crnome" placeholder="Nome" aria-label="Nome do personagem" autocapitalize="words" autocomplete="off" maxlength="60" value="${esc(D.f.nome)}"><button type="button" class="btn o" data-cria="sorteia" title="Sugerir um nome">Sugerir</button></div><div class="cr-n" role="navigation" aria-label="Passos"></div><div class="cr-c"></div><div class="cr-f"><button type="button" class="btn o" data-cria="volta">Voltar</button><span></span><button type="button" class="btn main" data-cria="vai">Próximo</button></div>`);
     m.classList.add('criar'); m.firstChild.classList.add('cr-caixa'); m.addEventListener('click', toque); m.addEventListener('input', digita); m.addEventListener('change', muda); desenha(true);
   }
@@ -110,7 +110,7 @@
     const t = e.target; if (t.id === 'crnome') { D.f.nome = t.value.trim(); return guarda(); } if (t.dataset.crf) { D.f[t.dataset.crf] = t.value; return guarda(); } if (t.dataset.crsn) { D.sn[t.dataset.crsn] = t.value; return guarda(); }
     if (t.matches('.cr-b')) { busca = t.value; const n = t.selectionStart; desenha(); const i = m.querySelector('.cr-b'); i.focus(); try { i.setSelectionRange(n, n); } catch (x) { } }
   }
-  function muda(e) { if (e.target.dataset.crpo !== undefined) { D.po = e.target.value.trim(); desenha(); } }
+  function muda(e) { if (e.target.dataset.crpo !== undefined) { D.po = e.target.value.trim(); guarda(); depoisToque(() => { if (m && PASSOS[p][0] === 'eq') comFoco(m, () => desenha()); }); } }
   function cria() {
     const x = ficha(); B.fichas[x.id] = x; try { delete localStorage[CH]; } catch (e) { } D = null; m = null; fecharModal(); abrir_(x.id); aba(0); trocaClasse(''); ['raciais', 'origem', 'classeinfo'].forEach(k => autoTexto(k)); save(); upd(); if (window.Retrato) Retrato.modo('jogo'); rp(); botao(); scrollTo(0, 0); tt(`Ficha de ${nomeDe(S)} criada. O lápis no alto abre a ficha completa.`);
   }

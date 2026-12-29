@@ -17,6 +17,16 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
+## Ficha 0.49.0 · Caça aos erros na ficha e no mapa · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-29 (falta o OK para publicar)
+
+- Pedido do dono: "Procure mais possíveis erros no VTT e no APP", e um vídeo da ficha do token mudando de tamanho sem parar no mapa.
+- **A ficha que pisca** (`mapa/src/extensao.js`): o quadro das Estatísticas era arredondado para baixo; a barra de rolagem dele aparecia, estreitava a ficha, cabia um ícone de efeito a menos por linha (e eles cresciam), a altura mudava, a barra sumia e recomeçava. Agora o quadro não rola (`overflow:hidden`), a altura é arredondada para cima e `altoPainel` segura a maior se a menor voltar em menos de 0,25 s. O dedo sobre as Estatísticas rola o painel. Contador de rodadas da postura: extensão 0.48.1.
+- **Mesa**: `op:'edita'` leva `mu` (partes mudadas, `difPartes`/`poePartes` em `app.js`); o jogador só aplica essas. Versão antiga sem `mu` continua valendo inteira. O mestre com a ficha aberta recebe o que o jogador muda (`verChegou`). `m.cenaV` = cena revelada; `m.cena` = rascunho, que não sai mais do aparelho do mestre.
+- **Ficha**: `magBoa`/`magTexto` (magia sem elemento ou texto parava a lista), `depoisToque`/`comFoco` (o botão sumia no meio do toque quando um campo fechava), `Desfazer` por partes com `fecha`/`base`, `dinheiro`/`maisMoeda` (1.200), dano da arma sem margem e multiplicador do crítico, iniciativa vazia = DES, `proxima` (apagar o último personagem abria um NPC), importação validada antes de gravar, PDF com a letra certa depois da quebra de página, Voltar do Android na página Equipamentos, prévia do d100.
+- **Mapa, sala e conta**: `mandaCarta` solta a carta se a cena trocou; partes de imagem da nuvem tentam de novo (`p.volta`); envio grande para a conta continua de onde parou (`s.pre`); cópia da conta atualizada pelas cartas dos jogadores; apagar cena também na conta.
+- **Mapa, uso**: área e Ctrl+A respeitam o escondido (`aVista`); pinça no meio de parede, forma, borracha ou luz desfaz o ponto do primeiro dedo (`desfazPonto`, `volta`); vez da iniciativa pela pessoa; cópia de token único deixa de ser o único; imagem usada por token guardado não é apagada; escala da grade só positiva; Pathfinder refaz a barra de PV; rolagem estragada recusada; imagem de endereço sem rede tenta de novo.
+- Testes novos: `teste/caca2.py` e `teste/mapa_caca.py`.
+
 ## Ficha 0.48.0 · Ícones de itens a lápis e aquarela, Mochila no lugar da Bolsa, notas sem "Ler tudo" · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-29 (publicada com o OK do dono)
 
 - Pedidos do dono: ícones no estilo pergaminho, desenhados, sem o fundo claro (aprovou a versão B da prévia, com metal das armas finas mais claro e contorno mais leve nos itens finos); a Bolsa com o ícone e o nome de Mochila; tirar o botão "Ler tudo" das notas, porque a Completa já expande.

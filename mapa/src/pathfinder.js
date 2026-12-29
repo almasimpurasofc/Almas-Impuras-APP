@@ -141,6 +141,7 @@ function fichaPfSe() {
   t.innerHTML = `<header><i class="ft"${e && e.mini ? ` style="background-image:url(${e.mini})"` : ''}></i><b>${esc(i.nome || i.etq || 'Token')}<small>${esc(sub)}</small></b>${pfb('rec', FP.rec ? 'cima' : 'seta', FP.rec ? 'Abrir a ficha' : 'Recolher a ficha')}${pfb('fecha', 'fecha', 'Fechar')}</header><nav role="tablist"${FP.rec ? ' hidden' : ''}>${PF_ABAS.map(([k, n]) => `<button type="button" role="tab" data-p="aba" data-k="${k}" aria-selected="${k === FP.aba}">${n}</button>`).join('')}</nav><div class="pfc" data-aba="${FP.aba}"${FP.rec ? ' hidden' : ''}>${PF_H[FP.aba](f, c)}</div>${PEGAS}`;
   const de = $('.pfc', FP.el), outra = de && de.dataset.aba !== FP.aba; if (!FP.el.firstChild || outra) FP.el.replaceChildren(...t.childNodes); else { const A = [...FP.el.childNodes], B = [...t.childNodes]; B.forEach((n, k) => costura(A[k], n)); } FP.el.classList.toggle('rec', FP.rec);
 }
+const pvBarra = f => { let b = f.b.find(y => y.id === PV); if (!b) f.b.unshift(b = barraPf(10)); return b; };   // a barra apagada na ficha geral volta
 const mudaPf = fn => mudaG(FP.id, (f, i) => fn(f.pf, f, i));
 
 /* ---------- toques ---------- */
@@ -151,8 +152,8 @@ function ligaPf(d) {
   d.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter' && e.target.nodeName === 'INPUT') e.target.blur(); if (e.key === 'Escape') fechaPf(); }); d.addEventListener('focusin', e => { if (e.target.nodeName === 'INPUT' && e.target.dataset.tx === undefined && e.target.type === 'text') e.target.select(); });
   d.addEventListener('change', e => {
     const x = e.target, k = x.dataset.pc; if (!k) return; const cm = k.split('.'), txt = x.value.trim(), n = txt === '' ? '' : numG(txt), v = x.type === 'checkbox' ? x.checked : x.dataset.tx !== undefined ? x.value : x.nodeName === 'SELECT' ? (/^[\d.]+$/.test(txt) && cm.at(-1) !== 's' ? +txt : txt) : n; FP.visto = '';
-    if (k === 'pv') { const f = fichaG(itens().get(FP.id)), b = acharG(f, PV), t = txt.replace(/[−–]/g, '-'); poeValor(FP.id, PV, /^\+/.test(t) || (/^-/.test(t) && b.v >= 0) ? b.v + nPf(n) : n === '' ? b.v : n); }
-    else if (k === 'pvm') mudaPf((p, f) => { const b = f.b.find(y => y.id === PV), m = Math.max(1, nPf(n)); if (b.v === b.m) b.v = m; b.m = m; b.v = Math.min(b.v, m); });
+    if (k === 'pv') { const f = fichaG(itens().get(FP.id)), b = acharG(f, PV) || barraPf(10), t = txt.replace(/[−–]/g, '-'); poeValor(FP.id, PV, /^\+/.test(t) || (/^-/.test(t) && b.v >= 0) ? b.v + nPf(n) : n === '' ? b.v : n); }
+    else if (k === 'pvm') mudaPf((p, f) => { const b = pvBarra(f), m = Math.max(1, nPf(n)); if (b.v === b.m) b.v = m; b.m = m; b.v = Math.min(b.v, m); });
     else if (cm[0] === 'cd') mudaPf((p, f) => { const a = f.a.find(y => y.id === cm[1]); if (!a) return false; if (a.cd === 'drenado') a.q = Math.max(1, nPf(n)); else a.r = n > 0 ? n : -1; });
     else mudaPf(p => { let o = p; for (const y of cm.slice(0, -1)) o = o[y] ??= {}; o[cm.at(-1)] = v; if (cm[0] === 'cl' && cm[2] === 'c') { const c = p.cl[cm[1]]; c.dom = v === 'clerigo'; } });
     fichaPfSe();
@@ -166,7 +167,7 @@ function ligaPf(d) {
     if (a === 'rs' || a === 'rs-' || a === 'rs+') { const x = contaPf(f).rs.find(x => x.k === k), n = a === 'rs' ? (b.classList.contains('on') ? 1 : -1) : a === 'rs-' ? 1 : -1, u = lim(x.u + n, 0, x.m); return mudaPf(p => { if (x.meu) p.rx.find(y => y.id === k).u = u; else p.rs[k] = u; }); }
     if (a === 'esp') return mudaPf(p => { const G = g(p).g ??= {}; G[v] = Math.max(0, nPf(G[v]) + (b.classList.contains('on') ? 1 : -1)); }); if (a === 'lanca') return lancaPf(id, cl, k);
     if (a === 'cl+') return mudaPf(p => { p.cl.push({ c: Object.keys(PF_CL).find(c => !p.cl.some(x => x.c === c)), n: 1 }); }); if (a === 'clx') return mudaPf(p => { p.cl.splice(+k, 1); });
-    if (a === 'media') { const c = contaPf(f); let prim = true; const m = Math.max(1, somaPf(c.C.map(x => { const q = x.d.dv || 8; let s = 0; for (let j = 0; j < x.n; j++) { s += Math.max(1, (prim ? q : q / 2 + 1) + c.m0.con); prim = false; } return s; }))); return mudaPf((p, f) => { const x = f.b.find(y => y.id === PV); if (x.v === x.m || x.v > m) x.v = m; x.m = m; }); }
+    if (a === 'media') { const c = contaPf(f); let prim = true; const m = Math.max(1, somaPf(c.C.map(x => { const q = x.d.dv || 8; let s = 0; for (let j = 0; j < x.n; j++) { s += Math.max(1, (prim ? q : q / 2 + 1) + c.m0.con); prim = false; } return s; }))); return mudaPf((p, f) => { const x = pvBarra(f); if (x.v === x.m || x.v > m) x.v = m; x.m = m; }); }
     if (a === 'pcl') { const at = contaPf(f).per[+k].cl; return mudaPf(p => { (p.pk[k] ??= {}).c = !at; }); }
     ({ ataque: ataqueJan, rsx: usoJan, magia: magiaJan, mais: magiaJan, monta: espacoPfJan, dorme: dormeJan, cola: colaPf, some: someJan })[a]?.(id, a === 'mais' ? null : a === 'monta' ? v : k, cl, v);
   });

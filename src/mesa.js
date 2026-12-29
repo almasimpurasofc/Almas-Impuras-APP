@@ -36,6 +36,17 @@
     }
   };
 
+  /* A cena que os jogadores veem é a última revelada (m.cenaV); m.cena é o rascunho do mestre, que só vai com "Revelar cena". A imagem revelada
+     fica em cenaV.img só enquanto o rascunho tem outra (`=` = a mesma do rascunho), para não guardar a foto duas vezes. */
+  function cenaVista(m) { if (!m.cenaV) { const c = m.cena || {}; m.cenaV = c.at ? { t: c.t || '', txt: c.txt || '', img: c.img ? '=' : '', at: c.at } : { t: '', txt: '', img: '', at: 0 }; } return m.cenaV; }
+  const imgVista = m => { const v = cenaVista(m).img; return v === '=' ? (m.cena || {}).img || '' : v || ''; };
+  const temVista = m => { const v = cenaVista(m), o = v.img === '=' ? m.cena || {} : v; return !!(o.img || (o._im || {}).img); };   // _im = ainda não baixou da conta (imagens.js)
+  function trocaImg(m, img) {
+    const v = cenaVista(m), c = m.cena = m.cena || {};
+    if (v.img === '=') { v.img = c.img || ''; if (!c.img && (c._im || {}).img) { delete v.img; v._im = { img: c._im.img }; } }
+    delete c._im; if (img) c.img = img; else delete c.img; if (img && v.img === img) v.img = '=';
+  }
+
   /* ---------- parte pública da mesa (o que os jogadores recebem) ---------- */
   function publico(m) {
     const ini = m.iniOn ? Combate.publica() : null;   // a do mapa, se a extensão está conectada (combate.js)
@@ -43,10 +54,11 @@
       nome: m.nome, desc: m.desc || '', mestre: { cod: eu(), nome: euNome() },
       jog: Object.entries(m.jog || {}).filter(([, j]) => j.estado === 'jogador').map(([cod, j]) => ({ cod, nome: j.nome, pres: j.pres && j.pres.ses === m.sessao ? j.pres.s : '' })),
       itens: m.itens || [], magias: m.magias || [], hab: m.hab || [], avisos: (m.avisos || []).slice(-30), sessao: m.sessao || '', local: m.local || '',
-      cena: { t: (m.cena || {}).t || '', txt: (m.cena || {}).txt || '', img: !!(m.cena || {}).img, at: (m.cena || {}).at || 0 },
+      cena: (c => ({ t: c.t || '', txt: c.txt || '', img: temVista(m), at: c.at || 0 }))(cenaVista(m)),
       npcs: (m.npcs || []).filter(id => B.fichas[id]), ini, mapa: Mapa.codDe(m.id), log: (m.log || []).slice(-50), ...Recompensa.publico(m)
     };
   }
+  const imgJog = J => ((J.e || {}).cena || {}).img ? J.img : '';   // o mestre tirou a imagem: a antiga não fica
   const jogadoresDe = m => Object.entries(m.jog || {}).filter(([, j]) => j.estado === 'jogador').map(([c]) => c);
   const fichaPublica = x => { const { id, criada, atualizado, vis, visp, vism, npc, ordem, mc, ...r } = Itens.enxuta(x), m = magCriadasDe(x); if (m.length) r.mc = m; return r; };
   /* manda o estado (e as fichas dos NPCs que mudaram) para os jogadores, 1,5 s depois da última mudança */
@@ -64,7 +76,7 @@
   function mandaTudo(m, cod) { // jogador novo: estado, NPCs e a imagem da cena
     envia(cod, { op: 'estado', mid: m.id, e: JSON.stringify(publico(m)) }).catch(() => {});
     (m.npcs || []).forEach(id => { const x = B.fichas[id]; if (x) envia(cod, { op: 'npc', mid: m.id, nid: id, f: JSON.stringify(fichaPublica(x)), at: x.atualizado || Date.now() }).catch(() => {}); });
-    if (m.cena && m.cena.img) envia(cod, { op: 'img', mid: m.id, img: m.cena.img, at: m.cena.at || Date.now() }).catch(() => {});
+    { const img = imgVista(m); if (img) envia(cod, { op: 'img', mid: m.id, img, at: cenaVista(m).at || Date.now() }).catch(() => {}); }
   }
   const muda = (m, extra) => { m.at = Date.now(); guarda(); difunde(m.id, extra); };
   const sis = (m, txt) => { (m.log = m.log || []).push({ id: nid(), de: '', nome: '', k: 'sis', txt, t: Date.now() }); m.log = m.log.slice(-80); };
@@ -72,13 +84,13 @@
   /* ---------- testes pedidos pelo mestre e presença (0.9.0) ---------- */
   const TIPOS = () => [...SK.map(([n], i) => ['sk:' + i, n.replace(/\|$/, '')]), ...SV.map(([n], i) => ['sv:' + i, n]), ...AT.map(([k, n]) => ['at:' + k, n]), ['ini', 'Iniciativa'], ['livre', 'd20 sem bônus']];
   const nomeTipo = t => (TIPOS().find(x => x[0] === t) || [t, t])[1];
-  const numDe = el => { const n = parseInt(String(el ? el.textContent || el.value || el.placeholder || '' : '').replace('+', ''), 10); return isFinite(n) ? n : 0; };
+  const numDe = el => { const n = parseInt(String(el ? el.textContent || el.value || el.placeholder || '' : '').replace('+', '').replace('−', '-'), 10); return isFinite(n) ? n : 0; };
   // bônus da ficha aberta (a do jogador) para o teste pedido
   function bonusDe(t) {
     if (t.startsWith('sk:')) return numDe(document.getElementById('s_' + t.slice(3)));
     if (t.startsWith('sv:')) { const x = SV[+t.slice(3)]; return x ? numDe(document.getElementById(x[2] + '_t')) : 0; }
     if (t.startsWith('at:')) return em(t.slice(3));
-    if (t === 'ini') return numDe(document.querySelector('#fh [data-f="ini"]'));
+    if (t === 'ini') { const i = String(S.f.ini ?? '').trim(); return i ? numDe({ textContent: i }) : em('des'); }
     return 0;
   }
   const PRES = { vou: ['✓', 'Vou'], talvez: ['?', 'Talvez'], nao: ['✕', 'Não vou'] };
@@ -104,9 +116,12 @@
         nf.l={...nf.l,[k]:x.l?.[k]||[]};
       }
       FICA.push('invRev');
-      Object.keys(nf).forEach(k => { if (!FICA.includes(k)) x[k] = nf[k]; }); x.atualizado = Date.now();
+      if (S === x) window.Desfazer?.fecha();
+      // desde a 0.49.0 vem a lista do que o mestre mudou: o resto fica como está aqui (a vida gasta, o item recebido nesse meio tempo)
+      if (Array.isArray(d.mu)) poePartes(x, nf, d.mu.filter(p => typeof p === 'string' && !FICA.includes(p.split('.')[0]))); else Object.keys(nf).forEach(k => { if (!FICA.includes(k)) x[k] = nf[k]; });
+      arruma(x); x.atualizado = Date.now();
       gravar(); if (window.Conta) Conta.touch();
-      if (S === x && !VER) preencher();
+      if (S === x && !VER) preencher(); if (S === x) window.Desfazer?.base(); if (x.vis) A().mudou(x);
       A().avisa(`${nome} (mestre de “${J.nome}”) mexeu na ficha de ${nomeDe(x)}.`, de, 'mesa');
     } else if (J && J.mestre === de && ['estado', 'npc', 'npcoff', 'img', 'presente', 'tirar', 'teste', 'pegou'].includes(op)) {
       if (op === 'teste') { const x = { id: String(d.tid || '').slice(0, 30), tipo: String(d.tipo || 'livre').slice(0, 12), nome: String(d.tn || '').slice(0, 40), cd: +d.cd || 0, sec: !!d.sec, t: Date.now() }; if (!x.id) return;
@@ -238,7 +253,7 @@
   const convitesHtml = () => Object.values(MJ()).filter(j => j.estado === 'convite').map(j => `<div class="mz-conv"><div><b>${esc(j.nome)}</b><small>${esc(j.mnome || 'Um amigo')} convidou você${j.desc ? ' · ' + esc(j.desc) : ''}</small></div><button class="btn main" data-mz="aceita" data-mid="${esc(j.id)}">Entrar</button><button class="btn o" data-mz="recusa" data-mid="${esc(j.id)}">Recusar</button></div>`).join('');
   /* faixa da mesa: a imagem da cena, o nome e a próxima sessão. compacta = no Painel e na lista (toca e abre) */
   function faixa(k, x, compacta) {
-    const img = k === 'm' ? (x.cena || {}).img : x.img, s = sessaoDe(k, x), l = localDe(k, x), nj = k === 'm' ? jogadoresDe(x).length : ((x.e || {}).jog || []).length, novos = k === 'j' ? (x.testes || []).length + (x.pres || []).length + Recompensa.conta(x) : 0;
+    const img = k === 'm' ? (x.cena || {}).img : imgJog(x), s = sessaoDe(k, x), l = localDe(k, x), nj = k === 'm' ? jogadoresDe(x).length : ((x.e || {}).jog || []).length, novos = k === 'j' ? (x.testes || []).length + (x.pres || []).length + Recompensa.conta(x) : 0;
     const txt = `<small>${k === 'm' ? 'Você é o mestre' : 'Mestre: ' + esc(x.mnome || '—')}${nj ? ` · ${nj} ${nj === 1 ? 'jogador' : 'jogadores'}` : ''}</small><h2>${esc(x.nome)}</h2><p>${s ? `<b>${esc(falta(s).replace(/^./, c => c.toUpperCase()))}</b> ${esc(quando(s))}${l && !compacta ? ' · ' + esc(l) : ''}` : 'Sem sessão marcada'}</p>`;
     return `<${compacta ? `button data-mz="abre" data-mk="${k}" data-mid="${esc(x.id)}"` : 'div'} class="mz-faixa${img ? ' img' : ''}${compacta ? ' c' : ''}">${img ? `<img src="${img}" alt="">` : ic('brasao')}<span class="mz-ft">${txt}</span>${compacta && novos ? `<em class="mz-novo">${novos}</em>` : ''}</${compacta ? 'button' : 'div'}>`;
   }
@@ -310,7 +325,7 @@
     const e = J.e || {}, nps = Object.entries(J.npcs || {});
     let h = `${topoMesa('j', J)}${abas(SUB_J)}<div class="mz-cols${sub === 'chat' || sub === 'grupo' || sub === 'combate' ? ' uma' : ''}">`;
     if (!J.e) h += '<p class="nt">Esperando o mestre mandar a mesa (chega quando ele abrir o app).</p>';
-    if (sub === 'mesa') h += `${e.desc ? `<p class="nt">${esc(e.desc)}</p>` : ''}${testesJog(J)}${Recompensa.xpJog(J)}${presJog(J)}${Mapa.cartaoMesa(J, false)}<div class="card mz-sec"><h3>Cena</h3>${cenaHtml(e.cena, J.img)}</div>
+    if (sub === 'mesa') h += `${e.desc ? `<p class="nt">${esc(e.desc)}</p>` : ''}${testesJog(J)}${Recompensa.xpJog(J)}${presJog(J)}${Mapa.cartaoMesa(J, false)}<div class="card mz-sec"><h3>Cena</h3>${cenaHtml(e.cena, imgJog(J))}</div>
       <div class="card mz-sec"><h3>Mural de avisos</h3>${(e.avisos || []).slice().reverse().map(a => `<div class="mz-aviso"><p>${esc(a.txt)}</p><small>${hora(a.t)}</small></div>`).join('') || '<p class="nt">Nenhum aviso.</p>'}</div>
       ${(J.pres || []).length ? `<div class="card mz-sec"><h3>Presentes do mestre</h3>${J.pres.map(p => `<div class="mz-coisa"><div><b>${[p.po ? p.po + ' PO' : '', p.item ? p.item.n : ''].filter(Boolean).join(' + ')}</b>${p.txt ? `<p>${esc(p.txt)}</p>` : ''}</div><div class="mz-bts"><button class="btn main" data-mz="receber" data-id="${esc(p.id)}">Guardar em ${esc(nomeDe(S))}</button></div></div>`).join('')}</div>` : ''}
       <button class="btn o me-x" data-mz="sair" style="width:100%">${confirma === 'sair' ? 'Toque de novo para sair da mesa' : 'Sair da mesa'}</button>`;
@@ -344,7 +359,7 @@
     const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
     inp.onchange = () => { const f = inp.files[0]; if (!f) return; const img = new Image(); img.onload = () => { const k = Math.min(1, 900 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
       let q = .82, u = c.toDataURL('image/jpeg', q); while (u.length > 450000 && q > .4) { q -= .1; u = c.toDataURL('image/jpeg', q); }
-      m.cena = Object.assign(m.cena || {}, { img: u }); URL.revokeObjectURL(img.src); m.at = Date.now(); guarda(); render(); tt('Imagem pronta. Toque em “Revelar cena” para mostrar aos jogadores.'); }; img.src = URL.createObjectURL(f); };
+      trocaImg(m, u); URL.revokeObjectURL(img.src); m.at = Date.now(); guarda(); render(); tt('Imagem pronta. Toque em “Revelar cena” para mostrar aos jogadores.'); }; img.src = URL.createObjectURL(f); };
     inp.click();
   }
 
@@ -352,7 +367,7 @@
   const esperaIn = {};
   document.addEventListener('input', e => {
     const el = e.target.closest('#me [data-mzi]'); if (!el || !aberta || aberta.k !== 'm') return; const m = MS()[aberta.id]; if (!m) return;
-    const k = el.dataset.mzi; if (k.startsWith('cena.')) { m.cena = m.cena || {}; m.cena[k.slice(5)] = el.value; } else m[k] = el.value;
+    const k = el.dataset.mzi; if (k.startsWith('cena.')) { cenaVista(m); m.cena = m.cena || {}; m.cena[k.slice(5)] = el.value; } else m[k] = el.value;
     m.at = Date.now(); clearTimeout(esperaIn[m.id]); esperaIn[m.id] = setTimeout(() => { guarda(); if (!k.startsWith('cena.')) difunde(m.id); if (k === 'sessao') lembretes(); }, 800);
   });
   document.addEventListener('change', e => {
@@ -396,11 +411,11 @@
         envia(J.mestre, { op: 'presenca', mid: J.id, s: b.dataset.s, ses: e2.sessao }).then(() => tt('O mestre foi avisado: ' + PRES[b.dataset.s][1] + '.')).catch(() => tt('Sem conexão: tente de novo.')); guarda(); render(); return; }
       if (a === 'vernpc') { const v = (J.npcs || {})[b.dataset.id]; if (v) verFicha(v.f, J.mnome + ' (mestre)'); return; }
       if (a === 'pegaitem') { const x = ((J.e || {}).itens || []).find(y => y.id === b.dataset.id); if (!x || !S) return; guardaItem(x); return; }
-      if (a === 'pegamag') { const s = ((J.e || {}).magias || []).find(y => y.n === b.dataset.id); if (!s) return; if ((B.custom || []).some(z => z.n === s.n)) { tt('Essa magia já está no seu grimório.'); return; }
-        B.custom.push(Object.assign({}, s, { own: 1, mesa: J.nome, at: Date.now() })); if (S && !S.known.includes(s.n)) S.known.push(s.n); salvarMagias(); save(); upd(); render(); tt(`${s.n} entrou no grimório e ficou ★ em ${nomeDe(S)}.`); return; }
+      if (a === 'pegamag') { const s = ((J.e || {}).magias || []).find(y => y.n === b.dataset.id); if (!magBoa(s)) return; if ((B.custom || []).some(z => z.n === s.n)) { tt('Essa magia já está no seu grimório.'); return; }
+        B.custom.push(Object.assign({}, s, { own: 1, mesa: J.nome, at: Date.now() })); if (S && !S.known.includes(s.n)) S.known.push(s.n); salvarMagias(); save(); upd(); lst(); render(); tt(`${s.n} entrou no grimório e ficou ★ em ${nomeDe(S)}.`); return; }
       if (a === 'pegahab') { const x = ((J.e || {}).hab || []).find(y => y.id === b.dataset.id); if (!x || !S) return; (S.l.tal = S.l.tal || []).push({ n: x.n, c: x.c || '', pre: x.pre || '', d: x.d || '' }); save(); rtal(); tt(`${x.n} foi para os talentos de ${nomeDe(S)}.`); return; }
       if (a === 'receber') { const i = (J.pres || []).findIndex(p => p.id === b.dataset.id); if (i < 0 || !S) return; const p = J.pres[i];
-        if (p.po) { S.f.mo_po = String((parseFloat(String(S.f.mo_po || '0').replace(',', '.')) || 0) + p.po); const el = document.querySelector('[data-f="mo_po"]'); if (el) el.value = S.f.mo_po; }
+        if (p.po) { maisMoeda(S, 'mo_po', p.po); const el = document.querySelector('[data-f="mo_po"]'); if (el) el.value = S.f.mo_po; }
         if (p.item && p.item.n) guardaItem(p.item, true); J.pres.splice(i, 1); save(); upd(); guarda(); render(); tt(`Presente guardado em ${nomeDe(S)}.`); return; }
     }
     if (a === 'fala') { const t = document.getElementById('mzTxt'); const v = t && t.value.trim(); if (!v || !cur) return; t.value = ''; t.style.height = ''; t.blur(); fala(cur.id, 'chat', v); render(); return; }
@@ -430,8 +445,8 @@
     if (a === 'tiraav') { m.avisos = (m.avisos || []).filter(x => x.id !== b.dataset.aid); muda(m); render(); return; }
     if (a === 'avsessao') { if (!m.sessao) { tt('Escolha a data da próxima sessão.'); return; } const v = `📅 Próxima sessão: ${quando(m.sessao)}${m.local ? ' · ' + m.local : ''}`; (m.avisos = m.avisos || []).push({ id: nid(), txt: v, t: Date.now() }); muda(m, { aviso: m.nome + ' · ' + v }); lembretes(); render(); tt('A mesa foi avisada.'); return; }
     if (a === 'img') { escolheImg(m); return; }
-    if (a === 'semimg') { if (m.cena) delete m.cena.img; m.at = Date.now(); guarda(); render(); return; }
-    if (a === 'revela') { m.cena = m.cena || {}; m.cena.at = Date.now(); if (m.cena.img) jogadoresDe(m).forEach(c => envia(c, { op: 'img', mid: m.id, img: m.cena.img, at: m.cena.at }).catch(() => {}));
+    if (a === 'semimg') { trocaImg(m, ''); m.at = Date.now(); guarda(); render(); tt('Imagem tirada. Toque em “Revelar cena” para os jogadores verem a mudança.'); return; }
+    if (a === 'revela') { m.cena = m.cena || {}; m.cena.at = Date.now(); delete m.cenaV; cenaVista(m); if (m.cena.img) jogadoresDe(m).forEach(c => envia(c, { op: 'img', mid: m.id, img: m.cena.img, at: m.cena.at }).catch(() => {}));
       sis(m, '🎭 Nova cena' + (m.cena.t ? ': ' + m.cena.t : '') + '.'); muda(m, { aviso: '🎭 ' + m.nome + ': nova cena' + (m.cena.t ? ' — ' + m.cena.t : '') }); render(); tt('Cena revelada.'); return; }
     if (a === 'npc') { const id = b.dataset.id; m.npcs = m.npcs || []; if (m.npcs.includes(id)) { m.npcs = m.npcs.filter(z => z !== id); jogadoresDe(m).forEach(c => envia(c, { op: 'npcoff', mid: m.id, nid: id }).catch(() => {})); if (m.env) delete m.env[id]; } else m.npcs.push(id); muda(m); render(); return; }
     if (a === 'additem') { const v = id => document.getElementById(id).value.trim(), n = v('mzIn'); if (!n) { tt('Escreva o nome do item.'); return; } (m.itens = m.itens || []).push({ id: nid(), n, k: v('mzIk'), e: v('mzIe'), d: v('mzId') }); muda(m); render(); tt('Item compartilhado.'); return; }

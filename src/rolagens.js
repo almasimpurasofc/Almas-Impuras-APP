@@ -22,8 +22,9 @@
   /* dano: "1d8", "2d6+1", "1d4 + 1d6 Pf" → dados e modificador */
   function dano(txt) {
     const pool = {}; let mod = 0, achou = false;
-    String(txt || '').replace(/(\d*)\s*d\s*(\d+)/gi, (_, q, f) => { const t = 'd' + f; if (['d3', 'd4', 'd6', 'd8', 'd10', 'd12', 'd20', 'd100'].includes(t)) { pool[t] = (pool[t] || 0) + (+q || 1); achou = true; } return ''; })
-      .replace(/([+-−])\s*(\d+)(?!\s*d)/g, (_, s, n) => { mod += (s === '+' ? 1 : -1) * +n; return ''; });
+    String(txt || '').replace(/(^|[^d\d])(1\d|20)\s*[-–—−]\s*20\b/g, '$1 ').replace(/[x×]\s*\d+/gi, ' ')   // "19–20" e "×2" são do crítico, não do dano
+      .replace(/(\d*)\s*d\s*(\d+)/gi, (_, q, f) => { const t = 'd' + f; if (['d3', 'd4', 'd6', 'd8', 'd10', 'd12', 'd20', 'd100'].includes(t)) { pool[t] = (pool[t] || 0) + (+q || 1); achou = true; } return ''; })
+      .replace(/([+\-−–])\s*(\d+)(?!\s*d)/g, (_, s, n) => { mod += (s === '+' ? 1 : -1) * +n; return ''; });
     return achou ? { pool, mod } : null;
   }
   document.addEventListener('click', e => {
@@ -38,23 +39,26 @@
     }
   });
 
-  /* ---------- desfazer ---------- */
+  /* ---------- desfazer ----------
+     Cada passo guarda a ficha antes (a) e depois (d) do grupo de edições e volta só as partes que ele mudou: o que chegou de fora nesse meio
+     tempo (a vida mexida no mapa, outro aparelho, o mestre) fica. `fecha()` antes e `base()` depois de uma mudança que não é do jogador. */
   const pilhas = {}; let base = null, baseId = null, grupo = 0;
   const foto = () => JSON.stringify(S, (k, v) => k === 'itim' ? undefined : v);   // as ilustrações dos itens não entram: pesam e não mudam
   function marcaDesfazer() {
     if (!S || !S.id || S.id === 'ver') return;
     if (baseId !== S.id) { baseId = S.id; base = null; }
-    if (!grupo) { if (base) (pilhas[S.id] = pilhas[S.id] || []).push(base); if (pilhas[S.id] && pilhas[S.id].length > 40) pilhas[S.id].shift(); }
-    clearTimeout(grupo); grupo = setTimeout(() => { grupo = 0; base = foto(); botao(); }, 700);
+    if (!grupo) { if (base) (pilhas[S.id] = pilhas[S.id] || []).push({ a: base, d: '' }); if (pilhas[S.id] && pilhas[S.id].length > 40) pilhas[S.id].shift(); }
+    clearTimeout(grupo); grupo = setTimeout(() => { fecha(); botao(); }, 700);
     botao();
   }
+  function fecha() { if (!grupo) return; clearTimeout(grupo); grupo = 0; if (!S || S.id !== baseId) return; base = foto(); const u = (pilhas[baseId] || []).at(-1); if (u && !u.d) u.d = base; }
+  function novaBase() { if (!S || S.id === 'ver') return; fecha(); clearTimeout(grupo); grupo = 0; baseId = S.id; base = foto(); botao(); }
   function desfazer() {
     const p = pilhas[S.id]; if (!p || !p.length) return;
-    clearTimeout(grupo); grupo = 0;
-    const antes = JSON.parse(p.pop()), id = S.id;
+    if (VER) return; fecha();
+    const u = p.pop(), antes = JSON.parse(u.a), depois = JSON.parse(u.d || foto()), id = S.id;
     if (JSON.stringify(antes.invRev)!==JSON.stringify(S.invRev)) return limpar(id);
-    antes.pasta=S.pasta; antes.camp=S.camp; if(S.itim)antes.itim=S.itim;
-    Object.keys(S).forEach(k => delete S[k]); Object.assign(S, antes, { id, atualizado: Date.now() });
+    poePartes(S, antes, difPartes(antes, depois).filter(k => k !== 'pasta' && k !== 'camp')); S.atualizado = Math.max(Date.now(), (Number(S.atualizado) || 0) + 1);
     gravar(); if (window.Conta) Conta.touch(); preencher(); base = foto(); botao();
     tt('Alteração desfeita.');
   }
@@ -68,7 +72,7 @@
     if(id===baseId){clearTimeout(grupo);grupo=0;base=S?.id===id?foto():null;}
     botao();
   }
-  window.Desfazer = { marca: marcaDesfazer, desfazer, limpar };
+  window.Desfazer = { marca: marcaDesfazer, desfazer, limpar, fecha, base: novaBase };
 
   /* ---------- assistente de subida de nível (opcional) ---------- */
   const CL = Object.fromEntries(CLS.map(c => [c.n, c]));

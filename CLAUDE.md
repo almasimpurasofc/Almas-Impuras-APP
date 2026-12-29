@@ -25,6 +25,10 @@ Referências no Google Drive do dono: livro "Almas Impuras 2e.pdf" e "Ficha Alma
 ## Nada se perde (0.46.0.1)
 `gravar` abre espaço apagando `ficha:hist:*` quando a memória enche; duas abas se juntam pelo evento `storage` de `ai-fichas`; `Conta.touch` tenta de novo sozinho (`tenta`). No mapa, `pede('…','readwrite')` faz `commit()` na hora: o `fn` só pode fazer os pedidos dele direto, nunca dentro de um `onsuccess`. `sw.js`: só resposta 200 entra no cache, e 5 s sem rede = o guardado. Testes `teste/guarda_aparelho.py`, `teste/sem_rede.py`, `teste/mapa_guarda.py`.
 
+## Caça aos erros 2 (0.49.0)
+Magia que chega de fora passa por `magBoa`; texto dela por `magTexto`. Somar moeda só com `maisMoeda` (`dinheiro` lê "1.200"). Redesenhar caixa no `change` de um campo: `depoisToque(()=>comFoco(caixa,…))`, senão o botão tocado some antes do clique. Trocar `S` ou juntar dados de fora: `Desfazer.fecha()` antes, `Desfazer.base()` depois. Mestre mexendo na ficha do jogador manda só as partes (`mu`, `difPartes`/`poePartes`). Cena da mesa: jogador vê `cenaVista(m)`, nunca `m.cena`.
+Mapa: quadro dentro de painel que rola nunca tem rolagem própria, e a altura dele é arredondada para cima (`altoPainel`; a barra que aparece e some fazia a ficha piscar). Lista de itens para seleção em grupo passa por `aVista`. Gesto que cria algo no primeiro toque precisa de `acao.volta` (pinça). Testes `teste/caca2.py`, `teste/mapa_caca.py`.
+
 ## Imagens na conta (0.36.0)
 O documento `users/{uid}` aceita 1 MB (Ficha + TCG). `src/imagens.js`: ao gravar, toda imagem (`data:image/`, mais de 2000 letras) sai do campo `ficha` e vira `{_im:{campo:marca}}`; o conteúdo fica em `users/{uid}/fichaWall/im_<marca>` {d}, gravado e apagado na mesma transação (`escreve` em `conta.js`). No aparelho a imagem continua no campo; só sobra `_im` se ainda não deu para baixar: nunca apagar `_im`. Quem lê a conta por fora usa `comFotos` (extensão, `app-ficha.js`), nunca no banco que vai gravar. `Conta.espaco()` = {usa, max}. Testes `teste/imagens.py`, `teste/imagens_regras.mjs`, `teste/imagens_mapa.py`.
 

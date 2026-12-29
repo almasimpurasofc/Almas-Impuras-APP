@@ -146,14 +146,17 @@ const PN = [];
 function novoQuadro(url) {
   const q = document.createElement('iframe'); q.title = 'Estatísticas'; q.hidden = true; q.dono = url; q.src = url; prontaJan(q);
   q.addEventListener('load', () => {
-    const d = q.contentDocument, p = d && d.getElementById('painel'); if (!p) return; const s = d.createElement('style'); s.textContent = 'html{background:none}body.embed:not(.av){overflow:hidden auto}body.embed:not(.av) .painel{min-height:0;border:0;background:none;padding:4px 3px 2px}'; d.head.append(s);
-    new q.contentWindow.ResizeObserver(() => { q.alt = p.offsetHeight; if (!q.vivo && p.querySelector('.bls')) { q.vivo = true; $('#ms-x').classList.remove('espera'); } if (!q.hidden) altoPainel(q); }).observe(p);
+    const d = q.contentDocument, p = d && d.getElementById('painel'); if (!p) return; const s = d.createElement('style'); s.textContent = 'html{background:none}html,body.embed:not(.av){overflow:hidden;overscroll-behavior:auto}body.embed:not(.av) .painel{min-height:0;border:0;background:none;padding:4px 3px 2px}'; d.head.append(s);
+    new q.contentWindow.ResizeObserver(() => { q.alt = Math.ceil(p.getBoundingClientRect().height);   /* para cima: meio pixel a menos dava ao quadro uma rolagem só dele, que prendia o dedo e cortava a última linha */
+      if (!q.vivo && p.querySelector('.bls')) { q.vivo = true; $('#ms-x').classList.remove('espera'); } if (!q.hidden) altoPainel(q); }).observe(p);
   });
   $('#ms-x').append(q); PN.push(q); return q;
 }
 const soltaQuadro = q => { PN.splice(PN.indexOf(q), 1); q.remove(); };
 Hs.selDe = w => { const q = w.frameElement; return !q || !q.dono ? Hs.sel.slice() : q.tok ? [q.tok] : new Promise(r => { q.dado = r; }); };
-function altoPainel(q) { const h = Math.max(120, q.alt || 220) + 'px'; if (q.style.height !== h) q.style.height = h; } // inteiro: quem rola é a lateral
+/* se o conteúdo pede de volta, na hora, a altura menor que acabou de ter, é uma barra de rolagem aparecendo e sumindo: fica a maior, senão a ficha
+   muda de tamanho sem parar (vídeo do dono, 2026-12-29) */
+function altoPainel(q) { const h = Math.max(120, q.alt || 220), t = performance.now(); if (q.h === h) return; if (h < q.h && h === q.hAntes && t - q.hEm < 250) return; q.hAntes = q.h; q.hEm = t; q.h = h; q.style.height = h + 'px'; } // inteiro: quem rola é a lateral
 let preparo = 0;
 function preparaQuadro() { clearTimeout(preparo); preparo = setTimeout(() => { const m = Hs.menus.find(m => m.embed); if (m && U.painel && !PN.some(q => !q.tok)) novoQuadro(m.embed.url); }, 1200); }
 function embutido(L) {

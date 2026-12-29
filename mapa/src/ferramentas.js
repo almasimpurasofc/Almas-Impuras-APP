@@ -15,6 +15,8 @@ const nevoaSel = () => Ferr.nome === 'nevoa' && modoAtual() === 'selecionar';
 const paredeSel = () => Ferr.nome === 'parede' && modoAtual() === 'selecionar';
 const pegavel = i => !!i && (nevoaSel() ? i.t === 'nev' : paredeSel() ? daParede(i) : i.t !== 'nev' && !daParede(i)) && (mexeEm(i) || i.camada === 'personagem' || i.camada === 'montaria' || i.camada === 'acessorio');
 
+const aVista = i => (i.vis || E.papel === 'mestre') && !escondido(i);   // o que está no escuro ou escondido não se seleciona em grupo
+
 /* ---------- formas ---------- */
 function forma(tipo, a, b) {
   if (tipo === 'linha') return [a, b]; if (tipo === 'ret') return [a, [b[0], a[1]], b, [a[0], b[1]]];
@@ -65,7 +67,7 @@ function encaixeLivre(e) { return !E.cena.grade.encaixe !== !!(e && (e.ctrlKey |
 tela.addEventListener('pointerdown', e => {
   if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); fechaPopups();
   embalo++; rastro.length = 0; acabaAssento(); const p = pos(e); try { tela.setPointerCapture(e.pointerId); } catch (x) { /* teste */ } dedos.set(e.pointerId, p);
-  if (dedos.size === 2) { cancela(); const [a, b] = [...dedos.values()]; G0 = { d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }; return; }
+  if (dedos.size === 2) { if (acao && acao.volta && performance.now() - acao.em < 400) acao.volta(); cancela(); const [a, b] = [...dedos.values()]; G0 = { d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }; return; }
   if (dedos.size > 2) return; const w = daTela(...p), rato = e.pointerType === 'mouse';
   if (e.button === 1 || espaco || (rato && e.button === 2)) { acao = { t: 'pan', p, clique: e.button === 2 ? w : null, ini: p }; return; }
   comeca(e, p, w);
@@ -84,19 +86,21 @@ function comeca(e, p, w) {
     if (i && e.shiftKey && e.pointerType === 'mouse') acao.pan = null; return;
   }
   if (f === 'parede' && m !== 'apagar') {
-    if (m === 'luz') { acao = { t: 'nada' }; const q = encaixeLivre(e) ? w : encaixaPonto(w[0], w[1]), [id] = poe({ t: 'luz', camada: 'parede', x: q[0], y: q[1], luz: { ...LUZES[1][2] } }); Ferr.modo.parede = 'selecionar'; seleciona([id]); if (!luzLigada()) avisa('Para valer, ligue a Visão dinâmica'); return; }
-    if (m === 'parede' || m === 'cortina') { const s = pontaPerto(w, e), l = Ferr.pol || (Ferr.pol = []), junto = q => q && Math.hypot(q[0] - s[0], q[1] - s[1]) < 12 / cam().z; if (l.length > 2 && junto(l[0])) { acao = null; return fimPoligono(true, true); } if (l.length > 1 && junto(l[l.length - 1])) { acao = null; return fimPoligono(true); } if (!junto(l[l.length - 1])) l.push(s); acao = { t: 'parede', p }; tracoPar(); avisoPol(); return; }
+    if (m === 'luz') { acao = { t: 'luz', p, w: encaixeLivre(e) ? w : encaixaPonto(w[0], w[1]) }; return; }   // só ao soltar: o primeiro dedo de uma pinça não pode deixar uma luz no mapa
+    if (m === 'parede' || m === 'cortina') { const s = pontaPerto(w, e), l = Ferr.pol || (Ferr.pol = []), junto = q => q && Math.hypot(q[0] - s[0], q[1] - s[1]) < 12 / cam().z; if (l.length > 2 && junto(l[0])) { acao = null; return fimPoligono(true, true); } if (l.length > 1 && junto(l[l.length - 1])) { acao = null; return fimPoligono(true); } acao = { t: 'parede', p }; if (!junto(l[l.length - 1])) { l.push(s); desfazPonto(); } tracoPar(); avisoPol(); return; }
     acao = { t: 'vao', a: m === 'sala' ? pontaPerto(w, e) : sobreParede(w, e), m }; return;
   }
   const s = encaixeLivre(e) ? w : encaixaPonto(w[0], w[1]);
   if (f === 'ponteiro' && m === 'olhem' && hospeda()) { acao = { t: 'olhem', p, w }; return; }
   if (f === 'ponteiro') { Ferr.laser.push([w[0], w[1], performance.now(), true]); OLHAR.laser.push([w[0], w[1], 0, true]); acao = { t: 'laser' }; suja(1); return; }
   if (f === 'texto' || f === 'nota') { acao = { t: f, p, w }; return; }
-  if (m === 'apagar') { acao = { t: 'apaga', ids: new Set() }; apaga(w, folga); return; }
-  if (m === 'pol') { const l = Ferr.pol || (Ferr.pol = []); if (l.length > 2 && Math.hypot(l[0][0] - s[0], l[0][1] - s[1]) < 18 / cam().z) return fimPoligono(true); l.push(s); poligono(s); acao = { t: 'pol' }; avisoPol(); return; }
+  if (m === 'apagar') { acao = { t: 'apaga', ids: new Set(), em: performance.now(), volta() { for (let k = this.ids.size; k > 0; k--) desfaz(); } }; apaga(w, folga); return; }
+  if (m === 'pol') { const l = Ferr.pol || (Ferr.pol = []); if (l.length > 2 && Math.hypot(l[0][0] - s[0], l[0][1] - s[1]) < 18 / cam().z) return fimPoligono(true); l.push(s); poligono(s); acao = { t: 'pol' }; desfazPonto(); avisoPol(); return; }
   if (m === 'livre') { acao = { t: 'livre', pts: [w] }; Ferr.previa = base([w], 'livre'); suja(1); return; }
   acao = { t: 'forma', a: s, m }; Ferr.previa = null;
 }
+/* dois dedos para aproximar o mapa no meio de uma forma: o ponto que o primeiro dedo pôs sai */
+function desfazPonto() { acao.em = performance.now(); acao.volta = () => { const l = Ferr.pol; if (!l) return; l.pop(); if (!l.length) { Ferr.pol = Ferr.previa = Ferr.traco = null; } else if (Ferr.nome === 'parede') tracoPar(); else poligono(l[l.length - 1]); avisoPol(); }; }
 function poligono(ponta) { const l = Ferr.pol; if (!l) return; const p = l.concat([ponta]); Ferr.previa = Ferr.nome === 'nevoa' ? (l.length > 2 ? base(l.slice(), 'pol') : null) : { ...base(p, 'linha'), cor: Ferr.cor, esp: Math.max(2, Ferr.esp) }; if (Ferr.nome === 'nevoa') Ferr.regua = null; suja(1); }
 function apaga(w, folga) { const t = Ferr.nome === 'nevoa' ? 'nev' : 'des', i = acha(w[0], w[1], folga, i => (Ferr.nome === 'parede' ? daParede(i) : i.t === t) && !i.trav && !acao.ids.has(i.id)); if (i) { acao.ids.add(i.id); tira([i.id]); } }
 /* o que o mouse diz (só no computador): seta no vazio, dedo sobre o que dá para pegar, mão aberta nos pontos de girar e de luz, mão fechada ao arrastar */
@@ -167,10 +171,11 @@ function solta(e) {
       if (a.i) { if (a.soma) E.sel.has(a.i.id) ? E.sel.delete(a.i.id) : E.sel.add(a.i.id); else { E.sel.clear(); E.sel.add(a.i.id); } } else if (!a.soma) E.sel.clear(); mudou(); break; }
     case 'arrasta': U.calado = true; pousa(a); break;
     case 'gira': case 'escala': case 'facho': fimArrasto(a); break;
-    case 'area': { const [x0, y0, x1, y1] = Ferr.area, q = [Math.min(x0, x1), Math.min(y0, y1), Math.max(x0, x1), Math.max(y0, y1)]; Ferr.area = null; U.calado = false; E.sel.clear(); for (const i of itens().values()) if (!i.trav && pegavel(i) && (i.vis || E.papel === 'mestre')) { const b = caixaMundo([i]); if (b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1]) E.sel.add(i.id); } mudou(); break; }
+    case 'area': { const [x0, y0, x1, y1] = Ferr.area, q = [Math.min(x0, x1), Math.min(y0, y1), Math.max(x0, x1), Math.max(y0, y1)]; Ferr.area = null; U.calado = false; E.sel.clear(); for (const i of itens().values()) if (!i.trav && pegavel(i) && aVista(i)) { const b = caixaMundo([i]); if (b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1]) E.sel.add(i.id); } mudou(); break; }
     case 'parede': if (a.moveu && a.b && Ferr.pol) { const l = Ferr.pol, j = q => Math.hypot(q[0] - a.b[0], q[1] - a.b[1]) < 1; if (l.length > 2 && j(l[0])) fimPoligono(true, true); else { if (!j(l[l.length - 1])) l.push(a.b); tracoPar(); } } break;
     case 'vao': Ferr.traco = null; if (a.b && Math.hypot(a.b[0] - a.a[0], a.b[1] - a.a[1]) > 8 / cam().z) { if (a.m !== 'sala') poePar(novaPar([a.a, a.b], a.m)); else if (a.a[0] !== a.b[0] && a.a[1] !== a.b[1]) poePar(novaPar(forma('ret', a.a, a.b), 'parede', true)); } suja(); break;
     case 'ponta': Ferr.traco = null; if (a.pts) { const c = comCentro({ pts: a.pts }); muda([a.i.id], () => ({ pts: c.pts, x: c.x, y: c.y, r: 0, s: 1 })); } suja(); break;
+    case 'luz': { const [id] = poe({ t: 'luz', camada: 'parede', x: a.w[0], y: a.w[1], luz: { ...LUZES[1][2] } }); Ferr.modo.parede = 'selecionar'; seleciona([id]); if (!luzLigada()) avisa('Para valer, ligue a Visão dinâmica'); break; }
     case 'texto': pedeTexto(a.w); break; case 'nota': notaJan(a.w); break; case 'olhem': if (Math.hypot(...pos(e).map((v, k) => v - a.p[k])) < 24) olhemAqui(a.w); break;
     case 'livre': { const l = simplifica(a.pts, .8 / cam().z); Ferr.previa = null; poe(comCentro(base(l, 'livre'))); break; }
     case 'forma': Ferr.previa = null; if (a.b && Math.hypot(a.b[0] - a.a[0], a.b[1] - a.a[1]) > 6 / cam().z && (a.m !== 'ret' || (a.b[0] !== a.a[0] && a.b[1] !== a.a[1]))) poe(comCentro(base(forma(a.m, a.a, a.b), a.m))); else suja(); break;
@@ -196,7 +201,7 @@ addEventListener('keydown', e => {
   if (Ferr.nome.startsWith('ext:')) { Hs.chama('onKeyDown', { key: e.key, code: e.code, altKey: e.altKey, shiftKey: e.shiftKey, ctrlKey: e.ctrlKey, metaKey: e.metaKey, repeat: e.repeat }); if (k === 'escape' || k === 'enter') return e.preventDefault(); }
   if (k === ' ') { espaco = true; if (!acao) tela.style.cursor = curs(cursAgora = 'grab'); } else if (c && k === 'z') e.shiftKey ? refaz() : desfaz(); else if (c && k === 'y') refaz();
   else if (c && k === 'c') E.copia = s.map(id => itens().get(id)).filter(Boolean); else if (c && k === 'v' && Q) { if (E.copia.length) seleciona(duplica(E.copia)); } else if (c && k === 'd' && D && Q) FAZ.dup();
-  else if (c && k === 'k' && Q) abreBusca(); else if (c && k === 'i' && Q) gerente(); else if (c && k === 'a') seleciona([...itens().values()].filter(i => !i.trav && pegavel(i)).map(i => i.id));
+  else if (c && k === 'k' && Q) abreBusca(); else if (c && k === 'i' && Q) gerente(); else if (c && k === 'a') seleciona([...itens().values()].filter(i => !i.trav && pegavel(i) && aVista(i)).map(i => i.id));
   else if (c || e.altKey) ok = false;
   else if ((k === 'delete' || k === 'backspace') && D) FAZ.apaga(); else if (k === 'escape') { MIRA.sai(); if (Ferr.pol) fimPoligono(); Ferr.regua = null; E.sel.clear(); fechaPopups(); mudou(); } else if (k === 'enter' && Ferr.pol) fimPoligono(true);
   else if (/^arrow/.test(k) && s.length) { const p = E.cena.grade.encaixe && !e.shiftKey ? G : 10, d = { arrowleft: [-p, 0], arrowright: [p, 0], arrowup: [0, -p], arrowdown: [0, p] }[k]; if (M || s.every(id => { const i = itens().get(id); return livre([i.x, i.y], [i.x + d[0], i.y + d[1]]); })) muda(comPresos(s.filter(id => !itens().get(id).trav), true), i => ({ x: i.x + d[0], y: i.y + d[1] })); }

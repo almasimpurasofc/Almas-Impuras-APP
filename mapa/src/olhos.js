@@ -36,7 +36,7 @@ const deVZ = con => { let v = VZ.get(con); if (!v) VZ.set(con, v = { sel: [], n:
 function chegaOlho(m) {
   if (!m.de || m.de === RD.eu) return; const v = deVZ(m.de);
   if (m.k === 'sel') { v.sel = (m.l || []).filter(x => typeof x === 'string'); const j = Hs.jogadores.find(p => p.connectionId === m.de); if (j && !Hs.igual(j.selection, v.sel)) { j.selection = v.sel; Hs.emite('party', Hs.jogadores); } suja(); return; }
-  if (!OLHAR.ver || m.c !== E.cena.id) { v.p = null; v.g = null; return poeOlhos(); } if (m.n < v.n && v.n - m.n < 500) return; v.n = m.n; const agora = performance.now(); v.at = agora; v.toque = !!m.t;
+  if (!OLHAR.ver || m.c !== E.cena.id) { v.p = null; v.g = null; return poeOlhos(); } const agora = performance.now(); if (m.n < v.n && v.n - m.n < 500 && agora - v.at < 1500) return; v.n = m.n; v.at = agora; v.toque = !!m.t;
   if (par2(m.p)) { if (!v.p || Math.hypot(v.p[0] - m.p[0], v.p[1] - m.p[1]) * cam().z > 1600) v.p = m.p.slice(0, 2); v.q = m.p.slice(0, 2); v.fora = 0; } else if (v.p && !v.fora) v.fora = agora;
   const a = Array.isArray(m.a) ? m.a : [], ids = new Set(a.map(x => x[0])); for (const id of v.a) if (!ids.has(id)) { const q = MV.get(id); if (q && q.de === m.de) q.solto = agora; }
   for (const [id, x, y, r] of a) { const i = itens().get(id); if (!i || E.arrasto && E.arrasto.has(id)) continue; const q = MV.get(id) || { v: { x: i.x, y: i.y, r: i.r } }; q.de = m.de; q.at = agora; q.solto = 0; q.fim = false; q.x = numero(x) ? x : i.x; q.y = numero(y) ? y : i.y; q.r = numero(r) ? r : i.r; MV.set(id, q); }
@@ -105,7 +105,7 @@ function chegaLance(m) {
 function contaRol(r) { mandaRol({ k: 'rol', r: { id: r.id, T: r.T, mod: r.mod, G: r.G, total: r.total, t: r.t } }); }
 function chegaRol(m) {
   const r = m.r, n = x => numero(x); if (!r || m.de === RD.eu || !n(r.total) || !n(r.mod) || !Array.isArray(r.T) || !gruposBons(r.G)) return;
-  const T = r.T.slice(0, 12).filter(t => t && n(t.n) && n(t.l)); if (T.length !== r.T.length) return; const p = RD.gente.find(p => p.con === m.de), l = r.id && LANCES.get(chaveL(m.de, r.id));
+  const T = r.T.slice(0, 12).filter(t => t && Number.isInteger(t.n) && Number.isInteger(t.l) && t.n >= 1 && t.n <= 40 && t.l >= 1 && t.l <= 1000 && (!t.f || Array.isArray(t.f) && /^[a-z]$/.test(t.f[0]) && Number.isInteger(t.f[1]))); if (T.length !== r.T.length) return; const p = RD.gente.find(p => p.con === m.de), l = r.id && LANCES.get(chaveL(m.de, r.id));
   const poe = () => { if (!E.sala) return; ROL.unshift({ lz: l && l.lz, id: novoId(), at: Date.now(), t: String(r.t || '').slice(0, 80), T, mod: r.mod, G: r.G, total: r.total, n: p ? p.nome : 'Alguém', cor: p && corBoa(p.cor, ''), so: !!m.so }); ROL.length = Math.min(ROL.length, 40); guardar('mapa:rolagens', ROL); DZ.ab = true; cartasUi(true); };
   if (l && l.est !== 'fim') l.carta = poe; else poe();   // os dados ainda estão caindo: o resultado espera
 }

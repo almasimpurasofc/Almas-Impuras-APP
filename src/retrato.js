@@ -244,6 +244,6 @@
   /* Personagens: tocar no cartão (fora dos botões) abre o personagem */
   document.addEventListener('click', e => { const c = e.target.closest('#lp .pers'); if (c && !e.target.closest('button,a,input')) c.querySelector('.acoes button.on')?.click(); });
 
-  window.Retrato = { desenha: () => { ultimo = {}; desenha(); }, modo: trocaModo, editando, mostra, secao: trocaSec, itens: abreItens, cartaoMagia, ic, ref: () => editando() ? vida : hero.querySelector('.rt-num') };
+  window.Retrato = { volta: () => noInv() && !VER ? (trocaModo(antesInv), true) : false, desenha: () => { ultimo = {}; desenha(); }, modo: trocaModo, editando, mostra, secao: trocaSec, itens: abreItens, cartaoMagia, ic, ref: () => editando() ? vida : hero.querySelector('.rt-num') };
   aplicaModo(); desenha(); solido(); acende();
 })();

@@ -81,7 +81,7 @@
       <section class="ss-vitais">${vital('pv', 'Pontos de vida', 'pvm', 'pvt')}${vital('pm', 'Pontos de mana', 'pmm', 'pmt')}</section>
       <section class="ss-defesa">
         <div><span>Classe de armadura</span><b>${esc(v('ca') || '—')}</b></div>
-        <button data-ss="ini"><span>Iniciativa</span><b>${esc(v('ini') || '+0')}</b><i>${SVG.dado}</i></button>
+        <button data-ss="ini"><span>Iniciativa</span><b>${esc(v('ini') || fm(em('des')))}</b><i>${SVG.dado}</i></button>
         <div><span>Deslocamento</span><b>${esc(v('desl') || '—')}</b></div>
         <div><span>Percepção passiva</span><b>${esc(tela('pp') || '—')}</b></div>
       </section>
@@ -109,7 +109,7 @@
     </div>`;
     const sc2 = box.querySelector('.ss-rolo'); if (sc2) sc2.scrollTop = y;
     const iniEl = box.querySelector('#ssIni'), oi = o.ini || (o.ini = { lista: [], rod: 1, vez: 0 });
-    if (window.Combate && iniEl) Combate.render(iniEl, { st: oi, grava: () => save(), eu: { n: nomeDe(S), mod: num(v('ini')) || 0 }, aoRodada: passaRodada });
+    if (window.Combate && iniEl) Combate.render(iniEl, { st: oi, grava: () => save(), eu: { n: nomeDe(S), mod: v('ini') ? num(v('ini')) : em('des') }, aoRodada: passaRodada });
     const dp = box.querySelector('.ss-pers'); if (dp) dp.addEventListener('toggle', () => { perAberta = dp.open; });
   }
   function abrir() {
@@ -158,8 +158,9 @@
     $('#modal').addEventListener('click', e => { const b = e.target.closest('[data-mg]'); if (b) add(b.dataset.mg); });
     $('#mgok').onclick = () => { const n = $('#mgn').value.trim(); if (n) add(n); else tt('Escolha ou escreva a magia.'); };
   }
+  const magFala = s => [[s.e, s.c, s.p, s.t].filter(Boolean).join(' · '), magTexto(s)].filter(Boolean).join('\n');
   function mostra(titulo, texto, rod, ico = '') {
-    modal(`${ico ? `<div class="mg-cab">${ico}<h2 class="titulo">${esc(titulo)}</h2></div>` : `<h2 class="titulo">${esc(titulo)}</h2>`}${rod ? `<p class="nt">Faltam ${rod} rodada(s).</p>` : ''}<p>${esc(texto || 'Sem descrição. Combine o efeito com o mestre.')}</p><button class="btn o" data-fecha style="width:100%">Fechar</button>`);
+    modal(`${ico ? `<div class="mg-cab">${ico}<h2 class="titulo">${esc(titulo)}</h2></div>` : `<h2 class="titulo">${esc(titulo)}</h2>`}${rod ? `<p class="nt">Faltam ${rod} rodada(s).</p>` : ''}<p style="white-space:pre-line">${esc(texto || 'Sem descrição. Combine o efeito com o mestre.')}</p><button class="btn o" data-fecha style="width:100%">Fechar</button>`);
   }
 
   // só o que tem duração conta: chega a zero → termina (avisando o que acabou)
@@ -200,10 +201,10 @@
     else if (a === 'vercond') mostra(o.cond[i].n, o.cond[i].d, o.cond[i].r, HabIco.cond(o.cond[i].n));
     else if (a === 'tiracond') { o.cond.splice(i, 1); grava(); }
     else if (a === 'addcont') janelaCont();
-    else if (a === 'cmenos' || a === 'cmais') { const c = o.cont[i]; c.v = c.v + (a === 'cmais' ? 1 : -1); if (c.max) c.v = Math.min(c.max, c.v); c.v = Math.max(0, c.v); grava(); }
+    else if (a === 'cmenos' || a === 'cmais') { const c = o.cont[i]; if (!c) return; c.v = nu(c.v) + (a === 'cmais' ? 1 : -1); if (nu(c.max)) c.v = Math.min(nu(c.max), c.v); c.v = Math.max(0, c.v); grava(); }
     else if (a === 'tiracont') { o.cont.splice(i, 1); grava(); }
     else if (a === 'addmag') janelaMag();
-    else if (a === 'vermag') { const m = o.mag[i], s = magTodas().find(x => x.n === m.n); mostra(m.n, s ? [s.e, s.c, s.p, s.t, s.a, s.d].filter(Boolean).join(' · ') : '', m.r); }
+    else if (a === 'vermag') { const m = o.mag[i], s = magTodas().find(x => x.n === m.n); mostra(m.n, s ? magFala(s) : '', m.r, magImg(s || {})); }
     else if (a === 'tiramag') { o.mag.splice(i, 1); grava(); }
     else if (a === 'rodada') passaRodada();
     else if (a === 'descanso') mudaVital('', 'descanso');
@@ -233,7 +234,7 @@
     const o = ss(), x = o[tipo][i]; if (!x) return;
     if (op === 'tira') { o[tipo].splice(i, 1); grava(); return; }
     if (tipo === 'cond') { mostra(x.n, x.d, x.r); return; }
-    const s = magTodas().find(y => y.n === x.n); mostra(x.n, s ? [s.e, s.c, s.p, s.t, s.a, s.d].filter(y => typeof y === 'string' && y).join(' · ') : '', x.r);
+    const s = magTodas().find(y => y.n === x.n); mostra(x.n, s ? magFala(s) : '', x.r, magImg(s || {}));
   }
   window.Sessao = { abrir, fechar, aberto, render, vital: mudaVital, efeito, condicao: janelaCond, passaRodada };
 })();

@@ -75,7 +75,7 @@ function textura(id) {
   (async () => {
     let f = e.tela; const mi = !f && !e.url && !e.blob && e.mini; if (mi) { f = new Image(); f.src = mi; await f.decode(); } if (!f && e.url && !e.blob) { f = new Image(); f.src = e.url; await f.decode(); } if (!f) { const m = MAXTEX(), k = Math.min(1, m / Math.max(e.w, e.h)), b = e.blob; f = await createImageBitmap(b, k < 1 ? { resizeWidth: Math.round(e.w * k), resizeHeight: Math.round(e.h * k), resizeQuality: 'high', premultiplyAlpha: 'premultiply' } : { premultiplyAlpha: 'premultiply' }); }
     if (TX.get(id) !== t) return; t.t = sobe(f); if (f.close) f.close(); suja();
-  })().catch(() => { t.falhou = true; });
+  })().catch(() => { t.falhou = true; if (e.url && !e.blob) setTimeout(() => { if (TX.get(id) === t) { TX.delete(id); suja(); } }, 15000); });   // imagem de endereço sem rede: tenta de novo
   return null;
 }
 /* textos viram textura; a nitidez acompanha o zoom em degraus */

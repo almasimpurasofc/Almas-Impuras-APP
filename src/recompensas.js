@@ -117,7 +117,7 @@
   function pegou(J, d) {
     const p = (J.peds || []).find(p => p.id === d.pid); if (!p) return; J.peds = J.peds.filter(x => x !== p); const q = num(d.q); if (!q) return I.avisa(`💰 ${J.nome}: ${p.n} já tinha saído do tesouro.`);
     const x = minhas().find(x => x.id === p.fid) || fichaDa(J); let r; try { r = JSON.parse(d.r); } catch (e) { return; } if (!x || !r) return; let o = '';
-    if (d.k === 'm') { const mo = MO.find(([c]) => c === r.m); if (!mo) return; XP.naFicha(x, () => { x.f['mo_' + mo[0]] = String((parseFloat(String(x.f['mo_' + mo[0]] || '0').replace(/\./g, '').replace(',', '.')) || 0) + q); }); o = `${mil(q)} ${mo[1]}`; }
+    if (d.k === 'm') { const mo = MO.find(([c]) => c === r.m); if (!mo) return; XP.naFicha(x, () => { maisMoeda(x, 'mo_' + mo[0], q); }); o = `${mil(q)} ${mo[1]}`; }
     else { if (!LS[d.k] && d.k !== 'eq') return; const it = limpoItem(d.k, r); if (!it) return; XP.naFicha(x, () => { const l = x.l[d.k] || (x.l[d.k] = []); if (d.k === 'eq') l.push({ ...it, q: String(q), s: 'bolsa' }); else for (let i = 0; i < Math.min(q, 20); i++) l.push({ ...it, s: 'corpo' }); }); o = (q > 1 ? q + ' × ' : '') + it.n; }
     I.avisa(`💰 ${o} foi para ${nomeDe(x)}${q < p.q ? ' (era o que restava)' : ''}.`);
   }

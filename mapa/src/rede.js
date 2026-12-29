@@ -216,7 +216,7 @@ const solitario = () => visita() && !(mestreQ() && mestreQ().viva); let recadoT 
 function contaMeta(o) { if (!solitario()) return fala(mestreQ(), o); o.i = novoId(); CO.me.add(o.i); aosColegas(o); RD.metas.push(o); if (RD.metas.length > 60) RD.metas.shift(); agendaCarta(); }
 function agendaCarta() { if (recadoT || !solitario()) return; recadoT = setTimeout(() => { recadoT = 0; mandaCarta().catch(e => { console.warn('carta', e); RD.carta = null; }); }, 1500); }
 async function mandaCarta() {
-  if (RD.carta || !solitario() || !(RD.solto.size + RD.metas.length)) return; const eu = RD.carta = {}, cod = RD.cod, c = E.cena.id, foi = [], L = [], me = RD.metas.slice(), vale = () => RD.carta === eu && RD.cod === cod && E.cena.id === c;
+  if (RD.carta || !solitario() || !(RD.solto.size + RD.metas.length)) return; const eu = RD.carta = {}, cod = RD.cod, c = E.cena.id, foi = [], L = [], me = RD.metas.slice(), vale = () => { if (RD.carta === eu && RD.cod === cod && E.cena.id === c) return true; if (RD.carta === eu) { RD.carta = null; agendaCarta(); } return false; };   /* a cena trocou no meio: as próximas cartas não podem ficar presas nesta */
   for (const [id, a] of RD.solto) { const v = itens().get(id) || null; foi.push([id, v]); if (!a) { if (v) L.push(['p', id, v]); } else if (!v) L.push(['x', id]); else { const o = difere(a, v); if (!nada(o)) L.push(['m', id, o, comoEra(a, o)]); } }
   await sobeMinhas(L, vale); if (!vale()) return; const G = [[]]; let n = 0; for (const o of L) { const t = JSON.stringify(o).length; if (t > 6e5) continue; if (n + t > 6e5) { G.push([]); n = 0; } G[G.length - 1].push(o); n += t; }
   const S = await acheSinal(), nv = NV; for (const [k, l] of G.entries()) { const x = { t: 'muda', n: novoId(), de: RD.eu, id: Hs.eu, sala: cod, c, l: JSON.stringify(l), me: k ? '[]' : JSON.stringify(me) }; nv.vistas.add(x.n); let foiNv = false; if (nv.h && nv.N) try { await nv.N.carta(x.n, x); foiNv = true; } catch (e) { if (!negou(e)) throw e; } if (!foiNv) { await S.manda(cod, x); for (const p of RD.pares) S.manda(p.con, x).catch(() => { }); } if (!vale()) return; }
@@ -232,7 +232,7 @@ function leCartas() {
     for (const m of JSON.parse(d.me || '[]').slice(0, 60)) { if (m.i && CO.me.has(m.i)) continue; if (m.i) CO.me.add(m.i); const u = limpoMeta(m.u), x = Array.isArray(m.x) ? m.x : []; RD.de = q; try { if (m.em === 'sala') Hs.poeSala(u, x); else if (C === E.cena) Hs.poeCena(u, x); else { C.meta = { ...C.meta, ...u }; for (const k of x) delete C.meta[k]; } } finally { RD.de = null; } }
     if (C !== E.cena) pede('cenas', 'readwrite', l => l.put(embala(C))); mudei = mudei || P.length > 0;
   } catch (e) { console.warn('carta', e); }
-  if (M && L.length) agendaNuvem(); if (M && mudei) { gravaJa(); for (const q of RD.q.values()) mandaImagens(q); if (antes) avisa('Chegou o que os jogadores mudaram enquanto você estava fora'); }
+  if (M && L.length) agendaNuvem(); if (M && mudei) { mexeu(s); gravaJa(); for (const q of RD.q.values()) mandaImagens(q); if (antes) avisa('Chegou o que os jogadores mudaram enquanto você estava fora'); }
 }
 /* cópia da sala, para quem já entrou uma vez: com o mapa do mestre fechado, a mesa abre do jeito que estava e as mudanças esperam por ele */
 let copiaT = 0; const esqueceCopia = cod => pede('copias', 'readwrite', l => l.delete(cod));

@@ -92,11 +92,11 @@
     const t = { el, o, h: '' }; telas.add(t); el.classList.add('cb'); desenha(t, true);
     el.onchange = e => {
       const li = e.target.closest('[data-ii]'); if (!li || !e.target.matches('[data-iv]')) return;
-      const v = visao(o), it = v.lista.find(x => String(x.id) === li.dataset.ii), val = e.target.value.trim() === '' ? '' : Math.round(num(e.target.value)); if (!it) return; e.target.blur();
+      const v = visao(o), it = v.lista.find(x => String(x.id) === li.dataset.ii), val = e.target.value.trim() === '' ? '' : Math.round(num(e.target.value)); if (!it) return; if (document.activeElement === e.target) e.target.blur();   // confirmou pelo teclado
       if (v.de === 'mapa') pede('valor', { id: it.id, v: val });
       else if (v.de === 'mesa') mandaMesa(v.J, String(it.ref).split(':')[2], it.n, val);
       else { const st = o.st, y = st.lista.find(q => q.id === it.id), atual = st.lista[st.vez]; if (y) { y.v = val; ordena(st, atual); } o.grava(); }
-      redesenha(true);
+      depoisToque(() => comFoco(el, () => redesenha(true)));   // tocar no valor do próximo, ou em Próximo turno, com este ainda aberto
     };
     el.onclick = e => {
       const b = e.target.closest('[data-ia]'); if (!b) return; const a = b.dataset.ia, li = b.closest('[data-ii]'), id = li && li.dataset.ii, v = visao(o), st = o.st;
