@@ -17,7 +17,7 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
-## Ficha 0.47.0 · Página Equipamentos, itens mágicos refeitos, ícones e tela das notas · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-29 (falta o OK)
+## Ficha 0.47.0 · Página Equipamentos, itens mágicos refeitos, ícones e tela das notas · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-29 (publicada com o OK do dono)
 
 - Pedidos do dono: tela mais bonita para as notas, com versão resumida e expandida; animações dos itens mágicos "travando muito, bugadas e feias" (vídeo); um botão que leve só aos equipamentos, armas e armaduras; pote de óleo de 500 ml pela foto dele; 3D melhor com as pranchas de referência que ele mandou.
 - **Notas** (`src/notas.js`, `src/notas.css`): Resumo e Completa (`ficha:notasver`), versão atual em destaque, selo Nova, busca de assunto por seção. Versão nova = entrada em `NOTAS` (`compartilhar.js`) e linha `R` em `notas.js`.
@@ -26,7 +26,7 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 - **Ícones**: `frasco-oleo` novo (`coisas3d.py`) e 18 itens em `ferramentas/icones3d/terceira3d.py`. As pranchas do dono (Pathfinder) serviram só de referência de tipo e proporção: os desenhos são nossos e nenhuma imagem delas entrou no repositório. Extensão 0.47.1 e mapa com os mesmos ícones.
 - **Experimento, fora do app**: `ferramentas/icones3d/aquarela.py` (lápis colorido sobre pergaminho), 9 itens para o dono avaliar.
 - Testes: `notas.py` e `equipamentos.py` novos; `itens.py`, `itens_magia.py` e `retrato.py` seguem a página nova. App 21/21, mapa 9/9, extensão inteira.
-- Pendente: OK do dono para publicar; se ele quer o estilo de pergaminho colorido no lugar do 3D.
+- Pendente: se o dono quer o estilo de pergaminho colorido no lugar do 3D.
 
 ## 2026-12-29 · Ficha 0.46.0.1 · Caça a erros: nada se perde (publicada com o OK do dono)
 Sessão na web, branch `claude/affectionate-thompson-k7owh8`. Pedido do dono: "Procure mais possíveis erros no VTT e no APP". Uso aleatório automático do app e do mapa (milhares de toques), análise do código e leitura.
