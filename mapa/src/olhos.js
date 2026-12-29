@@ -26,15 +26,15 @@ const olhouDeNovo = () => { if (!OLHAR.t) OLHAR.t = setTimeout(contaOlho, 250); 
 function contaSel(sempre) { if (!conversa()) return; const l = OLHAR.meu ? [...E.sel].slice(0, 60) : [], s = l.join(); if (s === OLHAR.sel && !sempre) return; OLHAR.sel = s; todosOlho({ k: 'sel', l, de: RD.eu }, null, true); }
 /* quem manda: o jogador, ao mestre; o mestre, a todos, sem o que está escondido */
 function todosOlho(m, menos, certo) {
-  if (visita()) return solitario() ? aosColegas(m, !certo) : certo && !(mestreQ().conta && m.k === 'olho') ? fala(mestreQ(), m) : sopra(mestreQ(), JSON.stringify(m)); if (!hospeda()) return; const vale = id => daVer(itens().get(id)), o = { ...m };
+  if (visita()) return solitario() ? aosColegas(m, !certo) : certo && !(mestreQ().conta && m.k === 'olho') ? fala(mestreQ(), m) : olhoPor(mestreQ(), m); if (!hospeda()) return; const vale = id => daVer(itens().get(id)), o = { ...m };
   if (menos && !Array.isArray(o.a)) delete o.a; if (o.a) { o.a = o.a.slice(0, 60).filter(a => Array.isArray(a) && vale(a[0]) && (!menos || podeJog(menos, ['m', a[0], { d: { x: 0 }, x: [] }], itens().get(a[0])))); if (!o.a.length) { delete o.a; delete o.g; } } if (menos) m.a = o.a; if (o.k === 'sel') { o.l = (Array.isArray(o.l) ? o.l : []).slice(0, 60).filter(vale); if (menos) m.l = o.l; }
-  const t = JSON.stringify(o); certo = certo || o.k === 'sel' || !o.p && !o.a; for (const q of RD.q.values()) if (q.dentro && q !== menos) certo && !(q.conta && o.k === 'olho') ? fala(q, o) : sopra(q, t);
+  const t = JSON.stringify(o); certo = certo || o.k === 'sel' || !o.p && !o.a; for (const q of RD.q.values()) if (q.dentro && q !== menos) certo && !(q.conta && o.k === 'olho') ? fala(q, o) : olhoPor(q, o, t);
 }
 
 /* ---------- o que os outros fazem ---------- */
 const deVZ = con => { let v = VZ.get(con); if (!v) VZ.set(con, v = { sel: [], n: 0, laser: [], a: [] }); return v; }, par2 = p => Array.isArray(p) && numero(p[0]) && numero(p[1]);
 function chegaOlho(m) {
-  if (!m.de || m.de === RD.eu) return; const v = deVZ(m.de);
+  if (!m.de || m.de === RD.eu || !RD.papel || !E.cena) return; const v = deVZ(m.de);
   if (m.k === 'sel') { v.sel = (m.l || []).filter(x => typeof x === 'string'); const j = Hs.jogadores.find(p => p.connectionId === m.de); if (j && !Hs.igual(j.selection, v.sel)) { j.selection = v.sel; Hs.emite('party', Hs.jogadores); } suja(); return; }
   if (!OLHAR.ver || m.c !== E.cena.id) { v.p = null; v.g = null; return poeOlhos(); } const agora = performance.now(); if (m.n < v.n && v.n - m.n < 500 && agora - v.at < 1500) return; v.n = m.n; v.at = agora; v.toque = !!m.t;
   if (par2(m.p)) { if (!v.p || Math.hypot(v.p[0] - m.p[0], v.p[1] - m.p[1]) * cam().z > 1600) v.p = m.p.slice(0, 2); v.q = m.p.slice(0, 2); v.fora = 0; } else if (v.p && !v.fora) v.fora = agora;
@@ -49,6 +49,8 @@ function desliza(P) {
   for (const [id, n] of P) { const a = itens().get(id); if (!a || !n || daParede(a) || a.x === n.x && a.y === n.y && a.r === n.r || E.arrasto && E.arrasto.has(id)) { if (!n) MV.delete(id); else { const q = MV.get(id); if (q && q.solto) Object.assign(q, { x: n.x, y: n.y, r: n.r, fim: true }); } continue; } const q = MV.get(id) || { v: { x: a.x, y: a.y, r: a.r } }; if (Math.hypot(q.v.x - n.x, q.v.y - n.y) > 60 * G) { MV.delete(id); continue; } Object.assign(q, { x: n.x, y: n.y, r: n.r, fim: true, solto: 0, at: performance.now() }); MV.set(id, q); }
   if (MV.size) andaOlhos();
 }
+/* o lugar do último toque fica à vista por dois segundos: um toque rápido, no celular, mal aparecia para os outros */
+const FICA = v => v.toque ? 2000 : 300;
 let olhoRaf = 0, olhoAt = 0;
 function andaOlhos() { if (!olhoRaf) { olhoAt = performance.now(); olhoRaf = requestAnimationFrame(passoOlhos); } }
 const volta1 = d => Math.atan2(Math.sin(d), Math.cos(d));
@@ -58,10 +60,10 @@ function passoOlhos(agora) {
     const i = itens().get(id); if (!i) { MV.delete(id); mexe = true; continue; } if (!q.fim && (q.solto && agora - q.solto > 700 || agora - q.at > 1600)) Object.assign(q, { x: i.x, y: i.y, r: i.r, fim: true });   // soltou e nada mudou, ou a pessoa sumiu: volta para o lugar
     const v = q.v, dx = q.x - v.x, dy = q.y - v.y, dr = volta1(q.r - v.r), perto = Math.hypot(dx, dy) < .4 && Math.abs(dr) < .004; if (perto) { if (q.fim) { MV.delete(id); mexe = true; continue; } if (dx || dy || dr) { q.v = { x: q.x, y: q.y, r: q.r }; mexe = true; } } else { q.v = { x: v.x + dx * k, y: v.y + dy * k, r: v.r + dr * k }; mexe = true; } vive = true;
   }
-  for (const v of VZ.values()) if (v.p) { const f = v.fora && agora - v.fora; if (f > 900) { v.p = null; continue; } const dx = v.q[0] - v.p[0], dy = v.q[1] - v.p[1]; if (Math.hypot(dx, dy) * cam().z > .3) { v.p = [v.p[0] + dx * k, v.p[1] + dy * k]; vive = true; } else v.p = v.q.slice(); if (f) vive = true; }
+  for (const v of VZ.values()) if (v.p) { const f = v.fora && agora - v.fora; if (f > FICA(v) + 600) { v.p = null; continue; } const dx = v.q[0] - v.p[0], dy = v.q[1] - v.p[1]; if (Math.hypot(dx, dy) * cam().z > .3) { v.p = [v.p[0] + dx * k, v.p[1] + dy * k]; vive = true; } else v.p = v.q.slice(); if (f) vive = true; }
   if (mexe) suja(1); poeOlhos(); if (vive) olhoRaf = requestAnimationFrame(passoOlhos);
 }
-function olhosGente() { const L = new Set(RD.gente.map(p => p.con)); for (const c of VZ.keys()) if (!L.has(c)) VZ.delete(c); $$('#outros [data-con]').forEach(d => d.remove()); poeOlhos(); }
+function olhosGente() { const L = new Set(RD.gente.map(p => p.con)); for (const c of VZ.keys()) if (!L.has(c)) VZ.delete(c); $$('#outros [data-con]').forEach(d => d.remove()); poeOlhos(); const n = RD.gente.length; if (n > (OLHAR.gn || 0) && OLHAR.p) { OLHAR.foi = ''; olhou(OLHAR.p, OLHAR.toque); } OLHAR.gn = n; }   /* quem acabou de chegar vê o mouse que está parado */
 function olhosLimpa() { VZ.clear(); if (MV.size) { MV.clear(); suja(); } OLHAR.foi = ''; OLHAR.sel = undefined; const d = $('#outros'); if (d) d.remove(); }
 
 /* ---------- na tela ---------- */
@@ -72,7 +74,7 @@ function poeOlhos() {
   if (!RD.papel || !VZ.size || !E.sala) { const d = $('#outros'); if (d && d.childElementCount) d.textContent = ''; return; } const raiz = camadaO(), nomes = new Map();
   for (const p of RD.gente) {
     if (p.con === RD.eu) continue; const v = VZ.get(p.con); let d = raiz.querySelector(`[data-con="${CSS.escape(p.con)}"]`); if (!v) { if (d) d.remove(); continue; } const c = corBoa(p.cor, '#e9c27a');
-    if (OLHAR.ver && v.p) { if (!d) { d = document.createElement('div'); d.className = 'olho'; d.dataset.con = p.con; d.style.setProperty('--c', c); d.innerHTML = `<i class="o-m">${setaO(c, p.sk)}</i><i class="o-t"></i><b>${esc(p.nome)}</b>`; raiz.append(d); } const [x, y] = naTela(...v.p); d.classList.toggle('toque', v.toque); d.classList.toggle('sai', !!v.fora); d.classList.toggle('leva', v.a.length > 0); d.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; d.hidden = x < -40 || y < -40 || x > V.w + 40 || y > V.h + 40; } else if (d) d.remove();
+    if (OLHAR.ver && v.p) { if (!d) { d = document.createElement('div'); d.className = 'olho'; d.dataset.con = p.con; d.style.setProperty('--c', c); d.innerHTML = `<i class="o-m">${setaO(c, p.sk)}</i><i class="o-t"></i><b>${esc(p.nome)}</b>`; raiz.append(d); } const [x, y] = naTela(...v.p); d.classList.toggle('toque', v.toque); d.classList.toggle('sai', !!v.fora && performance.now() - v.fora > FICA(v)); d.classList.toggle('leva', v.a.length > 0); d.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; d.hidden = x < -40 || y < -40 || x > V.w + 40 || y > V.h + 40; } else if (d) d.remove();
     if (OLHAR.ver) for (const id of new Set([...v.sel, ...v.a.slice(0, 1)])) { const l = nomes.get(id) || []; l.push([p.nome + (v.g && v.g.i === id && v.g.t ? ' · ' + v.g.t : ''), c]); nomes.set(id, l); }
   }
   const usa = new Set(); for (const [id, l] of nomes) {

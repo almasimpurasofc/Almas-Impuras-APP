@@ -2,28 +2,42 @@
    1. Linha pela conta (linhaConta): os mesmos recados de rede.js, juntos em pacotes, pela caixa de cada um no Firestore: {t:'lin', ch, s: ordem, l | z}.
       ch = a senha que o outro lado deu no pedido de entrada, que só ele e o dono da caixa conhecem. Para o resto do mapa é uma linha comum: a pessoa está na lista,
       as rolagens, a seleção e as mudanças vão e vêm por ela, cerca de um segundo depois. Cada pacote gasta a cota grátis do Firebase: por isso eles se juntam,
-      o ritmo cai quando há muito movimento e o mouse nunca vai por aqui. Imagens vêm da nuvem (nuvem.js).
-   2. Ponte (PT): o mouse e o arraste passam por outro jogador que tenha a linha direta com o mestre, se os dois aparelhos se ligarem. Sem ponte, só falta o mouse.
+      o ritmo cai quando há muito movimento, e o mouse sem ponte vai em trechos (poupa). Imagens vêm da nuvem (nuvem.js).
+   2. Ponte (PT): o mouse e o arraste passam por outro jogador que tenha a linha direta com o mestre, se os dois aparelhos se ligarem.
+   3. Sem ponte (só o mestre e um jogador, ou todos pela conta): o caminho do mouse vai pela conta em trechos de 2 s, só enquanto se mexe, e o outro lado o repete
+      no mesmo ritmo (repete). De carona num pacote que já ia sair não custa nada; sozinho, tem um limite por dia e o trecho fica maior conforme ele acaba.
    PT.q = a minha linha com quem faz a ponte · PT.A = de quem eu sou a ponte (código → linha) */
 const PT = { q: null, foi: new Map(), A: new Map(), t: 0 }, LIN = { bate: 50000, morre: 150000, x: new Map() };
 const para64 = async b => { const u = new Uint8Array(await b.arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(s); }, de64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
 const mudo = { readyState: 'closed', bufferedAmount: 0, send() { }, addEventListener() { } }, senha = () => [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, '0')).join('');
 
 /* manda(pacote) = grava na caixa do outro. q.ch = a minha senha (vem nos pacotes que recebo); abre(la) = a senha do outro lado chegou, a linha vale */
+const POUCO = { m: 2400, j: 900 }, diaCota = () => new Date(Date.now() - 288e5).toISOString().slice(0, 10), gastoOlho = () => { const g = guardado('mapa:olhogasto', null); return g && g.d === diaCota() ? g : { d: diaCota(), n: 0 }; };
+const trechoOlho = () => { const k = gastoOlho().n / (hospeda() ? POUCO.m : POUCO.j); return k < .5 ? 2000 : k < .8 ? 4000 : k < 1 ? 8000 : 0; };
+/* o canal que pode perder, se houver; senão, o mouse vai em trechos */
+const olhoPor = (q, o, t) => { if (q && q.conta && q.r.readyState !== 'open') q.poupa(o); else sopra(q, t || JSON.stringify(o)); };
+function repete(q, L, faz) { if (!Array.isArray(L)) return; const a = performance.now(); let t = Math.max(a, q.rep || 0); if (t - a > 2500) t = a; for (const x of L.slice(0, 400)) { if (!Array.isArray(x) || !numero(x[0]) || !olhoDe(x[1])) continue; const d = lim(x[0], 0, 12000); q.rep = t + d; setTimeout(() => { if (q.viva && E.cena) faz(x[1]); }, t - a + d); } }
 function linhaConta(tem, caiu, manda) {
-  const le = leitor(tem), sai = [], vem = new Map(), dez = []; let t = 0, vai = false, lendo = false, n = 0, prox = 1, total = 0, morta = false, ouvi = Date.now(), falei = ouvi, olhei = ouvi, ok;
+  const le = leitor(tem), sai = [], vem = new Map(), dez = []; let t = 0, vai = false, lendo = false, n = 0, prox = 1, total = 0, morta = false, ouvi = Date.now(), falei = ouvi, olhei = ouvi, ok, tO = 0; const olhos = [], ultO = new Map();
   const q = { conta: 1, viva: false, fila: [], ch: senha(), la: '', pc: { close() { } }, i: mudo, r: mudo, c: { readyState: 'connecting', send(s) { const k = (/^\{"k":"msg","c":"[^"]*\/linha"/.exec(s) || [])[0], v = k ? sai.findIndex(x => x.startsWith(k)) : -1; if (v >= 0) sai.splice(v, 1); sai.push(s); agenda(); } } };   // da régua, só a última
   q.pronta = new Promise(f => { ok = f; });
   const pausa = () => { const a = Date.now(); while (dez.length && a - dez[0] > 60000) dez.shift(); return total > 3000 ? 5000 : dez.length > 45 ? 2000 : dez.length > 25 ? 1000 : 350; };
+  q.poupa = m => {
+    if (!q.viva) return; const o = { k: 'olho', c: m.c, n: m.n, p: m.p, t: m.t, l: m.l, de: m.de }, ch = JSON.stringify([m.c, m.p, m.t]); if (!m.l && ultO.get(m.de) === ch) return; ultO.set(m.de, ch);
+    const a = performance.now(), v = [...olhos].reverse().find(r => r.m.de === m.de); if (v && a - v.t < 100 && v.m.p && m.p) { if (v.m.l) o.l = [...v.m.l, ...(m.l || [])].slice(-12); v.m = o; } else { olhos.push({ t: a, m: o }); if (olhos.length > 400) olhos.splice(0, 200); }
+    if (!tO) { const T = trechoOlho(); if (T) tO = setTimeout(vaiOlho, T); }
+  };
+  const juntaO = () => { clearTimeout(tO); tO = 0; const ja = performance.now(); while (olhos.length > 1 && ja - olhos[0].t > 10000) olhos.shift(); if (!olhos.length) return; const t0 = olhos[0].t; sai.push(JSON.stringify({ k: 'olhos', l: olhos.splice(0).map(r => [Math.round(r.t - t0), r.m]) })); };
+  function vaiOlho() { tO = 0; if (morta || !olhos.length || sai.length) return; if (vai) { tO = setTimeout(vaiOlho, 300); return; } const g = gastoOlho(); g.n++; guardar('mapa:olhogasto', g); juntaO(); leva1(true); }
   function agenda() { if (!t && !vai && sai.length && !morta) t = setTimeout(leva1, pausa()); }
   async function pacote() { let k = 0, p = 0; while (k < sai.length && (!k || p + sai[k].length < 450000)) p += sai[k++].length; const s = ++n, l = JSON.stringify(sai.splice(0, k)); if (l.length < 20000) return { s, l }; const [u, z] = await comprime(l); return z ? { s, z: await para64(new Blob([u])) } : { s, l }; }
-  async function leva1() { clearTimeout(t); t = 0; if (vai || !sai.length) return; vai = true; try { falei = Date.now(); dez.push(falei); total++; await manda({ t: 'lin', ch: q.la, ...(await pacote()) }); } catch (e) { console.warn('linha', e); vai = false; return q.fecha('rede'); } vai = false; agenda(); }
+  async function leva1(so) { clearTimeout(t); t = 0; if (vai || !sai.length) return; vai = true; try { juntaO(); falei = Date.now(); if (so !== true) { dez.push(falei); total++; } await manda({ t: 'lin', ch: q.la, ...(await pacote()) }); } catch (e) { console.warn('linha', e); vai = false; return q.fecha('rede'); } vai = false; agenda(); }
   async function abre1() { if (lendo || !q.viva) return; lendo = true; try { while (vem.has(prox)) { const d = vem.get(prox); vem.delete(prox++); for (const s of d.z ? await desaperta(de64(d.z), 1) : JSON.parse(d.l)) { if (morta) return; try { le(q, String(s)); } catch (x) { console.error('sala', x); } } } } catch (e) { console.warn('linha', e); q.fecha('rede'); } finally { lendo = false; } }
   q.chega = d => { ouvi = Date.now(); if (morta || !(d.s >= prox) || vem.has(d.s) || vem.size > 400) return; vem.set(d.s, d); abre1(); };
   q.abre = la => { if (morta || q.viva) return; q.la = String(la); q.viva = true; q.c.readyState = 'open'; ouvi = Date.now(); ok(true); abre1(); };
   /* sinal de vida nos dois sentidos. O aparelho dormiu: espera um pouco pelo que ficou na caixa antes de dar a linha por perdida */
   const r = setInterval(() => { const a = Date.now(); if (a - olhei > 100000) ouvi = Math.max(ouvi, a - LIN.morre + 25000); olhei = a; if (!q.viva) return; if (a - ouvi > LIN.morre) return q.fecha('rede'); if (a - falei > LIN.bate && !sai.length) q.c.send('{"k":"."}'); }, Math.min(10000, LIN.bate));
-  q.fecha = m => { if (morta) return; morta = true; clearInterval(r); clearTimeout(t); q.viva = false; q.c.readyState = 'closed'; if (q.la && sai.length && m !== 'rede') pacote().then(p => manda({ t: 'lin', ch: q.la, ...p })).catch(() => { }); caiu(q, m); };
+  q.fecha = m => { if (morta) return; morta = true; clearInterval(r); clearTimeout(t); clearTimeout(tO); q.viva = false; q.c.readyState = 'closed'; if (q.la && sai.length && m !== 'rede') pacote().then(p => manda({ t: 'lin', ch: q.la, ...p })).catch(() => { }); caiu(q, m); };
   return q;
 }
 /* pacote na minha caixa. Senha que o mestre não conhece (ele recarregou o mapa): avisa, e o jogador chama de novo na hora */

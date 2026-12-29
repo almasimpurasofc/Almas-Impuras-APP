@@ -155,7 +155,7 @@ function noMestre(q, m) {
     case 'op': return void (Array.isArray(m.l) && pedeOps(q, m.l.slice(0, 500))); case 'quero': return void enviaImagens(q, m.l || []); case 'ims': return chegaOferta(q, m.o);
     case 'meta': { const u = limpoMeta(m.u), x = Array.isArray(m.x) ? m.x : []; return m.em === 'sala' ? Hs.poeSala(u, x) : m.c === E.cena.id ? Hs.poeCena(u, x) : undefined; }
     case 'msg': { const o = { k: 'msg', c: String(m.c), d: m.d, de: q.con }; todos(o, q); return Hs.emite('msg:' + o.c, { data: o.d, connectionId: q.con }); }
-    case 'sel': case 'olho': m.de = q.con; todosOlho(m, q); return chegaOlho(m); case 'eu': q.nome = nomeBom(m.nome) || q.nome; q.cor = corBoa(m.cor, q.cor); return contaGente();
+    case 'sel': case 'olho': m.de = q.con; todosOlho(m, q); return chegaOlho(m); case 'olhos': return repete(q, m.l, x => noMestre(q, x)); case 'eu': q.nome = nomeBom(m.nome) || q.nome; q.cor = corBoa(m.cor, q.cor); return contaGente();
     case 'lance': m.de = q.con; if (!m.so) todos({ k: 'lance', id: m.id, G: m.G, p: m.p, de: q.con }, q); return chegaLance(m);
     case 'rol': m.de = q.con; if (!m.so) todos({ k: 'rol', r: m.r, de: q.con }, q); return chegaRol(m); case 'tchau': return q.fecha('saiu');
     /* quem está na linha pela conta (ponte.js): o mouse dele vem pela linha de outro jogador */
@@ -166,7 +166,7 @@ function noJogador(q, m) {
   switch (m.k) {
     case 'ola': return entrou(m); case 'cena': return chegaCena(m); case 'op': return chegaOps(m.l); case 'eco': return chegaEco(m.l); case 'cab': return chegaCab(m.o); case 'ims': anotaImagens(m.o); return faltam(); case 'quero': return void enviaImagens(q, Array.isArray(m.l) ? m.l : []);
     case 'sala': { const s = { ...Hs.sala, ...m.u }; for (const k of m.x) delete s[k]; Hs.sala = s; return Hs.emite('sala', s); } case 'regras': Object.assign(E.sala, regrasDe(m.s)); mudou(); return docaUi();
-    case 'msg': return Hs.emite('msg:' + m.c, { data: m.d, connectionId: m.de }); case 'gente': return poeGente(m.l); case 'sel': case 'olho': return chegaOlho(m); case 'rol': return chegaRol(m); case 'lance': return chegaLance(m); case 'mostra': return chegaMostra(m);
+    case 'msg': return Hs.emite('msg:' + m.c, { data: m.d, connectionId: m.de }); case 'gente': return poeGente(m.l); case 'sel': case 'olho': return chegaOlho(m); case 'olhos': return repete(q, m.l, chegaOlho); case 'rol': return chegaRol(m); case 'lance': return chegaLance(m); case 'mostra': return chegaMostra(m);
     case 'pon': return void chegaPon(m).catch(e => console.warn('ponte', e)); case 'via': return olhoDe(m.m) ? sopra(PT.A.get(m.para), JSON.stringify({ k: 'v', m: m.m })) : undefined; case 'imb': return chegaPrivada(m);
     case 'vem': return chegaVem(m); case 'fim': RD.fim = m.t || 'O mestre fechou a sala.'; return q.fecha('fim');
   }
