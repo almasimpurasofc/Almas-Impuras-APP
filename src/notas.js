@@ -4,6 +4,7 @@
 (function () {
   'use strict';
   const R = {
+    '0.48.0': 'e:arma-neutro|Itens desenhados à mão|231 ícones de itens a lápis e aquarela;O lugar Bolsa agora é a Mochila, com o ícone dela;Notas mais limpas: só Resumo e Completa',
     '0.47.0': 'm:aprimorar-inteligencia|Equipamentos em página própria|Botão Itens na barra de baixo;Animações novas nos 14 efeitos dos itens mágicos;Pote de óleo e mais 18 ícones com modelo novo;Notas de atualização com Resumo e Completa',
     '0.46.0.1': 'h:egide|Nada se perde|A ficha salva mesmo com a memória cheia;Duas abas abertas não se apagam mais;O envio para a conta tenta de novo sozinho;O mapa guarda até o último instante;O site abre mesmo com sinal ruim',
     '0.46.0': 'h:dobrador-de-essencia|O que o efeito faz|Dano, cura, PV temporários, PM ou modificador;Aura e animação sempre à vista;No mapa, efeitos e modificadores numa aba só;Aba Mestre com movimento',
@@ -130,28 +131,23 @@
   function abre() {
     let vista = null, modo = 'r'; try { vista = localStorage.getItem('ficha:notas'); if (localStorage.getItem(VER) === 'c') modo = 'c'; } catch (e) { /* sem armazenamento */ }
     const ate = NOTAS.findIndex(n => n[0] === vista), novas = ate > 0 ? ate : 0;   // as que saíram depois da última vista; quem abre pela primeira vez não tem nada marcado
-    const troca = new Set(); 
     const [v0, l0] = NOTAS[0], r0 = resumo(v0, l0), n0 = nome(v0);
-    const cheia = i => (modo === 'c') !== troca.has(i);
-    const texto = i => { const [v, l] = NOTAS[i]; return cheia(i) ? inteiras(l) : curtas(resumo(v, l).r); };
-    const botao = i => `<span class="nx-m">${cheia(i) ? 'Resumir' : 'Ler tudo'}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>`;
-    const cartao = i => { const [v, l] = NOTAS[i], r = resumo(v, l); return `<div class="nx-v${i < novas ? ' nova' : ''}${cheia(i) ? ' cheia' : ''}" data-nx="${i}">${i ? `<button type="button" class="nx-t" data-nxa="um" aria-expanded="${cheia(i)}"><img src="${r.im}" alt="" loading="lazy" onerror="this.src='./logo.webp'"><span><small>${numero(v)}${i < novas ? '<i>Nova</i>' : ''}</small><b>${esc(r.t)}</b></span></button>` : ''}<div class="nx-x">${texto(i)}</div><button type="button" class="nx-mb" data-nxa="um" aria-expanded="${cheia(i)}">${botao(i)}</button></div>`; };
+    const texto = i => { const [v, l] = NOTAS[i]; return modo === 'c' ? inteiras(l) : curtas(resumo(v, l).r); };
+    const cartao = i => { const [v, l] = NOTAS[i], r = resumo(v, l); return `<div class="nx-v${i < novas ? ' nova' : ''}" data-nx="${i}">${i ? `<div class="nx-t"><img src="${r.im}" alt="" loading="lazy" onerror="this.src='./logo.webp'"><span><small>${numero(v)}${i < novas ? '<i>Nova</i>' : ''}</small><b>${esc(r.t)}</b></span></div>` : ''}<div class="nx-x">${texto(i)}</div></div>`; };
     const lista = (de, fim) => { let h = ''; for (let i = de; i < fim; i++) { const s = serie(NOTAS[i][0]); if (i && s && s !== serie(NOTAS[i - 1][0])) h += `<p class="nx-s">Versões ${s}</p>`; h += cartao(i); if (!i && NOTAS.length > 1) h += '<p class="nx-s">Antes desta</p>'; } return h; };
     const seg = () => `<div class="nx-seg ${modo}" role="group" aria-label="Como ler as notas">${[['r', 'Resumo'], ['c', 'Completa']].map(([k, t]) => `<button type="button" data-nxa="${k}" aria-pressed="${modo === k}">${t}</button>`).join('')}</div>`;
     const fim = Math.min(NOTAS.length, Math.max(PRIMEIRAS, novas + 1));
     const m = modal(`<div class="nx-corpo"><div class="nx-l"><img class="nx-bg" src="${r0.im}" alt=""><img class="nx-em" src="${r0.im}" alt="" onerror="this.src='./logo.webp'"><div class="nx-h"><small>Notas de atualização</small><b>${n0.n}</b><em>${VERSAO.fase}${n0.rev ? ` · revisão ${n0.rev}` : ''}</em><h2>${esc(r0.t)}</h2>${novas > 1 ? `<p>${novas} versões novas para você</p>` : ''}</div></div>
       <div class="nx-d"><div class="nx-top">${seg()}</div><div class="nx-ls">${lista(0, fim)}</div>${fim < NOTAS.length ? `<button type="button" class="btn o nx-mais" data-nxa="mais">Ver as ${NOTAS.length - fim} versões anteriores</button>` : ''}</div></div><div class="nx-pe"><button type="button" class="btn main" data-fecha>Continuar</button></div>`);
     m.querySelector('.mbox').classList.add('ntw'); const q = s => m.querySelector(s);
-    const refaz = i => { const c = q(`[data-nx="${i}"]`); if (!c) return; const f = cheia(i); c.classList.toggle('cheia', f); c.querySelector('.nx-x').innerHTML = texto(i); c.querySelector('.nx-mb').innerHTML = botao(i); c.querySelectorAll('[aria-expanded]').forEach(b => b.setAttribute('aria-expanded', f)); };
     m.addEventListener('click', e => {
       const b = e.target.closest('[data-nxa]'); if (!b) return; const a = b.dataset.nxa;
       if (a === 'mais') { b.remove(); q('.nx-ls').insertAdjacentHTML('beforeend', lista(fim, NOTAS.length)); return; }
-      if (a === 'um') { const c = b.closest('.nx-v'), i = +c.dataset.nx; troca.has(i) ? troca.delete(i) : troca.add(i); refaz(i); if (!cheia(i)) c.scrollIntoView({ block: 'nearest' }); return; }
-      if (a === modo) { if (!troca.size) return; } modo = a; troca.clear(); try { localStorage.setItem(VER, a); } catch (x) { /* só nesta vez */ }
+      if (a === modo) return; modo = a; try { localStorage.setItem(VER, a); } catch (x) { /* só nesta vez */ }
       const s = q('.nx-seg'); s.className = 'nx-seg ' + a; s.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.nxa === a));
       /* o cartão que está sendo lido fica no lugar: o resto da lista muda de altura */
       const rola = getComputedStyle(q('.nx-d')).overflowY === 'auto' ? q('.nx-d') : q('.nx-corpo'), topo = q('.nx-top').getBoundingClientRect().bottom, L = [...m.querySelectorAll('.nx-v')], lido = L.find(c => c.getBoundingClientRect().bottom > topo + 30) || L[0], y = lido.getBoundingClientRect().top;
-      L.forEach(c => refaz(+c.dataset.nx)); if (rola.scrollTop > 0) rola.scrollTop += lido.getBoundingClientRect().top - y;
+      L.forEach(c => { c.querySelector('.nx-x').innerHTML = texto(+c.dataset.nx); }); if (rola.scrollTop > 0) rola.scrollTop += lido.getBoundingClientRect().top - y;
     });
     try { localStorage.setItem('ficha:notas', VERSAO.numero); } catch (e) { /* sem armazenamento */ } const p = document.getElementById('nnov'); if (p) p.remove();
   }

@@ -17,6 +17,15 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
+## Ficha 0.48.0 · Ícones de itens a lápis e aquarela, Mochila no lugar da Bolsa, notas sem "Ler tudo" · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-29 (falta o OK para publicar)
+
+- Pedidos do dono: ícones no estilo pergaminho, desenhados, sem o fundo claro (aprovou a versão B da prévia, com metal das armas finas mais claro e contorno mais leve nos itens finos); a Bolsa com o ícone e o nome de Mochila; tirar o botão "Ler tudo" das notas, porque a Completa já expande.
+- **Ícones**: os 231 de `itens/` agora saem de `ferramentas/icones3d/aquarela.py` (`PEQ=solto RISCO=.7`), que desenha por cima da imagem do modelo: `render.py` → `aquarela.py` → `empacota.py` → `itens_extensao.py`. `finura` alivia traço e hachura do que é fino; `desenha(..., tremor)` baixo para a lâmina não entortar; `sem_farelo` tira faíscas soltas. Mesmos nomes de arquivo: nenhuma ficha muda.
+- **Mochila**: só o nome (`SPC`) e o ícone (`Itens.lugar`). O id gravado continua `bolsa`, e `lugar-bolsa` ficou para espaço criado com o nome Bolsa. A Bolsa Pequena é item do livro e segue com o nome dela. Extensão 0.48.0 e mapa: mesmo nome na janela Equipamentos (`VF` 4, para as fichas já postas no mapa se atualizarem).
+- **Notas** (`src/notas.js`): sem abrir versão por versão, só Resumo e Completa.
+- Raio e faísca (`LUZ` em `aquarela.py`) não levam contorno escuro.
+- Testes: `notas.py` e `mapa_ficha_viva.py` acompanham. App 21/21, mapa 10/10, extensão inteira.
+
 ## Ficha 0.47.0 · Página Equipamentos, itens mágicos refeitos, ícones e tela das notas · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-29 (publicada com o OK do dono)
 
 - Pedidos do dono: tela mais bonita para as notas, com versão resumida e expandida; animações dos itens mágicos "travando muito, bugadas e feias" (vídeo); um botão que leve só aos equipamentos, armas e armaduras; pote de óleo de 500 ml pela foto dele; 3D melhor com as pranchas de referência que ele mandou.
@@ -24,9 +33,8 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 - **Itens mágicos** (`src/itens-fx.js`): causa do defeito = ruído dos shaders sem precisão no celular (blocos) e 14 desenhos WebGL copiados por quadro. Agora são laços de 48 quadros prontos (simulação de fluido em `ferramentas/efeitos_itens/`), folhas em `itensfx/`, coloridas uma vez num Worker; por quadro só `drawImage`. Mesmos ids e cores: nada muda nas fichas.
 - **Página Equipamentos** (`src/retrato.js`): botão `#nitens` na barra de baixo, `body[data-modo=itens]`, `Retrato.itens('eq'|'arm'|'arv')`; no telefone uma lista por vez, em tela larga as três lado a lado. A aba Itens e o Editar das Armas levam a ela. Os cartões são os mesmos da ficha completa.
 - **Ícones**: `frasco-oleo` novo (`coisas3d.py`) e 18 itens em `ferramentas/icones3d/terceira3d.py`. As pranchas do dono (Pathfinder) serviram só de referência de tipo e proporção: os desenhos são nossos e nenhuma imagem delas entrou no repositório. Extensão 0.47.1 e mapa com os mesmos ícones.
-- **Experimento, fora do app**: `ferramentas/icones3d/aquarela.py` (lápis colorido sobre pergaminho), 9 itens para o dono avaliar. Depois de publicar: `PEQ=1` faz a versão para a lista (traço grosso, pouca hachura) e ele recebeu a prévia dentro da tela Equipamentos, sem nada mudar no app. A pedido dele, segunda prévia sem o fundo claro: `PEQ=recorte` (A, papel e hachura) e `PEQ=solto` (B, lápis e aquarela), sobre o fundo escuro de hoje; falta ele escolher.
+- **Experimento, fora do app**: `ferramentas/icones3d/aquarela.py` (lápis colorido sobre pergaminho), 9 itens para o dono avaliar. Depois de publicar: `PEQ=1` faz a versão para a lista (traço grosso, pouca hachura) e ele recebeu a prévia dentro da tela Equipamentos, sem nada mudar no app. A pedido dele, segunda prévia sem o fundo claro: `PEQ=recorte` (A, papel e hachura) e `PEQ=solto` (B, lápis e aquarela), sobre o fundo escuro de hoje; ele escolheu a B (0.48.0).
 - Testes: `notas.py` e `equipamentos.py` novos; `itens.py`, `itens_magia.py` e `retrato.py` seguem a página nova. App 21/21, mapa 9/9, extensão inteira.
-- Pendente: se o dono quer o estilo de pergaminho colorido no lugar do 3D.
 
 ## 2026-12-29 · Ficha 0.46.0.1 · Caça a erros: nada se perde (publicada com o OK do dono)
 Sessão na web, branch `claude/affectionate-thompson-k7owh8`. Pedido do dono: "Procure mais possíveis erros no VTT e no APP". Uso aleatório automático do app e do mapa (milhares de toques), análise do código e leitura.

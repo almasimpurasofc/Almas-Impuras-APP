@@ -96,7 +96,7 @@ const Entrega=(()=>{
     const foto=Itens.foto(r),total=qtd(tipo,r),original=JSON.stringify(r),rev=S.invRev?.[tipo]||0;
     if(!inteiro(total))return tt('Confira a quantidade disponível.');
     const m=tela('Enviar para jogador',`<b>${esc(linha.n)}</b><small>${esc(Inventario.resumo(tipo,linha))}</small>
-      ${tipo==='eq'&&r.flechas?'<p class="nt">As flechas ficarão na sua bolsa.</p>':''}
+      ${tipo==='eq'&&r.flechas?'<p class="nt">As flechas ficarão na sua mochila.</p>':''}
       <label>Mesa<select id="envMesa">${opcoes(possiveis,j=>j.id,j=>j.nome)}</select></label>
       <label>Jogador<select id="envPara"></select></label>
       <label>Quantidade · ${total} disponível(is)<input type="number" id="envQtd" inputmode="numeric" min="1" max="${total}" step="1" value="1"></label>

@@ -24,10 +24,10 @@ html:not([data-tema=Retrato]):not([data-tema=Livro]) #modal .caixa.ntw{backgroun
 .nx-seg button[aria-pressed=true]{color:var(--rat)}
 /* linha do tempo */
 .nx-ls{display:grid;gap:12px}
-.nx-v{position:relative;padding:14px 14px 6px;border:1px solid var(--rl);border-radius:18px;background:var(--rc);animation:nxSobe .34s ease-out both}
+.nx-v{position:relative;padding:14px 14px 15px;border:1px solid var(--rl);border-radius:18px;background:var(--rc);animation:nxSobe .34s ease-out both}
 .nx-v:nth-child(2){animation-delay:.04s}.nx-v:nth-child(3){animation-delay:.08s}.nx-v:nth-child(4){animation-delay:.12s}
 .nx-v[data-nx="0"]{border-color:color-mix(in srgb,var(--ouro) 62%,transparent)}
-.nx-t{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 10px;padding:0;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer}
+.nx-t{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 10px;padding:0;border:0;background:none;color:var(--ink);text-align:left}
 .nx-t img{flex:none;width:50px;height:50px;border-radius:13px;object-fit:cover;background:#150b0e;box-shadow:0 0 0 1px var(--rl)}
 .nx-t span{min-width:0;display:grid;gap:2px}
 html[data-tema] .nx-t small{display:flex;align-items:center;gap:8px;font:600 12.5px/1.3 var(--rtx);color:var(--mut)}
@@ -44,15 +44,12 @@ html[data-tema] .nx-g h4{display:flex;align-items:center;gap:8px;margin:0;paddin
 .nx-g h4 svg{flex:none;width:18px;height:18px;fill:none;stroke:var(--ouro);stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
 html[data-tema] .nx-g p{margin:0;font:400 14.5px/1.55 var(--rtx);color:var(--ink);text-align:left;text-indent:0}
 .nx-g p b{display:block;font:600 14.5px/1.4 var(--rtx);color:var(--rn)}
-.nx-mb{display:block;width:100%;min-height:44px;margin-top:4px;padding:0;border:0;background:none;color:var(--mut);cursor:pointer;text-align:left}
-.nx-m{display:inline-flex;align-items:center;gap:5px;font:600 13px var(--rtx)}
-.nx-m svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.cheia .nx-m svg{transform:rotate(180deg)}
 html[data-tema] .nx-s{margin:12px 2px 0;font:600 15px var(--rtit);color:var(--mut);text-align:left;text-indent:0}
 html[data-tema] .nx-mais{width:100%;margin:14px 0 0;min-height:48px;border-radius:15px}
 .nx-pe{flex:none;padding:12px 16px 14px;border-top:1px solid var(--rl);background:var(--nxf)}
 html[data-tema] .nx-pe .btn{width:100%;margin:0;min-height:50px;border-radius:15px}
 .ntw :is(button):focus-visible{outline:2px solid var(--ouro);outline-offset:2px}
-@media (hover:hover){.nx-t:hover b,.nx-mb:hover{color:var(--ouro)}.nx-seg button:hover{color:var(--ink)}.nx-seg button[aria-pressed=true]:hover{color:var(--rat)}}
+@media (hover:hover){.nx-seg button:hover{color:var(--ink)}.nx-seg button[aria-pressed=true]:hover{color:var(--rat)}}
 @media (min-width:820px) and (min-height:520px){
   html[data-tema] #modal .caixa.ntw{width:min(980px,100%);height:min(760px,100%)}
   .nx-corpo{display:flex;overflow:hidden}

@@ -1,6 +1,6 @@
 /* Itens da ficha (0.38.0, pedido do dono: "a interface dos itens está ultrapassada").
    - Armas e Armaduras: cartões (`cartao`) com o ícone, os números que importam e o total que rola ao tocar.
-   - Equipamentos: um bloco só por lugar (Corpo, Cinto, Bolsa, extras e Sem lugar), com as bolinhas dos espaços e as peças
+   - Equipamentos: um bloco só por lugar (Corpo, Cinto, Mochila, extras e Sem lugar), com as bolinhas dos espaços e as peças
      em quadros (`peca`). Tocar abre o item; segurar (ou arrastar com o mouse) leva para outro lugar (ferramentas.js).
    - `abrir(k,i)`: a janela do item. Todo campo continua editável ali mesmo (data-lk/li/lc, como sempre).
    - Aparência (0.39.0): `r.ft` = ilustração da galeria, guardada em `S.itim[r.ft]` (uma vez só, mesmo que vários itens usem);
@@ -210,6 +210,6 @@ const Itens=(()=>{
     if(r&&r.n===J.r.n){J.r=r;if(J.tela==='ap'){const b=J.m.querySelector('.mbox'),y=b.scrollTop;galeria();b.scrollTop=y}else if(J.tela!=='mg')desenha()}else{J=null;fecharModal()}
   }
   document.addEventListener('click',e=>{const b=e.target.closest('[data-item]');if(!b)return;const [k,i]=b.dataset.item.split(',');abrir(k,+i)});
-  const lugar=(k,n)=>k==='corpo'||k==='cinto'||k==='bolsa'?'lugar-'+k:arte('eq',{n});
+  const lugar=(k,n)=>k==='bolsa'?'mochila':k==='corpo'||k==='cinto'?'lugar-'+k:arte('eq',{n});
   return {temI,props,lugar,arte,mini,quadro,magias,kDe,foto,boa,guardaFoto,arruma,enxuta,cartao,peca,abrir,mudou,confere,totais,nome,total,aberto,desenha};
 })();

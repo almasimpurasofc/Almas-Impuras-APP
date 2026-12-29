@@ -108,11 +108,11 @@ const Flechas=(()=>{
     const acao=(texto,fn,cl='o')=>{acoes.push(fn);return `<button type="button" class="btn ${cl}" data-fl="${acoes.length-1}">${texto}</button>`};
     const topo=(t,s)=>`<div class="es-topo">${Itens.mini(producao?'flecha':'aljava')}<div><small>${s}</small><b>${t}</b></div><button type="button" class="it-x" data-fecha aria-label="Fechar">✕</button></div>`;
     const fez=()=>{atualizar();pinta()};
-    // cartões de destino: cada aljava e a bolsa
+    // cartões de destino: cada aljava e a mochila
     function destinos(cheio){
       const lista=aljavas(),fora=pilhas(),nb=fora.reduce((n,r)=>n+quantidade(r),0);
       return `<div class="fl-dest" role="radiogroup" aria-label="Guardar em">${lista.map((a,i)=>`<div class="fl-d${destino===i?' on':''}"><button type="button" role="radio" aria-checked="${destino===i}" data-fd="${i}">${Itens.mini('aljava')}<span><b>${esc(titulo(a,i))}</b><small>${esc(SPN[locDe('eq',a)]||'Sem lugar')}</small></span><strong>${total(a)}<i>/${capacidade}</i></strong></button>${pinos(a)}${cheio?tipos.map(t=>dentro(a,t)?linha(t,dentro(a,t),n=>a.flechas[t]-=n,false):'').join(''):''}</div>`).join('')}
-        <div class="fl-d${destino==='bolsa'?' on':''}"><button type="button" role="radio" aria-checked="${destino==='bolsa'}" data-fd="bolsa">${Itens.mini('lugar-bolsa')}<span><b>${lista.length?'Fora da aljava':'Bolsa'}</b><small>${nb?nfm(espacos(nb))+(nb>20?' espaços':' espaço'):lista.length?'O que não couber vem para cá':'Sem aljava, as flechas ficam aqui'}</small></span><strong>${nb}</strong></button>${cheio?fora.map(r=>linha(tipo(r),quantidade(r),n=>retirar(r,n),true,locDe('eq',r)==='bolsa'?'':SPN[locDe('eq',r)]||'Sem lugar')).join(''):''}</div></div>`;
+        <div class="fl-d${destino==='bolsa'?' on':''}"><button type="button" role="radio" aria-checked="${destino==='bolsa'}" data-fd="bolsa">${Itens.mini(Itens.lugar('bolsa'))}<span><b>${lista.length?'Fora da aljava':'Mochila'}</b><small>${nb?nfm(espacos(nb))+(nb>20?' espaços':' espaço'):lista.length?'O que não couber vem para cá':'Sem aljava, as flechas ficam aqui'}</small></span><strong>${nb}</strong></button>${cheio?fora.map(r=>linha(tipo(r),quantidade(r),n=>retirar(r,n),true,locDe('eq',r)==='bolsa'?'':SPN[locDe('eq',r)]||'Sem lugar')).join(''):''}</div></div>`;
     }
     function linha(t,q,tirar,naBolsa,onde=''){
       return `<div class="fl-linha">${icone(t)}<b>${t}<small>×${q}${onde?' · '+esc(onde):''}</small></b>${acao('Usar 1',()=>{tirar(1);if(t!=='Comum'&&municoes())municoes().v=Math.max(0,nu(municoes().v)-1);fez()})}
@@ -120,7 +120,7 @@ const Flechas=(()=>{
         const a=alvo()||aljavas().find(vagas);
         if(!a||!vagas(a))return tt('Escolha uma aljava com espaço.');
         const n=Math.min(q,vagas(a));tirar(n);guardar(t,n,[a]);fez();
-      }):'':acao('À bolsa',()=>{tirar(q);soltas(t,q);fez()})}</div>`;
+      }):'':acao('À mochila',()=>{tirar(q);soltas(t,q);fez()})}</div>`;
     }
     function pinta(){
       const y=m.querySelector('.mbox').scrollTop;acoes=[];original=JSON.stringify(inventario());
@@ -162,7 +162,7 @@ const Flechas=(()=>{
       const erro=!Number.isSafeInteger(q)?'Use quantidades inteiras de 0 para cima.':q>limite?'Limite de produção excedido.':q>estoque?'Faltam flechas comuns.':'';
       const naAljava=alvo()?Math.min(q,vagas(alvo())+Math.min(q,dentro(alvo(),'Comum'))):0;
       const s=cx.querySelector('#flSaldo');s.classList.toggle('erro',!!erro);
-      s.textContent=erro||(!estoque?'Adicione flechas comuns para gravar as runas.':!limite?'Limite atingido até o próximo descanso.':!q?'Diga quantas flechas de cada elemento.':[naAljava&&naAljava+' na aljava',q-naAljava&&q-naAljava+' na bolsa'].filter(Boolean).join(' · '));
+      s.textContent=erro||(!estoque?'Adicione flechas comuns para gravar as runas.':!limite?'Limite atingido até o próximo descanso.':!q?'Diga quantas flechas de cada elemento.':[naAljava&&naAljava+' na aljava',q-naAljava&&q-naAljava+' na mochila'].filter(Boolean).join(' · '));
       cx.querySelector('#flEsc').textContent=Number.isFinite(q)?q:'–';
       campos.forEach((c,i)=>c.closest('.fl-g').classList.toggle('on',valores[i]>0));
       btn.disabled=!!erro||!q;

@@ -169,7 +169,7 @@ const SG=(k,l,g)=>`<div class="sgw"><label>${l}</label><input data-f="${k}" data
 const ST=(k,l)=>`<div><label>${l}</label><div class="st"><button data-d="${k},-1">−</button><input data-f="${k}" ${NM}><button data-d="${k},1">+</button></div></div>`;
 const AU=(id,l)=>`<div><label>${l}</label><b class="auto" id="${id}"></b></div>`;
 const TB=(c,h,r)=>`<div class="tb" style="grid-template-columns:${c}">${h.map(x=>`<span class="h">${x}</span>`).join('')}${r}</div>`,NB=n=>`<span class="nm2">${n}</span>`;
-/* armas, armaduras e equipamentos: cada linha tem rótulos, local (cinto, bolsa, corpo) e espaços que enchem as bolinhas */
+/* armas, armaduras e equipamentos: cada linha tem rótulos, local (cinto, mochila, corpo; o id dela continua 'bolsa') e espaços que enchem as bolinhas */
 // foto do personagem: quadrado de 384 px (WebP), guardado na ficha (S.foto); toque no círculo para trocar
 const FOTO=`<div class="fotoP"><button class="foto" id="fotob" aria-label="Escolher a foto do personagem"><img id="fotoi" alt="" hidden><svg class="foto-v" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="4"/><path d="M4 21c1-4.5 4-6.5 8-6.5s7 2 8 6.5"/></svg><i class="foto-cam"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></i></button>
   <div class="foto-t"><b>Foto do personagem</b><small>Aparece aqui, no cabeçalho e na lista de personagens.</small><div class="g g2"><label class="btn o arq">Escolher<input type="file" id="fotof" accept="image/*" hidden></label><button class="btn o" id="fotox">Remover</button></div></div></div>`;
@@ -217,12 +217,12 @@ const LS={arm:[['n','Arma',4],['k','Custo',2],['b','Ataque',2,'auto'],['d','Dano
   arv:[['n','Armadura / item de proteção',4],['k','Custo',2],['c','CA',2],['m','Des. máx.',2],['f','Força mín.',2],['x','Penalidade',2],['l','Deslocamento',2],['e','Espaços',2,'dec'],['p','Propriedades',6]],
   eq:[['n','Item',6],['q','Quantidade',3,'num'],['e','Espaços (cada)',3,'dec']]};
 const LN={arm:'arma',arv:'armadura ou escudo',eq:'item'};
-const SPC=[['corpo','Corpo'],['cinto','Cinto'],['bolsa','Bolsa']];let SPN=Object.fromEntries(SPC);
+const SPC=[['corpo','Corpo'],['cinto','Cinto'],['bolsa','Mochila']];let SPN=Object.fromEntries(SPC);
 const LB=k=>`<div id="L_${k}" class="it-l"></div><button class="btn it-mais" data-la="${k}">＋ Adicionar ${LN[k]}</button>`;
 const dec=v=>{const x=parseFloat(String(v??'').replace(',','.'));return isFinite(x)&&x>0?x:0};
 const nfm=x=>String(Math.round(x*100)/100).replace('.',',');
 // local de uma linha (a versão antiga dos equipamentos guardava o local escrito à mão em "l")
-const locDe=(k,r)=>{if(r.s!=null)return r.s;if(k=='eq'&&r.l){const t=semAc(r.l);for(const[c]of SPC)if(t.includes(c))return c}return ''};
+const locDe=(k,r)=>{if(r.s!=null)return r.s;if(k=='eq'&&r.l){const t=semAc(r.l);for(const[c]of SPC)if(t.includes(c))return c;if(t.includes('mochila'))return 'bolsa'}return ''};
 const espDe=(k,r)=>(k==='eq'?Flechas.carga(r):null)??dec(r.e)*(k=='eq'?(ok(r.q)?Math.max(0,+r.q):1):1);
 // ataque automático da arma: distância usa o total de distância; Acuidade usa o maior entre corpo a corpo e distância
 function ataqueAuto(r){const p=semAc((r.p||'')+' '+(r.a||'')),cc=bbT('bc'),di=bbT('bd');
@@ -282,13 +282,13 @@ $('#spc').addEventListener('click',e=>{
 });
 // bolinhas de prévia
 const bolinhas=n=>'<span class="dot"></span>'.repeat(Math.min(n,40))+(n>40?`<small>+${n-40}</small>`:'');
-/* criar ou editar um lugar. Corpo, Cinto e Bolsa só mudam a capacidade; Corpo em branco = 3 + mod. de Força */
+/* criar ou editar um lugar. Corpo, Cinto e Mochila só mudam a capacidade; Corpo em branco = 3 + mod. de Força */
 function janelaEspaco(id){
   if(VER&&!VER.ed)return;
   const fid=S.id,fixo=['corpo','cinto','bolsa'].includes(id),corpo=id==='corpo',auto=3+em('for');
   const m=modal(`<div class="es-topo">${Itens.mini(Itens.lugar(id,SPN[id]||''))}<div><small>${id?'Editar espaço':'Adicionar espaço'}</small><b id="espVe"></b></div><button type="button" class="it-x" data-fecha aria-label="Fechar">✕</button></div>
     <div class="es-corpo">
-    ${id?'':`<div class="es-sug" role="group" aria-label="Sugestões">${['Carroça','Montaria','Baú','Mochila','Casa','Acampamento','Navio','Cofre'].map(n=>`<button type="button" data-esn="${n}">${Itens.mini(Itens.lugar('',n))}<small>${n}</small></button>`).join('')}</div>`}
+    ${id?'':`<div class="es-sug" role="group" aria-label="Sugestões">${['Carroça','Montaria','Baú','Bolsa','Casa','Acampamento','Navio','Cofre'].map(n=>`<button type="button" data-esn="${n}">${Itens.mini(Itens.lugar('',n))}<small>${n}</small></button>`).join('')}</div>`}
     ${fixo?'':`<label class="es-c"><small>Nome</small><input id="espNome" maxlength="40" placeholder="Como se chama?" value="${esc(SPN[id]||'')}" ${TX} autocomplete="off"></label>`}
     <div class="es-c"><small>Quantos espaços cabem</small><div class="es-n"><button type="button" data-esq="-1" aria-label="Menos um">−</button><input id="espMax" type="number" min="0" step="1" inputmode="numeric" aria-label="Capacidade" value="${corpo&&!ok(S.f.e_corpo)?'':id?smax(id):10}" ${corpo?`placeholder="${auto}"`:''}><button type="button" data-esq="1" aria-label="Mais um">+</button></div><div class="dots muitos" id="espBol"></div></div>
     ${corpo?`<button type="button" class="es-auto" id="espAuto"><b>Usar o automático</b><small>3 + modificador de Força = ${auto}</small></button>`:fixo?'<p class="nt">Um Cinto de Equipamentos ou uma Bolsa Pequena dá 2 espaços.</p>':''}

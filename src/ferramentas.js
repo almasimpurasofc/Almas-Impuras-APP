@@ -1,4 +1,4 @@
-/* 0.2.19: inventário visual (arrastar itens entre Corpo, Cinto, Bolsa e Sem lugar, com aviso de sobrecarga) e histórico da ficha
+/* 0.2.19: inventário visual (arrastar itens entre Corpo, Cinto, Mochila e Sem lugar, com aviso de sobrecarga) e histórico da ficha
    (versões guardadas sozinhas no aparelho, a cada 3 min de edição; sem a foto, até 12 por personagem: localStorage 'ficha:hist:<id>'). */
 (function () {
   'use strict';
