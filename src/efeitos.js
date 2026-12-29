@@ -4,7 +4,7 @@
    S.efc = [{id, n, d, k visual ao usar, el elemento, anim, mods:[{k,v}], u ('inst'|'r'|'min'|'h'|'descanso'|'sem'), dur,
    aura:{e,f,n casas}|null, pm, gasta (nome de barra/contador), gq (quanto gasta, padrão 1),
    alvo ('eu'|'criatura'|'area'), qt criaturas, al alcance em metros (0 = livre), ar:{f,t,l}|null área, quem ('todos'|'aliados'|'inimigos'),
-   rol dados só anotados, nunca rolados ("2d6+3"), rt ('dano'|'cura'), sv (''|'fo'|'re'|'vo'), cd (0 = CD da ficha)}] (alvo e o resto: 0.21.0). A extensão do Owlbear lê pelo vínculo (paraToken → f.app.efc,
+   faz:[{t,q}] o que ele concede só como anotação, nunca rolado (0.46.0): t = FAZ ou um campo de CAMPOS, q = "2d6+3" ou texto; rol/rt = o primeiro dano ou cura, para versões antigas, sv (''|'fo'|'re'|'vo'), cd (0 = CD da ficha)}] (alvo e o resto: 0.21.0). A extensão do Owlbear lê pelo vínculo (paraToken → f.app.efc,
    `src/criados.js` de lá, mesmo formato e mesmos nomes de campos: não mudar sem mudar lá) e mostra em Efeitos e Magias › Da ficha. */
 (function () {
   const soLe = () => VER && !VER.ed;
@@ -27,6 +27,13 @@
   const CAMPOS = { for: 'Força', des: 'Destreza', con: 'Constituição', int: 'Inteligência', sab: 'Sabedoria', car: 'Carisma', ca: 'CA', pvm: 'PV máximos', pmm: 'PM máximos', pvt: 'PV temporários',
     fo: 'Fortitude', re: 'Reflexo', vo: 'Vontade', ini: 'Iniciativa', bc: 'Ataque corpo a corpo', bd: 'Ataque à distância', bg: 'Ataque mágico', cd: 'CD de magia',
     ataque: 'Ataques', dano: 'Dano com armas', mov: 'Movimento (m)', rd: 'RD físico', arma: 'Ataque com arma tocada', igneo: 'Dano ígneo da arma', movPct: 'Movimento (%)' };
+  /* o que o efeito faz (0.46.0, pedido do dono): uma lista só para dano, cura, PV temporários, PM e modificadores.
+     Número inteiro num campo da ficha, com duração, vale sozinho (mods); dados, ou efeito instantâneo, ficam só anotados (faz) */
+  const FAZ = { fere: 'Dano', cura: 'Cura', pmr: 'Recupera PM', txt: 'Outro' };   // 'dano' já é o campo "Dano com armas"
+  const fazDe = p => Array.isArray(p.faz) ? p.faz : p.rol ? [{ t: p.rt === 'cura' ? 'cura' : 'fere', q: p.rol }] : [];
+  const fazTxt = ({ t, q }) => t === 'txt' ? q : t === 'pmr' ? 'recupera ' + q + ' PM' : FAZ[t] ? q + ' de ' + FAZ[t].toLowerCase() : t === 'pvt' ? q.replace(/^\+/, '') + ' PV temporários' : (/^[+-]/.test(q) ? '' : '+') + q + ' ' + CAMPOS[t];
+  const amigo = p => { const l = fazDe(p).map(x => x.t); return !l.includes('fere') && l.some(t => /^(cura|pmr|pvt)$/.test(t)); };
+  const ROL = /^[+-]?(\d{0,2}d[1-9]\d{0,2}|\d{1,3})([+-](\d{0,2}d[1-9]\d{0,2}|\d{1,3})){0,5}$/;
   const UN = { inst: 'Instantâneo', r: 'Rodadas', min: 'Minutos', h: 'Horas', descanso: 'Até o fim do descanso', sem: 'Até encerrar' };
   const COR = { Ar: '#7ad0d0', 'Água': '#4aa0e0', Terra: '#a8823c', Fogo: '#e0601a', Eletricidade: '#8a6aff', Trevas: '#8a4aff', Luz: '#f0d070', 'Criação': '#d86ae0' };
   const corDe = p => COR[p.el] || COR[S && S.f && S.f.mana] || '#d8b25a';
@@ -61,7 +68,9 @@
       ef('Bênção', { k: 'forca', el: 'Luz', u: 'min', dur: 1, anim: 'forca', mods: [{ k: 'ataque', v: 1 }, { k: 'fo', v: 1 }, { k: 're', v: 1 }, { k: 'vo', v: 1 }] }),
       ef('Arma Elemental', { k: 'arma', u: 'min', dur: 1, anim: 'efx:arma', mods: [{ k: 'arma', v: 1 }, { k: 'igneo', v: 2 }] }),
       ef('Pés Ligeiros', { k: 'forca', el: 'Ar', u: 'min', dur: 1, anim: 'forca', mods: [{ k: 'mov', v: 3 }] }),
-      ef('Vigor', { k: 'cura', u: 'h', dur: 1, anim: 'cura', mods: [{ k: 'pvt', v: 5 }] })]],
+      ef('Vigor', { k: 'cura', u: 'h', dur: 1, anim: 'cura', mods: [{ k: 'pvt', v: 5 }] }),
+      ef('Vigor Emprestado', { k: 'escudo', el: 'Terra', alvo: 'criatura', al: 9, u: 'min', dur: 10, aura: { e: 'escudo', f: 'circulo', n: 0.5 }, faz: [{ t: 'pvt', q: '1d8' }] }),
+      ef('Fonte de Mana', { k: 'orbes', faz: [{ t: 'pmr', q: '1d4' }] })]],
     ['Enfraquecimentos', [
       ef('Prender com Correntes', { k: 'correntes', el: 'Trevas', alvo: 'criatura', al: 9, sv: 're', u: 'r', dur: 2, anim: 'efx:correntes', mods: [{ k: 'mov', v: -9 }] }),
       ef('Congelar', { k: 'cristal', el: 'Água', alvo: 'criatura', al: 9, sv: 'fo', u: 'r', dur: 1, anim: 'efx:cristal', mods: [{ k: 'des', v: -4 }] }),
@@ -85,7 +94,7 @@
     const r = [];
     if (p.alvo === 'criatura') r.push((p.qt > 1 ? 'até ' + p.qt + ' criaturas' : '1 criatura') + (p.al ? ' a ' + mt(p.al) : ''));
     if (p.alvo === 'area' && p.ar) r.push(FORMA[p.ar.f].replace(/ \(.*/, '').toLowerCase() + ' ' + mt(p.ar.t) + (LONGE.includes(p.ar.f) && p.al ? ' a ' + mt(p.al) : '') + (p.quem && p.quem !== 'todos' ? ', ' + QUEM[p.quem].toLowerCase() : ''));
-    if (p.rol) r.push(p.rol + ' de ' + (p.rt || 'dano'));
+    r.push(...fazDe(p).map(fazTxt));
     if (p.sv) r.push(SALVA[p.sv] + (p.cd ? ' CD ' + p.cd : ''));
     if (p.mods && p.mods.length) r.push(p.mods.map(m => sg(m.v) + ' ' + CAMPOS[m.k]).join(', '));
     if (p.k) r.push(TIPOS[p.k]);
@@ -218,7 +227,7 @@
     el.style.setProperty('--c', corDe(p)); el.style.setProperty('--z', d / CASA);
     el.dataset.k = p.k || ''; el.dataset.an = dura && p.anim !== 'off' ? '1' : ''; el.dataset.alvo = p.alvo || 'eu';
     const [x, y] = pos(el.querySelector('.tkc'), c.eu); el.style.setProperty('--gx', x + 'px'); el.style.setProperty('--gy', y + 'px');
-    if (c.alvo) { const q = el.querySelector('.alvo'); pos(q, c.alvo); q.dataset.amigo = p.quem === 'aliados' && p.alvo === 'area' || p.rt === 'cura' && p.rol ? '1' : ''; }
+    if (c.alvo) { const q = el.querySelector('.alvo'); pos(q, c.alvo); q.dataset.amigo = p.quem === 'aliados' && p.alvo === 'area' || amigo(p) ? '1' : ''; }
     if (a) { el.dataset.au = a.f; el.style.setProperty('--a', AURAS[a.e][1]); el.style.setProperty('--ad', d * (1 + 2 * a.n) + 'px'); } else delete el.dataset.au;
     el._p = p; el._cena = c;
     el._planos = el.dataset.css || !window.EFC_VFX ? [] : planos(p, c);
@@ -237,7 +246,7 @@
       ${le ? '' : `<span class="efc-ac"><button class="btn o" data-efc="ed" data-ei="${i}" aria-label="Editar ${esc(p.n)}">✎</button><button class="btn o" data-efc="dup" data-ei="${i}" aria-label="Duplicar">⧉</button><button class="btn o" data-efc="tira" data-ei="${i}" aria-label="Apagar">✕</button></span>`}</div>`).join('')}</div>`
       : '<p class="nt">Nenhum efeito criado ainda.</p>')
       + (le ? '' : '<div class="g g2"><button class="btn main" data-efc="novo">＋ Criar efeito</button><button class="btn o" data-efc="modelos">Modelos prontos</button></div>')
-      + '<p class="nt">Na mesa do Owlbear (token vinculado a esta ficha): menu do token › Almas Impuras › Mais › Efeitos e Magias › "Da ficha do app". Tocar toca o visual para a mesa, gasta o custo e aplica os modificadores pelo tempo escolhido. Se ele afeta criaturas ou uma área, o mapa abre a mira para escolher.</p>';
+      + '<p class="nt">No mapa (token vinculado a esta ficha): menu do token › Efeito. Usar toca o visual para a mesa, gasta o custo e aplica os modificadores pelo tempo escolhido. Se ele afeta criaturas ou uma área, o mapa abre a mira para escolher.</p>';
   }
 
   /* escolha por desenhos no lugar da lista do sistema, que cobria a prévia (0.45.0): tocar troca na hora e o token mostra. O <select> continua por trás */
@@ -248,7 +257,7 @@
       : id === 'efau' ? [['', 'Sem aura'], ...Object.entries(AURAS).map(([k, x]) => [k, x[0], `<i class="efz-c au" style="--c:${x[1]}"></i>`])]
       : [['', a.mag ? 'Da magia' : 'Da ficha', `<i class="efz-c" style="--c:${COR[el] || '#d8b25a'}"></i>`], ...ELS.map(e => [e, e, `<i class="efz-c" style="--c:${COR[e]}">${gi(e)}</i>`])];
     const v = $('#' + id).value;
-    return L.map(([k, n, h]) => `<button type="button" class="${k === v ? 'on' : ''}" data-efz="${id}" data-efv="${k}" aria-pressed="${k === v}">${h || '<i class="efz-c nada"></i>'}<small>${esc(n).replace(/(Enfraque|Fortale|Transfor|Tele)(cimento|mação|transporte)/, '$1\u00AD$2')}</small></button>`).join('');
+    return L.map(([k, n, h]) => `<button type="button" class="${k === v ? 'on' : ''}" data-efz="${id}" data-efv="${k}" aria-pressed="${k === v}">${h || '<i class="efz-c nada"></i>'}<small>${esc(n).replace(/(Enfraque|Fortale|Transfor|Tele|Eletrici)(cimento|mação|transporte|dade)/, '$1\u00AD$2')}</small></button>`).join('');
   };
   /* a mesma janela serve ao efeito da ficha (i = posição ou null) e ao efeito de uma magia criada: mag = {s magia, ok(fx), tira} */
   function editor(i, mag) {
@@ -256,7 +265,8 @@
     const p0 = mag ? JSON.parse(JSON.stringify(fxm)) : i == null ? ef('') : JSON.parse(JSON.stringify(lista()[i]));
     for (const [k, v] of Object.entries(ef(''))) if (p0[k] === undefined) p0[k] = v;   // efeitos salvos antes da 0.21.0
     const op = (v, t, a) => `<option value="${esc(v)}"${String(v) === String(a) ? ' selected' : ''}>${esc(t)}</option>`;
-    const linha = m => `<div class="efc-mod"><input data-em="v" inputmode="text" value="${m.v > 0 ? '+' + m.v : m.v}" aria-label="Valor"><select data-em="k">${Object.entries(CAMPOS).map(([k, n]) => op(k, n, m.k)).join('')}</select><button class="btn o" data-em="tira" aria-label="Tirar">✕</button></div>`;
+    const linha = (t, q) => `<div class="efc-mod${t === 'txt' ? ' txt' : ''}"><input data-em="v" inputmode="text" maxlength="60" autocomplete="off" value="${esc(q)}" placeholder="${t === 'txt' ? 'Ex.: fica Caído' : CAMPOS[t] && t !== 'pvt' ? '+2' : '2d6+3'}" aria-label="Quanto"><select data-em="k" aria-label="O quê"><optgroup label="Dano, cura e pontos">${op('fere', FAZ.fere, t)}${op('cura', FAZ.cura, t)}${op('pvt', CAMPOS.pvt, t)}${op('pmr', FAZ.pmr, t)}${op('txt', FAZ.txt, t)}</optgroup><optgroup label="Modificadores">${Object.entries(CAMPOS).filter(([k]) => k !== 'pvt').map(([k, n]) => op(k, n, t)).join('')}</optgroup></select><button class="btn o" data-em="tira" aria-label="Tirar">✕</button></div>`;
+    const linhas0 = [...(p0.mods || []).map(m => [m.k, sg(m.v)]), ...fazDe(p0).map(x => [x.t, x.q])];
     const contadores = ((S.ss && S.ss.cont) || []).map(c => c && c.n).filter(Boolean);
     modal(`<h2 class="titulo">${mag ? 'Efeito de ' + esc(mag.s.n || 'sua magia') : i == null ? 'Criar efeito' : 'Editar efeito'}</h2>
       <div class="efc-ed${mag ? ' de-magia' : ''}">
@@ -277,22 +287,19 @@
       <h3>Ao usar</h3>
       <label>Visual</label><select id="efk" class="efz-n" tabindex="-1" aria-hidden="true">${op('', 'Nenhum', p0.k)}${Object.entries(TIPOS).map(([k, n]) => op(k, n, p0.k)).join('')}</select><div class="efz" data-z="efk"></div>
       <label>Elemento (cor)</label><select id="efe" class="efz-n" tabindex="-1" aria-hidden="true">${op('', mag ? 'O da magia' : 'Mana do personagem', p0.el)}${ELS.map(e => op(e, e, p0.el)).join('')}</select><div class="efz el" data-z="efe"></div>
-      <div class="g g2"><div><label>Dados (anotação)</label><input id="efrol" maxlength="24" value="${esc(p0.rol)}" placeholder="Ex.: 2d6+3"></div>
-      <div><label>São de</label><select id="efrt">${op('dano', 'Dano', p0.rt)}${op('cura', 'Cura', p0.rt)}</select></div></div>
-      <div class="g g2"><div><label>Salvaguarda do alvo</label><select id="efsv">${op('', 'Nenhuma', p0.sv)}${Object.entries(SALVA).map(([k, n]) => op(k, n, p0.sv)).join('')}</select></div>
-      <div><label>CD (0 = CD da ${mag ? 'magia' : 'ficha'})</label><input id="efcd" inputmode="numeric" value="${esc(p0.cd || 0)}"></div></div>
-      <p class="nt">Dados e salvaguarda são só anotação para você ler ao usar. Nada é rolado sozinho.</p>
       <h3>Duração</h3>
       <div class="g g2"><select id="efu">${Object.entries(UN).map(([k, n]) => op(k, n, p0.u)).join('')}</select><input id="efr" inputmode="numeric" value="${esc(p0.dur)}" aria-label="Quanto"></div>
-      <div id="efdura">
-        <label>Animação enquanto dura</label><select id="efa" class="efz-n" tabindex="-1" aria-hidden="true">${op('off', 'Sem animação', p0.anim)}${Object.entries(ANIM).map(([k, n]) => op(k, n, p0.anim)).join('')}</select><div class="efz" data-z="efa"></div>
-        <div id="efauq"><label>Aura em volta</label><select id="efau" class="efz-n" tabindex="-1" aria-hidden="true">${op('', 'Sem aura', p0.aura ? p0.aura.e : '')}${Object.entries(AURAS).map(([k, a]) => op(k, a[0], p0.aura ? p0.aura.e : '')).join('')}</select><div class="efz el" data-z="efau"></div></div>
-        <div class="g g2" id="efauo"><select id="efaf">${op('circulo', 'Círculo', p0.aura ? p0.aura.f : 'circulo')}${op('quadrado', 'Quadrado', p0.aura ? p0.aura.f : '')}</select>
-        <select id="efan">${[0.5, 1, 2, 3, 4, 6, 8].map(n => op(n, String(n * 1.5).replace('.', ',') + ' m a partir do token', p0.aura ? p0.aura.n : 1)).join('')}</select></div>
-        <h3>Modificadores</h3><div id="efms">${(p0.mods || []).map(linha).join('')}</div>
-        <button class="btn o" id="efm+" style="width:100%">＋ Modificador</button>
-        <p class="nt">Valor com sinal (+2, −1). Atributos mudam o modificador e o que depende dele; 1 min = 10 rodadas.</p>
-      </div>
+      <h3>Enquanto dura</h3>
+        <div id="efauq"><label>Aura em volta</label><select id="efau" class="efz-n" tabindex="-1" aria-hidden="true">${op('', 'Sem aura', p0.aura ? p0.aura.e : '')}${Object.entries(AURAS).map(([k, a]) => op(k, a[0], p0.aura ? p0.aura.e : '')).join('')}</select><div class="efz el" data-z="efau"></div>
+        <div class="g g2" id="efauo"><select id="efaf" aria-label="Forma da aura">${op('circulo', 'Círculo', p0.aura ? p0.aura.f : 'circulo')}${op('quadrado', 'Quadrado', p0.aura ? p0.aura.f : '')}</select>
+        <select id="efan" aria-label="Alcance da aura">${[0.5, 1, 2, 3, 4, 6, 8].map(n => op(n, String(n * 1.5).replace('.', ',') + ' m a partir do token', p0.aura ? p0.aura.n : 1)).join('')}</select></div></div>
+        <p class="nt" id="efaun">Numa área, a própria área fica desenhada no mapa enquanto dura, por isso não tem aura.</p>
+        <label>Animação</label><select id="efa" class="efz-n" tabindex="-1" aria-hidden="true">${op('off', 'Sem animação', p0.anim)}${Object.entries(ANIM).map(([k, n]) => op(k, n, p0.anim)).join('')}</select><div class="efz" data-z="efa"></div>
+      <h3>O que faz</h3><div id="efms">${linhas0.map(x => linha(...x)).join('')}</div>
+      <div class="efc-mais">${[['fere', 'Dano'], ['cura', 'Cura'], ['pvt', 'PV temporários'], ['ca', 'Modificador'], ['pmr', 'Recuperar PM'], ['txt', 'Outro']].map(([k, n]) => `<button type="button" class="btn o" data-emais="${k}">＋ ${n}</button>`).join('')}</div>
+      <p class="nt">Pode ficar vazio. Número com sinal num modificador (+2, −1) ou em PV temporários vale sozinho enquanto dura. Dados (2d6+3), dano, cura e PM são só anotação para você ler ao usar: nada é rolado.</p>
+      <div class="g g2"><div><label>Salvaguarda do alvo</label><select id="efsv">${op('', 'Nenhuma', p0.sv)}${Object.entries(SALVA).map(([k, n]) => op(k, n, p0.sv)).join('')}</select></div>
+      <div><label>CD (0 = CD da ${mag ? 'magia' : 'ficha'})</label><input id="efcd" inputmode="numeric" value="${esc(p0.cd || 0)}"></div></div>
       <h3>Custo</h3>
       <div class="g g2"><div class="so-ficha"><label>PM</label><input id="efpm" inputmode="numeric" value="${esc(p0.pm || 0)}"></div>
       <div><label>Quantidade</label><input id="efgq" inputmode="numeric" value="${esc(p0.gq || 1)}"></div></div>
@@ -303,17 +310,19 @@
       </div></div>
       <div class="g g2" style="margin-top:12px"><button class="btn o" data-fecha>Cancelar</button><button class="btn main" id="efok">Salvar</button></div>`);
     const m = $('#modal'); m.querySelector('.mbox').classList.add('efc-caixa');
-    const comEl = p => mag ? { ...p, el: p.el || elMag } : p, ler = () => {
+    const comEl = p => mag ? { ...p, el: p.el || elMag } : p, linhas = () => [...m.querySelectorAll('.efc-mod')].map(l => { const t = l.querySelector('[data-em=k]').value, v = l.querySelector('[data-em=v]').value.replace(/−/g, '-').trim(); return { t, q: t === 'txt' ? v.slice(0, 60) : v.replace(/\s+/g, '').toLowerCase() }; });
+    const ler = () => {
+      const L = linhas(), vale = x => $('#efu').value !== 'inst' && CAMPOS[x.t] && /^[+-]?\d{1,3}$/.test(x.q), faz = L.filter(x => !vale(x) && x.q), rol = faz.find(x => /^(fere|cura)$/.test(x.t));
       const u = $('#efu').value, alvo = $('#efq').value, aura = alvo === 'area' ? '' : $('#efau').value, al = num($('#efal').value);
       return { id: p0.id || novoId(), n: $('#efn').value.trim().slice(0, 40), d: $('#efd').value.trim().slice(0, 400), k: $('#efk').value, el: $('#efe').value,
         anim: u === 'inst' ? 'off' : $('#efa').value, u, dur: Math.max(1, Math.min(99999, Math.trunc(num($('#efr').value)) || 1)),
-        mods: u === 'inst' ? [] : [...m.querySelectorAll('.efc-mod')].map(l => ({ k: l.querySelector('[data-em=k]').value, v: Math.trunc(num(l.querySelector('[data-em=v]').value.replace('−', '-'))) })),
+        mods: L.filter(vale).map(x => ({ k: x.t, v: Math.trunc(num(x.q)) })), faz,
         aura: u !== 'inst' && aura ? { e: aura, f: $('#efaf').value, n: num($('#efan').value) || 1 } : null,
         pm: Math.max(0, Math.trunc(num($('#efpm').value)) || 0), gasta: ($('#efgs').value === '*' ? $('#efg').value.trim() : $('#efgs').value).slice(0, 40),
         gq: Math.max(1, Math.min(999, Math.trunc(num($('#efgq').value)) || 1)), ic: $('#efic').dataset.ic,
         alvo, qt: Math.max(1, Math.min(12, Math.trunc(num($('#efqt').value)) || 1)), al: al <= 0 ? 0 : Math.min(300, Math.max(1.5, Math.round(al / 1.5) * 1.5)),
         ar: alvo === 'area' ? { f: $('#effo').value, t: num($('#eft').value), ...($('#effo').value === 'reta' ? { l: num($('#efl').value) } : {}) } : null, quem: $('#efqm').value,
-        rol: $('#efrol').value.replace(/\s+/g, '').replace(/−/g, '-').toLowerCase(), rt: $('#efrt').value, sv: $('#efsv').value, cd: Math.max(0, Math.min(99, Math.trunc(num($('#efcd').value)) || 0)) };
+        rol: rol ? rol.q.slice(0, 24) : '', rt: rol && rol.t === 'cura' ? 'cura' : 'dano', sv: $('#efsv').value, cd: Math.max(0, Math.min(99, Math.trunc(num($('#efcd').value)) || 0)) };
     };
     /* ícone: o automático acompanha o visual e o elemento; a grade só é montada ao abrir */
     const icone = q => {
@@ -331,22 +340,34 @@
     const ajusta = () => {
       const u = $('#efu').value;
       $('#efr').disabled = ['inst', 'descanso', 'sem'].includes(u);
-      $('#efdura').hidden = u === 'inst';
       const q = $('#efq').value, fo = $('#effo').value;
       $('#efalo').hidden = q === 'eu' || (q === 'area' && !LONGE.includes(fo)); $('#efcro').hidden = q !== 'criatura'; $('#efaro').hidden = q !== 'area'; $('#efllo').hidden = fo !== 'reta';
-      $('#efqn').hidden = q === 'eu'; $('#efauq').hidden = q === 'area'; $('#efcd').disabled = !$('#efsv').value;
-      $('#efauo').hidden = q === 'area' || !$('#efau').value;
+      $('#efqn').hidden = q === 'eu'; $('#efauq').hidden = q === 'area'; $('#efaun').hidden = q !== 'area'; $('#efcd').disabled = !$('#efsv').value;
+      $('#efauo').hidden = !$('#efau').value;
+      for (const l of m.querySelectorAll('.efc-mod')) { const t = l.querySelector('[data-em=k]').value; l.classList.toggle('txt', t === 'txt'); l.querySelector('[data-em=v]').placeholder = t === 'txt' ? 'Ex.: fica Caído' : CAMPOS[t] && t !== 'pvt' ? '+2' : '2d6+3'; }
       $('#efg').hidden = $('#efgs').value !== '*';
       $('#efgq').disabled = !$('#efgs').value;
       const p = comEl(ler()), pal = $('#efcp .efc-palco'), sig = [p.k, p.el, p.alvo, JSON.stringify(p.ar)].join('|');   // mudar só a duração não toca o visual por cima da animação
       icone(ler()); pecas(ler()); atualizaPalco(pal, p);
       if (sig !== pal.dataset.sig) { pal.dataset.sig = sig; tocaPalco(pal); }
     };
-    m.addEventListener('change', ajusta); m.addEventListener('input', e => { if (e.target.matches('#efn,#efd,#efrol,[data-em=k]')) return; ajusta(); });
+    /* aura, animação e modificador precisam de tempo: com Instantâneo, escolher um deles já põe 1 minuto (antes eles ficavam escondidos) */
+    const dura = o => { if ($('#efu').value !== 'inst') return; $('#efu').value = 'min'; $('#efr').value = 1; tt(`Duração: 1 minuto, para ${o} valer. Dá para trocar em Duração.`); };
+    m.addEventListener('change', e => {
+      if (e.target.id === 'efu' && e.target.value === 'inst' && ($('#efau').value || $('#efa').value !== 'off')) { $('#efau').value = ''; $('#efa').value = 'off'; tt('Instantâneo: sem aura e sem animação.'); }
+      if (e.target.matches('[data-em=k]') && CAMPOS[e.target.value]) dura(e.target.value === 'pvt' ? 'os PV temporários' : 'o modificador');
+      ajusta();
+    });
+    m.addEventListener('input', e => { if (e.target.matches('#efn,#efd,[data-em=k]')) return; ajusta(); });
     m.addEventListener('click', e => {
       const z = e.target.closest('[data-efz]');
-      if (z) { const q = $('#' + z.dataset.efz), pal = $('#efcp .efc-palco'), antes = pal._inst; q.value = z.dataset.efv; ajusta(); if (z.dataset.efz === 'efk' && pal._inst === antes) tocaPalco(pal); return; }
-      if (e.target.id === 'efm+') { if (m.querySelectorAll('.efc-mod').length < 8) $('#efms').insertAdjacentHTML('beforeend', linha({ k: 'ca', v: 1 })); return; }
+      if (z) { const q = $('#' + z.dataset.efz), pal = $('#efcp .efc-palco'), antes = pal._inst; q.value = z.dataset.efv; if (z.dataset.efz === 'efau' && q.value) dura('a aura'); if (z.dataset.efz === 'efa' && q.value !== 'off') dura('a animação'); ajusta(); if (z.dataset.efz === 'efk' && pal._inst === antes) tocaPalco(pal); return; }
+      const mais = e.target.closest('[data-emais]');
+      if (mais) {
+        if (m.querySelectorAll('.efc-mod').length >= 8) return tt('Cabem até 8 linhas.');
+        const t = mais.dataset.emais; $('#efms').insertAdjacentHTML('beforeend', linha(t, '')); if (CAMPOS[t]) dura(t === 'pvt' ? 'os PV temporários' : 'o modificador');
+        ajusta(); $('#efms').lastElementChild.querySelector('input').focus({ preventScroll: true }); return;
+      }
       const ig = e.target.closest('[data-icg]'), iv = e.target.closest('[data-icv]'), d = $('#efic');
       if (ig) { d.dataset.g = ig.dataset.icg; d.dataset.sig = ''; $('#eficl .efc-gr').scrollTop = 0; return icone(ler()); }
       if (iv) { d.dataset.ic = iv.dataset.icv; d.dataset.sig = ''; return icone(ler()); }
@@ -356,9 +377,9 @@
     $('#efok').onclick = () => {
       const p = ler();
       if (!mag && !p.n) { tt('Dê um nome ao efeito.'); $('#efn').focus(); return; }
-      if (m.querySelectorAll('.efc-mod').length && [...m.querySelectorAll('.efc-mod [data-em=v]')].some(x => !Math.trunc(num(x.value.replace('−', '-'))))) { tt('Use valores inteiros diferentes de zero (ex.: +2 ou -1).'); return; }
-      if (p.rol && !/^[+-]?(\d{0,2}d[1-9]\d{0,2}|\d{1,3})([+-](\d{0,2}d[1-9]\d{0,2}|\d{1,3})){0,5}$/.test(p.rol)) { tt('Escreva os dados assim: 2d6+3.'); $('#efrol').focus(); return; }
-      if (!p.k && p.u === 'inst') { tt('Escolha um visual ou uma duração.'); return; }
+      const ruim = linhas().findIndex(x => x.t === 'txt' ? !x.q : !ROL.test(x.q) || !num(x.q.replace(/d/g, '')) || x.q.length > 24);
+      if (ruim >= 0) { tt(linhas()[ruim].q ? 'Escreva um número (+2, −1) ou dados (2d6+3).' : 'Preencha o valor ou tire a linha no ✕.'); m.querySelectorAll('.efc-mod [data-em=v]')[ruim].focus(); return; }
+      if (!p.k && p.u === 'inst' && !p.faz.length) { tt('Escolha um visual, uma duração ou o que ele faz.'); return; }
       if (mag) { for (const k of ['id', 'n', 'd', 'pm']) delete p[k]; fecharModal(); return mag.ok(p); }
       const l = lista(); if (i == null) l.push(p); else l[i] = p;
       fecharModal(); save(); desenha(); tt('Efeito salvo: ' + p.n);

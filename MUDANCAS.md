@@ -17,7 +17,15 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
-## 2026-12-29 · Ficha 0.45.0.1 · Movimento na aba Mestre (falta o OK do dono para publicar)
+## 2026-12-29 · Ficha 0.46.0 · "O que faz" nos efeitos, aura sempre à vista, uma aba só no mapa (falta o OK do dono para publicar)
+Sessão na web, branch `claude/affectionate-thompson-k7owh8`. Pedido do dono (foto): faltava escolher a aura ao criar um efeito; nem toda magia dá Dano ou Cura; unir com os modificadores temporários.
+- `src/efeitos.js`: aura, animação e modificadores ficavam escondidos no Instantâneo (o padrão). Agora sempre à vista, e escolher um deles põe 1 minuto (`dura`); voltar a Instantâneo tira aura e animação.
+- "Dados/São de" e "Modificadores" viraram a lista **O que faz** (`FAZ` + `CAMPOS`), até 8 linhas. Formato novo `faz: [{t,q}]`; número inteiro num campo, com duração, vai para `mods`; o resto é só anotação, nada rola. `rol`/`rt` continuam lidos (`fazDe`) e gravados para versões antigas. Vale também para a magia criada.
+- Prévia sem a fresta no alto, "Eletricidade" sem quebrar, ícone automático de cura quando só dá cura ou PV temporários (`src/habilidades.js`).
+- Extensão 0.47.0: mesma lista no editor de lá e a seção única "Efeitos e modificadores". `vtt/` remontado.
+- Testes: `teste/magia_efeito.py`.
+
+## 2026-12-29 · Ficha 0.45.0.1 · Movimento na aba Mestre (não publicada sozinha: vai dentro da 0.46.0)
 Sessão na web, branch `claude/affectionate-thompson-k7owh8`. Pedido do dono (vídeo): "A aba do mestre não tem transição entre as opções".
 - `src/mestre.js`: `move()` tira a foto dos botões antes do toque (clique em captura) e `anima()` roda no quadro seguinte, com a tela já redesenhada. Vale para as cinco telas, abrir e fechar a mesa, partes da mesa, mesa da vez, filtro do Elenco, cartão do Elenco e o Voltar do Android. Só transform, opacity e cor; nada no modo desempenho nem quando a tela se atualiza sozinha.
 - Corrigido: a tela Mesas usava só dois terços da largura, porque a classe `me-mesas` também era a da fileira de escolher mesa (agora `me-qual`).
