@@ -17,7 +17,7 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
-## 2026-12-29 · Ficha 0.46.0.1 · Caça a erros: nada se perde (falta o OK do dono para publicar)
+## 2026-12-29 · Ficha 0.46.0.1 · Caça a erros: nada se perde (publicada com o OK do dono)
 Sessão na web, branch `claude/affectionate-thompson-k7owh8`. Pedido do dono: "Procure mais possíveis erros no VTT e no APP". Uso aleatório automático do app e do mapa (milhares de toques), análise do código e leitura.
 - Memória do aparelho cheia: `gravar` (`app.js`) só avisava e a mudança se perdia. Agora apaga Versões (`ficha:hist:`), primeiro as de fichas que não existem mais, e grava.
 - Duas abas do site: cada uma gravava o banco inteiro por cima da outra. Agora a outra aba junta (`storage` de `ai-fichas` → `juntaBanco`).
