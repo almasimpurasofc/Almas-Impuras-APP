@@ -17,7 +17,7 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
-## 2026-12-28 · Ficha 0.45.0 · Magia criada com efeito, token sempre à vista, ficha na hora no mapa, Equipamentos (falta o OK do dono)
+## 2026-12-28 · Ficha 0.45.0 · Magia criada com efeito, token sempre à vista, ficha na hora no mapa, Equipamentos (publicada com o OK do dono)
 Sessão na web, branch `claude/affectionate-thompson-k7owh8`. Pedidos do dono: criar o efeito ao criar a magia; em Criar efeito, a tela sempre mostrando o token; procurar erros no VTT e no APP (magia posta na ficha não aparecia no VTT); ver equipamentos no VTT com ícone e quantidade; aprimorar os ícones das magias.
 - **Criar efeito** (`src/efeitos.js`): `#efcp` fixo (no alto no celular, ao lado a partir de 820 px); Visual, Elemento, Animação e Aura viraram desenhos (`.efz`, `azulejos`), com o `<select>` por trás. A altura da prévia vem de `clientHeight`.
 - **Magia criada com efeito**: `s.fx` = efeito no formato de `S.efc` sem id, nome, descrição e PM; o mesmo editor (`Efeitos.magia(s, ok)`), `Efeitos.deMagia(s)` dá o efeito pronto. `el` vazio = elemento da magia, `cd` 0 = CD da magia. Editar magia (`data-mged`, `edMag`, `poeMagia`) acerta o nome em todas as fichas. `magImg` mostra o ícone das criadas.
