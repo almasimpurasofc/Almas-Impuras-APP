@@ -27,7 +27,7 @@ const novaFicha=nome=>({id:uid(),criada:Date.now(),atualizado:Date.now(),f:{nome
 const MAGANT={'Palma de Thenebris':'Palma de Thenebris I','Redirecionar Ataque':'Redirecionar Ataque I','Fissura':'Fissura I','Passo Nebuloso Básico':'Passo Nebuloso'},magNova=n=>MAGANT[n]||n,magNomes=a=>Array.isArray(a)?[...new Set(a.map(magNova))]:a;
 // 0.35.0: o Criar passo a passo da 0.34.0 guardava a Habilidade Exclusiva em Regras importantes; passa para o campo próprio
 const HEXV='**Habilidade Exclusiva**\n',hexMuda=f=>{if(!f.hex&&typeof f.regras==='string'&&f.regras.startsWith(HEXV)){f.hex=f.regras.slice(HEXV.length);f.regras=''}};
-const arruma=x=>{Itens.arruma(x);x.known=magNomes(x.known);if(Array.isArray(x.foco))x.foco=magNomes(x.foco);if(x.dv&&Array.isArray(x.dv.m))x.dv.m=magNomes(x.dv.m);if(x.ss&&Array.isArray(x.ss.mag))x.ss.mag.forEach(m=>{if(m&&m.n)m.n=magNova(m.n)});x.f=x.f||{};hexMuda(x.f);x.pr=x.pr||{};x.known=x.known||[];x.l=x.l||{};if(Array.isArray(x.l.eq))x.l.eq.forEach(corrigirPocao);x.cls=x.cls||[];x.sp=x.sp||{};if(!Array.isArray(x.foco))x.foco=[];x.criada=x.criada||Date.now();x.atualizado=x.atualizado||Date.now();return x};
+const arruma=x=>{Itens.arruma(x);x.known=magNomes(x.known);if(Array.isArray(x.foco))x.foco=magNomes(x.foco);if(x.dv&&Array.isArray(x.dv.m))x.dv.m=magNomes(x.dv.m);if(x.ss&&Array.isArray(x.ss.mag))x.ss.mag.forEach(m=>{if(m&&m.n)m.n=magNova(m.n)});if(x.efc)x.efc=Array.isArray(x.efc)?x.efc.filter(p=>p&&typeof p==='object'&&p.n).map(p=>p.u&&Array.isArray(p.mods)?p:{...p,u:p.u||'inst',mods:Array.isArray(p.mods)?p.mods:[]}):[];x.f=x.f||{};hexMuda(x.f);x.pr=x.pr||{};x.known=x.known||[];x.l=x.l||{};for(const k in x.l)if(Array.isArray(x.l[k])&&x.l[k].some(r=>!r||typeof r!=='object'))x.l[k]=x.l[k].filter(r=>r&&typeof r==='object');if(Array.isArray(x.l.eq))x.l.eq.forEach(corrigirPocao);x.cls=x.cls||[];x.sp=x.sp||{};if(!Array.isArray(x.foco))x.foco=[];x.criada=x.criada||Date.now();x.atualizado=x.atualizado||Date.now();return x};
 let B=null,S=null,VER=null; // VER: vendo a ficha de um amigo (só leitura)
 try{B=JSON.parse(localStorage.getItem(CHAVE))}catch(e){B=null}
 if(!B||!B.fichas){
@@ -37,11 +37,16 @@ if(!B||!B.fichas){
   if(o&&o.f){const x=arruma({...novaFicha(),f:o.f,pr:o.pr,known:o.known,l:o.l,cls:o.cls,sp:o.sp});B.fichas[x.id]=x;B.custom=o.custom||[];B.atual=x.id}
 }
 B.apagadas=B.apagadas||{};B.custom=B.custom||[];B.social=B.social||{};
-Object.values(B.fichas).forEach(arruma);
+B.fichas=B.fichas&&typeof B.fichas==='object'?B.fichas:{};for(const id in B.fichas){const x=B.fichas[id];if(!x||typeof x!=='object')delete B.fichas[id];else{if(!x.f||typeof x.f!=='object')x.f={};x.id=x.id||id;arruma(x)}} // uma ficha estragada não impede o app de abrir
 if(!Object.keys(B.fichas).length){const x=novaFicha();B.fichas[x.id]=x}
 if(!B.fichas[B.atual])B.atual=Object.values(B.fichas).sort((a,b)=>a.criada-b.criada)[0].id;
 S=B.fichas[B.atual];
-const gravar=()=>{try{localStorage.setItem(CHAVE,JSON.stringify(B))}catch(e){tt('Não consegui salvar no aparelho (sem espaço?).')}};
+/* memória cheia: saem primeiro as Versões (ficha:hist) de fichas que não existem mais, depois as mais antigas; a ficha nunca deixa de ser salva por elas */
+const gravar=()=>{const j=JSON.stringify(B),poe=()=>{try{localStorage.setItem(CHAVE,j);return true}catch(e){return false}},H='ficha:hist:';if(poe())return;
+  for(const cabe of [id=>B.fichas[id]?12:0,()=>4,()=>1,()=>0]){
+    for(const k of Object.keys(localStorage).filter(k=>k.startsWith(H)))try{const n=cabe(k.slice(H.length)),L=n?JSON.parse(localStorage.getItem(k)):[];if(!n)localStorage.removeItem(k);else if(L.length>n)localStorage.setItem(k,JSON.stringify(L.slice(-n)))}catch(e){localStorage.removeItem(k)}
+    if(poe())return}
+  tt('A memória do aparelho encheu: a última mudança não foi salva. Tire fotos ou fichas que não usa mais.')};
 /* VER.ed: o mestre mexendo na ficha de um jogador que deixou (S.vme): cada mudança volta para o jogador (editaMestre) */
 const save=()=>{if(VER){if(VER.ed)editaMestre();return}if(window.Desfazer)Desfazer.marca();S.atualizado=Math.max(Date.now(),(Number(S.atualizado)||0)+1);gravar();if(window.Conta)Conta.touch();if(S.vis&&window.Amigos)Amigos.mudou(S)};
 /* todas as magias que valem para a ficha aberta: livro, as minhas criadas e, na ficha de um amigo, as criadas por ele (S.mc) */
@@ -790,6 +795,8 @@ function juntaBanco(R,base){
       if(window.Mesa)Mesa.render();
       return true;
 }
+/* o site aberto em duas abas (ou aba e aplicativo instalado): cada uma recebe o que a outra gravou, senão a última a gravar apagava a outra */
+let outraAba=0;addEventListener('storage',e=>{if(e.key!==CHAVE||!e.newValue)return;clearTimeout(outraAba);outraAba=setTimeout(()=>{try{const R=JSON.parse(localStorage.getItem(CHAVE));if(R&&R.fichas)juntaBanco(R,{})}catch(r){console.warn('outra aba',r)}},120)});
 /* o mapa aberto junto (extensão, sinc.js) grava aqui a ficha de quem joga sem conta: {antes, x}, sem as imagens */
 addEventListener('storage',e=>{
   if(e.key!=='ficha:domapa'||!e.newValue)return;
@@ -897,3 +904,5 @@ document.addEventListener('change',async e=>{if(e.target.id!='fotof'||!e.target.
 const CAP=window.Capacitor;
 if(CAP&&CAP.Plugins&&CAP.Plugins.App){CAP.Plugins.App.addListener('backButton',()=>{if(window.Mapa&&Mapa.volta())return;if(fecharModal())return;{const dd=document.getElementById('dados');if(dd&&!dd.hidden)return}if(window.Combate&&Combate.fechar())return;if(window.Sessao&&Sessao.fechar())return;const nv=document.querySelector('nav.aberto');if(nv){nv.classList.remove('aberto');return}if(aba.n==7&&window.Mestre&&Mestre.volta())return;if(aba.n==3)CAP.Plugins.App.exitApp();else aba(aba.n==0&&!VER?3:0)})}
 else if('serviceWorker' in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+// pede ao navegador para não apagar as fichas quando faltar espaço (no Firefox isso abriria uma pergunta: lá fica como está)
+if(navigator.storage&&navigator.storage.persist&&!/Firefox/.test(navigator.userAgent))setTimeout(()=>navigator.storage.persist().catch(()=>{}),8000);

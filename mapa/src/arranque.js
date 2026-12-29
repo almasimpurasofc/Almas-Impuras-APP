@@ -7,7 +7,7 @@ async function usaExemplos() {
   if (!E.cenas.some(c => [...c.itens.values()].some(i => i.im && i.im.startsWith('d-'))) && ![...E.imagens.values()].some(e => e.modelo && JSON.stringify(e.modelo).includes('"d-'))) return;
   try { await carrega('app/exemplos.js'); await material(); for (const e of E.imagens.values()) if (e.fixa) e.fora = true; } catch (e) { console.warn('exemplos', e); }
 }
-document.addEventListener('visibilitychange', () => { if (document.hidden) gravaJa(); else suja(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { gravaJa(); guardaCopia(true); } else suja(); });
 (async () => {
   if (!gl) { janela('<h2>Sem placa de vídeo</h2><p>Este navegador não liberou o WebGL 2, de que o mapa precisa. Tente no Chrome atualizado.</p>'); return; }
   poeIndicada();

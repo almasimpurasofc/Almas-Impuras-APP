@@ -17,6 +17,16 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
+## 2026-12-29 · Ficha 0.46.0.1 · Caça a erros: nada se perde (falta o OK do dono para publicar)
+Sessão na web, branch `claude/affectionate-thompson-k7owh8`. Pedido do dono: "Procure mais possíveis erros no VTT e no APP". Uso aleatório automático do app e do mapa (milhares de toques), análise do código e leitura.
+- Memória do aparelho cheia: `gravar` (`app.js`) só avisava e a mudança se perdia. Agora apaga Versões (`ficha:hist:`), primeiro as de fichas que não existem mais, e grava.
+- Duas abas do site: cada uma gravava o banco inteiro por cima da outra. Agora a outra aba junta (`storage` de `ai-fichas` → `juntaBanco`).
+- `conta.js`: envio que falhou por rede tenta de novo sozinho (`tenta`: 5 s, 15 s, 45 s, 2 min); conta cheia ou sem permissão não repete.
+- `arruma` e abertura: ficha nula, efeito vazio e linha vazia de lista não travam mais o app.
+- Mapa (`nucleo.js`): o que se fazia menos de 1 s antes de fechar ou recarregar se perdia (`commit()` na gravação); mudando sem parar, grava a cada 4 s; avisa se a memória encheu; o jogador guarda a cópia ao esconder a página.
+- `sw.js`: página de erro não entra mais no lugar da guardada; 5 s sem resposta = abre a guardada; `versao.json` fora do cache. O app pede armazenamento persistente (menos no Firefox, que perguntaria).
+- Testes novos: `teste/guarda_aparelho.py`, `teste/sem_rede.py`, `teste/mapa_guarda.py`.
+
 ## 2026-12-29 · Ficha 0.46.0 · "O que faz" nos efeitos, aura sempre à vista, uma aba só no mapa (publicada com o OK do dono)
 Sessão na web, branch `claude/affectionate-thompson-k7owh8`. Pedido do dono (foto): faltava escolher a aura ao criar um efeito; nem toda magia dá Dano ou Cura; unir com os modificadores temporários.
 - `src/efeitos.js`: aura, animação e modificadores ficavam escondidos no Instantâneo (o padrão). Agora sempre à vista, e escolher um deles põe 1 minuto (`dura`); voltar a Instantâneo tira aura e animação.

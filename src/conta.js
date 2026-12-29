@@ -34,7 +34,7 @@
       if (!fb.apps.length) fb.initializeApp(FIREBASE);
       auth = fb.auth(); db = fb.firestore();
       auth.onAuthStateChanged(async u => {
-        clearTimeout(timer); timer = null;
+        clearTimeout(timer); timer = null; clearTimeout(denovo); espera = 0;
         ultimoEnvio = '';
         base = {}; imTem = new Map(); imNao = new Map(); espaco = null; erroCheia = false; clearTimeout(imVolta);
         if (u) try { base = JSON.parse(localStorage.getItem('ai-sinc:' + u.uid)) || {}; } catch {}
@@ -197,6 +197,15 @@
     fila=envio.catch(()=>{});
     return envio;
   }
+  /* envio marcado; se a rede falhar no meio, tenta de novo sozinho (5 s, 15 s, 45 s, depois a cada 2 min) em vez de esperar a próxima mudança */
+  let denovo = 0, espera = 0;
+  function tenta() {
+    timer = null; const atual = user; clearTimeout(denovo);
+    push().then(() => { espera = 0; if (user && user === atual) ouveDoc(); }).catch(e => {
+      if (user !== atual || !user || /cheia|permission-denied|invalid-argument/.test(e && e.code)) return;
+      espera = Math.min(120000, espera ? espera * 3 : 5000); denovo = setTimeout(tenta, espera);
+    });
+  }
   const pull = push;
   const run = async f => { working = true; error = ''; emit(); await init(); if (!auth) { working = false; emit(); return; } try { await f(); working = false; emit(); } catch (e) { fail(e); } };
 
@@ -275,12 +284,12 @@
     label: () => user ? (user.email || 'Conta') : '',
     subscribe: f => subs.push(f),
     bind: b => { bridge = b; if (navigator.onLine !== false) init(); else addEventListener('online', () => init(), { once: true }); },
-    touch: () => { if (!user) return; clearTimeout(timer); timer = setTimeout(() => { timer = null; push().catch(() => { /* tenta de novo no próximo ajuste */ }); }, 1500); },
+    touch: () => { if (!user) return; clearTimeout(timer); clearTimeout(denovo); espera = 0; timer = setTimeout(tenta, 1500); },
     sync: () => run(pull),
     email: (mail, pass, create) => run(() => create ? auth.createUserWithEmailAndPassword(mail, pass) : auth.signInWithEmailAndPassword(mail, pass)),
     reset: mail => run(async () => { await auth.sendPasswordResetEmail(mail); error = 'Enviei um e-mail para redefinir a senha.'; }),
     out: () => run(() => auth.signOut())
   };
   // ao voltar a internet, manda o que mudou enquanto estava sem
-  addEventListener('online', () => { if (user) push().catch(() => {}); });
+  addEventListener('online', () => { if (user) tenta(); });
 })();

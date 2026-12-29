@@ -22,6 +22,9 @@ Referências no Google Drive do dono: livro "Almas Impuras 2e.pdf" e "Ficha Alma
 - Nuvem: Firestore `users/{uid}`, campo `ficha` (JSON do banco acima); o TCG usa o campo `dados` do mesmo documento. Os dois gravam com `{merge:true}`. Mesclagem (`mesclar` em `app.js`): por personagem vence o `atualizado` mais novo; `apagadas` leva as exclusões. Cada envio lê, mescla e grava.
   Desde a 0.9.3 o app ouve o documento ao vivo (`ouveDoc` em `conta.js`). A extensão do Owlbear (`almasimpurasofc/Almas-Impuras-Owlbear`, `src/app-ficha.js`) lê e grava o mesmo campo pela REST (PV, PM, PV temp., `ss.cond`, `ss.cont` do personagem vinculado): não mudar o formato sem mudar a extensão. Desde a 0.9.4 a ficha leva `S.tot` (`totSync` em `app.js`: salvaguardas, modificadores, iniciativa, concentração, armas), lido pela extensão 0.7.7 para rolar.
 
+## Nada se perde (0.46.0.1)
+`gravar` abre espaço apagando `ficha:hist:*` quando a memória enche; duas abas se juntam pelo evento `storage` de `ai-fichas`; `Conta.touch` tenta de novo sozinho (`tenta`). No mapa, `pede('…','readwrite')` faz `commit()` na hora: o `fn` só pode fazer os pedidos dele direto, nunca dentro de um `onsuccess`. `sw.js`: só resposta 200 entra no cache, e 5 s sem rede = o guardado. Testes `teste/guarda_aparelho.py`, `teste/sem_rede.py`, `teste/mapa_guarda.py`.
+
 ## Imagens na conta (0.36.0)
 O documento `users/{uid}` aceita 1 MB (Ficha + TCG). `src/imagens.js`: ao gravar, toda imagem (`data:image/`, mais de 2000 letras) sai do campo `ficha` e vira `{_im:{campo:marca}}`; o conteúdo fica em `users/{uid}/fichaWall/im_<marca>` {d}, gravado e apagado na mesma transação (`escreve` em `conta.js`). No aparelho a imagem continua no campo; só sobra `_im` se ainda não deu para baixar: nunca apagar `_im`. Quem lê a conta por fora usa `comFotos` (extensão, `app-ficha.js`), nunca no banco que vai gravar. `Conta.espaco()` = {usa, max}. Testes `teste/imagens.py`, `teste/imagens_regras.mjs`, `teste/imagens_mapa.py`.
 
