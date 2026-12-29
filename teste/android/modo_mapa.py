@@ -67,7 +67,13 @@ toca('Modo mapa (tablet)'); confere('o nosso mapa abre no início, sem internet'
 confere('as barras do sistema somem', not re.search(r'type=(statusBars|navigationBars).*visible=true', '\n'.join(l for l in sh('dumpsys window').splitlines() if 'InsetsSource ' in l and 'mRequested' in l)))
 confere('a tela fica acesa', 'KEEP_SCREEN_ON' in sh('dumpsys window windows'))
 print('   navegador (MB): abertura', antes, '· mapa', render(), flush=True)
-toca('Criar uma sala'); time.sleep(1); sh('input text Cripta'); time.sleep(1); foto('nova-sala'); sh('input keyevent ENTER')
+toca('Criar uma sala'); time.sleep(1)
+teclado = lambda: 'mInputShown=true' in sh('dumpsys input_method')
+confere('abrir Nova sala não puxa o teclado', not teclado())   # regra do dono (0.49.0.1): só o toque no campo abre
+sh('uiautomator dump /sdcard/u.xml'); cx = re.search(r'class="android.widget.EditText"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', sh('cat /sdcard/u.xml'))
+confere('achar o campo do nome da sala', bool(cx))
+if cx: a, b, c, d = map(int, cx.groups()); sh(f'input tap {(a + c) // 2} {(b + d) // 2}'); time.sleep(1)
+sh('input text Cripta'); time.sleep(1); foto('nova-sala'); sh('input keyevent ENTER')
 confere('a sala abre com as ferramentas', bool(acha('Selecionar área', 40)), [t for t, _ in nos()]); time.sleep(3); foto('sala'); print('   navegador (MB): sala aberta', render(), flush=True)
 sh('input keyevent HOME'); time.sleep(2); sh(f'monkey -p {APP} -c android.intent.category.LAUNCHER 1'); time.sleep(3); confere('sair e voltar pelo ícone mantém a sala', bool(acha('Selecionar área', 10))); foto('voltou')
 for k in range(4):   # a doca aberta conta como um passo
