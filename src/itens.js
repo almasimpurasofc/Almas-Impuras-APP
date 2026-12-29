@@ -147,7 +147,7 @@ const Itens=(()=>{
       if(d.iar!=='volta'){if(d.iar)J.r.im=d.iar;else delete J.r.im;save();rl(J.k);rs()}
       desenha();m.querySelector('.mbox').scrollTop=0});
   }
-  const grade=(sel,nada)=>`<div class="it-gr fx">${nada?`<button type="button" data-ifk="" class="${sel?'':'on'}"><span class="it-q">${nada}</span><small>Nenhum</small></button>`:''}${Object.entries(ItensFx.LISTA).map(([q,[n]])=>`<button type="button" data-ifk="${q}" class="${sel===q?'on':''}"><span class="it-q fx">${ItensFx.camadas({k:q},'',96)}</span><small>${n}</small></button>`).join('')}</div>`;
+  const grade=(sel,nada)=>`<div class="it-gr fx">${nada?`<button type="button" data-ifk="" class="${sel?'':'on'}"><span class="it-q">${nada}</span><small>Nenhum</small></button>`:''}${Object.entries(ItensFx.LISTA).map(([q,[n]])=>`<button type="button" data-ifk="${q}" class="${sel===q?'on':''}"><span class="it-q fx">${ItensFx.mini(q)}</span><small>${n}</small></button>`).join('')}</div>`;
   const CORES=['#ff5a2a','#ffc94a','#6fd05a','#46d8c8','#4a9bff','#9a5cff','#ff6ac0','#e0263a','#f2ecdf'];
   // depois de mudar a aparência: a ficha, os cartões e esta tela, sem perder a rolagem
   function aparece(){const b=J.m.querySelector('.mbox'),y=b.scrollTop;save();rl(J.k);rs();galeria();b.scrollTop=y}
