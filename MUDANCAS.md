@@ -17,6 +17,18 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
+## 2026-12-28 · Ficha 0.45.0 · Magia criada com efeito, token sempre à vista, ficha na hora no mapa, Equipamentos (falta o OK do dono)
+Sessão na web, branch `claude/affectionate-thompson-k7owh8`. Pedidos do dono: criar o efeito ao criar a magia; em Criar efeito, a tela sempre mostrando o token; procurar erros no VTT e no APP (magia posta na ficha não aparecia no VTT); ver equipamentos no VTT com ícone e quantidade; aprimorar os ícones das magias.
+- **Criar efeito** (`src/efeitos.js`): `#efcp` fixo (no alto no celular, ao lado a partir de 820 px); Visual, Elemento, Animação e Aura viraram desenhos (`.efz`, `azulejos`), com o `<select>` por trás. A altura da prévia vem de `clientHeight`.
+- **Magia criada com efeito**: `s.fx` = efeito no formato de `S.efc` sem id, nome, descrição e PM; o mesmo editor (`Efeitos.magia(s, ok)`), `Efeitos.deMagia(s)` dá o efeito pronto. `el` vazio = elemento da magia, `cd` 0 = CD da magia. Editar magia (`data-mged`, `edMag`, `poeMagia`) acerta o nome em todas as fichas. `magImg` mostra o ícone das criadas.
+- **Erros corrigidos**: (1) magias criadas nunca apareciam no mapa; (2) token posto em outro aparelho parava de acompanhar a ficha; (3) a mudança só chegava pela nuvem, e sem conta não chegava; (4) a ficha inteira mais nova vencia, e a magia marcada sumia se o mapa gravasse a vida em seguida: `mesclarPersonagem` agora junta por parte (`partesSinc`, `soOutro`; base antiga sem `r` = comportamento anterior); (5) a lista de magias criadas mais nova apagava a de outro aparelho: `mesclarMagias`, uma a uma, com `at` e `customX` (apagadas).
+- **Mapa**: `daFichaAberta` (`mapa/src/app.js`) atualiza os Tokens do APP pela ficha aberta; ícone `bolsa` do Equipamentos; `Hs.artesItens` = pasta `itens/` do app, e `vtt/ext/itens` não vai.
+- **Ícones das magias**: `ferramentas/emblemas/magias2.py`, 28 redesenhadas (vence `magias.py`); `empacota.py … mag` leva só as que estão na pasta.
+- **Runas dos elementos** (pedido do dono: "manter as runas, só mudar o estilo visual"): `ferramentas/emblemas/runas.py` lê o contorno da fonte do livro, sem redesenhar, e grava `runas/<elemento>.webp` (também em `public/runas` da extensão). `gi(el)` agora é `<i class="gl gl-fogo">`, com a imagem no CSS (`--g`); `GL` virou a lista de nomes (saíram as imagens embutidas). As runas dentro do texto formatado (`[fogo]`) continuam na fonte do livro.
+- Seletor de mana na aparência Retrato: a coluna da direita saía cortada no celular; runa em cima e nome embaixo.
+- Testes novos: `teste/magia_efeito.py` (`LARG=390|1280`, `TEMA`), `teste/mapa_ficha_viva.py` (`MODO=sem conta|com conta`).
+- A confirmar com o dono: os 28 ícones novos e as runas.
+
 ## 2026-12-28 · Ficha 0.44.0 · Mapa: jogador da sala que não aparecia para os outros (publicada com o OK do dono)
 Sessão na web, branch `claude/affectionate-thompson-k7owh8`. Pedido do dono: um dos três jogadores não aparecia, nem o que ele fazia, nem as rolagens.
 - Causa: o aparelho dele não consegue a linha direta (WebRTC) com o do mestre. Ele jogava pela nuvem, que só leva mudanças de itens; com o mestre presente, o "oi" dele era jogado fora e as rolagens, a seleção e o mouse não tinham por onde ir. Achado por leitura e repetido em teste; não foi conferido no aparelho dele.

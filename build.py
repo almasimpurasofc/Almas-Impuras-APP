@@ -3,7 +3,7 @@
 import hashlib, json, os, re, shutil
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
-VERSAO = '0.44.0'
+VERSAO = '0.45.0'
 REVISAO = 0        # correção publicada sem mudar o número (volta a 0 quando VERSAO sobe); vira 0.2.5.1 para o app avisar
 FASE = 'Alpha'
 NUMERO = VERSAO + (f'.{REVISAO}' if REVISAO else '')
@@ -28,7 +28,7 @@ open('sw.js', 'w', encoding='utf-8').write(re.sub(r"const V='[^']*'", f"const V=
 json.dump({'numero': NUMERO, 'fase': FASE, 'nome': NOME, 'build': BUILD, 'apk': REL + 'Almas-Impuras-Ficha.apk', 'exe': REL + 'Almas-Impuras-Ficha-Setup.exe'}, open('versao.json', 'w'), ensure_ascii=False)
 
 # arquivos do site que vão dentro do aplicativo
-WEB = ['index.html', 'manifest.webmanifest', 'sw.js', 'versao.json', 'three.module.min.js', 'jspdf.umd.min.js', 'logo.webp', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'fontes', 'livro', 'heroi', 'dados', 'itens', 'magias', 'habilidades', 'efeitos', 'condicoes', 'vtt']
+WEB = ['index.html', 'manifest.webmanifest', 'sw.js', 'versao.json', 'three.module.min.js', 'jspdf.umd.min.js', 'logo.webp', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'fontes', 'livro', 'heroi', 'dados', 'itens', 'magias', 'habilidades', 'efeitos', 'condicoes', 'runas', 'vtt']
 www = 'app/android/www'
 shutil.rmtree(www, ignore_errors=True); os.makedirs(www)
 for f in WEB:

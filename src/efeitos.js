@@ -129,7 +129,7 @@
     return out;
   }
   /* onde fica cada coisa na prévia, em casas: o personagem na casa 0,0; alvo e área conforme o que o efeito afeta */
-  function cena(p, W) {
+  function cena(p, W, A = 290) {
     const eu = { x: .5, y: .5, r: .5, id: 'eu' };
     let alvo = null, area = null, b = [0, 0, 1, 1];
     if (p.alvo === 'criatura') { alvo = { x: 3.5, y: .5, r: .5, id: 'alvo' }; b = [-.3, -.6, 4.95, 1.6]; }
@@ -144,7 +144,7 @@
     }
     const a = p.u !== 'inst' && p.aura && p.alvo !== 'area' ? p.aura.n : 0;
     if (a) b = alvo ? [Math.min(b[0], alvo.x - .5 - a), alvo.y - .5 - a, alvo.x + .5 + a, alvo.y + .5 + a] : [-a, -a, 1 + a, 1 + a];
-    const casa = Math.max(12, Math.min(alvo || a ? CASA : 144, 268 / (b[3] - b[1] + (area ? .3 : 0)), (W - 16) / (b[2] - b[0] + .3)));
+    const casa = Math.max(12, Math.min(alvo || a ? CASA : 144, (A - 22) / (b[3] - b[1] + (area ? .3 : 0)), (W - 16) / (b[2] - b[0] + .3)));
     const mx = (b[0] + b[2]) / 2, my = (b[1] + b[3]) / 2;
     return { eu, alvo, area, casa, px: (x, y) => [(x - mx) * casa, (y - my) * casa] };
   }
@@ -214,7 +214,7 @@
     el._inst = null; return [];
   }
   function atualizaPalco(el, p) {
-    const dura = p.u !== 'inst', a = dura && p.alvo !== 'area' && p.aura, c = cena(p, el.clientWidth || 340), d = c.casa, pos = (q, o) => { const [x, y] = c.px(o.x, o.y); q.style.transform = `translate(${x}px,${y}px)`; return [x, y]; };
+    const dura = p.u !== 'inst', a = dura && p.alvo !== 'area' && p.aura, c = cena(p, el.clientWidth || 340, el.clientHeight || 290), d = c.casa, pos = (q, o) => { const [x, y] = c.px(o.x, o.y); q.style.transform = `translate(${x}px,${y}px)`; return [x, y]; };
     el.style.setProperty('--c', corDe(p)); el.style.setProperty('--z', d / CASA);
     el.dataset.k = p.k || ''; el.dataset.an = dura && p.anim !== 'off' ? '1' : ''; el.dataset.alvo = p.alvo || 'eu';
     const [x, y] = pos(el.querySelector('.tkc'), c.eu); el.style.setProperty('--gx', x + 'px'); el.style.setProperty('--gy', y + 'px');
@@ -240,17 +240,30 @@
       + '<p class="nt">Na mesa do Owlbear (token vinculado a esta ficha): menu do token › Almas Impuras › Mais › Efeitos e Magias › "Da ficha do app". Tocar toca o visual para a mesa, gasta o custo e aplica os modificadores pelo tempo escolhido. Se ele afeta criaturas ou uma área, o mapa abre a mira para escolher.</p>';
   }
 
-  function editor(i) {
-    const p0 = i == null ? ef('') : JSON.parse(JSON.stringify(lista()[i]));
+  /* escolha por desenhos no lugar da lista do sistema, que cobria a prévia (0.45.0): tocar troca na hora e o token mostra. O <select> continua por trás */
+  const azulejos = (id, a) => {
+    const el = a.el || (S.f && S.f.mana) || '', ico = p => HabIco.efeito({ mods: [], u: 'min', anim: 'off', ...p, el });
+    const L = id === 'efk' ? [['', 'Nenhum'], ...Object.entries(TIPOS).map(([k, n]) => [k, n, ico({ k })])]
+      : id === 'efa' ? [['off', 'Sem animação'], ...Object.entries(ANIM).map(([k, n]) => [k, n, ico({ k: '', anim: k })])]
+      : id === 'efau' ? [['', 'Sem aura'], ...Object.entries(AURAS).map(([k, x]) => [k, x[0], `<i class="efz-c au" style="--c:${x[1]}"></i>`])]
+      : [['', a.mag ? 'Da magia' : 'Da ficha', `<i class="efz-c" style="--c:${COR[el] || '#d8b25a'}"></i>`], ...ELS.map(e => [e, e, `<i class="efz-c" style="--c:${COR[e]}">${gi(e)}</i>`])];
+    const v = $('#' + id).value;
+    return L.map(([k, n, h]) => `<button type="button" class="${k === v ? 'on' : ''}" data-efz="${id}" data-efv="${k}" aria-pressed="${k === v}">${h || '<i class="efz-c nada"></i>'}<small>${esc(n).replace(/(Enfraque|Fortale|Transfor|Tele)(cimento|mação|transporte)/, '$1\u00AD$2')}</small></button>`).join('');
+  };
+  /* a mesma janela serve ao efeito da ficha (i = posição ou null) e ao efeito de uma magia criada: mag = {s magia, ok(fx), tira} */
+  function editor(i, mag) {
+    const fxm = mag && { ...ef(''), ...(mag.s.fx || daMagia(mag.s)) }, elMag = mag ? elDe(mag.s) : '';
+    const p0 = mag ? JSON.parse(JSON.stringify(fxm)) : i == null ? ef('') : JSON.parse(JSON.stringify(lista()[i]));
     for (const [k, v] of Object.entries(ef(''))) if (p0[k] === undefined) p0[k] = v;   // efeitos salvos antes da 0.21.0
     const op = (v, t, a) => `<option value="${esc(v)}"${String(v) === String(a) ? ' selected' : ''}>${esc(t)}</option>`;
     const linha = m => `<div class="efc-mod"><input data-em="v" inputmode="text" value="${m.v > 0 ? '+' + m.v : m.v}" aria-label="Valor"><select data-em="k">${Object.entries(CAMPOS).map(([k, n]) => op(k, n, m.k)).join('')}</select><button class="btn o" data-em="tira" aria-label="Tirar">✕</button></div>`;
     const contadores = ((S.ss && S.ss.cont) || []).map(c => c && c.n).filter(Boolean);
-    modal(`<h2 class="titulo">${i == null ? 'Criar efeito' : 'Editar efeito'}</h2>
-      <div class="efc-ed">
-      <div id="efcp">${palco()}<p class="nt c">Toque no token para ver o efeito de novo. A prévia usa os mesmos desenhos da mesa. O token é o que você salvou em Token (Owlbear) › Salvar na ficha.</p></div>
-      <label>Nome</label><input id="efn" maxlength="40" value="${esc(p0.n)}" placeholder="Ex.: Escudo de Ossos">
-      <label>Descrição (opcional)</label><textarea id="efd" maxlength="400" rows="2" placeholder="O que acontece, para lembrar na mesa">${esc(p0.d)}</textarea>
+    modal(`<h2 class="titulo">${mag ? 'Efeito de ' + esc(mag.s.n || 'sua magia') : i == null ? 'Criar efeito' : 'Editar efeito'}</h2>
+      <div class="efc-ed${mag ? ' de-magia' : ''}">
+      <div id="efcp">${palco()}</div><div class="efc-form">
+      <p class="nt c">Toque no token para ver o efeito de novo. É o mesmo desenho do mapa.</p>
+      <div class="so-ficha"><label>Nome</label><input id="efn" maxlength="40" value="${esc(p0.n)}" placeholder="Ex.: Escudo de Ossos">
+      <label>Descrição (opcional)</label><textarea id="efd" maxlength="400" rows="2" placeholder="O que acontece, para lembrar na mesa">${esc(p0.d)}</textarea></div>
       <details class="efc-ico" id="efic" data-ic="${esc(p0.ic || '')}"><summary><i id="efice"></i><span><b>Ícone</b><small id="efict"></small></span></summary><div id="eficl"></div></details>
       <h3>Afeta</h3>
       <div class="g g2"><div><label>Quem ou onde</label><select id="efq">${Object.entries(ALVO).map(([k, n]) => op(k, n, p0.alvo)).join('')}</select></div>
@@ -262,18 +275,18 @@
         <div id="efllo"><label>Largura da linha</label><select id="efl">${[1.5, 3, 4.5, 6].map(n => op(n, mt(n), p0.ar && p0.ar.l || 1.5)).join('')}</select></div></div></div>
       <p class="nt" id="efqn">Ao usar na mesa, você escolhe no mapa quem é atingido ou onde fica a área, como numa magia.</p>
       <h3>Ao usar</h3>
-      <div class="g g2"><div><label>Visual</label><select id="efk">${op('', 'Nenhum', p0.k)}${Object.entries(TIPOS).map(([k, n]) => op(k, n, p0.k)).join('')}</select></div>
-      <div><label>Elemento (cor)</label><select id="efe">${op('', 'Mana do personagem', p0.el)}${ELS.map(e => op(e, e, p0.el)).join('')}</select></div></div>
+      <label>Visual</label><select id="efk" class="efz-n" tabindex="-1" aria-hidden="true">${op('', 'Nenhum', p0.k)}${Object.entries(TIPOS).map(([k, n]) => op(k, n, p0.k)).join('')}</select><div class="efz" data-z="efk"></div>
+      <label>Elemento (cor)</label><select id="efe" class="efz-n" tabindex="-1" aria-hidden="true">${op('', mag ? 'O da magia' : 'Mana do personagem', p0.el)}${ELS.map(e => op(e, e, p0.el)).join('')}</select><div class="efz el" data-z="efe"></div>
       <div class="g g2"><div><label>Dados (anotação)</label><input id="efrol" maxlength="24" value="${esc(p0.rol)}" placeholder="Ex.: 2d6+3"></div>
       <div><label>São de</label><select id="efrt">${op('dano', 'Dano', p0.rt)}${op('cura', 'Cura', p0.rt)}</select></div></div>
       <div class="g g2"><div><label>Salvaguarda do alvo</label><select id="efsv">${op('', 'Nenhuma', p0.sv)}${Object.entries(SALVA).map(([k, n]) => op(k, n, p0.sv)).join('')}</select></div>
-      <div><label>CD (0 = CD da ficha)</label><input id="efcd" inputmode="numeric" value="${esc(p0.cd || 0)}"></div></div>
+      <div><label>CD (0 = CD da ${mag ? 'magia' : 'ficha'})</label><input id="efcd" inputmode="numeric" value="${esc(p0.cd || 0)}"></div></div>
       <p class="nt">Dados e salvaguarda são só anotação para você ler ao usar. Nada é rolado sozinho.</p>
       <h3>Duração</h3>
       <div class="g g2"><select id="efu">${Object.entries(UN).map(([k, n]) => op(k, n, p0.u)).join('')}</select><input id="efr" inputmode="numeric" value="${esc(p0.dur)}" aria-label="Quanto"></div>
       <div id="efdura">
-        <div class="g g2"><div><label>Animação enquanto dura</label><select id="efa">${op('off', 'Sem animação', p0.anim)}${Object.entries(ANIM).map(([k, n]) => op(k, n, p0.anim)).join('')}</select></div>
-        <div id="efauq"><label>Aura em volta</label><select id="efau">${op('', 'Sem aura', p0.aura ? p0.aura.e : '')}${Object.entries(AURAS).map(([k, a]) => op(k, a[0], p0.aura ? p0.aura.e : '')).join('')}</select></div></div>
+        <label>Animação enquanto dura</label><select id="efa" class="efz-n" tabindex="-1" aria-hidden="true">${op('off', 'Sem animação', p0.anim)}${Object.entries(ANIM).map(([k, n]) => op(k, n, p0.anim)).join('')}</select><div class="efz" data-z="efa"></div>
+        <div id="efauq"><label>Aura em volta</label><select id="efau" class="efz-n" tabindex="-1" aria-hidden="true">${op('', 'Sem aura', p0.aura ? p0.aura.e : '')}${Object.entries(AURAS).map(([k, a]) => op(k, a[0], p0.aura ? p0.aura.e : '')).join('')}</select><div class="efz el" data-z="efau"></div></div>
         <div class="g g2" id="efauo"><select id="efaf">${op('circulo', 'Círculo', p0.aura ? p0.aura.f : 'circulo')}${op('quadrado', 'Quadrado', p0.aura ? p0.aura.f : '')}</select>
         <select id="efan">${[0.5, 1, 2, 3, 4, 6, 8].map(n => op(n, String(n * 1.5).replace('.', ',') + ' m a partir do token', p0.aura ? p0.aura.n : 1)).join('')}</select></div>
         <h3>Modificadores</h3><div id="efms">${(p0.mods || []).map(linha).join('')}</div>
@@ -281,16 +294,16 @@
         <p class="nt">Valor com sinal (+2, −1). Atributos mudam o modificador e o que depende dele; 1 min = 10 rodadas.</p>
       </div>
       <h3>Custo</h3>
-      <div class="g g2"><div><label>PM</label><input id="efpm" inputmode="numeric" value="${esc(p0.pm || 0)}"></div>
+      <div class="g g2"><div class="so-ficha"><label>PM</label><input id="efpm" inputmode="numeric" value="${esc(p0.pm || 0)}"></div>
       <div><label>Quantidade</label><input id="efgq" inputmode="numeric" value="${esc(p0.gq || 1)}"></div></div>
       <label>Barra ou contador que consome</label>
       <select id="efgs">${op('', 'Nenhum', p0.gasta ? (contadores.includes(p0.gasta) ? p0.gasta : '*') : '')}${contadores.map(n => op(n, n, p0.gasta)).join('')}${op('*', 'Outro (escrever o nome)', contadores.includes(p0.gasta) || !p0.gasta ? '' : '*')}</select>
       <input id="efg" maxlength="40" value="${esc(contadores.includes(p0.gasta) ? '' : p0.gasta)}" placeholder="Nome da barra ou contador no token" style="margin-top:6px">
       <p class="nt">PM e a quantidade da barra ou contador saem do token a cada uso. Sem saldo, o efeito não é usado.</p>
-      </div>
+      </div></div>
       <div class="g g2" style="margin-top:12px"><button class="btn o" data-fecha>Cancelar</button><button class="btn main" id="efok">Salvar</button></div>`);
-    const m = $('#modal');
-    const ler = () => {
+    const m = $('#modal'); m.querySelector('.mbox').classList.add('efc-caixa');
+    const comEl = p => mag ? { ...p, el: p.el || elMag } : p, ler = () => {
       const u = $('#efu').value, alvo = $('#efq').value, aura = alvo === 'area' ? '' : $('#efau').value, al = num($('#efal').value);
       return { id: p0.id || novoId(), n: $('#efn').value.trim().slice(0, 40), d: $('#efd').value.trim().slice(0, 400), k: $('#efk').value, el: $('#efe').value,
         anim: u === 'inst' ? 'off' : $('#efa').value, u, dur: Math.max(1, Math.min(99999, Math.trunc(num($('#efr').value)) || 1)),
@@ -303,7 +316,8 @@
         rol: $('#efrol').value.replace(/\s+/g, '').replace(/−/g, '-').toLowerCase(), rt: $('#efrt').value, sv: $('#efsv').value, cd: Math.max(0, Math.min(99, Math.trunc(num($('#efcd').value)) || 0)) };
     };
     /* ícone: o automático acompanha o visual e o elemento; a grade só é montada ao abrir */
-    const icone = p => {
+    const icone = q => {
+      const p = comEl(q);
       const d = $('#efic'), sig = HabIco.caminho(p, S.f.mana); $('#efict').textContent = p.ic ? 'Escolhido por você. Toque para trocar.' : 'Automático, pelo visual e pelo elemento. Toque para escolher outro.';
       if (d.dataset.sig === sig && d.dataset.pre === String(d.open)) return;
       d.dataset.sig = sig; d.dataset.pre = d.open; $('#efice').innerHTML = HabIco.efeito(p); if (!d.open) return;
@@ -313,6 +327,7 @@
       $('#eficl .efc-gr').scrollTop = alto;
     };
     $('#efic').addEventListener('toggle', () => icone(ler()));
+    const pecas = p => { for (const z of m.querySelectorAll('.efz')) { const s = $('#' + z.dataset.z).value + '|' + comEl(p).el; if (z.dataset.s === s) continue; z.dataset.s = s; z.innerHTML = azulejos(z.dataset.z, { el: comEl(p).el, mag }); } };
     const ajusta = () => {
       const u = $('#efu').value;
       $('#efr').disabled = ['inst', 'descanso', 'sem'].includes(u);
@@ -323,12 +338,14 @@
       $('#efauo').hidden = q === 'area' || !$('#efau').value;
       $('#efg').hidden = $('#efgs').value !== '*';
       $('#efgq').disabled = !$('#efgs').value;
-      const p = ler(), pal = $('#efcp .efc-palco'), sig = [p.k, p.el, p.alvo, JSON.stringify(p.ar)].join('|');   // mudar só a duração não toca o visual por cima da animação
-      icone(p); atualizaPalco(pal, p);
+      const p = comEl(ler()), pal = $('#efcp .efc-palco'), sig = [p.k, p.el, p.alvo, JSON.stringify(p.ar)].join('|');   // mudar só a duração não toca o visual por cima da animação
+      icone(ler()); pecas(ler()); atualizaPalco(pal, p);
       if (sig !== pal.dataset.sig) { pal.dataset.sig = sig; tocaPalco(pal); }
     };
     m.addEventListener('change', ajusta); m.addEventListener('input', e => { if (e.target.matches('#efn,#efd,#efrol,[data-em=k]')) return; ajusta(); });
     m.addEventListener('click', e => {
+      const z = e.target.closest('[data-efz]');
+      if (z) { const q = $('#' + z.dataset.efz), pal = $('#efcp .efc-palco'), antes = pal._inst; q.value = z.dataset.efv; ajusta(); if (z.dataset.efz === 'efk' && pal._inst === antes) tocaPalco(pal); return; }
       if (e.target.id === 'efm+') { if (m.querySelectorAll('.efc-mod').length < 8) $('#efms').insertAdjacentHTML('beforeend', linha({ k: 'ca', v: 1 })); return; }
       const ig = e.target.closest('[data-icg]'), iv = e.target.closest('[data-icv]'), d = $('#efic');
       if (ig) { d.dataset.g = ig.dataset.icg; d.dataset.sig = ''; $('#eficl .efc-gr').scrollTop = 0; return icone(ler()); }
@@ -338,19 +355,28 @@
     });
     $('#efok').onclick = () => {
       const p = ler();
-      if (!p.n) { tt('Dê um nome ao efeito.'); $('#efn').focus(); return; }
+      if (!mag && !p.n) { tt('Dê um nome ao efeito.'); $('#efn').focus(); return; }
       if (m.querySelectorAll('.efc-mod').length && [...m.querySelectorAll('.efc-mod [data-em=v]')].some(x => !Math.trunc(num(x.value.replace('−', '-'))))) { tt('Use valores inteiros diferentes de zero (ex.: +2 ou -1).'); return; }
       if (p.rol && !/^[+-]?(\d{0,2}d[1-9]\d{0,2}|\d{1,3})([+-](\d{0,2}d[1-9]\d{0,2}|\d{1,3})){0,5}$/.test(p.rol)) { tt('Escreva os dados assim: 2d6+3.'); $('#efrol').focus(); return; }
       if (!p.k && p.u === 'inst') { tt('Escolha um visual ou uma duração.'); return; }
+      if (mag) { for (const k of ['id', 'n', 'd', 'pm']) delete p[k]; fecharModal(); return mag.ok(p); }
       const l = lista(); if (i == null) l.push(p); else l[i] = p;
       fecharModal(); save(); desenha(); tt('Efeito salvo: ' + p.n);
     };
-    animaPalco($('#efcp .efc-palco')); ajusta();
+    const palc = $('#efcp .efc-palco'); animaPalco(palc); ajusta();
+    if (window.ResizeObserver) { let l = palc.clientWidth + 'x' + palc.clientHeight; new ResizeObserver(() => { const n = palc.clientWidth + 'x' + palc.clientHeight; if (n !== l && palc.isConnected) { l = n; atualizaPalco(palc, palc._p); } }).observe(palc); }
     const cv = $('#efcp .tkc');
     if (window.Token && Token.anima) Token.anima(cv, 320).catch(() => { });
-    if (i == null) $('#efn').focus();
+    if (i == null && !mag && matchMedia('(pointer:fine)').matches) $('#efn').focus();   // no celular o teclado cobriria a janela
   }
 
+  /* magia criada: o elemento dela e um começo tirado do alcance e da duração escritos */
+  const elDe = s => { const l = ELS.filter(e => String(s.e || '').includes(e)); return l.length === 1 ? l[0] : ''; };
+  function daMagia(s) {
+    const r = String(s.r || ''), u = semAc(s.u || ''), al = num((r.match(/\d+([.,]\d+)?/) || [0])[0]), q = Math.trunc(num((u.match(/\d+/) || [1])[0])) || 1, un = /rodada/.test(u) ? 'r' : /minuto|\bmin\b/.test(u) ? 'min' : /hora/.test(u) ? 'h' : 'inst';
+    const perto = /toque/i.test(r); return { k: 'impacto', ...(al || perto ? { alvo: 'criatura', al: perto && !al ? 1.5 : al } : {}), u: un, dur: q };
+  }
+  const deMagia = s => ({ ...ef(''), ...(s.fx || { k: 'impacto' }), el: (s.fx && s.fx.el) || elDe(s) });
   function modelos() {
     modal(`<h2 class="titulo">Modelos prontos</h2><p class="nt">Toque para copiar para a ficha. Depois dá para mudar tudo.</p>
       ${MODELOS.map(([g, l], gi) => `<h3>${esc(g)}</h3><div class="efc-l">${l.map((p, i) => `<button class="efc-i efc-mo" data-mo="${gi}:${i}" style="--c:${corDe(p)}">${HabIco.efeito(p)}<span><b>${esc(p.n)}</b><small>${esc(resumo(p))}</small></span></button>`).join('')}</div>`).join('')}
@@ -374,6 +400,6 @@
       l.splice(i, 1); save(); desenha();
     }
   });
-  window.Efeitos = { r: desenha, resumo, MODELOS };
+  window.Efeitos = { r: desenha, resumo, MODELOS, deMagia, magia: (s, ok) => editor(null, { s, ok }) };
   if (typeof S !== 'undefined' && S) desenha();
 })();

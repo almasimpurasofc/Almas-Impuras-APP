@@ -131,7 +131,7 @@ html[data-tema] .rt-p small{display:block;font:500 12px var(--rtx);color:var(--m
 html[data-tema] .rt-mg small{display:block;margin-top:3px;font:500 13px/1.35 'Montserrat',sans-serif;color:#dfcdbf}
 .rt-mg .mgico{position:absolute;right:13px;top:50%;translate:0 -50%;width:80px;height:80px;box-shadow:0 0 18px color-mix(in srgb,var(--ec,#8a6a5a) 45%,#0000),0 2px 8px #0009}
 .rt-mg .ru{position:absolute;right:28px;top:50%;translate:0 -50%}
-.rt-mg .ru .gl{display:block;width:54px;height:54px;margin:0;color:#fff;filter:drop-shadow(0 0 8px #fff6)}
+.rt-mg .ru .gl{display:block;width:54px;height:54px;margin:0}
 
 /* ---- navegação ---- */
 html[data-tema] nav{left:14px;right:14px;bottom:calc(12px + var(--sb));max-width:520px;margin:auto;height:64px;padding:5px;gap:2px;border:0;border-radius:32px;overflow:visible;background:none;box-shadow:none;--nf:color-mix(in srgb,var(--rc) 92%,#000)}
@@ -200,6 +200,8 @@ html[data-tema=Retrato] :is(.btn.main,.acoes button.on){background:linear-gradie
 html[data-tema=Retrato] .btn.o{background:#ffffff0d;border-color:#ffffff2b}
 html[data-tema=Retrato] .btn.cf,html[data-tema=Retrato] .acoes button.cf{background:#7a1020;color:#fff}
 html[data-tema=Retrato] .ch button,html[data-tema=Retrato] .mg button{min-height:40px;padding:0 15px;border-radius:99px;background:none;border:1px solid #ffffff2b;color:var(--ink);font:600 13.5px var(--body);text-shadow:none;box-shadow:none}
+.mg{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:520px){html[data-tema=Retrato] .mg button{flex-direction:column;justify-content:center;gap:5px;padding:9px 4px;border-radius:16px;font-size:12px;text-align:center}html[data-tema=Retrato] .mg :is(.gl,.ng){width:34px;height:34px}}
 html[data-tema=Retrato] .ch button.on,html[data-tema=Retrato] .mg button.on{background:#f3e6d6;border-color:#f3e6d6;color:#22090e}
 html[data-tema=Retrato] .auto{background:#ffffff0a;border:1px solid #ffffff1f;border-radius:11px;color:var(--ouro)}
 html[data-tema=Retrato] .at{background:#140b0e;border:1px solid var(--rl);border-radius:15px;box-shadow:none}
@@ -230,7 +232,7 @@ body[data-aba="0"] #rtlapis{order:9}
 .sp-ru{display:none}
 html[data-tema=Retrato] #ls .sis-ic{display:none}
 html[data-tema=Retrato] #ls .sp-ru{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:color-mix(in srgb,var(--ec,#8a6a5a) 46%,#120a0d);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ec,#8a6a5a) 70%,#fff3)}
-#ls .sp-ru .gl{display:block;width:26px;height:26px;margin:0;color:#fff}
+#ls .sp-ru .gl{display:block;width:44px;height:44px;margin:0;border-radius:50%}
 html[data-tema=Retrato] #ls details.sp{padding:12px 12px 12px 13px;background:radial-gradient(130px 120px at 100% 40px,color-mix(in srgb,var(--ec,#8a6a5a) 60%,#0000),transparent 78%),linear-gradient(100deg,#170b0f,#1a0d11)!important}
 html[data-tema=Retrato] #ls summary .nm{font:600 17px/1.2 var(--rtit);color:#f8ecdd}
 html[data-tema=Retrato] #ls summary .tg{margin-top:5px;font:500 12.5px/1.6 var(--body);color:#dfcdbf}

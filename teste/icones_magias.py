@@ -1,4 +1,4 @@
-"""0.41.0: ícone de cada magia no Grimório, na magia aberta, na ficha, na sessão, ao lançar e ao criar personagem; magia criada fica com a runa. LARG=390|1280, TEMA."""
+"""0.41.0: ícone de cada magia no Grimório, na magia aberta, na ficha, na sessão, ao lançar e ao criar personagem; magia criada fica com o ícone do efeito dela. LARG=390|1280, TEMA."""
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 import json, os, sys
@@ -22,14 +22,14 @@ with sync_playwright() as pw:
     p.goto('https://teste.local/'); p.click('[data-abx=continuar]', timeout=25000); p.wait_for_timeout(500); p.evaluate("()=>window.fecharModal&&fecharModal()")
     confere('toda magia do livro tem ícone', p.evaluate("SP.filter(s=>!magImg(s)).map(s=>s.n)") == [], p.evaluate("SP.filter(s=>!magImg(s)).map(s=>s.n)"))
     p.evaluate('aba(1)'); p.wait_for_timeout(300); r = p.evaluate("(()=>{const d=[...document.querySelectorAll('#ls details.sp')];return [d.length,d.filter(x=>x.querySelector('summary .mgico img')).length,d.find(x=>x.textContent.includes('Minha Magia')).querySelector('.mgico')===null]})()")
-    confere('Grimório: ícone em todas, menos na criada', r == [62, 61, True], r); foto('grimorio')
+    confere('Grimório: ícone em todas, inclusive na criada', r == [62, 62, False], r); foto('grimorio')
     d = p.locator('#ls details.sp:has-text("Mãos Flamejantes")').first; d.locator('summary').click(position={'x': 30, 'y': 30}); p.wait_for_timeout(500); d.scroll_into_view_if_needed()
     i = d.locator('.lv-magia .mgico img'); confere('magia aberta mostra o ícone grande', i.count() == 1 and i.evaluate('e=>e.complete&&e.naturalWidth===288&&e.getBoundingClientRect().width>70')); confere('nada passa da largura', p.evaluate('document.documentElement.scrollWidth<=innerWidth')); foto('aberta')
-    p.evaluate('aba(0)'); p.click('#rtab button:has-text("Magias")'); p.wait_for_timeout(400); c = p.locator('.rt-mg'); confere('ficha: cartões com ícone e a criada com a runa', c.locator('.mgico').count() == 6 and c.locator('.ru').count() == 1, (c.locator('.mgico').count(), c.locator('.ru').count())); c.first.scroll_into_view_if_needed()
+    p.evaluate('aba(0)'); p.click('#rtab button:has-text("Magias")'); p.wait_for_timeout(400); c = p.locator('.rt-mg'); confere('ficha: cartões com ícone, também a criada', c.locator('.mgico').count() == 7 and c.locator('.ru').count() == 0, (c.locator('.mgico').count(), c.locator('.ru').count())); c.first.scroll_into_view_if_needed()
     confere('o texto não entra no ícone', p.evaluate("[...document.querySelectorAll('.rt-mg')].every(b=>{const i=b.querySelector('.mgico');if(!i)return true;const r=document.createRange();r.selectNodeContents(b.querySelector('b'));return r.getBoundingClientRect().right<=i.getBoundingClientRect().left+1})")); foto('ficha')
     c.filter(has_text='Golpe Elétrico').click(); p.wait_for_timeout(400); confere('lançar mostra o ícone', p.locator('#modal .mg-cab .mgico').is_visible()); foto('lancar'); p.evaluate('fecharModal()')
     p.evaluate("()=>{const s=document.querySelector('[data-abre-sessao],#ssbtn');window.Sessao&&(Sessao.abrir?Sessao.abrir():s&&s.click())}"); p.wait_for_timeout(500)
-    if p.locator('.ss-mg').count(): confere('sessão: ícone nas magias', p.locator('.ss-mg .mgico').count() == 6); p.locator('.ss-mg').first.scroll_into_view_if_needed(); foto('sessao')
+    if p.locator('.ss-mg').count(): confere('sessão: ícone nas magias', p.locator('.ss-mg .mgico').count() == 7); p.locator('.ss-mg').first.scroll_into_view_if_needed(); foto('sessao')
     else: print('· modo sessão sem lista de magias aqui')
     p.evaluate("()=>{window.Sessao&&Sessao.fechar&&Sessao.fechar();localStorage['ficha:criando']=JSON.stringify({p:6,D:{f:{nome:'Novo'},raca:'Humano',orig:'',cls:'Elementar',pa:null,sg:{},sn:{},tal:'',known:[],it:[],po:''}});Criar.abrir()}"); p.wait_for_timeout(500); p.evaluate("()=>{const b=[...document.querySelectorAll('.cr-n button')].find(b=>/Magias/.test(b.textContent));b.click()}"); p.wait_for_timeout(500)
     n = p.locator('.cr-li .cr-o').count(); confere('criar personagem: ícone em cada magia', n > 10 and p.locator('.cr-li .cr-o .mgico').count() == n, n); foto('criar'); p.evaluate('fecharModal()')

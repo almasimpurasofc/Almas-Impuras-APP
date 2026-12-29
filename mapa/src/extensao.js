@@ -26,6 +26,7 @@ function deKit(k, v) {
 }
 
 /* ---------- porta ---------- */
+/* Hs.artesItens: dentro do aplicativo, os desenhos dos itens vêm da pasta dele (itens-grade.js da extensão) */
 let avisaIt = false, listaKit = { o: null, l: [] };
 const Hs = window.__obr = criaObr({
   dpi: G, eu: guardado('mapa:eu', null) || (() => { const n = novoId(); guardar('mapa:eu', n); return n; })(), salaId: 'mapa', sala: {}, jogadores: [], ferrAtiva: 'mapa:mover',
@@ -115,7 +116,7 @@ tela.addEventListener('pointerdown', () => { if (Ferr.nome !== 'mover') tocouVaz
 
 /* ---------- botões, menu e ferramentas ---------- */
 /* ícones da extensão refeitos no estilo do mapa, pelo nome do arquivo dela */
-const XI = { reta: 'reta', cone: 'magia', emanacao: 'emana', circulo: 'circ', quadrado: 'quad', retangulo: 'ret', explosao: 'explode', livre: 'pol', limpar: 'borracha', caminhar: 'caminho', olho: 'olho', 'olho-fechado': 'olhono', regua: 'metros', ponto: 'marca', area: 'magia', alvo: 'mira', iniciativa: 'espadas', ficha: 'ficha', auras: 'aura' }, XA = { pers: 'conta', magias: 'raio', ajustes: 'ajustes', mestre: 'coroa', sobre: 'sobre' };
+const XI = { reta: 'reta', cone: 'magia', emanacao: 'emana', circulo: 'circ', quadrado: 'quad', retangulo: 'ret', explosao: 'explode', livre: 'pol', limpar: 'borracha', caminhar: 'caminho', olho: 'olho', 'olho-fechado': 'olhono', regua: 'metros', ponto: 'marca', area: 'magia', alvo: 'mira', iniciativa: 'espadas', bolsa: 'bolsa', ficha: 'ficha', auras: 'aura' }, XA = { pers: 'conta', magias: 'raio', ajustes: 'ajustes', mestre: 'coroa', sobre: 'sobre' };
 const icx = (u, t) => { const k = String(u).split('/').pop().replace(/\.svg.*$/, ''); return XI[k] ? ic(XI[k]) + (t || '') : k === 'icone' ? ORN + (t || '') : icx0(u, t); }, icx0 = (u, t) => `<i class="xic" style="--u:url('${esc(u)}')" aria-hidden="true"></i>${t || ''}`;
 /* nome curto e desenho nosso para o que a extensão põe nas barras; o que não estiver aqui usa o ícone dela */
 const XR = { 'Almas Impuras': ['Almas', ''], 'Iniciativa': ['Iniciativa', 'espadas'], 'Auras': ['Auras', 'aura'], 'Ficha': ['Ficha', 'ficha'], 'areas': ['Áreas', 'magia'], 'regua': ['Régua', 'metros'], 'marcar': ['Marcar', 'marca'] };
@@ -130,7 +131,7 @@ function contaIni(antes, agora) {
   const n = l => l.length === 1 ? l[0].n : l.length + ' personagens', s = l => l.length > 1, E1 = agora.filter(x => !antes.some(y => y.id === x.id)), S1 = antes.filter(x => !agora.some(y => y.id === x.id)); if (!E1.length && !S1.length) return;
   const a = ACOES.find(a => a.titulo === 'Iniciativa'), ver = a && JAN.get('acao')?.o.ac !== a && E1.length; avisa(E1.length ? `${n(E1)} ${s(E1) ? 'entraram' : 'entrou'} na iniciativa` : !agora.length && s(S1) ? 'Iniciativa encerrada' : `${n(S1)} ${s(S1) ? 'saíram' : 'saiu'} da iniciativa`, ver ? 'Ver ordem' : '', () => abreAcao(a)); desenhaUi();
 }
-let menusVivos = [];
+let menusVivos = []; if (window.NO_APP) Hs.artesItens = new URL('../itens/', location.href).href;
 function botoesMenu(L) {
   const S = L.map(kitDe); menusVivos = Hs.menus.map(m => [m, Hs.iconeMenu(m, S)]).filter(x => x[1]);
   return menusVivos.filter(([m]) => !m.embed).sort(([a], [b]) => b.id.endsWith('/ativar') - a.id.endsWith('/ativar')).map(([m, i]) => {

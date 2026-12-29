@@ -3,9 +3,9 @@
 const APP = { m: null, uid: '', at: 0, erro: '', lendo: false }, FICHA = 'br.almasimpuras/ficha';
 const doSite = u => new URL(u, location.href).href, CARGA = new Map(), carrega = u => { if (!CARGA.has(u)) CARGA.set(u, carga1(u)); return CARGA.get(u); }, carga1 = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = () => ok(); s.onerror = () => { s.remove(); CARGA.delete(u); no(Error('Não consegui abrir ' + u)); }; document.head.append(s); });
 const modConta = async () => APP.m || (APP.m = await import(doSite('ext/conta.js')));
-const metaDaFicha = e => { if (!APP.m || !e.x) return undefined; try { return { [FICHA]: APP.m.fichaPara(JSON.parse(JSON.stringify(e.x)), e.app.uid === DAQUI ? '' : e.app.uid, Hs.eu) }; } catch (x) { console.error('ficha', x); return undefined; } };
+const metaDaFicha = e => { if (!APP.m || !e.x) return undefined; try { return { [FICHA]: APP.m.fichaPara(JSON.parse(JSON.stringify(e.x)), e.app.uid === DAQUI ? '' : e.app.uid, Hs.eu, e.app.uid === DAQUI) }; } catch (x) { console.error('ficha', x); return undefined; } };
 /* fichas -> imagens da pasta. uid vazio = vieram por link, código ou arquivo (sem sincronizar) */
-async function montaApp(L, uid) {
+async function montaApp(L, uid, so) {
   const m = await modConta(); await carrega('app/token.js'); const ids = new Set(); let n = 0;
   for (const x of L) {
     const nome = m.nomeFicha(x), id = 'app:' + (x.id || chaveTxt(nome).replace(/\W+/g, '-')); ids.add(id); const v = [x.atualizado || 0, nome, x.camp, x.pasta, (x.foto || '').length, JSON.stringify(x.tkc || '').length, uid, x.tkc && x.tkc.selo !== undefined ? '' : 'sem selo'].join('|'), j = E.imagens.get(id); if (j && j.v === v && !j.fora) continue;
@@ -14,7 +14,7 @@ async function montaApp(L, uid) {
     registraImagem({ ...(j || {}), id, nome, camada: 'personagem', blob, anim: undefined, w: 384, h: 384, casas: (tkc && +tkc.cel) || 1, mini: mini(cv), etq: nome, criada: j ? j.criada : Date.now(), app: { fid: x.id, uid, tipo, camp: x.camp || '', pasta: x.pasta || '', det }, x: dados, v, fora: undefined }, true); n++;
     const t = TX.get(id); if (t) { TX.delete(id); if (t.t) gl.deleteTexture(t.t); } soltaAnim(id);
   }
-  if (uid) for (const e of [...E.imagens.values()]) if (e.app && e.app.uid === uid && !ids.has(e.id)) apagaImagem(e.id); if (n) { docaUi(); suja(); if (AC.ger) gerente(); } filmes(L); return n;
+  if (uid && !so) for (const e of [...E.imagens.values()]) if (e.app && e.app.uid === uid && !ids.has(e.id)) apagaImagem(e.id); if (n) { docaUi(); suja(); if (AC.ger) gerente(); } filmes(L); return n;
 }
 /* ficha com token animado: o filme dele é gerado aqui uma vez, um por vez e sem travar o mapa, e guardado com a imagem */
 let filmando = null;
@@ -40,6 +40,10 @@ const DAQUI = 'aqui';
 async function puxaDaqui() { if (!NO_APP || APP.lendo || temConta()) return; const B = lerLocal('ai-fichas', null); if (!B || !B.fichas) return; APP.lendo = true; try { const m = await modConta(); guardaMesas(B); await montaApp(m.fichasConta(B), DAQUI); } catch (e) { console.warn('fichas daqui', e); } finally { APP.lendo = false; } }
 const refazApp = (ms = 15000) => { if (temConta()) { if (Date.now() - APP.at > ms) puxaApp(); } else puxaDaqui(); };
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !V.pausa && (APP.uid || NO_APP)) refazApp(60000); });
+/* a ficha mudou aqui mesmo, na aba ou janela ao lado: os Tokens do APP pegam a mudança sem esperar a nuvem (o token já na mesa é com a extensão, sinc.js) */
+let tAqui = 0;
+const daFichaAberta = () => { clearTimeout(tAqui); tAqui = setTimeout(async () => { if (V.pausa || !window.pronto) return; if (!temConta()) return puxaDaqui(); const B = lerLocal('ai-fichas', null); if (!B?.fichas || !APP.uid || APP.lendo) return; APP.lendo = true; try { const m = await modConta(); await montaApp(m.fichasConta(B).filter(x => { const e = E.imagens.get('app:' + x.id); return !x._im && e && e.x && (x.atualizado || 0) > (e.x.atualizado || 0); }), APP.uid, true); } catch (e) { console.warn('fichas daqui', e); } finally { APP.lendo = false; } }, 1200); };
+addEventListener('storage', e => { if (NO_APP && e.key === 'ai-fichas') daFichaAberta(); });
 addEventListener('storage', e => { if (e.key === 'ai-obr:conta' && NO_APP && window.pronto) { APP.at = 0; inicioSe(); refazApp(); } });
 /* com conta neste aparelho (ou tokens já trazidos), a ligação fica pronta desde o começo */
 function ligaApp() { let c = null; try { c = localStorage.getItem('ai-obr:conta'); } catch (e) { /* sem espaço */ } if (c) puxaApp(); else if (NO_APP && lerLocal('ai-fichas', null)) puxaDaqui(); else if (visiveis().some(e => e.app)) modConta().catch(() => {}); }

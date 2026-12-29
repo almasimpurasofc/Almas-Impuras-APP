@@ -2,7 +2,7 @@
    Várias fichas (uma por personagem) salvas no aparelho em localStorage['ai-fichas'];
    com conta (conta.js), tudo vai também para a nuvem. Automações iguais às da Ficha 2e (V 1.1) em PDF. */
 'use strict';
-const gi=n=>GL[n]?`<i class="gl" style="--g:url(${GL[n]})"></i>`:'',gis=x=>ELS.filter(e=>GL[e]&&String(x).includes(e)).map(gi).join(''),NOM='<svg class="ng" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M6.5 17.5l11-11"/></svg>';
+const gi=n=>GL[n]?`<i class="gl gl-${GL[n]}" aria-hidden="true"></i>`:'',gis=x=>ELS.filter(e=>GL[e]&&String(x).includes(e)).map(gi).join(''),NOM='<svg class="ng" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M6.5 17.5l11-11"/></svg>';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fm=n=>(n>=0?'+':'')+n,ok=v=>v!==''&&v!=null&&!isNaN(+v),nu=v=>ok(v)?+v:0,fl=x=>Math.floor((x-10)/2);
 
@@ -64,7 +64,22 @@ function mesclarDiario(a,b){a=a||{e:{},x:{}};b=b||{e:{},x:{}};const x={...(a.x||
 const vitaisSinc = ['ca','pv','pvm','pvt','pm','pmm'];
 function resumoSinc(x) {
   return {at:x.atualizado, f:Object.fromEntries(vitaisSinc.map(k=>[k,x.f?.[k]])),
-    cond:structuredClone(x.ss?.cond), cont:structuredClone(x.ss?.cont)};
+    cond:structuredClone(x.ss?.cond), cont:structuredClone(x.ss?.cont), r:partesSinc(x)};
+}
+/* marca de cada parte da ficha (campos de f, magias conhecidas, foco, talentos, classes…), para juntar o que mudou em dois lugares ao mesmo
+   tempo (0.45.0): antes valia a ficha inteira mais nova, e a magia marcada no app sumia se o mapa gravasse a vida logo em seguida */
+const FORASINC=new Set(['id','criada','atualizado','f','ss','invRev','foto','tkc','itim','_im','tot','espacos']),marcaSinc=v=>{const s=JSON.stringify(v)||'';let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36)+s.length.toString(36)};
+const valeSinc=v=>!(v==null||v===''||(Array.isArray(v)&&!v.length));
+function partesSinc(x){
+  const r={};for(const k in x)if(k!=='l'&&!FORASINC.has(k)&&valeSinc(x[k]))r[k]=marcaSinc(x[k]);
+  for(const k in x.f||{})if(!vitaisSinc.includes(k)&&valeSinc(x.f[k]))r['f.'+k]=marcaSinc(x.f[k]);
+  for(const k in x.l||{})if(valeSinc(x.l[k]))r['l.'+k]=marcaSinc(x.l[k]);return r;
+}
+/* partes que só o outro lado mudou desde a última sincronização: {parte: valor} */
+function soOutro(x,outro,base){
+  const a=partesSinc(x),b=partesSinc(outro),m={};
+  for(const k of new Set([...Object.keys(a),...Object.keys(b),...Object.keys(base)]))if(a[k]===base[k]&&b[k]!==base[k]&&a[k]!==b[k]){const [q,i]=k.split(/\.(.*)/s);if(q==='l'&&(x.invRev?.[i]||0)!==(outro.invRev?.[i]||0))continue;m[k]=i===undefined?outro[k]:outro[q]?.[i]}
+  return m;
 }
 function mesclarPersonagem(a,b,base) {
   if(!a || !b) return a || b;
@@ -96,21 +111,41 @@ function mesclarPersonagem(a,b,base) {
       return alternativo.has(id)?unir(c,alternativo.get(id),ant.get(id)):c;
     });
   }
-  if(igual(f,x.f) && igual(ss,x.ss||{}))return x;
-  return {...x,f,...(x.ss||outro.ss?{ss}:{}),atualizado:Math.max(Date.now(),Number(x.atualizado)+1)};
+  const so=base.r?soOutro(x,outro,base.r):{},topo={},l={...x.l};let mais=0;
+  for(const k in so){const [q,i]=k.split(/\.(.*)/s),v=structuredClone(so[k]);mais++;if(i===undefined)topo[k]=v;else if(q==='l')l[i]=v||[];else f[i]=v??''}
+  if(!mais && igual(f,x.f) && igual(ss,x.ss||{}))return x;
+  return {...x,...topo,f,l,...(x.ss||outro.ss?{ss}:{}),atualizado:Math.max(Date.now(),Number(x.atualizado)+1)};
+}
+/* magias criadas, uma a uma (0.45.0): antes a lista mais nova apagava a magia feita em outro aparelho. customX = {nome: hora em que foi apagada} */
+function mesclarMagias(R){
+  if(!Array.isArray(R.custom)&&!R.customX)return;
+  const X={...B.customX},m=new Map(),novo=(R.customAt||0)>(B.customAt||0);
+  for(const [n,t] of Object.entries(R.customX||{}))X[n]=Math.max(X[n]||0,+t||0);
+  for(const s of B.custom)if(s&&s.n)m.set(s.n,s);
+  for(const s of R.custom||[])if(s&&s.n){const a=m.get(s.n),d=a?(s.at||0)-(a.at||0):1;if(d>0||(d===0&&novo))m.set(s.n,s)}
+  const l=[...m.values()].filter(s=>!((X[s.n]||0)>(s.at||0)));
+  if(JSON.stringify(l)!==JSON.stringify(B.custom))B.custom=l;
+  B.customX=X;B.customAt=Math.max(B.customAt||0,R.customAt||0);
+}
+/* guarda uma magia criada, nova ou mudada (antes = nome antigo): acerta o nome em todas as fichas e avisa o mapa pelo `atualizado` */
+function poeMagia(s,antes){
+  const at=Date.now(),i=B.custom.findIndex(z=>z.n===(antes||s.n)),usa=(x,n)=>[x.known,x.foco,x.dv&&x.dv.m].some(l=>Array.isArray(l)&&l.includes(n));s={...s,own:1,at};
+  if(i<0)B.custom=[...B.custom,s];else{B.custom=B.custom.map((z,j)=>j===i?s:z);
+    lista().forEach(x=>{if(!usa(x,antes||s.n))return;if(antes&&antes!==s.n)for(const [o,k] of [[x,'known'],[x,'foco'],[x.dv||{},'m']])if(Array.isArray(o[k]))o[k]=o[k].map(n=>n===antes?s.n:n);x.atualizado=at})}
+  if(antes&&antes!==s.n)B.customX={...B.customX,[antes]:at};salvarMagias();
 }
 function mesclar(R,base={}){
   if(!R||!R.fichas)return false;
   const antes=JSON.stringify([B.fichas,B.apagadas,B.custom,B.social,B.prefsAt,B.diario,B.mesas,B.mesasJ,B.campJog]);
-  if(window.mesclarCampJog)mesclarCampJog(R);
+  if(window.mesclarCampJog&&!R.so)mesclarCampJog(R);
   if(R.diario)B.diario=mesclarDiario(B.diario,R.diario);
-  if(window.mesclarMesas)mesclarMesas(R);
+  if(window.mesclarMesas&&!R.so)mesclarMesas(R);
   if(R.social)B.social=mesclarSocial(B.social||{},R.social);
   const ap={...B.apagadas};Object.entries(R.apagadas||{}).forEach(([k,v])=>{ap[k]=Math.max(ap[k]||0,v)});
   const ids=new Set([...Object.keys(B.fichas),...Object.keys(R.fichas)]),F={};
   ids.forEach(id=>{const a=B.fichas[id],b=R.fichas[id],x=mesclarPersonagem(a,b,base[id]);if(x&&!(ap[id]>=(x.atualizado||0)))F[id]=arruma(x)});
   const anteriores=B.fichas;B.fichas=F;B.apagadas=ap;
-  if((R.customAt||0)>(B.customAt||0)){B.custom=R.custom||[];B.customAt=R.customAt}
+  mesclarMagias(R);
   if(R.prefs&&(R.prefsAt||0)>(B.prefsAt||0)){B.prefs=R.prefs;B.prefsAt=R.prefsAt;setTimeout(()=>window.Prefs&&Prefs.aplica(B.prefs),0)}
   if(!Object.keys(B.fichas).length){const x=novaFicha();B.fichas[x.id]=x}
   if(!B.fichas[B.atual])B.atual=lista()[0].id;
@@ -585,7 +620,8 @@ const clIco=n=>{const p=window.Token&&Token.ICONE&&Token.ICONE[n];return `<span 
 // Elementos comuns às páginas do Sistema e do Grimório.
 /* ícone da magia (magias/<id>.webp, 0.41.0). A runa do elemento fica por baixo: aparece se a imagem não vier; magia criada não tem ícone */
 const ICOMS=new Set(ICOM),icoId=n=>semAc(String(n||'')).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-const magImg=s=>{const id=s&&!s.own&&icoId(s.n);if(!id||!ICOMS.has(id))return '';const el=ELS.find(e=>String(s.e).includes(e));return `<span class="mgico" aria-hidden="true">${el?gi(el):''}<img src="magias/${id}.webp" alt="" width="288" height="288" loading="lazy" decoding="async" onerror="this.remove()"></span>`};
+const criada=s=>!!s&&(s.own||s.fx||(!SP.includes(s)&&!SP.some(z=>z.n==s.n)));
+const magImg=s=>{if(criada(s))return window.HabIco&&window.Efeitos?HabIco.efeito(Efeitos.deMagia(s)):'';const id=s&&icoId(s.n);if(!id||!ICOMS.has(id))return '';const el=ELS.find(e=>String(s.e).includes(e));return `<span class="mgico" aria-hidden="true">${el?gi(el):''}<img src="magias/${id}.webp" alt="" width="288" height="288" loading="lazy" decoding="async" onerror="this.remove()"></span>`};
 const inicialLivro=n=>`<span class="sis-ic" aria-hidden="true">${esc(Array.from(String(n||'').trim())[0]||'✦')}</span>`;
 /* 0.16.1: página do livro (PAG, gerado por ferramentas/paginas_livro.py): brasão no cabeçalho e "p. N" no resumo */
 const pagDe=(g,n)=>typeof PAG!=='undefined'&&PAG[g]?PAG[g][n]||null:null;
@@ -686,13 +722,24 @@ const corpoSp=s=>{
     <p class="lv-elemento"><i>${esc(s.e)}, ${esc(s.c)}</i></p></div></div>
     <dl>${campos.map(([rotulo,valor])=>`<div><dt>${esc(rotulo)}</dt> <dd>${esc(valor)}</dd></div>`).join('')}</dl>
     ${s.q?rb(s.d):`<p class="pl">${esc(s.d)}</p>`}
-  </div>${s.own?`<button class="btn o" style="margin-top:8px" data-x="${esc(s.n)}">Excluir</button>`:''}`;
+  </div>${s.fx&&window.Efeitos?`<p class="nt mg-fx">Na mesa: ${esc(Efeitos.resumo(Efeitos.deMagia(s)))}</p>`:''}${B.custom.includes(s)&&!VER?`<div class="g g2" style="margin-top:8px"><button class="btn" data-mged="${esc(s.n)}">Editar magia e efeito</button><button class="btn o" data-x="${esc(s.n)}">Excluir</button></div>`:''}`;
 };
 function encheSp(d){const b=d&&d.querySelector(':scope>.spb[data-spn]');if(!b||b.dataset.ok)return;const n=b.dataset.spn,s=magTodas().find(x=>x.n==n);if(!s)return;b.innerHTML=corpoSp(s);b.dataset.ok=1}
 document.addEventListener('click',e=>{const sm=e.target.closest&&e.target.closest('#ls details.sp>summary');if(sm)encheSp(sm.parentElement)},true);
 document.addEventListener('toggle',e=>{if(e.target.matches&&e.target.matches('#ls details.sp')&&e.target.open)encheSp(e.target)},true);
 /* ao voltar ao Grimório, só refaz a lista se algo mudou (personagem, conhecidas, foco, Magia Divina, filtros, magias criadas, cor) */
-function lstSe(){const g=JSON.stringify([S&&S.id,VER?1:0,$('#q').value,[...fc],[...fe],ko,gab,S&&S.known,S&&S.foco,S&&S.dv&&S.dv.m,B.custom.length,S&&S.mc&&S.mc.length,nvEl(),S&&S.cls,S&&S.f&&[S.f.conj,S.f.cd_o]]);if(g===lstSe.g&&$('#ls').childElementCount)return;lstSe.g=g;lst()}
+/* formulário Criar magia: serve também para editar (edMag = nome da magia aberta); fxMag = o efeito dela na mesa, no formato de S.efc sem nome, descrição e PM */
+let edMag='',fxMag=null;
+const leMagia=()=>Object.fromEntries([...'necptrkud'].map(k=>[k,$('#n_'+k).value.trim()]));
+function fxMagia(){
+  const s={...leMagia(),fx:fxMag},p=window.Efeitos?Efeitos.deMagia(s):null;if(!p)return;
+  $('#n_fx').innerHTML=`${HabIco.efeito(p)}<span><b>Efeito na mesa</b><small>${fxMag?esc(Efeitos.resumo(p)):'Ainda sem efeito próprio: no mapa ela toca um impacto simples do elemento.'}</small></span><div class="n-fxb"><button type="button" class="btn" id="n_fxed">${fxMag?'Editar efeito':'Criar efeito'}</button>${fxMag?'<button type="button" class="btn o" id="n_fxti">Tirar</button>':''}</div>`;
+  $('#cm>summary h2').textContent=edMag?'Editar magia':'Criar magia';$('#ad').textContent=edMag?'Salvar mudanças':'Salvar magia';$('#n_can').hidden=!edMag;
+}
+function limpaMagia(){edMag='';fxMag=null;[...'necptrkud'].forEach(k=>{const c=$('#n_'+k);if(c.tagName=='SELECT')c.selectedIndex=0;else c.value=''});fxMagia()}
+document.addEventListener('toggle',e=>{if(e.target.id==='cm'&&e.target.open)fxMagia()},true);
+document.addEventListener('change',e=>{if(e.target.id==='n_e')fxMagia()});
+function lstSe(){const g=JSON.stringify([S&&S.id,VER?1:0,$('#q').value,[...fc],[...fe],ko,gab,S&&S.known,S&&S.foco,S&&S.dv&&S.dv.m,B.customAt,B.custom.length,S&&S.mc&&S.mc.length,nvEl(),S&&S.cls,S&&S.f&&[S.f.conj,S.f.cd_o]]);if(g===lstSe.g&&$('#ls').childElementCount)return;lstSe.g=g;lst()}
 function lst(){const q=$('#q').value.toLowerCase(),all=magTodas().filter(s=>(!q||(s.q||(s.n+' '+s.d)).toLowerCase().includes(q))&&(!fc.size||fc.has(s.c))&&(!fe.size||variosEl(s)||[...fe].some(x=>s.e.includes(x)))&&(!ko||S.known.includes(s.n))&&(!gab||(S.foco||[]).includes(s.n))).sort((a,b)=>a.n.localeCompare(b.n,'pt'));
   const el=nvEl()>0;$('#cnt').textContent=all.length+' magia(s) · ★ = conhecida por '+nomeDe(S)+(el?' · ◈ = no Foco Elemental':'')+(window.Usos&&Usos.podeMd()?' · ✠ = Magia Divina':'');
   $('#ls').innerHTML=all.map(s=>{const cd=cdDe(s.c),ec=ELS.find(e=>String(s.e).includes(e));return `<details class="sp sis"${ec&&ECOR[ec]?` style="--ec:${ECOR[ec]}"`:''}><summary>${magImg(s)||`${inicialLivro(s.n)}<span class="sp-ru" aria-hidden="true">${ec?gi(ec):''}</span>`}<span class="nm">${esc(s.n)}<span class="tg">${gis(s.e)}${esc(s.e)} · <span class="cat cat-${semAc(s.c||'')}">${esc(s.c)}</span> · <span class="spm">${esc(s.p)}</span>${cd!=null?` · <span class="cdm">CD ${cd}</span>`:''}${s.own?' · própria':''}${s.amigo?' · criada pelo amigo':''}</span></span>${s.own?'':pgChip(pagDe('m',s.n))}<button class="star${S.known.includes(s.n)?' on':''}" data-s="${esc(s.n)}" aria-label="Conhecida">★</button>${el?`<button class="star foco${(S.foco||[]).includes(s.n)?' on':''}${focoPode(s.c)?'':' nao'}" data-fo="${esc(s.n)}" data-foc="${esc(s.c)}" aria-label="Foco Elemental">◈</button>`:''}${window.Usos&&Usos.podeMd()?`<button class="star mdiv${Usos.temMd(s.n)?' on':''}" data-md="${esc(s.n)}" data-mdc="${esc(s.c)}" aria-label="Magia Divina">✠</button>`:''}</summary><div class="spb" data-spn="${esc(s.n)}"></div></details>`}).join('')||'<p class="nt">Nenhuma magia encontrada.</p>'}
@@ -714,8 +761,11 @@ function rconta(){const el=$('#cx'),cb=$('#cbtn');if(!el)return;const K=window.C
 if(window.Conta){
   Conta.subscribe(()=>{const e=Conta.espaco();if(e&&e.usa/e.max>=ESPCHEIO&&!avisouEsp){avisouEsp=true;tt(e.usa>e.max?'A conta encheu: as mudanças estão só neste aparelho. Veja em Conta.':'O espaço da sua conta está quase cheio. Veja em Conta.')}
     const f=document.activeElement;if(!(f&&/^c(mail|senha)$/.test(f.id)))rconta();else{const m=$('#cx .msg');if(m)m.textContent=Conta.working()?'Aguarde…':Conta.error()}rp()});
-  Conta.bind({get:()=>({v:3,fichas:B.fichas,apagadas:B.apagadas,custom:B.custom,customAt:B.customAt||0,social:B.social,diario:B.diario,prefs:B.prefs,prefsAt:B.prefsAt||0,mesas:B.mesas,mesasJ:B.mesasJ,mesasX:B.mesasX,campJog:B.campJog}),resumo:resumoSinc,imagens:()=>{gravar();if(!VER)rfoto();rp();if(window.Amigos)Amigos.render();if(window.Mesa)Mesa.render()},
-    merge:(R,base)=>{
+  Conta.bind({get:()=>({v:3,fichas:B.fichas,apagadas:B.apagadas,custom:B.custom,customX:B.customX||{},customAt:B.customAt||0,social:B.social,diario:B.diario,prefs:B.prefs,prefsAt:B.prefsAt||0,mesas:B.mesas,mesasJ:B.mesasJ,mesasX:B.mesasX,campJog:B.campJog}),resumo:resumoSinc,imagens:()=>{gravar();if(!VER)rfoto();rp();if(window.Amigos)Amigos.render();if(window.Mesa)Mesa.render()},
+    merge:(R,base)=>juntaBanco(R,base)
+  });
+}
+function juntaBanco(R,base){
       const anterior=S, catalogo=B.custom;
       if(!mesclar(R,base))return;
       if(VER){VER.antes=S;S=VER.cur}
@@ -738,9 +788,15 @@ if(window.Conta){
       if($('#t1').classList.contains('on'))lst();
       if(window.Amigos)Amigos.render();
       if(window.Mesa)Mesa.render();
-    }
-  });
+      return true;
 }
+/* o mapa aberto junto (extensão, sinc.js) grava aqui a ficha de quem joga sem conta: {antes, x}, sem as imagens */
+addEventListener('storage',e=>{
+  if(e.key!=='ficha:domapa'||!e.newValue)return;
+  try{const {antes,x}=JSON.parse(e.newValue),a=x&&B.fichas[x.id];if(!a||(B.apagadas[x.id]||0)>=(x.atualizado||0))return;
+    const y={...x};for(const k of ['foto','tkc','itim','_im'])if(a[k]!==undefined)y[k]=a[k];
+    if(juntaBanco({fichas:{[x.id]:y},so:1},{[x.id]:resumoSinc(antes)})&&window.Conta)Conta.touch()}catch(r){console.warn('ficha do mapa',r)}
+});
 
 /* ---------- eventos ---------- */
 function tt(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt.h);tt.h=setTimeout(()=>e.classList.remove('on'),2800)}
@@ -795,10 +851,16 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(d.fo!=null){e.preventDefault();if(VER)return;S.foco=S.foco||[];const i=S.foco.indexOf(d.fo);if(i<0&&d.foc&&!focoPode(d.foc)){tt(focoMsg(d.foc));return}i<0?S.foco.push(d.fo):S.foco.splice(i,1);save();upd();
     if(gab)lstFica();else t.classList.toggle('on',i<0);if(i<0&&focoUso()>nvEl())tt('Passou do limite do Foco Elemental ('+focoUso()+' de '+nvEl()+' categorias).');return}
   if(d.s){e.preventDefault();if(VER)return;const i=S.known.indexOf(d.s);i<0?S.known.push(d.s):S.known.splice(i,1);save();upd();t.classList.toggle('on',i<0);if(ko)lstFica();tt(i<0?`${d.s}: conhecida por ${nomeDe(S)}.`:`${d.s} saiu das conhecidas.`);return}
-  if(d.x){if(d.cf){B.custom=B.custom.filter(s=>s.n!=d.x);lista().forEach(x=>{x.known=x.known.filter(n=>n!=d.x);if(x.foco)x.foco=x.foco.filter(n=>n!=d.x)});salvarMagias();upd();lst();tt('Magia excluída.')}else{d.cf='1';t.classList.add('cf');t.textContent='Toque de novo para confirmar';setTimeout(()=>{if(t.isConnected){delete t.dataset.cf;t.classList.remove('cf');t.textContent='Excluir'}},4000)}}
+  if(d.x){if(d.cf){B.custom=B.custom.filter(s=>s.n!=d.x);B.customX={...B.customX,[d.x]:Date.now()};if(edMag===d.x)limpaMagia();lista().forEach(x=>{if(x.known.includes(d.x)||(x.foco||[]).includes(d.x))x.atualizado=Date.now();x.known=x.known.filter(n=>n!=d.x);if(x.foco)x.foco=x.foco.filter(n=>n!=d.x)});salvarMagias();save();upd();lst();tt('Magia excluída.')}else{d.cf='1';t.classList.add('cf');t.textContent='Toque de novo para confirmar';setTimeout(()=>{if(t.isConnected){delete t.dataset.cf;t.classList.remove('cf');t.textContent='Excluir'}},4000)}}
   if(t.id=='ad'){const g=i=>$('#n_'+i).value.trim(),n=g('n');if(!n){$('#ms').textContent='Dê um nome à magia.';return}
-    if([...SP,...B.custom].some(s=>s.n.toLowerCase()==n.toLowerCase())){$('#ms').textContent='Já existe uma magia com esse nome.';return}
-    B.custom.push({n,e:g('e'),c:g('c'),p:g('p')||'—',t:g('t')||'—',r:g('r')||'—',k:g('k')||'—',u:g('u')||'—',d:g('d'),own:1});S.known.push(n);salvarMagias();save();upd();$$('[id^=n_]').forEach(x=>{if(x.tagName!='SELECT')x.value=''});$('#ms').textContent='Magia salva e marcada como conhecida por '+nomeDe(S)+'.';lst()}
+    if([...SP,...B.custom].some(s=>s.n!==edMag&&s.n.toLowerCase()==n.toLowerCase())){$('#ms').textContent='Já existe uma magia com esse nome.';return}
+    const ed=edMag,velha=ed&&B.custom.find(s=>s.n===ed)||{},s={...velha,...leMagia()};for(const k of 'ptrku')s[k]=s[k]||'—';if(fxMag)s.fx=fxMag;else delete s.fx;
+    poeMagia(s,ed||undefined);if(!ed&&!S.known.includes(n))S.known.push(n);save();upd();limpaMagia();$('#ms').textContent=ed?'Magia mudada em todas as fichas que a conhecem.':'Magia salva e marcada como conhecida por '+nomeDe(S)+'.';lst()}
+  if(d.mged){const s=B.custom.find(z=>z.n===d.mged);if(!s||VER)return;edMag=s.n;fxMag=s.fx||null;for(const k of 'necptrkud'){const c=$('#n_'+k),v=s[k]==null||s[k]==='—'?'':s[k];c.value=v;if(c.tagName==='SELECT'&&c.selectedIndex<0)c.selectedIndex=0}
+    $('#ms').textContent='';fxMagia();$('#cm').open=true;$('#cm').scrollIntoView({behavior:'smooth',block:'start'});return}
+  if(t.id=='n_can'){limpaMagia();return}
+  if(t.id=='n_fxed'){Efeitos.magia({...leMagia(),fx:fxMag},p=>{fxMag=p;fxMagia();tt(edMag?'Efeito pronto. Toque em Salvar mudanças.':'Efeito pronto. Toque em Salvar magia.')});return}
+  if(t.id=='n_fxti'){fxMag=null;fxMagia();return}
   // personagens
   if(t.id=='nova'){const x=novaFicha();B.fichas[x.id]=x;abrir(x.id);aba(0);if(window.Retrato)Retrato.modo('editar');$('[data-f=nome]').focus();tt('Novo personagem criado. Comece pelo nome.');if(window.Atrib&&(!window.Config||Config.aj('atrib')))setTimeout(()=>Atrib.abrir(true),350)}
   if(d.ab){abrir(d.ab);aba(0);tt('Ficha de '+nomeDe(S)+' aberta.')}
@@ -813,7 +875,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(t.id=='im'){try{const o=JSON.parse($('#bk').value);let n=0;
       const add=x=>{const y=arruma({...JSON.parse(JSON.stringify(x)),id:uid(),atualizado:Date.now()});B.fichas[y.id]=y;n++};
       if(o.fichas)Object.values(o.fichas).forEach(add);else if(o.f)add(o);else throw 0;
-      (o.custom||[]).forEach(s=>{if(s&&s.n&&![...SP,...B.custom].some(z=>z.n==s.n))B.custom.push(s)});salvarMagias();rp();$('#bk').value='';tt(n+' ficha(s) importada(s).')}
+      (o.custom||[]).forEach(s=>{if(s&&s.n&&![...SP,...B.custom].some(z=>z.n==s.n))B.custom.push({...s,at:Date.now()})});salvarMagias();rp();$('#bk').value='';tt(n+' ficha(s) importada(s).')}
     catch(x){tt('Texto de backup inválido.')}}
   // conta
   const K=window.Conta,em_=()=>($('#cmail').value||'').trim(),pw=()=>$('#csenha').value;

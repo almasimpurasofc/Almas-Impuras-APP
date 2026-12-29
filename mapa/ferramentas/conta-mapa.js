@@ -11,9 +11,10 @@ export async function cria(email, senha) {
   await a.createUserWithEmailAndPassword(a.getAuth(app.getApps().find(x => x.name === 'ai-owlbear')), email, senha); return entra(email, senha);
 }
 /* igual ao "vincular" da janela Ficha do app (app-pagina.js, aplica) */
-export function fichaPara(x, uid, eu) {
+/* loc = ficha sem conta, deste aparelho: acompanha a ficha aberta no aplicativo (sinc.js da extensão) */
+export function fichaPara(x, uid, eu, loc) {
   if (x.token) { const t = { ...FICHA_PADRAO(), ...x.token, hist: [] }; if (t.app) { delete t.app.uid; delete t.app.por; } return t; }
-  const g = FICHA_PADRAO(), r = paraToken(x, g); Object.assign(g, r); g.app = { ...r.app, uid: uid || '', por: uid ? eu : '', sinc: Date.now() }; return g;
+  const g = FICHA_PADRAO(), r = paraToken(x, g); Object.assign(g, r); g.app = { ...r.app, uid: uid || '', por: uid ? eu : '', ...(loc && !uid ? { loc: eu } : {}), sinc: Date.now() }; return g;
 }
 /* convite da sala online (mapa/src/rede.js): donos/{código} diz de quem é a caixa e caixas/{código}/itens recebe os recados. São as mesmas regras do
    Firestore dos amigos: qualquer conta deposita, só o dono lê e apaga. Por aqui passam só o pedido de entrada e a resposta; o mapa vai direto de

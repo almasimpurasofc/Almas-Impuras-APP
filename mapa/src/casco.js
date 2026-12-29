@@ -12,7 +12,7 @@ function voltaUm() {
 window.Vtt = {
   avisa: t => avisa(String(t).slice(0, 160)),
   volta: voltaUm,
-  pausa(sim) { V.pausa = !!sim; document.documentElement.classList.toggle('fora', !!sim); if (sim) { gravaJa(); desligaViva(); } else { mede(); suja(); if (window.pronto) { refazApp(); if (noInicio()) ligaViva(); } } },
+  pausa(sim) { V.pausa = !!sim; document.documentElement.classList.toggle('fora', !!sim); if (sim) { gravaJa(); desligaViva(); } else { mede(); suja(); if (window.pronto) { refazApp(); if (NO_APP) daFichaAberta(); if (noInicio()) ligaViva(); } } },
   margens(m) { for (const k in m) document.documentElement.style.setProperty('--s' + k, m[k]); },
   /* mapa do mestre de uma mesa em que eu jogo */
   entra(cod, nome) { const abre = () => { cod = limpaCod(cod); if (!cod) return; if (RD.cod !== cod || !RD.papel) entraRede(cod, nome); }; window.pronto ? abre() : (Vtt.fila = abre); },

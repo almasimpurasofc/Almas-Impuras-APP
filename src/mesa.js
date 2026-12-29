@@ -397,7 +397,7 @@
       if (a === 'vernpc') { const v = (J.npcs || {})[b.dataset.id]; if (v) verFicha(v.f, J.mnome + ' (mestre)'); return; }
       if (a === 'pegaitem') { const x = ((J.e || {}).itens || []).find(y => y.id === b.dataset.id); if (!x || !S) return; guardaItem(x); return; }
       if (a === 'pegamag') { const s = ((J.e || {}).magias || []).find(y => y.n === b.dataset.id); if (!s) return; if ((B.custom || []).some(z => z.n === s.n)) { tt('Essa magia já está no seu grimório.'); return; }
-        B.custom.push(Object.assign({}, s, { own: 1, mesa: J.nome })); if (S && !S.known.includes(s.n)) S.known.push(s.n); salvarMagias(); save(); upd(); render(); tt(`${s.n} entrou no grimório e ficou ★ em ${nomeDe(S)}.`); return; }
+        B.custom.push(Object.assign({}, s, { own: 1, mesa: J.nome, at: Date.now() })); if (S && !S.known.includes(s.n)) S.known.push(s.n); salvarMagias(); save(); upd(); render(); tt(`${s.n} entrou no grimório e ficou ★ em ${nomeDe(S)}.`); return; }
       if (a === 'pegahab') { const x = ((J.e || {}).hab || []).find(y => y.id === b.dataset.id); if (!x || !S) return; (S.l.tal = S.l.tal || []).push({ n: x.n, c: x.c || '', pre: x.pre || '', d: x.d || '' }); save(); rtal(); tt(`${x.n} foi para os talentos de ${nomeDe(S)}.`); return; }
       if (a === 'receber') { const i = (J.pres || []).findIndex(p => p.id === b.dataset.id); if (i < 0 || !S) return; const p = J.pres[i];
         if (p.po) { S.f.mo_po = String((parseFloat(String(S.f.mo_po || '0').replace(',', '.')) || 0) + p.po); const el = document.querySelector('[data-f="mo_po"]'); if (el) el.value = S.f.mo_po; }

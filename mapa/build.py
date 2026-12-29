@@ -52,7 +52,7 @@ print('mapa/app', sum(os.path.getsize(os.path.join(p, f)) for p, _, l in os.walk
 # a montagem de dentro do aplicativo
 if not os.path.exists('ext/index.html'): raise SystemExit('Falta a extensão: node mapa/ferramentas/extensao.mjs <pasta da extensão>')
 V = '../vtt/'; shutil.rmtree(V, ignore_errors=True); os.makedirs(V + 'app'); pagina(V + 'index.html', 'window.NO_APP=true;\n')
-shutil.copytree('ext', V + 'ext')
+shutil.copytree('ext', V + 'ext', ignore=lambda p, l: ['itens'] if p == 'ext' else [])   # os desenhos dos itens são os do aplicativo (Hs.artesItens)
 for n, troca in (('token.js', ()), ('dados.css', ()), ('exemplos.js', ()), ('viva.js', (('`app/arte/', '`../heroi/'),)), ('dados.js', (("'app/dados/", "'../dados/"), ("'app/runas.woff2'", "'../fontes/livro/AlmasImpuras-Simbolos.woff2'"), ("'./three.module.min.js'", "'../../three.module.min.js'")))):
     t = open('app/' + n, encoding='utf-8').read()
     for de, por in troca: assert de in t, (n, de); t = t.replace(de, por)

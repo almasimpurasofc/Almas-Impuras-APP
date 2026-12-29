@@ -1,12 +1,13 @@
 """python empacota.py <pasta do faz.py> [pasta da extensão]   arredonda os cantos e grava:
    app: habilidades/ e magias/ (288 px), efeitos/ (192 px), src/habilidades-ico.js e src/magias-ico.js; extensão: public/habilidades e public/magias (160 px), public/efeitos (128 px) e os mesmos dois arquivos em src/.
-   Condições: condicoes/ no app (192 px); na extensão, public/cond/<id>.webp (128 px, painéis) e public/cond/<id>.png (medalhão redondo com aro, em volta do token). Só elas: python empacota.py <pasta> <extensão> cond"""
+   Condições: condicoes/ no app (192 px); na extensão, public/cond/<id>.webp (128 px, painéis) e public/cond/<id>.png (medalhão redondo com aro, em volta do token). Só elas: python empacota.py <pasta> <extensão> cond
+   Só as magias que estão na pasta (redesenho, sem mexer nas listas): python empacota.py <pasta> <extensão> mag"""
 import sys, os
 from PIL import Image, ImageDraw
 from multiprocessing import Pool
 AQUI = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.join(AQUI, '..', '..'); org = os.path.abspath(sys.argv[1]); ext = os.path.abspath(sys.argv[2]) if len(sys.argv) > 2 else ''; SO = sys.argv[3:]; os.chdir(RAIZ)
 SAI = {q: [(d, a, 76)] + ([(f'{ext}/public/{d}', b, 72)] if ext else []) for q, d, a, b in (('hab', 'habilidades', 288, 160), ('mag', 'magias', 288, 160), ('ef', 'efeitos', 192, 128))}
-L = {} if SO else {q: sorted(f[:-4] for f in os.listdir(f'{org}/{q}') if f.endswith('.png')) for q in SAI}
+L = {} if SO and SO != ['mag'] else {q: sorted(f[:-4] for f in os.listdir(f'{org}/{q}') if f.endswith('.png')) for q in SAI}
 def um(t):
     q, k = t; im = Image.open(f'{org}/{q}/{k}.png').convert('RGB'); n = im.width; a = Image.new('L', (n * 2, n * 2)); ImageDraw.Draw(a).rounded_rectangle((0, 0, n * 2 - 1, n * 2 - 1), n * .30, fill=255); im.putalpha(a.resize((n, n), 1))
     return [(im.resize((s, s), Image.LANCZOS).save(f'{d}/{k}.webp', quality=c, alpha_quality=70, method=6), os.path.getsize(f'{d}/{k}.webp'))[1] for d, s, c in SAI[q]]
@@ -20,6 +21,10 @@ def condicoes_(C, COR):
     print('condições', len(C))
 if __name__ == '__main__':
     sys.path.insert(0, AQUI); from faz import H, EL, COR, magias, efeitos, condicoes
+    if SO == ['mag']:
+        assert set(L['mag']) <= set(magias.M)
+        with Pool(3) as p: print(len(p.map(um, [('mag', k) for k in L['mag']], 8)), 'magias')
+        sys.exit()
     condicoes_(condicoes.C, COR)
     if SO == ['cond']: sys.exit()
     hab = {k for k in H if k not in magias.M and H[k][0].__module__ not in ('prova', 'condicoes')}; assert set(L['hab']) == hab and set(L['mag']) == set(magias.M) and len(L['ef']) == len(efeitos.F) * len(EL), {q: len(v) for q, v in L.items()}
