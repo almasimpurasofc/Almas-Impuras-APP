@@ -19,7 +19,7 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 ## 2026-12-29 · Teste do mapa no Android acompanha a regra do teclado (só o teste)
 - O fluxo "Teste do mapa no Android" falhou na 0.49.0.1 porque digitava o nome da sala sem tocar no campo, contando com o foco automático que o dono mandou tirar. O aplicativo estava certo.
-- `teste/android/modo_mapa.py` toca no campo e confere que abrir "Nova sala" não puxa o teclado. Nada muda no app publicado.
+- `teste/android/modo_mapa.py` toca no campo e confere que abrir "Nova sala" não puxa o teclado; espera o teclado do emulador assentar antes de digitar; "a sala abre" agora exige que a tela inicial suma (dava ok com a sala fechada). Nada muda no app publicado.
 
 ## Ficha 0.49.0.1 · Mana não abre o mapa, teclado não abre sozinho · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-29 (publicada com o OK do dono)
 

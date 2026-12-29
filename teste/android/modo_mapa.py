@@ -72,9 +72,14 @@ teclado = lambda: 'mInputShown=true' in sh('dumpsys input_method')
 confere('abrir Nova sala não puxa o teclado', not teclado())   # regra do dono (0.49.0.1): só o toque no campo abre
 sh('uiautomator dump /sdcard/u.xml'); cx = re.search(r'class="android.widget.EditText"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', sh('cat /sdcard/u.xml'))
 confere('achar o campo do nome da sala', bool(cx))
-if cx: a, b, c, d = map(int, cx.groups()); sh(f'input tap {(a + c) // 2} {(b + d) // 2}'); time.sleep(1)
+if cx: a, b, c, d = map(int, cx.groups()); sh(f'input tap {(a + c) // 2} {(b + d) // 2}')
+fim = time.time() + 30
+while time.time() < fim and not teclado(): time.sleep(1)
+confere('tocar no campo abre o teclado', teclado()); time.sleep(8)   # a primeira abertura do teclado do Google trava o emulador por segundos
 sh('input text Cripta'); time.sleep(1); foto('nova-sala'); sh('input keyevent ENTER')
-confere('a sala abre com as ferramentas', bool(acha('Selecionar área', 40)), [t for t, _ in nos()]); time.sleep(3); foto('sala'); print('   navegador (MB): sala aberta', render(), flush=True)
+fim = time.time() + 40   # as ferramentas já existem, escondidas, na tela inicial: a sala só está aberta quando o início some
+while time.time() < fim and (acha('Nova sala', 0) or acha('Criar uma sala', 0)): time.sleep(1)
+confere('a sala abre com as ferramentas', bool(acha('Selecionar área', 5)) and not acha('Criar uma sala', 0) and not acha("isn't responding", 0), [t for t, _ in nos()]); time.sleep(3); foto('sala'); print('   navegador (MB): sala aberta', render(), flush=True)
 sh('input keyevent HOME'); time.sleep(2); sh(f'monkey -p {APP} -c android.intent.category.LAUNCHER 1'); time.sleep(3); confere('sair e voltar pelo ícone mantém a sala', bool(acha('Selecionar área', 10))); foto('voltou')
 for k in range(4):   # a doca aberta conta como um passo
     if acha('Criar uma sala', 1): break
