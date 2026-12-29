@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   const R = {
-    '0.47.0': 'm:aprimorar-inteligencia|Notas de cara nova|Resumo com o essencial de cada versão;Completa com tudo, separado por assunto;Cada versão com emblema e título;As que você ainda não viu vêm marcadas',
+    '0.47.0': 'm:aprimorar-inteligencia|Equipamentos em página própria|Botão Itens na barra de baixo;Animações novas nos 14 efeitos dos itens mágicos;Pote de óleo e mais 18 ícones com modelo novo;Notas de atualização com Resumo e Completa',
     '0.46.0.1': 'h:egide|Nada se perde|A ficha salva mesmo com a memória cheia;Duas abas abertas não se apagam mais;O envio para a conta tenta de novo sozinho;O mapa guarda até o último instante;O site abre mesmo com sinal ruim',
     '0.46.0': 'h:dobrador-de-essencia|O que o efeito faz|Dano, cura, PV temporários, PM ou modificador;Aura e animação sempre à vista;No mapa, efeitos e modificadores numa aba só;Aba Mestre com movimento',
     '0.45.0': 'm:equinocio|Magias suas, com efeito|Criar magia com visual, aura, área e ícone;Magias criadas podem ser editadas;O token sempre à vista ao criar;A ficha muda e o mapa mostra na hora;Equipamentos no menu do token',

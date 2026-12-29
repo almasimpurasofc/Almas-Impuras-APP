@@ -28,25 +28,52 @@
   let sec = 'combate', modo = 'jogo', busca = '';
   try { if (localStorage.getItem('ficha:modo') === 'editar') modo = 'editar'; } catch (e) { /* padrão */ }
   const vida = CARDS.find(d => nomeCard(d) === 'Vida, Mana, Defesa e Outros'), tituloVida = vida && vida.querySelector('h2');
-  const editando = () => modo === 'editar';
+  const editando = () => modo === 'editar', noInv = () => modo === 'itens';
+
+  /* ---------- Equipamentos (0.47.0, pedido do dono): página própria, pelo botão Itens da barra de baixo. São os mesmos cartões da ficha
+     (Equipamentos, Armas, Armaduras), um de cada vez e sem a moldura; na tela larga, os três juntos. body[data-modo=itens] ---------- */
+  const EQS = [['eq', 'Equipamentos', 'Inventário', 'item'], ['arm', 'Armas', 'Armas', 'arma'], ['arv', 'Armaduras e itens de proteção', 'Proteção', 'proteção']];
+  let eqs = 'eq', antesInv = 'jogo';
+  try { const v = localStorage.getItem('ficha:itens'); if (EQS.some(([k]) => k === v)) eqs = v; } catch (e) { /* padrão */ }
+  const cartoesEq = EQS.map(([k, n]) => { const d = CARDS.find(x => nomeCard(x) === n); if (d) d.dataset.eqs = k; return d; }).filter(Boolean);
 
   /* ---------- montagem ---------- */
   const rt = document.createElement('div'); rt.id = 'rt';
   rt.innerHTML = '<div id="rthero"></div><div id="rtab" role="tablist" aria-label="Seções da ficha"></div><div id="rtsec"></div>';
   t0.insertBefore(rt, document.getElementById('ajbar') || fh);
+  const inv = document.createElement('div'); inv.id = 'rtit'; inv.hidden = true; t0.insertBefore(inv, rt.nextSibling);
   const lapis = document.getElementById('rtlapis'), hero = rt.querySelector('#rthero'), abas = rt.querySelector('#rtab'), corpo = rt.querySelector('#rtsec');
 
   const faixa = document.getElementById('verb');
   function aplicaModo() {
     document.body.dataset.modo = modo;
     editando() ? t0.insertBefore(faixa, rt) : hero.after(faixa);   // ficha de outra pessoa: nunca sobre a foto (pedido do dono)
-    CARDS.forEach(d => d.classList.toggle('rt-fora', !editando() && !GRUPO[sec].includes(nomeCard(d))));
+    CARDS.forEach(d => d.classList.toggle('rt-fora', noInv() ? !d.dataset.eqs : !editando() && !GRUPO[sec].includes(nomeCard(d))));
+    inv.hidden = !noInv(); t0.dataset.eqs = eqs;
     if (tituloVida) tituloVida.textContent = editando() ? 'Vida, Mana, Defesa e Outros' : 'Barras e contadores';
     lapis.innerHTML = ic(editando() ? 'certo' : 'pena'); lapis.title = editando() ? 'Pronto: voltar à ficha de jogo' : 'Editar a ficha completa'; lapis.setAttribute('aria-label', lapis.title);
     if (window.Ajudas) Ajudas.colunas();
   }
-  function trocaModo(m, quieto) { modo = m; try { localStorage.setItem('ficha:modo', m); } catch (e) { /* sem espaço */ } aplicaModo(); ultimo = {}; desenha(); if (!quieto) scrollTo(0, 0); }
-  function trocaSec(s) { sec = s; busca = ''; aplicaModo(); delete ultimo.sec; desenha(); abas.querySelector('.on')?.scrollIntoView({ inline: 'center', block: 'nearest' }); if (hero.getBoundingClientRect().bottom < 60) scrollTo(0, Math.max(0, abas.getBoundingClientRect().top + scrollY - 64)); }
+  function trocaModo(m, quieto) {
+    if ((m === 'itens') !== noInv()) cartoesEq.forEach(d => { if (m === 'itens') { d._a = d.open; d.open = true; } else d.open = !!d._a; });
+    if (m === 'itens' && !noInv()) antesInv = modo;
+    modo = m; if (m !== 'itens') try { localStorage.setItem('ficha:modo', m); } catch (e) { /* sem espaço */ } aplicaModo(); acende(); ultimo = {}; desenha(); if (!quieto) scrollTo(0, 0); }
+  /* o botão da barra: Itens aceso no lugar de Ficha */
+  function acende() { const na = aba.n === 0; document.getElementById('nitens')?.classList.toggle('on', na && noInv()); document.querySelector('nav [data-t="0"]')?.classList.toggle('on', na && !noInv()); }
+  function abreItens(k) {
+    if (EQS.some(([q]) => q === k)) { eqs = k; try { localStorage.setItem('ficha:itens', k); } catch (e) { /* sem espaço */ } }
+    if (aba.n !== 0) aba(0);
+    if (!noInv()) { trocaModo('itens'); return; }
+    const antes = t0.dataset.eqs; t0.dataset.eqs = eqs; ultimo = {}; desenha(); scrollTo(0, 0);
+    if (antes !== eqs && !(window.Config && Config.calmo())) { const i = q => EQS.findIndex(([x]) => x === q), d = cartoesEq.find(x => x.dataset.eqs === eqs), c = d && d.querySelector(':scope>:not(summary)') && d; c?.animate?.([{ opacity: 0, transform: `translateX(${i(eqs) > i(antes) ? 26 : -26}px)` }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,.8,.3,1)' }); }
+  }
+  const MOEDAS = [['mo_pp', 'Platina'], ['mo_po', 'Ouro'], ['mo_pa', 'Prata'], ['mo_pc', 'Cobre']];
+  const htmlMoedas = () => `<div class="rt-g4">${MOEDAS.map(([k, n]) => `<label class="moeda ${k}"><input type="text" inputmode="numeric" data-mo="${k}" placeholder="0" aria-label="${n}"><small>${n}</small></label>`).join('')}</div>`;
+  function htmlInv() {
+    const n = k => k === 'eq' ? (S.l.eq || []).length : (S.l[k] || []).length, E = EQS.find(([k]) => k === eqs);
+    return `${htmlMoedas()}<div class="rt-eqs" role="tablist" aria-label="Equipamentos">${EQS.map(([k, , t]) => `<button type="button" role="tab" aria-selected="${k === eqs}" class="${k === eqs ? 'on' : ''}" data-rte="${k}">${t}${k !== 'eq' && n(k) ? `<i>${n(k)}</i>` : ''}</button>`).join('')}${soLe() ? '' : `<button type="button" class="rt-mais" data-la="${eqs}" aria-label="Adicionar ${E[3]}">＋</button>`}</div>`;
+  }
+  function trocaSec(s) { if (s === 'itens') { abreItens(); return; } if (noInv()) trocaModo('jogo'); sec = s; busca = ''; aplicaModo(); delete ultimo.sec; desenha(); abas.querySelector('.on')?.scrollIntoView({ inline: 'center', block: 'nearest' }); if (hero.getBoundingClientRect().bottom < 60) scrollTo(0, Math.max(0, abas.getBoundingClientRect().top + scrollY - 64)); }
   lapis.addEventListener('click', () => trocaModo(editando() ? 'jogo' : 'editar'));
 
   /* ---------- foto, orbes e números ---------- */
@@ -100,10 +127,7 @@
         ${kn.map(s => cartaoMagia(s)).join('') || '<p class="rt-vazio">Marque com ★ as magias que o personagem conhece.</p>'}
         <button type="button" class="btn o rt-lg" data-t="1">Abrir o Grimório</button>`;
     },
-    itens() {
-      const m = [['mo_pp', 'Platina'], ['mo_po', 'Ouro'], ['mo_pa', 'Prata'], ['mo_pc', 'Cobre']];
-      return `<div class="rt-g4">${m.map(([k, n]) => `<label class="moeda ${k}"><input type="text" inputmode="numeric" data-mo="${k}" placeholder="0" aria-label="${n}"><small>${n}</small></label>`).join('')}</div>`;
-    },
+    itens: () => '',
     talentos() {
       const L = (S.l.tal || []).map((x, i) => [x, i]).filter(([x]) => x && x.n);
       const f = S.f, tx = k => String(f[k] || '').trim(), at = AT.find(([k]) => k === f.hex_a), nv = nivelDe(S), ev = HEXN.filter(n => tx('hex' + n)), tem = tx('hex_n') || tx('hex') || ev.length;
@@ -138,14 +162,15 @@
   /* ---------- desenho: só refaz o que mudou ---------- */
   let ultimo = {};
   const poe = (el, k, h) => { if (ultimo[k] === h) return false; ultimo[k] = h; el.innerHTML = h; return true; };
+  const enche = r => r.querySelectorAll('[data-mo]').forEach(e => { if (e !== document.activeElement) e.value = S.f[e.dataset.mo] || ''; e.disabled = soLe(); });
   function desenha() {
     if (!S || aba.n !== 0) { ultimo.pend = 1; return; } ultimo.pend = 0;
     if (editando()) return;
+    if (noInv()) { const a = document.activeElement, k = inv.contains(a) && a.dataset.mo; if (poe(inv, 'inv', htmlInv()) && k) inv.querySelector(`[data-mo=${k}]`)?.focus(); enche(inv); return; }
     if (poe(hero, 'hero', htmlHero()) && window.Orbes) Orbes.monta(hero, S.id);
     poe(abas, 'abas', SEC.map(([k, n]) => `<button type="button" role="tab" aria-selected="${k === sec}" class="${k === sec ? 'on' : ''}" data-rts="${k}">${n}</button>`).join(''));
     const foco = document.activeElement && document.activeElement.id === 'rtq', p = foco && document.activeElement.selectionStart;
     if (poe(corpo, 'sec', H[sec]())) corpo.querySelectorAll('[data-fmt]').forEach(e => e.append(Config.blocos(S.f[e.dataset.fmt] || '')));
-    corpo.querySelectorAll('[data-mo]').forEach(e => { if (e !== document.activeElement) e.value = S.f[e.dataset.mo] || ''; e.disabled = soLe(); });
     if (foco) { const q = document.getElementById('rtq'); if (q && q !== document.activeElement) { q.focus(); q.setSelectionRange(p, p); } }
     window.atualizarTextos?.();
   }
@@ -163,7 +188,8 @@
   }
 
   /* ---------- toques ---------- */
-  rt.addEventListener('input', e => { const mo = e.target.dataset.mo; if (mo) { S.f[mo] = e.target.value.replace(/[^\d]/g, ''); const c = fh.querySelector(`[data-f=${mo}]`); if (c) c.value = S.f[mo]; save(); return; } if (e.target.id === 'rtq') { busca = e.target.value; desenha(); } });
+  inv.addEventListener('click', e => { const b = e.target.closest('[data-rte]'); if (b) abreItens(b.dataset.rte); });
+  t0.addEventListener('input', e => { const mo = e.target.dataset.mo; if (mo) { S.f[mo] = e.target.value.replace(/[^\d]/g, ''); const c = fh.querySelector(`[data-f=${mo}]`); if (c) c.value = S.f[mo]; save(); return; } if (e.target.id === 'rtq') { busca = e.target.value; desenha(); } });
   const total = id => { const e = document.getElementById(id); return num(e && e.textContent); };
   rt.addEventListener('click', e => {
     const s = e.target.closest('[data-rts]'); if (s) { trocaSec(s.dataset.rts); return; }
@@ -190,7 +216,7 @@
   /* leva a um cartão: na ficha completa (editar) ou na seção dele; usado pela conferência e por outros arquivos */
   function mostra(nome, edita) {
     const d = CARDS.find(x => nomeCard(x) === nome || (x === vida && nome === 'Vida, Mana, Defesa e Outros')); if (!d) return;
-    const s = secDe(nome);
+    const s = secDe(nome); if (d.dataset.eqs && !editando()) { abreItens(d.dataset.eqs); return; } if (noInv()) trocaModo('jogo', true);
     if (edita || !s) { if (!editando()) trocaModo('editar', true); } else if (!editando() && sec !== s) trocaSec(s);
     d.open = true; if (window.Ajudas) Ajudas.colunas();
     setTimeout(() => { const y = d.getBoundingClientRect().top + scrollY - document.querySelector('header').getBoundingClientRect().height - 10; scrollTo({ top: Math.max(0, y), behavior: window.Config && Config.calmo() ? 'auto' : 'smooth' }); }, 40);
@@ -199,11 +225,11 @@
   /* ---------- cabeçalho: transparente sobre a foto, sólido depois que ela sai; título das outras telas ---------- */
   const header = document.querySelector('header'), tit = document.getElementById('htit');
   const TITULO = { 1: 'Magias', 2: 'Sistema', 3: 'Personagens', 4: 'Conta', 5: 'Amigos', 6: 'Configurações', 7: 'Mestre' };
-  const solido = () => header.classList.toggle('sol', aba.n !== 0 || editando() || scrollY > 120);
+  const solido = () => header.classList.toggle('sol', aba.n !== 0 || modo !== 'jogo' || scrollY > 120);
   addEventListener('scroll', solido, { passive: true });
   new MutationObserver(() => {
-    const n = +document.body.dataset.aba; solido(); fechaMais();
-    tit.textContent = TITULO[n] || (editando() ? 'Ficha completa' : ''); if (n === 0 && (ultimo.pend || !hero.firstChild)) desenha();
+    const n = +document.body.dataset.aba; if (n !== 0 && noInv()) trocaModo(antesInv, true); solido(); fechaMais(); acende();
+    tit.textContent = TITULO[n] || (editando() ? 'Ficha completa' : noInv() ? 'Equipamentos' : ''); if (n === 0 && (ultimo.pend || !hero.firstChild)) desenha();
     document.querySelector('#nmais').classList.toggle('on', ![0, 1, 3, 7].includes(n));
   }).observe(document.body, { attributes: true, attributeFilter: ['data-aba', 'data-modo'] });
 
@@ -212,11 +238,12 @@
   function fechaMais() { nav.classList.remove('aberto'); bm.setAttribute('aria-expanded', 'false'); }
   bm.addEventListener('click', e => { e.stopPropagation(); const a = nav.classList.toggle('aberto'); bm.setAttribute('aria-expanded', String(a)); });
   document.addEventListener('click', e => { if (nav.classList.contains('aberto') && !e.target.closest('nav')) fechaMais(); });
-  nav.addEventListener('click', e => { const b = e.target.closest('#nmapa,#nmapa2'); if (b) { fechaMais(); Mapa.abrir(); } else if (e.target.closest('.nx button')) fechaMais(); });
+  document.getElementById('nitens').addEventListener('click', () => abreItens());
+  nav.addEventListener('click', e => { if (noInv() && e.target.closest('[data-t="0"]')) trocaModo(antesInv); const b = e.target.closest('#nmapa,#nmapa2'); if (b) { fechaMais(); Mapa.abrir(); } else if (e.target.closest('.nx button')) fechaMais(); });
 
   /* Personagens: tocar no cartão (fora dos botões) abre o personagem */
   document.addEventListener('click', e => { const c = e.target.closest('#lp .pers'); if (c && !e.target.closest('button,a,input')) c.querySelector('.acoes button.on')?.click(); });
 
-  window.Retrato = { desenha: () => { ultimo = {}; desenha(); }, modo: trocaModo, editando, mostra, secao: trocaSec, cartaoMagia, ic, ref: () => editando() ? vida : hero.querySelector('.rt-num') };
-  aplicaModo(); desenha(); solido();
+  window.Retrato = { desenha: () => { ultimo = {}; desenha(); }, modo: trocaModo, editando, mostra, secao: trocaSec, itens: abreItens, cartaoMagia, ic, ref: () => editando() ? vida : hero.querySelector('.rt-num') };
+  aplicaModo(); desenha(); solido(); acende();
 })();

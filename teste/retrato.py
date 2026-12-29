@@ -34,7 +34,7 @@ with sync_playwright() as pw:
     p.click('[data-rt="pm"]'); p.fill('#rtv', '3'); p.click('[data-rtv=menos]'); confere('orbe: gastar mana', f('pm') == '5', f('pm'))
     confere('o orbe mostra o valor novo', p.locator('.rt-orb.pv .liq b').inner_text().startswith('15'))
     # todos os cartões da ficha completa continuam alcançáveis em jogo ou pelo lápis
-    faltam = p.evaluate("""()=>{const v=new Set();for(const s of ['combate','pericias','magias','itens','talentos','historia']){Retrato.secao(s);document.querySelectorAll('#fh details.card').forEach(d=>{if(getComputedStyle(d).display!=='none')v.add(d.dataset.nome)})}
+    faltam = p.evaluate("""()=>{const v=new Set();for(const s of ['combate','pericias','magias','itens','talentos','historia']){Retrato.secao(s);if(s==='itens'){Retrato.itens('arm');v.add('Armas');Retrato.itens('eq')}document.querySelectorAll('#fh details.card').forEach(d=>{if(getComputedStyle(d).display!=='none')v.add(d.dataset.nome)})}
       Retrato.modo('editar');const t=[...document.querySelectorAll('#fh details.card')].map(d=>[d.dataset.nome,getComputedStyle(d).display]);Retrato.modo('jogo');Retrato.secao('combate');return {escondidos:t.filter(x=>x[1]==='none').map(x=>x[0]),jogo:[...v],total:t.length}}""")
     confere('o lápis mostra todos os cartões', not [x for x in faltam['escondidos'] if x != 'Foco Elemental'] and faltam['total'] >= 18, faltam)
     # barras e contadores novos

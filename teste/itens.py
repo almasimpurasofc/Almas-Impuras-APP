@@ -24,7 +24,10 @@ with sync_playwright() as pw:
         p.add_init_script("localStorage.setItem('ficha:convidado','1');localStorage.setItem('ficha:notas','%s');localStorage['ficha:cfg']||=JSON.stringify({tema:'%s',livro1:1,retrato1:1})" % (json.loads(Path('versao.json').read_text())['numero'], tema))
         def foto(n):
             if FOTOS: p.wait_for_timeout(350); p.screenshot(path=f'{FOTOS}/{larg}-{n}.png', full_page=False)
-        T = (lambda s: p.tap(s)) if cel else (lambda s: p.click(s))
+        def T(s):   # a lista certa da página Equipamentos (0.47.0) antes de tocar no item
+            m = re.match(r'\[data-(?:item|ip|ra|la)="?(arm|arv|eq)', s)
+            if m and p.evaluate("document.body.dataset.modo==='itens'&&!document.getElementById('modal')"): p.evaluate('k=>Retrato.itens(k)', m[1]); p.wait_for_timeout(260)
+            p.tap(s) if cel else p.click(s)
         p.goto('https://teste.local/'); p.click('[data-abx=continuar]', timeout=25000); p.wait_for_timeout(400); p.evaluate(FICHA); p.evaluate('aba(0)'); p.wait_for_timeout(200)
         achou = p.evaluate("['arm','arv'].flatMap(k=>GRP(k).flatMap(g=>g[2].map(x=>[x[0],Itens.arte(k,{n:x[0]})])))"); norm = lambda n: re.sub('[^a-z]+', '-', __import__('unicodedata').normalize('NFD', n.lower()).encode('ascii', 'ignore').decode()).strip('-')
         confere('toda arma, armadura e escudo do livro tem a sua', all(norm(n) == a for n, a in achou), [x for x in achou if norm(x[0]) != x[1]])

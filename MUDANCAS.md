@@ -17,6 +17,17 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
+## Ficha 0.47.0 · Página Equipamentos, itens mágicos refeitos, ícones e tela das notas · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-29 (falta o OK)
+
+- Pedidos do dono: tela mais bonita para as notas, com versão resumida e expandida; animações dos itens mágicos "travando muito, bugadas e feias" (vídeo); um botão que leve só aos equipamentos, armas e armaduras; pote de óleo de 500 ml pela foto dele; 3D melhor com as pranchas de referência que ele mandou.
+- **Notas** (`src/notas.js`, `src/notas.css`): Resumo e Completa (`ficha:notasver`), versão atual em destaque, selo Nova, busca de assunto por seção. Versão nova = entrada em `NOTAS` (`compartilhar.js`) e linha `R` em `notas.js`.
+- **Itens mágicos** (`src/itens-fx.js`): causa do defeito = ruído dos shaders sem precisão no celular (blocos) e 14 desenhos WebGL copiados por quadro. Agora são laços de 48 quadros prontos (simulação de fluido em `ferramentas/efeitos_itens/`), folhas em `itensfx/`, coloridas uma vez num Worker; por quadro só `drawImage`. Mesmos ids e cores: nada muda nas fichas.
+- **Página Equipamentos** (`src/retrato.js`): botão `#nitens` na barra de baixo, `body[data-modo=itens]`, `Retrato.itens('eq'|'arm'|'arv')`; no telefone uma lista por vez, em tela larga as três lado a lado. A aba Itens e o Editar das Armas levam a ela. Os cartões são os mesmos da ficha completa.
+- **Ícones**: `frasco-oleo` novo (`coisas3d.py`) e 18 itens em `ferramentas/icones3d/terceira3d.py`. As pranchas do dono (Pathfinder) serviram só de referência de tipo e proporção: os desenhos são nossos e nenhuma imagem delas entrou no repositório. Extensão 0.47.1 e mapa com os mesmos ícones.
+- **Experimento, fora do app**: `ferramentas/icones3d/aquarela.py` (lápis colorido sobre pergaminho), 9 itens para o dono avaliar.
+- Testes: `notas.py` e `equipamentos.py` novos; `itens.py`, `itens_magia.py` e `retrato.py` seguem a página nova. App 21/21, mapa 9/9, extensão inteira.
+- Pendente: OK do dono para publicar; se ele quer o estilo de pergaminho colorido no lugar do 3D.
+
 ## 2026-12-29 · Ficha 0.46.0.1 · Caça a erros: nada se perde (publicada com o OK do dono)
 Sessão na web, branch `claude/affectionate-thompson-k7owh8`. Pedido do dono: "Procure mais possíveis erros no VTT e no APP". Uso aleatório automático do app e do mapa (milhares de toques), análise do código e leitura.
 - Memória do aparelho cheia: `gravar` (`app.js`) só avisava e a mudança se perdia. Agora apaga Versões (`ficha:hist:`), primeiro as de fichas que não existem mais, e grava.

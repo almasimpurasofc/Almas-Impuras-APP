@@ -1,7 +1,7 @@
 """0.39.0: ilustração da galeria e efeitos mágicos nos itens: recorte, limite, cópias sem peso, entrega, amigos e desfazer."""
 from playwright.sync_api import sync_playwright
 from pathlib import Path
-import json, os, sys, base64
+import json, os, re, sys, base64
 falhas = []; FOTOS = os.environ.get('FOTOS')
 def confere(nome, ok, extra=''):
     print(('✓ ' if ok else '✗ ') + nome + (' — ' + str(extra)[:300] if not ok else ''), flush=True)
@@ -25,7 +25,10 @@ with sync_playwright() as pw:
         p.add_init_script("localStorage.setItem('ficha:convidado','1');localStorage.setItem('ficha:notas','%s');localStorage['ficha:cfg']||=JSON.stringify({tema:'%s',livro1:1,retrato1:1,desempenho:'off'})" % (json.loads(Path('versao.json').read_text())['numero'], tema))
         def foto(n):
             if FOTOS: p.wait_for_timeout(500); p.screenshot(path=f'{FOTOS}/{larg}-{n}.png')
-        T = (lambda s: p.tap(s)) if cel else (lambda s: p.click(s))
+        def T(s):   # a lista certa da página Equipamentos (0.47.0) antes de tocar no item
+            m = re.match(r'\[data-(?:item|ip|ra|la)="?(arm|arv|eq)', s)
+            if m and p.evaluate("document.body.dataset.modo==='itens'&&!document.getElementById('modal')"): p.evaluate('k=>Retrato.itens(k)', m[1]); p.wait_for_timeout(260)
+            p.tap(s) if cel else p.click(s)
         p.goto('https://teste.local/'); p.click('[data-abx=continuar]', timeout=25000); p.wait_for_timeout(400); p.evaluate(FICHA); p.evaluate('aba(0)')
         img = {a: base64.b64decode(p.evaluate(DESENHO, a)) for a in (True, False)}; poe = lambda a: p.set_input_files('#itFoto', {'name': 'x.png', 'mimeType': 'image/png', 'buffer': img[a]})
         p.click('#rtab button:has-text("Itens")'); p.evaluate("document.querySelectorAll('#fh details.card').forEach(d=>d.open=true)")
@@ -49,7 +52,7 @@ with sync_playwright() as pw:
         p.evaluate("document.querySelector('#spc').scrollIntoView()"); foto('lugares')
         confere('nada passa da largura', p.evaluate('document.documentElement.scrollWidth<=innerWidth'))
         # combate
-        p.click('#rtab button:has-text("Combate")'); confere('combate mostra ilustração e efeito', p.locator('.rt-l .it-q.ft.fx').count() == 1 and 'Lâmina flamejante' in p.locator('.rt-l:has(.it-q.fx) small').first.inner_text()); foto('combate'); p.click('#rtab button:has-text("Itens")')
+        p.click('nav [data-t="0"]'); p.wait_for_timeout(300); p.click('#rtab button:has-text("Combate")'); confere('combate mostra ilustração e efeito', p.locator('.rt-l .it-q.ft.fx').count() == 1 and 'Lâmina flamejante' in p.locator('.rt-l:has(.it-q.fx) small').first.inner_text()); foto('combate'); p.click('#rtab button:has-text("Itens")')
         # peso: histórico, desfazer, link, amigos
         p.evaluate("localStorage.removeItem('ficha:hist:'+S.id);S.l.arm[1].n='Arco Velho';save()"); p.wait_for_timeout(900); h = p.evaluate("[localStorage['ficha:hist:'+S.id]||'']")[0]; confere('histórico sem imagens', 'Lâmina' in h and 'data:image' not in h, len(h))
         p.evaluate("S.l.arm[1].n='Arco Novo';save()"); p.wait_for_timeout(900); p.evaluate('Desfazer.desfazer()'); confere('desfazer mantém a ilustração', p.evaluate("S.l.arm[1].n==='Arco Velho'&&!!Itens.foto(S.l.arm[0])"))

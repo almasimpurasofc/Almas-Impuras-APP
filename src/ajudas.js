@@ -36,7 +36,8 @@
     if (!cols) { cols = [0, 1].map(() => { const c = document.createElement('div'); c.className = 'fcol'; fh.appendChild(c); return c; }); }
     const [L, R] = cols;
     CARDS.forEach(d => fh.appendChild(d)); // tira das colunas, mantendo a ordem
-    CARDS.forEach(d => { (L.offsetHeight <= R.offsetHeight + 40 ? L : R).appendChild(d); });
+    const inv = document.body.dataset.modo === 'itens';   // página Equipamentos: armas e armaduras à esquerda, inventário à direita
+    CARDS.forEach(d => { (inv && d.dataset.eqs ? d.dataset.eqs === 'eq' ? R : L : L.offsetHeight <= R.offsetHeight + 40 ? L : R).appendChild(d); });
   }
   mq.addEventListener ? mq.addEventListener('change', colunas) : mq.addListener(colunas);
   new MutationObserver(() => { if (document.body.dataset.aba === '0') { if (pendente) colunas(); pedeResumo(); } }).observe(document.body, { attributes: true, attributeFilter: ['data-aba'] });

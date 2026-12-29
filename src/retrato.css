@@ -12,8 +12,8 @@ header::after{display:none!important}
 .hinfo .troca{display:none;padding:0;border:0!important;background:none!important;box-shadow:none;color:var(--ink)!important;font:600 18px/1.1 var(--rtit)!important}
 .hinfo .troca .hfoto{width:36px;height:36px;margin:0}
 .hinfo .troca svg{display:none}
-body[data-aba="1"] .hinfo .troca,body[data-aba="0"][data-modo=editar] .hinfo .troca{display:flex;font:500 13px var(--rtx)!important;color:var(--mut)!important}
-body[data-aba="1"] .hinfo .troca .hfoto,body[data-aba="0"][data-modo=editar] .hinfo .troca .hfoto{display:none}
+body[data-aba="1"] .hinfo .troca,body[data-aba="0"]:is([data-modo=editar],[data-modo=itens]) .hinfo .troca{display:flex;font:500 13px var(--rtx)!important;color:var(--mut)!important}
+body[data-aba="1"] .hinfo .troca .hfoto,body[data-aba="0"]:is([data-modo=editar],[data-modo=itens]) .hinfo .troca .hfoto{display:none}
 html[data-tema] .cbtn{width:44px;height:44px;background:color-mix(in srgb,var(--rc) 86%,transparent);border:1px solid var(--rl);box-shadow:none;color:var(--ouro2)}
 #rtlapis{display:none}
 body[data-aba="0"] #rtlapis{display:grid}
@@ -22,10 +22,10 @@ body[data-aba="0"] header:not(.sol){background:none;pointer-events:none}
 body[data-aba="0"] header:not(.sol) .cbtn{pointer-events:auto;background:#0d0608b8;border-color:#ffffff30;color:#f3e6d6}
 body[data-aba="0"] header.sol .troca{display:flex}
 body[data-aba="0"] header :is(#cfgbtn,#cbtn){display:none}
-body[data-aba="0"][data-modo=editar] main{padding-top:calc(66px + var(--st))}
+body[data-aba="0"]:is([data-modo=editar],[data-modo=itens]) main{padding-top:calc(66px + var(--st))}
 body[data-modo=editar] #rtlapis{background:linear-gradient(var(--ra1),var(--ra2))!important;color:var(--rat)!important;border:0}
-body[data-modo=editar] #rt{display:none}
-body[data-modo=jogo] :is(#ajbar,#ssbtn){display:none}
+body:is([data-modo=editar],[data-modo=itens]) #rt,body[data-modo=itens] #rtlapis{display:none}
+body:is([data-modo=jogo],[data-modo=itens]) :is(#ajbar,#ssbtn){display:none}
 #fh>.rt-fora,.fcol>.rt-fora{display:none!important}
 body[data-modo=jogo] #fh details.card:has(#outx)>:not(summary,#outx){display:none}
 body[data-modo=jogo] #outx>h3:first-child{display:none}
@@ -132,6 +132,19 @@ html[data-tema] .rt-mg small{display:block;margin-top:3px;font:500 13px/1.35 'Mo
 .rt-mg .mgico{position:absolute;right:13px;top:50%;translate:0 -50%;width:80px;height:80px;box-shadow:0 0 18px color-mix(in srgb,var(--ec,#8a6a5a) 45%,#0000),0 2px 8px #0009}
 .rt-mg .ru{position:absolute;right:28px;top:50%;translate:0 -50%}
 .rt-mg .ru .gl{display:block;width:54px;height:54px;margin:0}
+
+/* ---- Equipamentos: a página do botão Itens ---- */
+#rtit{animation:rtSobe .2s ease-out}#rtit[hidden]{display:none}
+.rt-eqs{display:grid;grid-template-columns:1.12fr 1fr 1fr 48px;gap:6px;margin:0 0 12px}
+.rt-eqs button{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:48px;padding:0 6px;border:1px solid var(--rl);border-radius:99px;background:var(--rc);color:var(--ink);font:600 14px var(--rtx);cursor:pointer}
+.rt-eqs i{font:600 12px var(--rtx);opacity:.65}
+.rt-eqs button.on{background:#f3e6d6;border-color:#f3e6d6;color:#22090e}html[data-tema=Livro] .rt-eqs button.on{background:#7a1a1a;border-color:#7a1a1a;color:#f7e9c8}
+.rt-eqs .rt-mais{padding:0;border:0;background:linear-gradient(var(--ra1),var(--ra2));color:var(--rat);font-size:24px;line-height:1}
+body[data-modo=itens] #fh .moedas{display:none}
+html:not(.larga) body[data-modo=itens] #fh details[data-eqs]{padding:0;margin:0;border:0;background:none;box-shadow:none;overflow:visible}
+html:not(.larga) body[data-modo=itens] #fh details[data-eqs]::before,html:not(.larga) body[data-modo=itens] #fh details[data-eqs]::after,html:not(.larga) body[data-modo=itens] #fh details[data-eqs]>summary,html:not(.larga) body[data-modo=itens] #fh details[data-eqs]>.it-mais{display:none}
+html:not(.larga) body[data-modo=itens] #t0[data-eqs=eq] details:is([data-eqs=arm],[data-eqs=arv]),html:not(.larga) body[data-modo=itens] #t0[data-eqs=arm] details:is([data-eqs=eq],[data-eqs=arv]),html:not(.larga) body[data-modo=itens] #t0[data-eqs=arv] details:is([data-eqs=eq],[data-eqs=arm]){display:none}
+html.larga body[data-modo=itens] :is(.rt-eqs){display:none}html.larga body[data-modo=itens] details[data-eqs]>summary{pointer-events:none}html.larga body[data-modo=itens] details[data-eqs]>summary::after{display:none}
 
 /* ---- navegação ---- */
 html[data-tema] nav{left:14px;right:14px;bottom:calc(12px + var(--sb));max-width:520px;margin:auto;height:64px;padding:5px;gap:2px;border:0;border-radius:32px;overflow:visible;background:none;box-shadow:none;--nf:color-mix(in srgb,var(--rc) 92%,#000)}
