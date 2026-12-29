@@ -17,6 +17,11 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
+## 2026-12-29 · Teste do mapa no Android: emulador que não fecha (só no branch de trabalho, nada muda no app)
+Sessão na web, branch `claude/affectionate-thompson-k7owh8`. Pedido do dono: ver se o teste do mapa no Android passou.
+- A rodada da 0.45.0 falhou porque o emulador fechou nas 3 tentativas, antes do mapa. Dez rodadas com a mesma montagem em 5 configurações: `-gpu swiftshader_indirect` na imagem google_apis caiu 6 de 6 (também com dois emuladores antigos); `swangle_indirect` e a imagem sem os serviços do Google passaram 2 de 2 cada, com todas as verificações.
+- `.github/workflows/teste-mapa.yml`: `swangle_indirect` nas três tentativas e imagem `default` na 2ª e na 3ª.
+
 ## 2026-12-28 · Ficha 0.45.0 · Magia criada com efeito, token sempre à vista, ficha na hora no mapa, Equipamentos (publicada com o OK do dono)
 Sessão na web, branch `claude/affectionate-thompson-k7owh8`. Pedidos do dono: criar o efeito ao criar a magia; em Criar efeito, a tela sempre mostrando o token; procurar erros no VTT e no APP (magia posta na ficha não aparecia no VTT); ver equipamentos no VTT com ícone e quantidade; aprimorar os ícones das magias.
 - **Criar efeito** (`src/efeitos.js`): `#efcp` fixo (no alto no celular, ao lado a partir de 820 px); Visual, Elemento, Animação e Aura viraram desenhos (`.efz`, `azulejos`), com o `<select>` por trás. A altura da prévia vem de `clientHeight`.

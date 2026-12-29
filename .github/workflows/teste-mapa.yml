@@ -29,6 +29,8 @@ jobs:
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      # 2026-12-29, comparado em 10 rodadas com a mesma montagem: -gpu swiftshader_indirect na imagem google_apis cai sempre (6 de 6, também com emuladores
+      # antigos); swangle_indirect (2 de 2) e a imagem sem os serviços do Google (2 de 2) vão até o fim
       # o emulador às vezes fecha sozinho (visto em duas montagens diferentes, sem erro do aplicativo): só nesse caso (fotos/caiu.txt) tenta de novo
       - name: Tablet virtual, tentativa 1
         id: t1
@@ -42,7 +44,7 @@ jobs:
           ram-size: 4096M
           cores: 4
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
           script: python3 teste/android/modo_mapa.py app/android/android/app/build/outputs/apk/debug/app-debug.apk
       - name: Tablet virtual, tentativa 2
         if: hashFiles('fotos/caiu.txt') != ''
@@ -51,13 +53,13 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
-          target: google_apis
+          target: default
           arch: x86_64
           profile: pixel_tablet
           ram-size: 4096M
           cores: 4
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
           script: python3 teste/android/modo_mapa.py app/android/android/app/build/outputs/apk/debug/app-debug.apk
       - name: Tablet virtual, tentativa 3
         if: hashFiles('fotos/caiu.txt') != ''
@@ -66,13 +68,13 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
-          target: google_apis
+          target: default
           arch: x86_64
           profile: pixel_tablet
           ram-size: 4096M
           cores: 4
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
           script: python3 teste/android/modo_mapa.py app/android/android/app/build/outputs/apk/debug/app-debug.apk
       - name: Resultado
         run: test "${{ steps.t3.outcome }}" = success -o "${{ steps.t2.outcome }}" = success -o "${{ steps.t1.outcome }}" = success
