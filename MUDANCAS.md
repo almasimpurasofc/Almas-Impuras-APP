@@ -17,7 +17,7 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
-## Ficha 0.48.0 · Ícones de itens a lápis e aquarela, Mochila no lugar da Bolsa, notas sem "Ler tudo" · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-29 (falta o OK para publicar)
+## Ficha 0.48.0 · Ícones de itens a lápis e aquarela, Mochila no lugar da Bolsa, notas sem "Ler tudo" · Claude · claude/affectionate-thompson-k7owh8 · 2026-12-29 (publicada com o OK do dono)
 
 - Pedidos do dono: ícones no estilo pergaminho, desenhados, sem o fundo claro (aprovou a versão B da prévia, com metal das armas finas mais claro e contorno mais leve nos itens finos); a Bolsa com o ícone e o nome de Mochila; tirar o botão "Ler tudo" das notas, porque a Completa já expande.
 - **Ícones**: os 231 de `itens/` agora saem de `ferramentas/icones3d/aquarela.py` (`PEQ=solto RISCO=.7`), que desenha por cima da imagem do modelo: `render.py` → `aquarela.py` → `empacota.py` → `itens_extensao.py`. `finura` alivia traço e hachura do que é fino; `desenha(..., tremor)` baixo para a lâmina não entortar; `sem_farelo` tira faíscas soltas. Mesmos nomes de arquivo: nenhuma ficha muda.
