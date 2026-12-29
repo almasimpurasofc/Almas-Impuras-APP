@@ -29,6 +29,7 @@ with sync_playwright() as pw:
         p.click('nav [data-t="3"]'); p.click('#nitens'); confere('entra de qualquer aba e lembra a lista', onde() == [0, 'itens', 'Itens'] and (largo or vis() == ['arv']), vis())
         p.click('nav [data-t="0"]'); p.click('[data-rtc="Armas"]'); confere('Editar das armas abre a página', onde()[1] == 'itens' and J('t0.dataset.eqs') == 'arm')
         J("Retrato.secao('combate')"); confere('as outras seções continuam', onde()[1] == 'jogo' and None in vis() or 'arm' not in vis(), vis())
+        J("aba(0);scrollTo(0,0)"); p.click('#nitens'); p.wait_for_timeout(200); J("dispatchEvent(new Event('scroll'))"); p.wait_for_timeout(300); r0 = p.locator('#resumo').is_hidden(); J('aba(2)'); p.wait_for_timeout(400); confere('a faixa de PV e PM não cobre Itens nem as opções do Sistema', r0 and p.locator('#resumo').is_hidden() and J("(()=>{const b=document.querySelector('#sm button').getBoundingClientRect();return !!document.elementFromPoint(b.x+b.width/2,b.y+b.height/2)?.closest('#sm')})()"), r0); J("aba(0);Retrato.modo('jogo')")
         J("Retrato.modo('editar')"); p.click('#nitens'); p.click('nav [data-t="0"]'); confere('quem estava na ficha completa volta para ela', onde()[1] == 'editar'); J("Retrato.modo('jogo')")
         p.click('#nitens'); p.reload(); p.click('[data-abx=continuar]', timeout=25000); p.wait_for_timeout(200); J('aba(0)'); confere('ao reabrir, a ficha abre normal', onde()[1] == 'jogo', onde()); p.close()
     b.close()

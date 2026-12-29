@@ -40,7 +40,7 @@
     CARDS.forEach(d => { (inv && d.dataset.eqs ? d.dataset.eqs === 'eq' ? R : L : L.offsetHeight <= R.offsetHeight + 40 ? L : R).appendChild(d); });
   }
   mq.addEventListener ? mq.addEventListener('change', colunas) : mq.addListener(colunas);
-  new MutationObserver(() => { if (document.body.dataset.aba === '0') { if (pendente) colunas(); pedeResumo(); } }).observe(document.body, { attributes: true, attributeFilter: ['data-aba'] });
+  new MutationObserver(() => { if (document.body.dataset.aba === '0' && pendente) colunas(); pedeResumo(); }).observe(document.body, { attributes: true, attributeFilter: ['data-aba', 'data-modo'] });   // sair da ficha também esconde a faixa: em página curta não há rolagem que a tire, e ela cobria o topo do Sistema
 
   /* ---------- 3. resumo fixo ---------- */
   const resumo = document.createElement('div'); resumo.id = 'resumo'; resumo.hidden = true; resumo.setAttribute('role', 'button');
@@ -64,7 +64,8 @@
   function posResumo() {
     const hb = header ? header.getBoundingClientRect().bottom : 0;
     const ref = window.Retrato ? Retrato.ref() : vida;   // na ficha de jogo, os orbes
-    const mostra = on('resumo') && ref && document.body.dataset.aba === '0' && !document.documentElement.classList.contains('em-sessao') && ref.getBoundingClientRect().bottom < hb + 4;
+    const r = ref && ref.getBoundingClientRect(), passou = r && (r.height ? r.bottom < hb + 4 : scrollY > 60);   // na página Itens os orbes não estão na tela: só depois de rolar
+    const mostra = on('resumo') && passou && document.body.dataset.aba === '0' && !document.documentElement.classList.contains('em-sessao');
     resumo.style.top = Math.round(hb) + 'px';
     if (mostra && resumo.hidden) desenhaResumo();
     resumo.hidden = !mostra;
