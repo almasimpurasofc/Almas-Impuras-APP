@@ -4,21 +4,23 @@ const APP = { m: null, uid: '', at: 0, erro: '', lendo: false }, FICHA = 'br.alm
 const doSite = u => new URL(u, location.href).href, CARGA = new Map(), carrega = u => { if (!CARGA.has(u)) CARGA.set(u, carga1(u)); return CARGA.get(u); }, carga1 = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = () => ok(); s.onerror = () => { s.remove(); CARGA.delete(u); no(Error('Não consegui abrir ' + u)); }; document.head.append(s); });
 const modConta = async () => APP.m || (APP.m = await import(doSite('ext/conta.js')));
 const metaDaFicha = e => { if (!APP.m || !e.x) return undefined; try { return { [FICHA]: APP.m.fichaPara(JSON.parse(JSON.stringify(e.x)), e.app.uid === DAQUI ? '' : e.app.uid, Hs.eu, e.app.uid === DAQUI) }; } catch (x) { console.error('ficha', x); return undefined; } };
+/* lado do token da ficha, em pixels (eram 384: de perto ficava borrado) */
+const TKN = 768;
 /* fichas -> imagens da pasta. uid vazio = vieram por link, código ou arquivo (sem sincronizar) */
 async function montaApp(L, uid, so) {
   const m = await modConta(); await carrega('app/token.js'); const ids = new Set(); let n = 0;
   for (const x of L) {
-    const nome = m.nomeFicha(x), id = 'app:' + (x.id || chaveTxt(nome).replace(/\W+/g, '-')); ids.add(id); const v = [x.atualizado || 0, nome, x.camp, x.pasta, (x.foto || '').length, JSON.stringify(x.tkc || '').length, uid, x.tkc && x.tkc.selo !== undefined ? '' : 'sem selo'].join('|'), j = E.imagens.get(id); if (j && j.v === v && !j.fora) continue;
-    let cv; try { cv = await fazToken({ ...x, f: x.f || {}, cls: x.cls || [] }).imagem(384); } catch (e) { console.error('token', e); continue; }
+    const nome = m.nomeFicha(x), id = 'app:' + (x.id || chaveTxt(nome).replace(/\W+/g, '-')); ids.add(id); const v = [x.atualizado || 0, nome, x.camp, x.pasta, (x.foto || '').length, JSON.stringify(x.tkc || '').length, uid, x.tkc && x.tkc.selo !== undefined ? '' : 'sem selo', TKN].join('|'), j = E.imagens.get(id); if (j && j.v === v && !j.fora) continue;
+    let cv; try { cv = await fazToken({ ...x, f: x.f || {}, cls: x.cls || [] }).imagem(TKN); } catch (e) { console.error('token', e); continue; }
     const blob = await new Promise(ok => cv.toBlob(ok, 'image/webp', .9)), { foto, tkc, ...dados } = x, tipo = m.tipoFicha(x), det = [m.classes(x), (x.f || {}).raca].filter(Boolean).join(' · ');
-    registraImagem({ ...(j || {}), id, nome, camada: 'personagem', blob, anim: undefined, w: 384, h: 384, casas: (tkc && +tkc.cel) || 1, mini: mini(cv), etq: nome, criada: j ? j.criada : Date.now(), app: { fid: x.id, uid, tipo, camp: x.camp || '', pasta: x.pasta || '', det }, x: dados, v, fora: undefined }, true); n++;
+    registraImagem({ ...(j || {}), id, nome, camada: 'personagem', blob, anim: undefined, w: TKN, h: TKN, casas: (tkc && +tkc.cel) || 1, mini: mini(cv), etq: nome, criada: j ? j.criada : Date.now(), app: { fid: x.id, uid, tipo, camp: x.camp || '', pasta: x.pasta || '', det }, x: dados, v, fora: undefined }, true); n++;
     const t = TX.get(id); if (t) { TX.delete(id); if (t.t) gl.deleteTexture(t.t); } soltaAnim(id);
   }
   if (uid && !so) for (const e of [...E.imagens.values()]) if (e.app && e.app.uid === uid && !ids.has(e.id)) apagaImagem(e.id); if (n) { docaUi(); suja(); if (AC.ger && $('#janela .gerente')) gerente(); } filmes(L); return n;
 }
 /* ficha com token animado: o filme dele é gerado aqui uma vez, um por vez e sem travar o mapa, e guardado com a imagem */
 let filmando = null;
-function filmes(L) { return filmando = (filmando || Promise.resolve()).then(async () => { for (const x of L) { if (!x.tkc || !x.tkc.anim || x.tkc.pronta) continue; const id = 'app:' + (x.id || chaveTxt(APP.m.nomeFicha(x)).replace(/\W+/g, '-')), e = E.imagens.get(id); if (!e || e.anim || e.filme === e.v) continue; const v = e.v; let f = null; try { f = await fazToken({ ...x, f: x.f || {}, cls: x.cls || [] }).filme(384); } catch (r) { console.warn('token animado', r); } const j = E.imagens.get(id); if (!j || j.v !== v) continue; j.filme = v; if (f) j.anim = f; registraImagem(j, true); docaUi(); suja(); } }); }
+function filmes(L) { return filmando = (filmando || Promise.resolve()).then(async () => { for (const x of L) { if (!x.tkc || !x.tkc.anim || x.tkc.pronta) continue; const id = 'app:' + (x.id || chaveTxt(APP.m.nomeFicha(x)).replace(/\W+/g, '-')), e = E.imagens.get(id); if (!e || e.anim || e.filme === e.v) continue; const v = e.v; let f = null; try { f = await fazToken({ ...x, f: x.f || {}, cls: x.cls || [] }).filme(640); } catch (r) { console.warn('token animado', r); } const j = E.imagens.get(id); if (!j || j.v !== v) continue; j.filme = v; if (f) j.anim = f; registraImagem(j, true); docaUi(); suja(); } }); }
 async function puxaApp() {
   if (APP.lendo) return; APP.lendo = true; APP.erro = ''; try { const m = await modConta(), c = m.conta(); if (!c) return; const { B, uid } = await m.leConta(); APP.uid = uid; APP.at = Date.now(); guardaMesas(B); return await montaApp(m.fichasConta(B), uid); } catch (e) { APP.erro = navigator.onLine === false ? 'Sem internet. Os tokens que já vieram continuam aqui.' : e.message || 'Não consegui ler a conta.'; } finally { APP.lendo = false; if ($('#ctela')) contaJan(); }
 }

@@ -178,12 +178,12 @@ const ST=(k,l)=>`<div><label>${l}</label><div class="st"><button data-d="${k},-1
 const AU=(id,l)=>`<div><label>${l}</label><b class="auto" id="${id}"></b></div>`;
 const TB=(c,h,r)=>`<div class="tb" style="grid-template-columns:${c}">${h.map(x=>`<span class="h">${x}</span>`).join('')}${r}</div>`,NB=n=>`<span class="nm2">${n}</span>`;
 /* armas, armaduras e equipamentos: cada linha tem rótulos, local (cinto, mochila, corpo; o id dela continua 'bolsa') e espaços que enchem as bolinhas */
-// foto do personagem: quadrado de 384 px (WebP), guardado na ficha (S.foto); toque no círculo para trocar
+// foto do personagem: quadrado de até 768 px (WebP; poupaIm), guardado na ficha (S.foto); toque no círculo para trocar
 const FOTO=`<div class="fotoP"><button class="foto" id="fotob" aria-label="Escolher a foto do personagem"><img id="fotoi" alt="" hidden><svg class="foto-v" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="4"/><path d="M4 21c1-4.5 4-6.5 8-6.5s7 2 8 6.5"/></svg><i class="foto-cam"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></i></button>
   <div class="foto-t"><b>Foto do personagem</b><small>Aparece aqui, no cabeçalho e na lista de personagens.</small><div class="g g2"><label class="btn o arq">Escolher<input type="file" id="fotof" accept="image/*" hidden></label><button class="btn o" id="fotox">Remover</button></div></div></div>`;
 function rfoto(){const i=$('#fotoi');if(!i)return;i.hidden=!S.foto;if(S.foto)i.src=S.foto;else i.removeAttribute('src');$('#fotox').disabled=!S.foto;
   const h=$('.troca');let hi=h.querySelector('.hfoto');if(S.foto){if(!hi){hi=document.createElement('img');hi.className='hfoto';hi.alt='';h.prepend(hi)}hi.src=S.foto}else if(hi)hi.remove();h.classList.toggle('com-foto',!!S.foto)}
-// recortar a foto: janela com a imagem atrás de um círculo; arrastar move, pinça/roda/controle aproxima; sai um quadrado de 384 px (WebP)
+// recortar a foto: janela com a imagem atrás de um círculo; arrastar move, pinça/roda/controle aproxima; sai um quadrado de até 768 px (WebP)
 // a imagem tem partes transparentes? (olha uma cópia pequena)
 function transparente(im,x=0,y=0,l=0){const c=document.createElement('canvas');c.width=c.height=48;const g=c.getContext('2d',{willReadFrequently:true});if(l)g.drawImage(im,x,y,l,l,0,0,48,48);else g.drawImage(im,0,0,48,48);
   const d=g.getImageData(0,0,48,48).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]<200)n++;return n>70}
@@ -193,6 +193,10 @@ function ilustra(im,x,y,l){const transp=transparente(im,x,y,l);
     for(const q of [.86,.76,.64]){let d=c.toDataURL('image/webp',q);if(!d.startsWith('data:image/webp'))d=transp?c.toDataURL('image/png'):c.toDataURL('image/jpeg',q);if(Itens.boa(d))return {d,transp}}}
   return null}
 // {item:1} = ilustração de item (src/itens.js): recorte quadrado, aceita a imagem inteira e fundo transparente; devolve {d, transp}
+/* imagem que fica na ficha (foto, token): até 768 px e 170 mil letras. Com a memória do aparelho enchendo (são 5 milhões de letras para tudo), entra menor. faz(N) desenha com N de lado */
+function poupaIm(faz,maior=768){const cheio=(localStorage[CHAVE]||'').length,L=cheio>3.6e6?384:cheio>2.4e6?512:768;let d='';
+  for(const N of [768,640,512,384].filter(n=>n<=L)){const c=faz(Math.max(1,Math.min(N,Math.round(maior))));for(const q of [.86,.78]){d=c.toDataURL('image/webp',q);if(!d.startsWith('data:image/webp'))d=transparente(c)?c.toDataURL('image/png'):c.toDataURL('image/jpeg',q);if(d.length<17e4)return d}}
+  return d}
 function fotoDe(file,{item}={}){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),img=new Image();
   img.onerror=()=>{URL.revokeObjectURL(u);no(new Error('imagem'))};
   img.onload=()=>{const V=280,W=img.naturalWidth,H=img.naturalHeight,cobre=V/Math.min(W,H),min=item?V/Math.max(W,H):cobre;let k=item&&transparente(img)?min:cobre,x=(V-W*k)/2,y=Math.min(0,(V-H*k)*0.22),fim=false;
@@ -215,8 +219,7 @@ function fotoDe(file,{item}={}){return new Promise((ok,no)=>{const u=URL.createO
     box.addEventListener('wheel',e=>{e.preventDefault();const r=box.getBoundingClientRect();zoom(k*(e.deltaY<0?1.1:1/1.1),e.clientX-r.left,e.clientY-r.top)},{passive:false});
     zr.addEventListener('input',()=>zoom(min+(max-min)*zr.value/100,V/2,V/2));
     m.querySelector('#corteok').onclick=()=>{if(item){const r=ilustra(img,-x/k,-y/k,V/k);fim=true;fecharModal();URL.revokeObjectURL(u);return r?ok(r):no(new Error('imagem'))}
-      const c=document.createElement('canvas');c.width=c.height=384;
-      c.getContext('2d').drawImage(img,-x/k,-y/k,V/k,V/k,0,0,384,384);let d=c.toDataURL('image/webp',0.82);if(!d.startsWith('data:image/webp'))d=c.toDataURL('image/jpeg',0.85);
+      const d=poupaIm(N=>{const c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(img,-x/k,-y/k,V/k,V/k,0,0,N,N);return c},V/k);
       fim=true;fecharModal();URL.revokeObjectURL(u);ok(d)};
     // fechar a janela sem confirmar = cancelar
     const obs=new MutationObserver(()=>{if(!document.body.contains(m)){obs.disconnect();if(!fim){URL.revokeObjectURL(u);no(new Error('cancelado'))}}});obs.observe(document.body,{childList:true});

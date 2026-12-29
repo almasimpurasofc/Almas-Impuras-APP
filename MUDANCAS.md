@@ -24,6 +24,8 @@ Pedido do dono: "Não consigo ver onde estão o mouse e o dedo dos outros". Bran
 - Causa 2: o dedo começava a sumir ao sair da tela. Fica 2 s (`FICA`). Quem chega recebe o mouse parado dos outros.
 - Teste novo: `teste/mapa_rede_nuvem.py` `PARTE=9`.
 - Imagem do token (o dono, como jogador, não achou a opção): a linha Imagem só aparecia para o mestre e para quem pôs o token. Agora também para quem tem a ficha dele (`fichaDele`, `trocaIm` em `rede.js`: `jog` da ficha ou `quem`), mesmo com "Jogadores põem mapas e tokens" desligado (`chegaOferta`, `chegaImCarta`). Teste `teste/mapa_rede_ficha.py`.
+- Token da ficha em resolução baixa (o dono, com print): foto e imagem enviada iam a 384 px; agora até 768 (`poupaIm` em `app.js`, limite de 170 mil letras, menor se a memória do aparelho enche). O mapa monta o token com `TKN` = 768 e o animado com 640. Foto antiga continua pequena até ser escolhida de novo.
+- Imagem própria no lugar do token do app (pedido do dono): `ent.no` = id da imagem no token do APP (`noLugar`, `poeNoLugar`, `imagemDoApp` em `acervo.js`), pelo gerenciador (Trocar imagem) ou por Usar sempre em Imagem do token. Só troca a figura; ficha e tamanho ficam. Na ficha, o botão Imagem pronta virou Usar minha imagem. Testes `teste/mapa_acervo.py`, `teste/token_ficha.py`.
 - Não coberto: jogadores sozinhos, sem o mestre, que também não se ligam entre si continuam sem ver o mouse um do outro.
 
 ## 2026-12-29 · Teste do mapa no Android acompanha a regra do teclado (só o teste)

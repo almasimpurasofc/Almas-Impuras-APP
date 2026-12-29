@@ -1013,10 +1013,9 @@ function fazToken(S) {
   const temClasse = () => { const c = (S.cls || []).find(c => CLASSES.includes(c.n)); return c ? c.n : 'Guerreiro'; };
   function carregaImg(src) { return new Promise(ok => { if (!src) return ok(null); const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; }); }
   /* imagem de fora reduzida, na mesma proporção (posição e zoom continuam valendo) */
-  function reduz(img, lado = 384) {
-    const w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, lado / Math.max(w, h)), c = document.createElement('canvas');
-    c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k)); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-    return c.toDataURL('image/webp', .78);
+  function reduz(img) {
+    const w = img.naturalWidth, h = img.naturalHeight, m = Math.max(w, h);
+    return poupaIm(N => { const k = N / m, c = document.createElement('canvas'), g = c.getContext('2d'); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k)); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, c.width, c.height); return c; }, m);
   }
   function guarda(salvo) {
     const { img, N, fmt, im, salvo: _, ...resto } = st, foto = !!img && img === fotoAtual;
@@ -1163,7 +1162,7 @@ function fazToken(S) {
   let para = null, vez = 0;
   async function mostra() {
     const cv = document.getElementById('tkrcv'); if (!cv) return; const b = S.tkc || {}, eu = ++vez, salvo = !!b.salvo; if (para) para(); para = null;
-    document.getElementById('tkrt').textContent = b.pronta ? 'Imagem pronta que você enviou.' : salvo ? (b.anim ? 'Token animado do criador.' : 'Token do criador.') : 'Automático: a sua foto com a moldura do elemento.';
+    document.getElementById('tkrt').textContent = b.pronta ? 'A sua imagem, no lugar do token do app.' : salvo ? (b.anim ? 'Token animado do criador.' : 'Token do criador.') : 'Automático: a sua foto com a moldura do elemento.';
     document.getElementById('tkrx').hidden = !salvo; const c = document.getElementById('tkrcel'); c.hidden = !b.pronta; c.value = String(b.cel || 1);
     const p = await anima(cv, 200); if (eu === vez) para = p; else p();
   }
@@ -1174,7 +1173,7 @@ function fazToken(S) {
   function quadro() {
     const fp = document.querySelector('#fh .fotoP'); if (!fp || document.getElementById('tkrep')) return;
     const d = document.createElement('div'); d.id = 'tkrep'; d.className = 'tkrep';
-    d.innerHTML = `<canvas id="tkrcv" width="200" height="200" aria-label="Token do personagem"></canvas><div><b>Token do personagem</b><small id="tkrt"></small><div class="g g2"><button type="button" class="btn o" id="tkrc">Montar no criador</button><label class="btn o arq">Imagem pronta<input type="file" id="tkrf" accept="image/*" hidden></label></div><div class="g g2"><select id="tkrcel" aria-label="Tamanho na grade" hidden><option value="1">Ocupa 1×1</option><option value="2">Ocupa 2×2</option><option value="3">Ocupa 3×3</option></select><button type="button" class="btn o" id="tkrx" hidden>Voltar ao automático</button></div></div>`;
+    d.innerHTML = `<canvas id="tkrcv" width="200" height="200" aria-label="Token do personagem"></canvas><div><b>Token do personagem</b><small id="tkrt"></small><div class="g g2"><button type="button" class="btn o" id="tkrc">Montar no criador</button><label class="btn o arq">Usar minha imagem<input type="file" id="tkrf" accept="image/*" hidden></label></div><div class="g g2"><select id="tkrcel" aria-label="Tamanho na grade" hidden><option value="1">Ocupa 1×1</option><option value="2">Ocupa 2×2</option><option value="3">Ocupa 3×3</option></select><button type="button" class="btn o" id="tkrx" hidden>Voltar ao automático</button></div></div>`;
     fp.after(d); d.querySelector('#tkrc').onclick = () => abrir(); d.querySelector('#tkrf').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) pronta(f); };
     d.querySelector('#tkrcel').onchange = e => { S.tkc = { ...S.tkc, cel: +e.target.value }; save(); }; d.querySelector('#tkrx').onclick = () => { delete S.tkc; save(); mostra(); tt('Token automático de novo.'); };
     const r0 = rfoto; rfoto = function () { r0.apply(this, arguments); mostra(); }; mostra();

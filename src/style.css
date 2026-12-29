@@ -1387,3 +1387,5 @@ html:has(#vtt.on){overflow:hidden}html:has(#vtt.on) body>:not(#vtt){visibility:h
 .n-fx{display:flex;align-items:center;flex-wrap:wrap;gap:10px 12px;padding:10px;border:1px solid var(--tBtnBorda);border-radius:12px}
 .n-fx .mgico{width:56px;height:56px}.n-fx>span:not(.mgico){flex:1 1 150px;min-width:0;display:flex;flex-direction:column;gap:2px}.n-fx small{font-size:12.4px;opacity:.85;line-height:1.35}
 .n-fxb{display:flex;gap:6px;flex:1 1 170px}.n-fxb .btn{flex:1;margin:0}
+
+.tkrep .arq{display:flex;align-items:center;justify-content:center;text-align:center}
