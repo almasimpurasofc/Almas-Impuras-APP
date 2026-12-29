@@ -3151,10 +3151,12 @@ function dizOi(ms = 5000) {
     try { await n.N.carta(id, { t: 'oi', n: id, de: e.con, id: e.id, sala: RD.cod, nome: e.nome, cor: e.cor || '', sk: e.sk || '' }); } catch (x) { console.warn('oi', x); }
   }, ms);
 }
+/* os dois ouvem o mestre sair juntos e podem dizer oi no mesmo milésimo: no empate, chama o de código menor (senão ninguém chama) */
+const depoisDeMim = (quando, con) => quando > CO.meu || quando === CO.meu && RD.eu < con;
 function chegaOi(d) {
   if (!d.nv || !d.n) return; if (hospeda()) { NV.lidas.add(d.n); return agendaNuvem(); } const de = limpaCod(d.de), quando = +d.quando || 0; if (!visita() || !de || de !== d.de) return;
-  if (de === RD.eu) { if (d.n === CO.id) { CO.meu = quando; for (const [c, o] of CO.oi) if (o.quando > quando) chamaPar(c); } return; } const v = CO.oi.get(de); if (v && v.quando >= quando) return;
-  CO.oi.set(de, { quando, uid: d.uid, id: String(d.id || de).slice(0, 40), nome: nomeBom(d.nome) || 'Jogador', cor: corBoa(d.cor, '#6fb7ff'), sk: String(d.sk || '').slice(0, 12) }); if (CO.meu && quando > CO.meu) chamaPar(de);
+  if (de === RD.eu) { if (d.n === CO.id) { CO.meu = quando; for (const [c, o] of CO.oi) if (depoisDeMim(o.quando, c)) chamaPar(c); } return; } const v = CO.oi.get(de); if (v && v.quando >= quando) return;
+  CO.oi.set(de, { quando, uid: d.uid, id: String(d.id || de).slice(0, 40), nome: nomeBom(d.nome) || 'Jogador', cor: corBoa(d.cor, '#6fb7ff'), sk: String(d.sk || '').slice(0, 12) }); if (CO.meu && depoisDeMim(quando, de)) chamaPar(de);
 }
 async function ehDaSala(con) { const o = CO.oi.get(con); return !!o && !!o.uid && await uidDe(await acheSinal(), con).catch(() => '') === o.uid; }
 function linhaPar(con) { const o = CO.oi.get(con), q = linha(noPar, caiuPar); q.i.onmessage = null; Object.assign(q, { con, id: o.id, nome: o.nome, cor: o.cor, sk: o.sk, em: Date.now() }); CO.q.set(con, q); setTimeout(() => { if (!q.viva) q.fecha('mudo'); }, 25000); q.pronta.then(() => { if (CO.q.get(con) !== q || !solitario()) return q.fecha(); q.dentro = true; CO.tent.delete(con); fala(q, { k: 'eu', ...souEu() }); euSo(); contaSel(true); }); return q; }
