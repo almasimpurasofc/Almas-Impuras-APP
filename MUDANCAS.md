@@ -23,6 +23,7 @@ Sessão na web, branch `claude/affectionate-thompson-k7owh8`. Pedido do dono: "P
 - Duas abas do site: cada uma gravava o banco inteiro por cima da outra. Agora a outra aba junta (`storage` de `ai-fichas` → `juntaBanco`).
 - `conta.js`: envio que falhou por rede tenta de novo sozinho (`tenta`: 5 s, 15 s, 45 s, 2 min); conta cheia ou sem permissão não repete.
 - `arruma` e abertura: ficha nula, efeito vazio e linha vazia de lista não travam mais o app.
+- Botão "Entrar com <nome>" do Combate quebra nome enorme em vez de alargar a tela.
 - Mapa (`nucleo.js`): o que se fazia menos de 1 s antes de fechar ou recarregar se perdia (`commit()` na gravação); mudando sem parar, grava a cada 4 s; avisa se a memória encheu; o jogador guarda a cópia ao esconder a página.
 - `sw.js`: página de erro não entra mais no lugar da guardada; 5 s sem resposta = abre a guardada; `versao.json` fora do cache. O app pede armazenamento persistente (menos no Firefox, que perguntaria).
 - Testes novos: `teste/guarda_aparelho.py`, `teste/sem_rede.py`, `teste/mapa_guarda.py`.
