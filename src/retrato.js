@@ -104,7 +104,7 @@
       return `${cond.length || mag.length ? `<div class="rt-chips">${cond.map((c, i) => chip(c, i, 'cond')).join('')}${mag.map((c, i) => chip(c, i, 'mag')).join('')}</div>` : ''}
         ${titulo('Armas', editar('Armas', arm.length ? 'Editar' : 'Adicionar'))}
         ${arm.map(([w, i]) => linha('espada', w.n || 'Arma', [w.d, w.c && 'crítico ' + w.c, w.a, ...Itens.magias(w).map(m => m.n)].filter(Boolean).join(' · '), String(w.b ?? '').trim() !== '' ? w.b : fm(ataqueAuto(w)), `data-ra="${i}"${le ? ' disabled' : ''} title="Tocar para rolar o ataque"`).replace(/<i class="rt-ic">.*?<\/i>/, () => Itens.quadro('arm', w))).join('') || '<p class="rt-vazio">Nenhuma arma na ficha ainda.</p>'}
-        ${ex > 1 ? `<p class="rt-nota">Ataques por turno pelo BBA: ${ataques(b)}</p>` : ''}
+        ${arm.length ? `<button type="button" class="btn o rt-lg rt-atq" data-rt="atq">Ataque Total${ex > 1 ? ` <small>BBA ${ataques(b)}</small>` : ''}</button>` : ''}
         ${titulo('Ataques e salvaguardas')}
         <div class="rt-g3">${BB.map(([n, , p]) => `<button type="button" data-rr="${p}_t" data-rn="Ataque ${n.toLowerCase()}"${le ? ' disabled' : ''}><b>${fm(bbT(p))}</b><small>${n}</small></button>`).join('')}${SV.map(([n, a, p], i) => `<button type="button" data-rr="${p}_t" data-rn="Salvaguarda de ${n}"${le ? ' disabled' : ''}><b>${fm(bs(p, i + 1) + em(a) + nu(S.f[p + '_m']) + nu(S.f[p + '_o']))}</b><small>${n}</small></button>`).join('')}</div>
         ${titulo('Experiência')}${XP.linha()}
@@ -202,6 +202,7 @@
     else if (/^p[vm][+-]$/.test(a)) { const k = a.slice(0, 2); if (a[2] === '-' && num(S.f[k]) <= 0 && num(S.f[k + 't']) <= 0) return; Sessao.vital(k, a[2] === '+' ? 'mais' : 'menos', 1, true); upd(); }
     else if (a === 'foto') document.getElementById('fotof').click();
     else if (a === 'descanso') { if (confirm('Descansar? Os usos das habilidades voltam. PV e PM não mudam.')) { Sessao.vital('', 'descanso'); upd(); } }
+    else if (a === 'atq') AtaqueTotal.abrir();
     else if (a === 'cond') Sessao.condicao();
     else if (a === 'token') Token.abrir();
     else if (a === 'efeito') mostra('Efeitos e modificadores');

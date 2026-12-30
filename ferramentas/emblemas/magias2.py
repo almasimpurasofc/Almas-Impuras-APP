@@ -130,3 +130,10 @@ def _():
 @magia('confundir-mente', 'Confundir Mente', 'Trevas')
 def _():
     o = olho(0, 0, .82); e = E(cont(o[0], W)); e.tinta(o[0], .9); c = disco(0, .02, .36); e.poe(c, une(cont(c, W * .7), pincel(espiral(0, .02, .25, 30, 1, 1.9, 50, .06), .075, .15, .3)), .02); e.mais(par(voluta([(.10, .58), (.36, .62)] + espiral(.62, .66, .20, -140, 1, 1.0), .085)), par(voluta([(.10, -.54), (.36, -.58)] + espiral(.62, -.62, .20, 140, -1, 1.0), .085)), LO(0, .76, .075), LO(0, -.72, .075)); return e
+# ---------------- Livro de 30/12/2026
+@magia('duplicatas-de-sombra', 'Duplicatas de Sombra', 'Trevas')
+def _():
+    c = capuz(); e = E(); L = une(leva(c[0], -.44, .06, 0, .70), leva(c[0], .44, .06, 0, .70)); t = une(leva(c[1], -.44, .06, 0, .70), leva(c[1], .44, .06, 0, .70)); e.mais(t.difference(une([box(-1, y, 1, y + .035) for y in np.arange(-.9, 1, .13)]))); e.tinta(L, .7); e.poe(leva(c[0], 0, -.10, 0, .92), leva(c[1].buffer(.006), 0, -.10, 0, .92), .05); e.tinta(leva(c[0], 0, -.10, 0, .92), 1.1); e.mais(par(LO(.84, .66)), LO(0, .88, .045), par(pincel([(.30, -.88), (.60, -.84), (.90, -.66)], .075, .3, .6))); e.g = {c: scale(g, .93, .93, origin=(0, 0)) for c, g in e.g.items()}; e.t = [(scale(g, .93, .93, origin=(0, 0)), a, c) for g, a, c in e.t]; return e
+@magia('sombra-guia', 'Sombra Guia', 'Trevas')
+def _():
+    e = E(); o = olho(0, -.02, .50, True); e.poe(o[0], o[1].buffer(.006), .03); e.tinta(o[0], 1.0); n = leva(pol([(0, .30), (.17, 0), (.05, .05), (0, -.10), (-.05, .05), (-.17, 0)]), 0, 0); e.mais([leva(n, math.cos(a) * r, math.sin(a) * r - .02, math.degrees(a) - 90, k) for a, r, k in ((math.radians(90), .58, 1.0), (math.radians(270), .52, .7))]); e.mais(par(pincel(elipse(0, -.02, .74, .74, 14, 70, 50), .10, .6, .2, False)), par(pincel(elipse(0, -.02, .74, .74, -74, -18, 50), .085, .3, .7, False)), par(LO(.80, -.02, .06)), par(LO(.62, .72, .045))); return e

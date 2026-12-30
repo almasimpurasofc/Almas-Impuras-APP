@@ -46,7 +46,7 @@ def acha(nome, de, ate, tit=None, negrito=False, exato=False):
 # nomes do app (src/dados.js), lidos pelo Node
 js = (RAIZ / 'src/dados.js').read_text(encoding='utf-8')
 nomes = json.loads(subprocess.run(['node', '-e', '''const vm=require("vm"),fs=require("fs");const c={};vm.createContext(c);
-vm.runInContext(fs.readFileSync(process.argv[1],"utf8")+";this.X={c:CLS.map(c=>[c.n,c.s.map(s=>s[0])]),r:SYS.r.e.map(e=>e.n),o:SYS.o.e.map(e=>e.n),t:SYS.t.e.map(e=>e.n),m:SP.map(s=>Array.isArray(s)?s[0]:s.n).filter(Boolean),k:SK.map(s=>s[0])}",c);
+vm.runInContext(fs.readFileSync(process.argv[1],"utf8")+";this.X={c:CLS.map(c=>[c.n,c.s.map(s=>s[0])]),r:SYS.r.e.map(e=>e.n),o:SYS.o.e.map(e=>e.n),t:SYS.t.e.map(e=>e.n),m:SP.map(s=>Array.isArray(s)?s[0]:s.n).filter(Boolean),k:SK.map(s=>s[0]),cb:CMB.map(c=>c.n)}",c);
 console.log(JSON.stringify(c.X))''', str(RAIZ / 'src/dados.js')], capture_output=True, text=True, check=True).stdout)
 
 def faixa(tam):  # páginas onde há títulos daquele tamanho (início de capítulo, raça, classe)
@@ -60,7 +60,7 @@ def pdf_de(capitulo, padrao): return ini.get(capitulo, padrao)
 c_ini, p_ini, e_ini, t_ini, m_ini, cb_ini = pdf_de('Classes', 26), pdf_de('Perícias', 66), pdf_de('Equipamentos', 70), pdf_de('Talentos', 80), pdf_de('Magias', 88), pdf_de('Combate', 104)
 grande = lambda p: [''.join(titulos(p, 39, 45))]   # nome inteiro da página (Meio-Orc = 'Meio' + 'orc')
 
-out = {'cap': cap, 'r': {}, 'o': {}, 'c': {}, 'h': {}, 't': {}, 'm': {}, 'k': {}, 'cond': {}, 'eq': {}}
+out = {'cap': cap, 'r': {}, 'o': {}, 'c': {}, 'h': {}, 't': {}, 'm': {}, 'k': {}, 'cond': {}, 'cb': {}, 'eq': {}}
 for n in nomes['r']: out['r'][n] = acha(n, 10, c_ini, grande)
 for n in nomes['o']: out['o'][n] = acha(n, 10, c_ini, lambda p: titulos(p, 14, 16))
 inicio = {}
@@ -81,6 +81,7 @@ for n in nomes['k']: out['k'][n.split('|')[0]] = acha(n.split('|')[0], p_ini, e_
 for n in ['Agarrado', 'Amedrontado', 'Atordoado', 'Caído', 'Cego', 'Contido', 'Enfeitiçado', 'Envenenado', 'Exaustão', 'Incapacitado', 'Inconsciente', 'Invisível', 'Paralisado', 'Petrificado', 'Surdo']:
     v = acha(n, cb_ini, len(pags), lambda p: titulos(p, 14, 16))
     if v: out['cond'][n] = v
+for n in nomes['cb']: out['cb'][n] = acha(n, cb_ini, len(pags), lambda p: titulos(p, 12.5, 30))
 for k, t in [('armas', 'Armas'), ('armaduras', 'Armaduras'), ('itens', 'Itens Mundanos'), ('servicos', 'Serviços'), ('espacos', 'Espaços')]:
     out['eq'][k] = acha(t, e_ini, t_ini, lambda p: titulos(p, 15.5, 16.5))
 for g in out.values():

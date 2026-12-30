@@ -240,7 +240,9 @@ const locDe=(k,r)=>{if(r.s!=null)return r.s;if(k=='eq'&&r.l){const t=semAc(r.l);
 const espDe=(k,r)=>(k==='eq'?Flechas.carga(r):null)??dec(r.e)*(k=='eq'?(ok(r.q)?Math.max(0,+r.q):1):1);
 // ataque automático da arma: distância usa o total de distância; Acuidade usa o maior entre corpo a corpo e distância
 function ataqueAuto(r){const p=semAc((r.p||'')+' '+(r.a||'')),cc=bbT('bc'),di=bbT('bd');
-  if(/alcance \d|municao/.test(p))return di;if(/acuidade/.test(p))return Math.max(cc,di);return cc}
+  const fo=focoArma(r);if(/alcance \d|municao/.test(p))return di+fo;if(/acuidade/.test(p))return Math.max(cc,di)+fo;return cc+fo}
+// Foco em Arma: S.fa = o tipo de arma escolhido pelo jogador (Habilidades e recursos); +1 no ataque automático dela
+const focoArma=r=>S.fa&&semAc(r.n||'').includes(semAc(S.fa))&&window.AtaqueTotal&&AtaqueTotal.tem('Foco em Arma')?1:0;
 // cartões de Armas e Armaduras (src/itens.js); os equipamentos ficam nos lugares, em rs()
 function rl(k){const L=S.l[k]||[];
   $('#L_'+k).innerHTML=k==='eq'?'':L.map((r,i)=>Itens.cartao(k,r,i)).join('')||`<p class="nt vazio">Nenhum${k=='arm'?'a arma':'a armadura'} ainda.</p>`}
@@ -262,7 +264,7 @@ $('#fh').innerHTML=C('Personagem',FOTO+G(F('nome','Nome')+SG('raca','Raça','r')
   +'<p class="nt">T = perícia de classe (marcada sozinha pelas suas classes; dá para mudar à mão). Total = mod. + graduações + outros, +2 se for de classe e tiver 1 graduação ou mais. * só pode ser usada com treino.</p>',0)
 +C('Bônus base de ataque',TB('1.3fr 1fr .8fr 1fr 1fr .9fr',['','BBA','Atrib.','Mágico','Outros','Total'],BB.map(([n,a,p])=>`${NB(n)}<input data-f="${p}_b" ${NM}>${a?`<b id="${p}_a"></b>`:`<input data-f="${p}_a" ${NM}>`}<input data-f="${p}_m" ${NM}><input data-f="${p}_o" ${NM}><b id="${p}_t"></b>`).join(''))+'<p class="nt">Corpo a corpo usa FOR e distância DES. No ataque mágico, o atributo em branco usa o de conjuração.</p>',1)
 +C('Salvaguardas',TB('1.3fr 1fr .8fr 1fr 1fr .9fr',['','Base','Atrib.','Mágico','Outros','Total'],SV.map(([n,a,p])=>`${NB(n)}<input data-f="${p}_b" ${NM}><b id="${p}_a"></b><input data-f="${p}_m" ${NM}><input data-f="${p}_o" ${NM}><b id="${p}_t"></b>`).join(''))+'<p class="nt">Base automática pelas classes (deixe em branco); digite para substituir. Fortitude usa CON, Reflexo DES e Vontade SAB.</p>',1)
-+C('Armas',LB('arm'),0)+C('Armaduras e itens de proteção',LB('arv'),0)
++C('Armas',LB('arm')+'<button type="button" class="btn o atq-b" style="width:100%;margin-top:8px">Ataque Total</button>',0)+C('Armaduras e itens de proteção',LB('arv'),0)
 +C('Equipamentos','<div class="moedas">'+N('mo_pp','Platina (pp)')+N('mo_po','Ouro (po)')+N('mo_pa','Prata (pa)')+N('mo_pc','Cobre (pc)')+'</div>'+LB('eq')+'<div id="spc"></div><div class="it-pe"><button class="btn o" data-aljava="">Organizar flechas</button><button class="btn o" data-entrega>Enviar ou receber na mesa</button></div>',0)
 +C('Magias',G(`<div><label>Atributo de conjuração</label><select data-f="conj"><option value="">Automático</option>${AT.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select></div>${AU('cj_m','Mod.')}${N('cd_o','Outros')}${AU('cd','CD base')}`)
   +`<div class="g g3" style="margin-top:10px">${Object.keys(CATB).map(c=>AU('cd_'+CATB[c],c)).join('')}</div>`
@@ -625,7 +627,7 @@ function rp(){const nn=v=>{const n=parseFloat(String(v??'').replace(',','.'));re
 
 /* ---------- sistema (classes, raças, origens, talentos) ---------- */
 const fx=s=>esc(s).replace(/\u0001/g,'<b>').replace(/\u0002/g,'</b>').replace(/\u0003/g,'<i>').replace(/\u0004/g,'</i>');
-const tb=(h,r,f)=>`<div class="sc"><table class="ct${f?' f':''}"><tr>${h.map(x=>`<th>${esc(x)}</th>`).join('')}</tr>${r.map(w=>`<tr>${w.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const tb=(h,r,f)=>`<div class="sc"><table class="ct${f?' f':''}"><tr>${h.map(x=>`<th>${esc(x)}</th>`).join('')}</tr>${r.map(w=>`<tr>${w.map(x=>`<td>${fx(x)}</td>`).join('')}</tr>`).join('')}</table></div>`;
 const rb=bs=>bs.map(b=>b.k=='h'?(b.z>=11?`<h3 class="bh">${esc(b.t)}</h3>`:`<h4>${esc(b.t)}</h4>`):b.k=='a'?tb(b.h,[b.v]):b.k=='t'?tb(b.h,b.r):`<p${b.c?' class="c"':''}>${fx(b.t)}</p>`).join('');
 $('#hexlv').parentNode.addEventListener('toggle',()=>{const e=$('#hexlv');if(!e.firstChild)e.innerHTML=rb(CLI.slice(1,CLI.findIndex(b=>/Subindo de Nível/.test(b.t||''))))});
 // alinhamento: os nove do Pathfinder 1e, na grade 3 × 3 de sempre (linhas: Bom, Neutro, Mau; colunas: Leal, Neutro, Caótico)
@@ -680,6 +682,9 @@ $('#sp3').innerHTML=INT(SYS.t.i,'Talentos')+`<input id="tq" type="search" placeh
 lt=function(){const q=$('#tq').value.toLowerCase(),L=SYS.t.e.filter(t=>(!q||(t.n+' '+t.pre+' '+t.b.map(b=>b.t||'').join(' ')).replace(/[\u0001-\u0004]/g,'').toLowerCase().includes(q))&&(!tf.size||tf.has(t.c)));
   $('#tcnt').textContent=L.length+' talento(s)';$('#tls').innerHTML=L.map(t=>`<details class="card sis"><summary>${inicialLivro(t.n)}<span class="nm">${esc(t.n)}<span class="tg">${esc(t.c)}${t.pre?' · '+esc(t.pre):''}</span></span>${pgChip(pagDe('t',t.n))}</summary><div class="livro">${cabLivro('Talento · '+t.c,t.n,pagDe('t',t.n))}${rb(t.b)}</div><button class="btn main" style="margin-top:10px" data-tkp="${esc(t.n)}">Adicionar à ficha atual</button></details>`).join('')||'<p class="nt">Nenhum talento encontrado.</p>'}
 lt();
+/* Capítulo 8: Combate (0.50.0) */
+$('#sp7').innerHTML='<button class="btn main lg" id="atqsis" style="margin-bottom:10px">Montar o Ataque Total da ficha atual</button>'+CMB.map(c=>{const p=pagDe('cb',c.n);return `<details class="card sis"><summary>${inicialLivro(c.n)}<span class="nm">${esc(c.n)}<span class="tg">${esc(c.b.filter(b=>b.k==='h'&&b.z===15).map(b=>b.t).slice(0,5).join(', ')||c.n)}</span></span>${pgChip(p)}</summary><div class="livro lv-capit">${cabLivro('Combate',c.n,p)}${rb(c.b)}</div></details>`}).join('');
+$('#atqsis').onclick=()=>AtaqueTotal.abrir();
 // armas e armaduras do livro, com botão para pôr na ficha atual
 const PRT=Object.entries(PROPS).map(([n,t])=>`<p><b>${esc(n)}.</b> ${esc(t)}</p>`).join('');
 const tbI=(k,L,g)=>L.map(([n,v,req,espaco,extra,preco],j)=>{
@@ -875,6 +880,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(t.id=='fotob'){if(!VER)$('#fotof').click();return}
   if(t.id=='fotox'){delete S.foto;save();rfoto();tt('Foto removida.');return}
   if(d.tla){escolherTalento();return}
+  if(t.classList.contains('atq-b')){AtaqueTotal.abrir();return}
   if(d.tkp!=null){adicionarTalento(d.tkp===''?null:d.tkp);fecharModal();return}
   if(d.tlr!=null){S.l.tal.splice(+d.tlr,1);save();rtal();return}
   if(d.tlf!=null){tlF=d.tlf;rtal();return}

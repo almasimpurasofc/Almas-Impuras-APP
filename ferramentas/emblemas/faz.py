@@ -2,7 +2,7 @@
    cond/<id>.png (condições) e cond/<id>-t.png (a mesma, menor e de traço mais cheio, para o medalhão em volta do token)."""
 import sys, os
 from emblema import *
-import hab1, hab2, magias, magias2, efeitos, condicoes  # noqa: F401,E401
+import hab1, hab2, hab3, magias, magias2, efeitos, condicoes  # noqa: F401,E401
 EL = {'Ar': 'ar', 'Água': 'agua', 'Terra': 'terra', 'Fogo': 'fogo', 'Eletricidade': 'eletricidade', 'Trevas': 'trevas', 'Luz': 'luz', 'Criação': 'criacao', 'Neutro': 'neutro'}
 def cheio(e):
     for k in e.g: e.g[k] = scale(e.g[k], .80, .80, origin=(0, 0)).buffer(.012, join_style=2)

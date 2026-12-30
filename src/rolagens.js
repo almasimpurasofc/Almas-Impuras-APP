@@ -27,6 +27,11 @@
       .replace(/([+\-−–])\s*(\d+)(?!\s*d)/g, (_, s, n) => { mod += (s === '+' ? 1 : -1) * +n; return ''; });
     return achou ? { pool, mod } : null;
   }
+  /* ataque com o dano a seguir; dm = o que soma no dano além do escrito na arma (Ataque Total) */
+  function ataque(nome, atk, dn, dm = 0, rot = 'Ataque') {
+    const d = dano(dn); rola(rot + ' · ' + nome, atk, d ? { pool: d.pool, mod: d.mod + dm, rotulo: 'Dano · ' + nome, botao: 'Rolar dano (' + dn + (dm ? ' ' + fm(dm) : '') + ')' } : null);
+  }
+  window.Rolagem = { ataque, dano };
   document.addEventListener('click', e => {
     if (document.body.classList.contains('ver') && !e.target.closest('.rolavel')) return;
     const r = e.target.closest && e.target.closest('.rolavel');
@@ -34,8 +39,7 @@
     const a = e.target.closest && e.target.closest('[data-ra]');
     if (a) {
       const w = (S.l.arm || [])[+a.dataset.ra]; if (!w) return;
-      const atk = String(w.b ?? '').trim() !== '' ? num(w.b) : ataqueAuto(w), d = dano(w.d), nome = (w.n || 'Arma').trim();
-      rola('Ataque · ' + nome, atk, d ? { pool: d.pool, mod: d.mod, rotulo: 'Dano · ' + nome, botao: 'Rolar dano (' + w.d + ')' } : null);
+      ataque((w.n || 'Arma').trim(), String(w.b ?? '').trim() !== '' ? num(w.b) : ataqueAuto(w), w.d);
     }
   });
 
@@ -84,7 +88,7 @@
     if (!m) return null; const x = +m[1], y = +m[2];
     return { d: x + 'd' + y, x, y, media: m[3] ? +m[3] : x * Math.ceil((y + 1) / 2), fixo: +(m[4] || 0), con: /Constitui/i.test(m[5] || '') }; };
   const modDe = a => Math.floor(((nu(S.f[a + '_t']) || nu(S.f[a]) || 10) - 10) / 2);
-  const caracteristicas = (n, L) => { const c = CL[n]; const r = c && c.t && c.t.r && c.t.r[L - 1]; return r ? String(r[1] || '').trim() : ''; };
+  const caracteristicas = (n, L) => { const c = CL[n]; const r = c && c.t && c.t.r && c.t.r[L - 1]; const t = r ? String(r[1] || '').replace(/^—$/, '').trim() : '', x = window.Usos ? Usos.novas(n, L) : [], f = (c && c.t.h || []).map((h, i) => [h, i]).filter(([h, i]) => i > 1 && !/^(BBA|FORT|REF|VON)$/.test(h) && L > 1 && c.t.r[L - 2][i] !== c.t.r[L - 1][i]).map(([h, i]) => h.charAt(0) + h.slice(1).toLowerCase() + ': ' + c.t.r[L - 1][i]); return [t, ...x, ...f].filter(Boolean).join(' · '); };
   const totalNivel = () => S.cls.reduce((a, c) => a + (Math.floor(nu(c.l)) || 0), 0);
   function simula(i, nova) {
     const antes = csum() || [0, 0, 0, 0], guarda = JSON.stringify(S.cls);

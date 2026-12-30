@@ -204,7 +204,7 @@
     else if (a === 'cmenos' || a === 'cmais') { const c = o.cont[i]; if (!c) return; c.v = nu(c.v) + (a === 'cmais' ? 1 : -1); if (nu(c.max)) c.v = Math.min(nu(c.max), c.v); c.v = Math.max(0, c.v); grava(); }
     else if (a === 'tiracont') { o.cont.splice(i, 1); grava(); }
     else if (a === 'addmag') janelaMag();
-    else if (a === 'vermag') { const m = o.mag[i], s = magTodas().find(x => x.n === m.n); mostra(m.n, s ? magFala(s) : '', m.r, magImg(s || {})); }
+    else if (a === 'vermag') { const m = o.mag[i], s = magTodas().find(x => x.n === m.n); mostra(m.n, s ? magFala(s) : Usos.explica(m.n), m.r, magImg(s || {})); }
     else if (a === 'tiramag') { o.mag.splice(i, 1); grava(); }
     else if (a === 'rodada') passaRodada();
     else if (a === 'descanso') mudaVital('', 'descanso');
@@ -234,7 +234,7 @@
     const o = ss(), x = o[tipo][i]; if (!x) return;
     if (op === 'tira') { o[tipo].splice(i, 1); grava(); return; }
     if (tipo === 'cond') { mostra(x.n, x.d, x.r); return; }
-    const s = magTodas().find(y => y.n === x.n); mostra(x.n, s ? magFala(s) : '', x.r, magImg(s || {}));
+    const s = magTodas().find(y => y.n === x.n); mostra(x.n, s ? magFala(s) : Usos.explica(x.n), x.r, magImg(s || {}));
   }
   window.Sessao = { abrir, fechar, aberto, render, vital: mudaVital, efeito, condicao: janelaCond, passaRodada };
 })();

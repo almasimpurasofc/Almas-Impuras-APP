@@ -33,9 +33,9 @@
     ['pal-magia', 'Magia div.', 'Paladino', 2, () => 1, 'Magia Divina sem PM.'],
     ['julgamento', 'Julgamento', 'Paladino', 4, () => 1, 'Indulgência e Julgamento: Ação Padrão, criatura a até 1,5 m com metade ou menos dos PV. Vontade CD 10 + mod. de CAR + metade do nível; falha: 1d6 por nível de paladino do elemento da divindade.'],
     ['kiai', 'Kiai', 'Samurai', 1, (nv, md) => pos(md.sab), 'Kiai: errou o ataque, Ação Bônus, +1d4 na jogada.'],
-    ['ketto', 'Kettō', 'Samurai', 3, () => 1, 'Kettō · Ação Livre. Desafie uma criatura que possa ver ou ouvir. O duelo termina se um aliado seu ferir o alvo, se um duelista cair inconsciente ou morrer, ou se acabar o combate.'],
+    ['ketto', 'Kettō', 'Samurai', 3, nv => 1 + (nv>=6) + (nv>=9), 'Kettō · Ação Livre. Desafie uma criatura que possa ver. PV temporários (nível + SAB), +1 nas salvaguardas contra o alvo e −2 na CA contra os outros. Pode ativar um Kata de graça, só contra o alvo. Termina se um dos dois cair inconsciente ou morrer, ou no fim do combate.'],
     ['kamae', 'Kamae', 'Samurai', 4, (nv, md) => Math.max(1,md.sab), 'Kamae no Waza · Ação Bônus, 1 minuto. Trocar de postura mantém o tempo e não gasta outro uso. Termina ao cair, ficar incapacitado ou contido.'],
-    ['sento', 'Kata', 'Samurai', 2, () => 2, 'Sentō no Kata: Tartaruga (+1 CA), Falcão (+1 ataque) ou Tigre (+2 dano), 3 + mod. de SAB rodadas.'],
+    ['sento', 'Kata', 'Samurai', 2, () => 2, 'Sentō no Kata: Tartaruga (RD Físico e Mágico), Falcão (ataque) ou Tigre (dano), 3 + mod. de SAB rodadas.'],
     ['furia', 'Fúria', 'Berserker', 1, () => 2, 'Fúria Incontrolável: 3 + mod. de CON rodadas.'],
     ['estrategista', 'Estrategista', 'Guerreiro', 2, () => 1, 'Estrategista: ao rolar iniciativa, você e aliados a 9 m movem até 3 m.'],
     ['grito', 'Grito', 'Guerreiro', 7, () => 2, 'Grito de Guerra: aliados a 9 m +1 no ataque até o seu próximo turno.'],
@@ -58,13 +58,14 @@
     ['focosCaca','Caçador','Foco de Caça','Habilidades de Foco',[1,1,4,7,10]],
     ['dobras','Elementar','Dobrador de Essência','Dobras',[4,4,7,10]],
     ['segredosGaia','Discípulo de Gaia','Segredos da Natureza','Círculo I – Plantae',[1,4,7,10]],
+    ['artimanhas','Assassino','Artimanhas','Artimanhas',[2,4,6,8,10]],
     ['posturasSamurai','Samurai','Kamae no Waza · Posturas','Posturas',[4,4,7,10]],
     ['marciais','Guerreiro','Talentos marciais adicionais','Talento Marcial',[1,4,7,10]]
   ].map(([id,classe,titulo,sec,niveis])=>{
     const opcoes = id==='marciais' ? SYS.t.e.filter(t=>t.c==='Marcial').map(t=>({n:t.n,d:blocosTxt(t.b)}))
       : CLS.find(c=>c.n===classe).s.find(([nome])=>nome===sec)[1].flatMap(b=>{
           const [nome,...texto]=limpo(b.t||'').split(':');
-          return texto.length?[{n:nome.trim(),d:texto.join(':').trim()}]:[];
+          return texto.length?[{n:nome.replace('*','').trim(),d:texto.join(':').trim(),f:nome.includes('*')}]:[];
         });
     return {id,classe,titulo,niveis,opcoes};
   });
@@ -90,10 +91,10 @@
       const dica=!limite?'Primeiras escolhas no '+proximo+'º nível.':
         (vagas?vagas+(vagas===1?' escolha disponível.':' escolhas disponíveis.'):'Todas as escolhas feitas.')+
         (proximo?' Próxima no '+proximo+'º nível.':'');
-      const linhas=g.opcoes.map(({n,d},i)=>{
+      const linhas=g.opcoes.map(({n,d,f},i)=>{
         const qt=ativos.filter(a=>a===n).length;
         const ativo=qt>0, podeRepetir=n===repetivel;
-        const custo=id==='focosCaca'?(n==='Preparo'?'2 pontos':'1 ponto'):id==='dobras'?'1 dado':'';
+        const custo=id==='focosCaca'?(n==='Preparo'?'2 pontos':'1 ponto'):id==='dobras'?'1 dado':f?'Ataque Furtivo':'';
         const btn=(rem,rot)=>`<button type="button" class="btn${rem?' o':''}" data-uso="${id==='dobras'?'dobra':'escolha'}" data-gr="${id}" data-op="${i}" data-rem="${+rem}" aria-label="${rot} · ${esc(n)}" ${dis||(!rem&&!vagas?'disabled':'')}>${rot}</button>`;
         return `<div class="apr-item${ativo?' tem':''}">${HabIco.um(n)||(id==='marciais'?HabIco.um('Talento Marcial'):'')}<details><summary>${ativo?'✓ ':''}${esc(n)}${qt>1?' ×'+qt:''}${custo?'<small>'+custo+'</small>':''}</summary><p>${esc(d)}</p></details>
           <div>${ativo?btn(true,podeRepetir?'− 1':'Remover'):''}${!ativo||podeRepetir?btn(false,ativo?'+ 1':'Escolher'):''}</div></div>`;
@@ -102,7 +103,7 @@
         <summary><span>${esc(titulo)} <b>${ativos.length}/${limite}</b></span><small>${classe} · nível ${nv} · ${dica}</small>
         ${ativos.length?'<span class="apr-selecionadas">'+ativos.map(n=>'<i>'+HabIco.um(n)+esc(n)+'</i>').join('')+'</span>':''}</summary>
         ${todos.length>limite?'<p class="nt">Em reserva até recuperar o nível, por ordem de escolha · '+esc(todos.slice(limite).join(', '))+'</p>':''}
-        <p class="nt">Toque no nome para ler a descrição. ${id==='segredosGaia'?'O livro detalha apenas o Círculo I. Perfumado pode se repetir.':id==='marciais'?'Confira os pré-requisitos antes de escolher.':'Escolher não gasta usos.'}</p>${linhas}</details>`;
+        <p class="nt">Toque no nome para ler a descrição. ${id==='segredosGaia'?'O livro detalha apenas o Círculo I. Perfumado pode se repetir.':id==='marciais'?'Confira os pré-requisitos antes de escolher.':id==='artimanhas'?'As marcadas com Ataque Furtivo melhoram ele: só uma por acerto.':'Escolher não gasta usos.'}</p>${linhas}</details>`;
     }).join('');
   }
   function escolhe(t){
@@ -163,10 +164,15 @@
     let h = hs ? `<div class="uso-l">${hs}</div>${soLe() ? '' : '<button class="btn o" data-uso="descanso" style="width:100%;margin-top:8px">Descanso: recuperar os usos</button>'}<p class="nt">Aparecem sozinhas pela classe e pelo nível. Também no modo sessão e no token do Owlbear (vinculado).</p>`
       : '<p class="nt">Nenhuma habilidade com usos nas suas classes ainda. Barras e contadores seus ficam em "Vida, Mana, Defesa e Outros".</p>';
     const sam=nvDe('Samurai');
-    if(sam>=3){
-      const bonus=2+(sam>=6)+(sam>=9);
-      h+='<p class="nt">Kettō · Para os dois duelistas, +'+bonus+' em ataque e dano entre si e −'+bonus+' contra outras criaturas.</p>';
-    }
+    if(sam>=2){ const k=1+(sam>=6)+(sam>=10);
+      h+='<p class="nt">Katas · Tartaruga RD '+k+'/Físico e '+k+'/Mágico · Tigre +'+2*k+' no dano · Falcão +'+k+' no ataque.</p>'; }
+    if(sam>=3) h+='<p class="nt">Kettō · '+Math.max(0,sam+em('sab'))+' PV temporários ao iniciar; +1 nas salvaguardas contra magias, habilidades e manobras do alvo; −2 na CA, menos contra os ataques dele.</p>';
+    const ass=nvDe('Assassino');
+    if(ass){ const int=em('int');
+      h+='<p class="nt">Ataque Furtivo · '+(1+Math.ceil(ass/2))+'d6 uma vez por rodada, com arma de Acuidade ou à distância (até 9 m), se o alvo estiver Surpreso, flanqueado por você ou com um aliado seu a até 1,5 m.'+(ass>=2?' CD das Artimanhas '+(10+int+Math.floor(ass/2))+' (10 + INT + metade do nível).':'')+(ass>=4?' Estudar Alvo: '+Math.max(0,int)+' informação(ões).':'')+'</p>'; }
+    if(AtaqueTotal.tem('Foco em Arma')){ const nomes=[...new Set([...ARMAS.flatMap(([,l])=>l.map(a=>a[0])),...(S.l.arm||[]).map(a=>(a&&a.n||'').trim()).filter(Boolean),S.fa].filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt')),minhas=new Set((S.l.arm||[]).map(a=>a&&a.n));
+      const op=n=>'<option'+(n===S.fa?' selected':'')+'>'+esc(n)+'</option>';
+      h+='<div class="fa-l">'+HabIco.um('Foco em Arma')+'<label>Foco em Arma (+1 no ataque)<select data-uso="focoarma" '+dis+'><option value="">Escolher a arma</option><optgroup label="Na ficha">'+nomes.filter(n=>minhas.has(n)).map(op).join('')+'</optgroup><optgroup label="Outras">'+nomes.filter(n=>!minhas.has(n)).map(op).join('')+'</optgroup></select></label></div>'; }
     const ca=nvDe('Caçador');
     if(ca) h+='<p class="nt">Presa Jurada · +'+(1+(ca>=3)+(ca>=6)+(ca>=9))+' no ataque e dano contra a presa.</p><button class="btn o" data-uso="soltaPresa" '+dis+'>Retirar marca da mesa</button>';
     if(ca){ const sab=em('sab'),cd=10+sab+ca,dado=ca>=10?'2d8':ca>=7?'2d6':ca>=4?'1d10':'1d8';
@@ -241,6 +247,7 @@
   document.addEventListener('change', e => {
     const t = e.target; if (!t.dataset || !t.dataset.uso || !t.closest('#usox,#outx') || soLe()) return;
     const muda = fn => { fn(lista()); save(); const id = S.id; depoisToque(() => { if (S.id === id) comFoco(t.closest('#fh') || document.getElementById('fh'), () => { desenha(); if (window.Sessao && Sessao.aberto && Sessao.aberto()) Sessao.render(); }); }); };   // o valor entra na hora; a lista se refaz depois do toque
+    if (t.dataset.uso === 'focoarma') { S.fa = t.value; save(); upd(); return; }
     if (t.dataset.uso === 'n') return muda(l => { l[+t.dataset.ui].n = t.value.trim().slice(0, 30) || 'Sem nome'; });
     if (t.dataset.uso === 'cor') return muda(l => { l[+t.dataset.ui].cor = t.value; });
     const i = +t.dataset.ui, v = Math.max(0, Math.round(nu(t.value)));
@@ -256,6 +263,16 @@
     else { const mesma = magTodas().filter(s => s.c === c && o.m.includes(s.n)).map(s => s.n); o.m = o.m.filter(x => !mesma.includes(x)); o.m.push(n); }
     sync(); save(); desenha(); return i < 0;
   }
-  window.Usos = { DEUSES, nomeHab, descanso, nivelCacador:()=>nvDe('Caçador'), aprendidas, marciais, r() { if (sync()) { S.atualizado = Date.now(); gravar(); if (window.Conta) Conta.touch(); } desenha(); }, podeMd, marcaMd, temMd: n => !!(S && S.dv && (S.dv.m || []).includes(n)) };
+  /* o que se escolhe a mais ao chegar neste nível (assistente de subir de nível) */
+  const novas = (c, L) => grupos.filter(g => g.classe === c && g.niveis.includes(L)).map(g => { const q = g.niveis.filter(n => n === L).length; return `${g.titulo.split(' · ')[0]}: ${q} escolha${q > 1 ? 's' : ''}`; });
+  /* texto do livro de uma habilidade, artimanha, postura, talento ou manobra pelo nome (o que está valendo na ficha) */
+  const COMB = { 'Lutar na Defensiva': 'Durante um Ataque Total: −4 em todas as suas jogadas de ataque e +2 na CA até o início do seu próximo turno.' };
+  function explica(n) {
+    if (COMB[n]) return COMB[n];
+    const g = grupos.flatMap(x => x.opcoes).find(x => nrm(x.n) === nrm(n)), t = SYS.t.e.find(x => nrm(x.n) === nrm(n)); if (g) return g.d; if (t) return blocosTxt(t.b);
+    for (const c of CLS) { const s = c.s.find(([h]) => nrm(h) === nrm(n)); if (s) return blocosTxt(s[1]); }
+    return '';
+  }
+  window.Usos = { novas, explica, DEUSES, nomeHab, descanso, nivelCacador:()=>nvDe('Caçador'), aprendidas, marciais, r() { if (sync()) { S.atualizado = Date.now(); gravar(); if (window.Conta) Conta.touch(); } desenha(); }, podeMd, marcaMd, temMd: n => !!(S && S.dv && (S.dv.m || []).includes(n)) };
   if (S) Usos.r();   // o app.js já desenhou a ficha antes deste arquivo carregar
 })();
