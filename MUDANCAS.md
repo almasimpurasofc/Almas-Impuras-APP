@@ -17,7 +17,7 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
-## 2026-12-29 · Ficha 0.49.0.2: mouse e dedo dos outros no mapa, imagem do token pelo jogador (falta o OK para publicar)
+## 2026-12-29 · Ficha 0.49.0.2: mouse e dedo dos outros no mapa, imagem do token pelo jogador (publicada com o OK do dono)
 Pedido do dono: "Não consigo ver onde estão o mouse e o dedo dos outros". Branch `claude/affectionate-thompson-k7owh8`.
 - Causa 1: quem joga pela linha da conta só tinha o mouse se outro jogador, com linha direta, fizesse a ponte. Com mestre e um jogador, ou todos pela conta, ninguém via ninguém. Agora, sem ponte, o caminho vai pela conta em trechos de 2 s (`q.poupa`, recado `{k:'olhos', l:[[ms, recado]]}`) e o outro lado o repete no mesmo ritmo (`repete`). `mapa/src/ponte.js`, `rede.js`, `olhos.js`.
 - Cota grátis do Firebase: só gasta com movimento, vai de carona no que já ia sair, e tem limite por aparelho e por dia (`POUCO`: mestre 2400, jogador 900; `mapa:olhogasto`); perto do limite o trecho passa a 4 e 8 s. O arraste do token não vai por aí: o token chega quando é solto, como antes.
