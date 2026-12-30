@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   const R = {
-    '0.50.0.1': 'm:portal|O app volta a abrir|Ficha com talento não trava mais a abertura;Se der erro ao abrir, o app avisa e oferece a versão nova',
+    '0.50.0.1': 'm:portal|O app volta a abrir|Ficha com talento não trava mais a abertura;Erro ao abrir agora tem aviso e saída;Suas fichas não foram afetadas',
     '0.50.0': 'h:ataque-total|Livro atualizado|Artimanhas do Assassino, Katas e Kettō novos;Duas magias de Trevas novas;Ataque Total e Ataque Poderoso com as regras novas;Talentos com ícone, animação e botão Usar;Foco em Arma e a aba Combate',
     '0.49.0.2': 'e:visao-luz|Mouse e dedo de todos no mapa|Todos veem onde cada um está apontando;O toque no celular fica à vista por dois segundos;O jogador troca a imagem do próprio token;Foto e token da ficha mais nítidos;A sua imagem no lugar do token do app;As opções do Sistema não somem mais',
     '0.49.0.1': 'm:portal|Mana sem abrir o mapa|Tocar num elemento não abre mais o mapa;As salas "Mesa" vazias saem sozinhas;Abrir o mapa da mesa não mexe na sua mana;O teclado não abre mais sozinho no celular',
