@@ -1,6 +1,7 @@
 /* Ataque Total (0.50.0, livro cap. 8): junta os ataques da rodada numa lista só, com as contas feitas.
    AtaqueTotal.abrir()        janela: armas, opções (defensiva, talentos, posturas) e a lista; cada linha só rola se o jogador tocar nela
    AtaqueTotal.conta(o)       a mesma conta, sem tela (testes): o = {a, b, nat:[], <opção>:1, outro}; a e b = lugar da arma em S.l.arm, b também 'ponta' (arma dupla)
+   AtaqueTotal.lista()        o Ataque Total que vai com a ficha para o mapa (S.tot.at); S.atq = armas da última escolha
    AtaqueTotal.tem(nome)      talento na ficha (escolhido ou dado pela classe)
    Foco em Arma: S.fa = tipo de arma escolhido; ataqueAuto (app.js) soma o +1 sozinho.
    Regras: iterativos a cada −4 do BBA; duas armas −6/−10, leve tira 2 de cada, Empunhadura Dupla tira 2 da primária e 6 da inábil (Tabela 8–2);
@@ -77,7 +78,7 @@ window.AtaqueTotal = (function () {
   let o = {};
   const chave = 'ficha:atq';
   const le = () => { let g = {}; try { g = JSON.parse(localStorage[chave] || '{}'); } catch (e) { /* guardado estragado */ } o = g.id === S.id ? g : { id: S.id }; const A = armas(); if (!A.some(x => x.i === o.a)) o.a = (A.find(x => !natural(x.r)) || A[0] || {}).i; };
-  const guarda = () => { o.id = S.id; try { localStorage[chave] = JSON.stringify(o); } catch (e) { /* sem espaço: só não lembra */ } };
+  const guarda = () => { o.id = S.id; const q = { a: o.a, b: o.b ?? '', nat: o.nat || [], n: ((S.l.arm || [])[o.a] || {}).n || '' }; if (!VER && JSON.stringify(q) !== JSON.stringify(S.atq || null)) { S.atq = q; save(); upd(); } try { localStorage[chave] = JSON.stringify(o); } catch (e) { /* sem espaço: só não lembra */ } };
   /* '1d8+3 Ct' com +2 vira '1d8 + 5 Ct' */
   const linhaDano = x => !x.dm ? x.dano : /^\s*\d*d\d+\s*([+\-−]\s*\d+)?(?!\s*[+\-−]?\s*\d*d)/i.test(x.dano) ? x.dano.replace(/^\s*(\d*d\d+)\s*([+\-−]\s*\d+)?/i, (_, d, m) => { const v = (m ? num(m.replace(/\s/g, '')) : 0) + x.dm; return d + (v ? ' ' + (v > 0 ? '+ ' : '− ') + Math.abs(v) : ''); }) : [x.dano, x.dm ? fm(x.dm) : ''].filter(Boolean).join(' ');
   function corpo() {
@@ -109,5 +110,11 @@ window.AtaqueTotal = (function () {
       const r = e.target.closest('[data-atqr]'); if (r) { const c = conta(o).l[+r.dataset.atqr]; if (c && window.Rolagem) Rolagem.ataque(c.n, c.atk, c.dano, c.dm, `${+r.dataset.atqr + 1}º ataque`); }
     });
   }
-  return { abrir, conta, tem, opcoes: () => { le(); return opcoes(o); } };
+  /* a lista que vai com a ficha (S.tot.at) para o mapa: as armas da última escolha (S.atq), sem as opções da rodada */
+  function lista() {
+    const A = armas(), q = S.atq || {}; if (!A.length) return [];
+    const a = A.some(x => x.i === q.a && (x.r.n || '') === q.n) ? q.a : (A.find(x => !natural(x.r)) || A[0]).i;
+    return conta({ a, b: a === q.a ? q.b : '', nat: a === q.a ? q.nat : [] }).l.map(x => ({ i: A.findIndex(y => y.r === x.arma), n: x.n, a: x.atk, d: linhaDano(x), nota: x.nota }));
+  }
+  return { abrir, conta, lista, tem, opcoes: () => { le(); return opcoes(o); } };
 })();

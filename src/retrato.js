@@ -105,6 +105,7 @@
         ${titulo('Armas', editar('Armas', arm.length ? 'Editar' : 'Adicionar'))}
         ${arm.map(([w, i]) => linha('espada', w.n || 'Arma', [w.d, w.c && 'crítico ' + w.c, w.a, ...Itens.magias(w).map(m => m.n)].filter(Boolean).join(' · '), String(w.b ?? '').trim() !== '' ? w.b : fm(ataqueAuto(w)), `data-ra="${i}"${le ? ' disabled' : ''} title="Tocar para rolar o ataque"`).replace(/<i class="rt-ic">.*?<\/i>/, () => Itens.quadro('arm', w))).join('') || '<p class="rt-vazio">Nenhuma arma na ficha ainda.</p>'}
         ${arm.length ? `<button type="button" class="btn o rt-lg rt-atq" data-rt="atq">Ataque Total${ex > 1 ? ` <small>BBA ${ataques(b)}</small>` : ''}</button>` : ''}
+        ${titulo('Ações de combate')}${Uso.botoes(['Lutar na Defensiva', 'Lutar com Duas Armas', 'Flanquear'])}
         ${titulo('Ataques e salvaguardas')}
         <div class="rt-g3">${BB.map(([n, , p]) => `<button type="button" data-rr="${p}_t" data-rn="Ataque ${n.toLowerCase()}"${le ? ' disabled' : ''}><b>${fm(bbT(p))}</b><small>${n}</small></button>`).join('')}${SV.map(([n, a, p], i) => `<button type="button" data-rr="${p}_t" data-rn="Salvaguarda de ${n}"${le ? ' disabled' : ''}><b>${fm(bs(p, i + 1) + em(a) + nu(S.f[p + '_m']) + nu(S.f[p + '_o']))}</b><small>${n}</small></button>`).join('')}</div>
         ${titulo('Experiência')}${XP.linha()}
@@ -132,7 +133,7 @@
       const L = (S.l.tal || []).map((x, i) => [x, i]).filter(([x]) => x && x.n);
       const f = S.f, tx = k => String(f[k] || '').trim(), at = AT.find(([k]) => k === f.hex_a), nv = nivelDe(S), ev = HEXN.filter(n => tx('hex' + n)), tem = tx('hex_n') || tx('hex') || ev.length;
       const hex = titulo('Habilidade Exclusiva', editar('Habilidade Exclusiva', tem ? 'Editar' : 'Adicionar')) + (tem ? `<div class="rt-hex">${tx('hex_n') ? `<h4>${esc(tx('hex_n'))}</h4>` : ''}${at ? `<small>${at[1]} ${fm(em(at[0]))}</small>` : ''}${tx('hex') ? '<div class="rt-txt" data-fmt="hex"></div>' : ''}${ev.map(n => `<article class="${nv >= n ? '' : 'falta'}"><b>${n}º nível${nv >= n ? '' : ' · ainda não alcançado'}</b><div class="rt-txt" data-fmt="hex${n}"></div></article>`).join('')}</div>` : '<p class="rt-vazio">Ainda não escrita na ficha.</p>');
-      return `${hex}${titulo('Talentos', editar('Talentos', L.length ? 'Editar' : 'Adicionar'))}${L.map(([x, i]) => linha('certo', x.n, x.c || '', '', `data-rttal="${i}"`)).join('') || '<p class="rt-vazio">Nenhum talento na ficha ainda.</p>'}${String(S.f.talentos || '').trim() ? titulo('Anotações') + `<div class="rt-txt" data-fmt="talentos"></div>` : ''}`;
+      return `${hex}${titulo('Talentos', editar('Talentos', L.length ? 'Editar' : 'Adicionar'))}${L.map(([x, i]) => linha('certo', x.n, x.c || '', '', `data-rttal="${i}"`).replace(/<i class="rt-ic">.*?<\/i>/, y => HabIco.um(x.n) ? `<i class="rt-ic">${HabIco.um(x.n)}</i>` : y)).join('') || '<p class="rt-vazio">Nenhum talento na ficha ainda.</p>'}${Uso.lista().length ? titulo('Artimanhas') + Uso.botoes(Uso.lista()) : ''}${String(S.f.talentos || '').trim() ? titulo('Anotações') + `<div class="rt-txt" data-fmt="talentos"></div>` : ''}`;
     },
     historia: () => ''
   };
@@ -149,9 +150,9 @@
     const ps = partesTalento(x), pg = pagDe('t', x.n), solto = ps.length === 1 && !ps[0].t;
     const m = modal(`<div class="tal-cab"><h2 class="titulo">${esc(x.n)}</h2><p>${x.c ? `<span>${esc(x.c)}</span>` : ''}${pgChip(pg)}</p></div>
       ${x.pre ? `<p class="tal-pre"><b>Pré-requisito${/,| e /.test(x.pre) ? 's' : ''}</b><span>${esc(x.pre)}</span></p>` : ''}
-      <div class="tal-tx">${ps.map(p => `<div class="tal-p${p.t ? /^benef/i.test(p.t) ? ' ben' : '' : solto ? '' : ' desc'}">${p.t ? `<h3>${esc(p.t)}</h3>` : ''}<div></div></div>`).join('') || '<p class="nt c">Sem descrição.</p>'}</div>
+      ${Uso.palco(x.n)}<div class="tal-tx">${ps.map(p => `<div class="tal-p${p.t ? /^benef/i.test(p.t) ? ' ben' : '' : solto ? '' : ' desc'}">${p.t ? `<h3>${esc(p.t)}</h3>` : ''}<div></div></div>`).join('') || '<p class="nt c">Sem descrição.</p>'}</div>
       <button class="btn o lg" data-fecha>Fechar</button>`);
-    m.querySelectorAll('.tal-p>div').forEach((d, i) => d.append(Config.blocos(ps[i].x)));
+    Uso.liga(m); m.querySelectorAll('.tal-p>div').forEach((d, i) => d.append(Config.blocos(ps[i].x)));
   }
   /* cartão de magia com o brilho e a runa do elemento (também usado no modo sessão) */
   function cartaoMagia(s) {

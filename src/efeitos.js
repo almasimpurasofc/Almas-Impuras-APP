@@ -26,7 +26,7 @@
     cura: ['Cura', '#5fe08a'], veneno: ['Veneno', '#a6e02a'], escudo: ['Escudo arcano', '#5fa0ff'], furia: ['Fúria', '#e0263a'], silencio: ['Silêncio', '#9a9aa8'] };
   const CAMPOS = { for: 'Força', des: 'Destreza', con: 'Constituição', int: 'Inteligência', sab: 'Sabedoria', car: 'Carisma', ca: 'CA', pvm: 'PV máximos', pmm: 'PM máximos', pvt: 'PV temporários',
     fo: 'Fortitude', re: 'Reflexo', vo: 'Vontade', ini: 'Iniciativa', bc: 'Ataque corpo a corpo', bd: 'Ataque à distância', bg: 'Ataque mágico', cd: 'CD de magia',
-    ataque: 'Ataques', dano: 'Dano com armas', mov: 'Movimento (m)', rd: 'RD físico', arma: 'Ataque com arma tocada', igneo: 'Dano ígneo da arma', movPct: 'Movimento (%)' };
+    ataque: 'Ataques', dano: 'Dano com armas', mov: 'Movimento (m)', rd: 'RD físico', rdm: 'RD mágico', arma: 'Ataque com arma tocada', igneo: 'Dano ígneo da arma', movPct: 'Movimento (%)' };
   /* o que o efeito faz (0.46.0, pedido do dono): uma lista só para dano, cura, PV temporários, PM e modificadores.
      Número inteiro num campo da ficha, com duração, vale sozinho (mods); dados, ou efeito instantâneo, ficam só anotados (faz) */
   const FAZ = { fere: 'Dano', cura: 'Cura', pmr: 'Recupera PM', txt: 'Outro' };   // 'dano' já é o campo "Dano com armas"

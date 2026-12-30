@@ -17,6 +17,15 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
+## 2026-12-30 · Ficha 0.50.0: livro atualizado de 30/12, Ataque Total, Artimanhas, uso dos talentos (falta o OK para publicar)
+Pedido do dono: comparar o PDF novo com o do Drive e pôr todas as diferenças no app e no VTT, com efeito, animação e gasto; ícones e animações dos talentos; notas do livro para o WhatsApp. Branch `claude/affectionate-thompson-k7owh8`.
+- Textos e tabelas em `src/dados.js` (Assassino, Samurai, Caçador, Elementar, Paladino, talentos, 63 magias, `CMB` = capítulo 8) e páginas em `src/paginas.js`. Sistema › Combate é a aba `#sp7`.
+- `src/ataque.js` (`AtaqueTotal`): janela com a lista de ataques; `S.atq` = armas da última escolha; `S.tot.at` = lista que vai para o mapa. `S.fa` = arma do Foco em Arma. `S.artimanhas` = escolhas do Assassino.
+- `src/uso.js` (`Uso`): botão Usar em talento, Artimanha e ação de combate, com a mesma animação do mapa. `src/tecnicas.js` é GERADO da extensão (`node ferramentas/tecnicas_extensao.mjs`).
+- Ícones: 39 em `ferramentas/emblemas/hab3.py` e as duas magias em `magias2.py`; `empacota.py <pasta> <extensão> novos` junta só os novos.
+- Testes novos `teste/ataque_total.py`, `teste/uso_talentos.py` e `teste/mapa_tecnicas.py` (o livro novo dentro do mapa).
+- O PDF tem pontos a conferir pelo dono (lista entregue com as notas do livro). Onde a tabela e o texto do talento discordam, o app segue o texto; a última linha da Tabela 8–2 está em branco no PDF e o app usa −2/−2, que é a conta da regra.
+
 ## 2026-12-29 · Ficha 0.49.0.2: mouse e dedo dos outros no mapa, imagem do token pelo jogador (publicada com o OK do dono)
 Pedido do dono: "Não consigo ver onde estão o mouse e o dedo dos outros". Branch `claude/affectionate-thompson-k7owh8`.
 - Causa 1: quem joga pela linha da conta só tinha o mouse se outro jogador, com linha direta, fizesse a ponte. Com mestre e um jogador, ou todos pela conta, ninguém via ninguém. Agora, sem ponte, o caminho vai pela conta em trechos de 2 s (`q.poupa`, recado `{k:'olhos', l:[[ms, recado]]}`) e o outro lado o repete no mesmo ritmo (`repete`). `mapa/src/ponte.js`, `rede.js`, `olhos.js`.

@@ -464,6 +464,7 @@ function totSync(){if(VER||!S||!S.f)return;
   const md={};AT.forEach(([k])=>{md[k]=em(k)});const el=nvEl();
   const t={sv,md,ini:ok(S.f.ini)?nu(S.f.ini):em('des'),conc:el>=2?2+(el>=4)+(el>=7)+(el>=10):0,
     arm:(S.l.arm||[]).filter(w=>w&&(w.n||w.d)).map(w=>({n:(w.n||'Arma').trim(),a:String(w.b??'').trim()!==''?nu(w.b):ataqueAuto(w),d:String(w.d||'').trim()}))};
+  const at=window.AtaqueTotal?AtaqueTotal.lista():(S.tot||{}).at;if(at&&at.length)t.at=at;
   const j=JSON.stringify(t);if(j!==JSON.stringify(S.tot||null)){S.tot=t;gravar()}}
 
 const PI=(c,i)=>c.n=='Outra'?[0,1,2].map(j=>`<select data-cl="${i}" data-ck="p${j}" style="grid-column:span 2"><option value="">${['Fort.','Ref.','Von.'][j]}…</option>${['A','M','R'].map(x=>`<option value="${x}"${c['p'+j]==x?' selected':''}>${['Fort.','Ref.','Von.'][j]} ${PN[x]}</option>`).join('')}</select>`).join('')+`<select data-cl="${i}" data-ck="pb" style="grid-column:span 3"><option value="">BBA…</option>${['B','M','R'].map(x=>`<option value="${x}"${c.pb==x?' selected':''}>BBA ${BN[x]}</option>`).join('')}</select><input data-cl="${i}" data-ck="g" ${NM} placeholder="Graduações por nível" value="${esc(c.g)}" style="grid-column:span 3">`
@@ -515,8 +516,8 @@ function rtal0(){const L=[...(S.l.tal||[])];
   const cats=[...TCAT,...new Set(L.map(t=>t.c).filter(c=>c&&!TCAT.includes(c)))];
   $('#tlf').innerHTML=`<button class="${tlF?'':'on'}" data-tlf="">Todos <b>${L.length}</b></button>`+cats.filter(c=>L.some(t=>t.c==c)).map(c=>`<button class="${tlF==c?'on':''}" data-tlf="${esc(c)}">${esc(c)} <b>${L.filter(t=>t.c==c).length}</b></button>`).join('');
   if(tlF&&!L.some(t=>t.c==tlF))tlF='';
-  $('#L_tal').innerHTML=L.map((t,i)=>tlF&&t.c!=tlF?'':t.bonus?`<details class="tal"><summary><span class="nm">${esc(t.n)}<span class="tg">Marcial · Guerreiro</span></span></summary>
-    <p class="nt">${esc(blocosTxt(t.b))}</p><p class="nt">Altere esta escolha em Habilidades e recursos.</p></details>`:`<details class="tal"><summary><span class="nm">${esc(t.n||'Talento sem nome')}<span class="tg">${esc(t.c||'Sem categoria')}${t.pre?' · '+esc(t.pre):''}</span></span></summary>
+  $('#L_tal').innerHTML=L.map((t,i)=>tlF&&t.c!=tlF?'':t.bonus?`<details class="tal"><summary>${HabIco.um(t.n)}<span class="nm">${esc(t.n)}<span class="tg">Marcial · Guerreiro</span></span></summary>
+    <p class="nt">${esc(blocosTxt(t.b))}</p><p class="nt">Altere esta escolha em Habilidades e recursos.</p></details>`:`<details class="tal"><summary>${t.n?HabIco.um(t.n):''}<span class="nm">${esc(t.n||'Talento sem nome')}<span class="tg">${esc(t.c||'Sem categoria')}${t.pre?' · '+esc(t.pre):''}</span></span></summary>
     <div class="it lst"><label class="lf" style="grid-column:span 4"><small>Nome</small><input data-tk="${i}" data-tc="n" value="${esc(t.n)}" ${TX}></label><label class="lf" style="grid-column:span 2"><small>Categoria</small><select data-tk="${i}" data-tc="c">${[...TCAT,'Outros'].map(c=>`<option${(t.c||'Outros')==c?' selected':''}>${c}</option>`).join('')}</select></label>
     <label class="lf" style="grid-column:span 6"><small>Pré-requisito</small><input data-tk="${i}" data-tc="pre" value="${esc(t.pre)}" ${TX}></label>
     <label class="lf" style="grid-column:span 6"><small>Descrição</small><textarea data-tk="${i}" data-tc="d" ${TX}>${esc(t.d)}</textarea></label>
@@ -529,7 +530,7 @@ function escolherTalento(){let cat='';const tem=new Set((S.l.tal||[]).map(t=>t.n
   const m=modal(`<h2 class="titulo">Adicionar talento</h2><input type="search" id="tkq" placeholder="Buscar talento…" autocomplete="off"><div class="ch" id="tkc">${['',...TCAT].map(c=>`<button data-tkc="${c}" class="${c?'':'on'}">${c||'Todos'}</button>`).join('')}</div>
     <button class="btn" data-tkp="" style="width:100%;margin:4px 0 8px">Em branco (preencher à mão)</button><div class="pk" id="tkl"></div><button class="btn o lg" data-fecha style="margin-top:10px">Cancelar</button>`);
   const desenha=()=>{const q=semAc(m.querySelector('#tkq').value.trim());const L=SYS.t.e.filter(t=>(!cat||t.c==cat)&&(!q||semAc(t.n+' '+(t.pre||'')).includes(q)));
-    m.querySelector('#tkl').innerHTML=L.map(t=>`<button class="pki" data-tkp="${esc(t.n)}"><b>${esc(t.n)}${tem.has(t.n)?' ✓':''}</b><small>${esc(t.c)}${t.pre?' · '+esc(limpo(t.pre)):''}</small></button>`).join('')||'<p class="nt">Nenhum talento encontrado.</p>'};
+    m.querySelector('#tkl').innerHTML=L.map(t=>`<button class="pki pk-ic" data-tkp="${esc(t.n)}">${HabIco.um(t.n)}<span><b>${esc(t.n)}${tem.has(t.n)?' ✓':''}</b><small>${esc(t.c)}${t.pre?' · '+esc(limpo(t.pre)):''}</small></span></button>`).join('')||'<p class="nt">Nenhum talento encontrado.</p>'};
   m.querySelector('#tkq').addEventListener('input',desenha);
   m.querySelector('#tkc').addEventListener('click',e=>{const b=e.target.closest('[data-tkc]');if(!b)return;cat=b.dataset.tkc;m.querySelectorAll('[data-tkc]').forEach(x=>x.classList.toggle('on',x==b));desenha()});
   desenha()}
@@ -680,7 +681,7 @@ $('#sp1').innerHTML=INT(SYS.r.i,'Raças')+`<input id="sq1" class="sisq" type="se
 SYS.t.e.sort((a,b)=>a.n.localeCompare(b.n,'pt'));
 $('#sp3').innerHTML=INT(SYS.t.i,'Talentos')+`<input id="tq" type="search" placeholder="Buscar talento…"><div class="ch" id="tcs">${['Geral','Marcial','Conjuração','Classe'].map(c=>`<button data-tg="${c}">${c}</button>`).join('')}</div><p id="tcnt" class="nt"></p><div id="tls"></div>`;
 lt=function(){const q=$('#tq').value.toLowerCase(),L=SYS.t.e.filter(t=>(!q||(t.n+' '+t.pre+' '+t.b.map(b=>b.t||'').join(' ')).replace(/[\u0001-\u0004]/g,'').toLowerCase().includes(q))&&(!tf.size||tf.has(t.c)));
-  $('#tcnt').textContent=L.length+' talento(s)';$('#tls').innerHTML=L.map(t=>`<details class="card sis"><summary>${inicialLivro(t.n)}<span class="nm">${esc(t.n)}<span class="tg">${esc(t.c)}${t.pre?' · '+esc(t.pre):''}</span></span>${pgChip(pagDe('t',t.n))}</summary><div class="livro">${cabLivro('Talento · '+t.c,t.n,pagDe('t',t.n))}${rb(t.b)}</div><button class="btn main" style="margin-top:10px" data-tkp="${esc(t.n)}">Adicionar à ficha atual</button></details>`).join('')||'<p class="nt">Nenhum talento encontrado.</p>'}
+  $('#tcnt').textContent=L.length+' talento(s)';$('#tls').innerHTML=L.map(t=>`<details class="card sis"><summary>${window.HabIco&&HabIco.um(t.n)||inicialLivro(t.n)}<span class="nm">${esc(t.n)}<span class="tg">${esc(t.c)}${t.pre?' · '+esc(t.pre):''}</span></span>${pgChip(pagDe('t',t.n))}</summary><div class="livro">${cabLivro('Talento · '+t.c,t.n,pagDe('t',t.n))}${rb(t.b)}</div><button class="btn main" style="margin-top:10px" data-tkp="${esc(t.n)}">Adicionar à ficha atual</button></details>`).join('')||'<p class="nt">Nenhum talento encontrado.</p>'}
 lt();
 /* Capítulo 8: Combate (0.50.0) */
 $('#sp7').innerHTML='<button class="btn main lg" id="atqsis" style="margin-bottom:10px">Montar o Ataque Total da ficha atual</button>'+CMB.map(c=>{const p=pagDe('cb',c.n);return `<details class="card sis"><summary>${inicialLivro(c.n)}<span class="nm">${esc(c.n)}<span class="tg">${esc(c.b.filter(b=>b.k==='h'&&b.z===15).map(b=>b.t).slice(0,5).join(', ')||c.n)}</span></span>${pgChip(p)}</summary><div class="livro lv-capit">${cabLivro('Combate',c.n,p)}${rb(c.b)}</div></details>`}).join('');

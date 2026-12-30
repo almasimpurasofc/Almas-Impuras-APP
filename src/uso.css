@@ -1,0 +1,21 @@
+/* Usar talento, Artimanha ou ação de combate (src/uso.js) */
+.us-q{margin:10px 0 12px}
+.us-p{position:relative;height:clamp(170px,calc(30vh/var(--lt,1)),250px);border-radius:14px;overflow:hidden;cursor:pointer;background:radial-gradient(circle at 50% 46%,#33181e,#12070b 72%)}
+.us-p canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);aspect-ratio:1}
+.us-v{height:108%;pointer-events:none}
+.us-t{height:81%}
+.us-l{margin:10px 2px;line-height:1.45}
+.us-x{white-space:pre-line;margin:0 2px 14px;line-height:1.5;opacity:.92}
+.us-cab .habico{width:56px;height:56px}
+.us-ls{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:12px}
+.us-ls button{display:flex;align-items:center;gap:9px;min-height:54px;padding:5px 12px 5px 6px;border:1px solid color-mix(in srgb,currentColor 20%,transparent);border-radius:14px;background:color-mix(in srgb,currentColor 5%,transparent);color:inherit;text-align:left;font-size:14px;line-height:1.2}
+.us-ls button:active{transform:scale(.98)}
+.us-ls .habico{flex:none;width:42px;height:42px}
+.rt-ic:has(.habico){background:none;border:0;box-shadow:none}
+.rt-ic .habico{width:100%;height:100%}
+details.tal>summary{display:flex;align-items:center;gap:10px}
+details.tal .nm{flex:1;min-width:0}
+details.tal .habico{flex:none;width:40px;height:40px}
+.pki.pk-ic{flex-direction:row;align-items:center;gap:11px}
+.pki.pk-ic>span:last-child{flex:1;min-width:0}.pki.pk-ic b,.pki.pk-ic small{display:block}
+.pki.pk-ic .habico{flex:none;width:42px;height:42px}
