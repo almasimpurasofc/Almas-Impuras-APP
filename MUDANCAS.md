@@ -17,7 +17,7 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
-## 2026-12-30 · Ficha 0.50.0.1: o app não abria com talento na ficha (urgente)
+## 2026-12-30 · Ficha 0.50.0.1: o app não abria com talento na ficha (publicada com o OK do dono)
 O dono, com foto: "Abrindo grimório eternamente". Branch `claude/affectionate-thompson-k7owh8`.
 - Causa: `rtal` (lista de talentos, `app.js`) passou a usar `HabIco` na 0.50.0, e `app.js` desenha a ficha antes de `habilidades.js` carregar. Um erro ali parava o `<script>` inteiro, inclusive a abertura. `build.py` agora põe `habilidades.js` e `tecnicas.js` antes de `app.js`.
 - Proteção: o primeiro `preencher()` fica num `try`, e `abertura.js` tenta de novo com tudo carregado. `src/socorro.js`, num `<script>` à parte, aparece se a abertura não rodou: avisa, oferece o .apk ou o .exe e Tentar de novo.
