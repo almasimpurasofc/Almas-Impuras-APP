@@ -144,6 +144,7 @@
       tela.classList.remove('espera'); aba(x.dataset.abx === 'mestre' ? 7 : 3); ok(); }; });
   }
 
+  if (naoDesenhou) try { preencher(); naoDesenhou = 0; } catch (e) { console.error(e); }
   verificar().then(login).then(continuar).then(sair).then(() => { if (window.depoisAbertura) setTimeout(window.depoisAbertura, 650); });
   window.Abertura = { verificar: () => verificar().then(sair), nativo, previa };
 })();

@@ -934,7 +934,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(t.id=='atu'&&window.Abertura)Abertura.verificar();
 });
 
-preencher();
+/* um erro ao desenhar a ficha não pode parar o app: o resto carrega e abertura.js tenta desenhar de novo */
+let naoDesenhou=0;try{preencher()}catch(e){naoDesenhou=1;console.error(e)}
 
 document.addEventListener('change',e=>{if(e.target.dataset.f=='int')gdFixa()});
 document.addEventListener('change',async e=>{if(e.target.id!='fotof'||!e.target.files[0]||VER)return;

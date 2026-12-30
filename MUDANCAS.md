@@ -17,6 +17,12 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
+## 2026-12-30 · Ficha 0.50.0.1: o app não abria com talento na ficha (urgente)
+O dono, com foto: "Abrindo grimório eternamente". Branch `claude/affectionate-thompson-k7owh8`.
+- Causa: `rtal` (lista de talentos, `app.js`) passou a usar `HabIco` na 0.50.0, e `app.js` desenha a ficha antes de `habilidades.js` carregar. Um erro ali parava o `<script>` inteiro, inclusive a abertura. `build.py` agora põe `habilidades.js` e `tecnicas.js` antes de `app.js`.
+- Proteção: o primeiro `preencher()` fica num `try`, e `abertura.js` tenta de novo com tudo carregado. `src/socorro.js`, num `<script>` à parte, aparece se a abertura não rodou: avisa, oferece o .apk ou o .exe e Tentar de novo.
+- Os testes criavam a ficha com o app já aberto e por isso não pegaram. Teste novo `teste/abre_com_fichas.py`: abre o app com fichas cheias já guardadas, de todas as classes.
+
 ## 2026-12-30 · Ficha 0.50.0: livro atualizado de 30/12, Ataque Total, Artimanhas, uso dos talentos (publicada com o OK do dono)
 Pedido do dono: comparar o PDF novo com o do Drive e pôr todas as diferenças no app e no VTT, com efeito, animação e gasto; ícones e animações dos talentos; notas do livro para o WhatsApp. Branch `claude/affectionate-thompson-k7owh8`.
 - Textos e tabelas em `src/dados.js` (Assassino, Samurai, Caçador, Elementar, Paladino, talentos, 63 magias, `CMB` = capítulo 8) e páginas em `src/paginas.js`. Sistema › Combate é a aba `#sp7`.
