@@ -22,7 +22,7 @@ with sync_playwright() as pw:
     p.goto('https://teste.local/'); p.click('[data-abx=continuar]', timeout=25000); p.wait_for_timeout(500); p.evaluate("()=>window.fecharModal&&fecharModal()")
     confere('toda magia do livro tem ícone', p.evaluate("SP.filter(s=>!magImg(s)).map(s=>s.n)") == [], p.evaluate("SP.filter(s=>!magImg(s)).map(s=>s.n)"))
     p.evaluate('aba(1)'); p.wait_for_timeout(300); r = p.evaluate("(()=>{const d=[...document.querySelectorAll('#ls details.sp')];return [d.length,d.filter(x=>x.querySelector('summary .mgico img')).length,d.find(x=>x.textContent.includes('Minha Magia')).querySelector('.mgico')===null]})()")
-    confere('Grimório: ícone em todas, inclusive na criada', r == [62, 62, False], r); foto('grimorio')
+    confere('Grimório: ícone em todas, inclusive na criada', r == [64, 64, False], r); foto('grimorio')
     d = p.locator('#ls details.sp:has-text("Mãos Flamejantes")').first; d.locator('summary').click(position={'x': 30, 'y': 30}); p.wait_for_timeout(500); d.scroll_into_view_if_needed()
     i = d.locator('.lv-magia .mgico img'); confere('magia aberta mostra o ícone grande', i.count() == 1 and i.evaluate('e=>e.complete&&e.naturalWidth===288&&e.getBoundingClientRect().width>70')); confere('nada passa da largura', p.evaluate('document.documentElement.scrollWidth<=innerWidth')); foto('aberta')
     p.evaluate('aba(0)'); p.click('#rtab button:has-text("Magias")'); p.wait_for_timeout(400); c = p.locator('.rt-mg'); confere('ficha: cartões com ícone, também a criada', c.locator('.mgico').count() == 7 and c.locator('.ru').count() == 0, (c.locator('.mgico').count(), c.locator('.ru').count())); c.first.scroll_into_view_if_needed()

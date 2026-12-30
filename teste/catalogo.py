@@ -36,9 +36,9 @@ with sync_playwright() as pw:
    assert tab.locator('tr[data-q]:not([hidden])').count()==1
    assert p.locator('#sp4 .volume:visible').count()==1
    p.fill('#sp4 .sisq','')
-  if i==3: assert p.locator(sel).count()==34
+  if i==3: assert p.locator(sel).count()==35
   if i==1:
-   assert p.locator(sel).count()==61
+   assert p.locator(sel).count()==63
    p.fill('#q','Aprimorar Inteligência')
   assert p.locator(sel+' > summary :is(.sis-ic,.it-q,.mgico)').count()==p.locator(sel).count()>0
   clicar(sel+' > summary .nm')

@@ -117,6 +117,11 @@ def _():
     e = E(); a = adaga(1.62, .28, .26, .30); f = pol([(-.14, .46), (.14, .46), (0, 1.56)])
     for x, g in ((-.44, 24), (.44, -24)): q = leva(f, x * .5, -.80, g); e.mais(cont(q, W * .7).difference(une([box(-1, y, 1, y + .05) for y in np.arange(-.9, 1, .15)])))
     e.arma(a, 0, -.86, 0, 1.06, .05); e.mais(par(pincel(elipse(0, -.80, .92, 1.0, 26, 52, 40), .085, .2, .7, False)), par(LO(.86, .30, .05)), par(LO(.26, .84, .04))); return cabe(e, .96)
+@icone('artimanhas', 'Artimanhas', 'Trevas')
+def _():
+    e = E(); a = adaga(1.20, .22, .20, .24)   # leque de três adagas, como cartas na mão
+    for x, g in ((-.46, 20), (.46, -20)): e.arma(a, x, -.42, g)
+    e.arma(adaga(1.72, .27, .26, .26), 0, -.84, 0, 1.0, .05); e.mais(par(LO(.40, .84, .055)), par(LO(.62, -.72, .06))); return e
 @icone('gatuno-dos-telhados', 'Gatuno dos Telhados', 'Trevas')
 def _():
     e = E(cont(disco(0, .28, .60), W * 1.0)); e.tinta(disco(0, .28, .60), .9); g = pol(np.vstack([curva([(-.26, -.22), (-.30, .10), (-.18, .32), (-.16, .42)], 20), [(-.22, .52), (-.20, .74), (-.08, .66), (.04, .66), (.16, .74), (.18, .52)], curva([(.18, .52), (.14, .38), (.24, .08), (.24, -.22)], 20)])); r = curva([(.20, -.12), (.44, -.10), (.52, .12), (.42, .28)], 30); g = une(g, pincel(r, .075, 0, .4)); e.poe(g, une(g).difference(une(par(pol([(.03, .555), (.115, .60), (.09, .53)])))), .05)
