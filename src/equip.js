@@ -93,7 +93,7 @@ const PROPS={'Acuidade':'Usa o mod. de Destreza em vez do de Força nas jogadas 
   'Luva':'Sempre equipada nas mãos; não pode ser desarmado. A mão precisa estar desocupada para atacar.',
   'Montado':'Montado, pode segurar esta arma com uma mão.',
   'Munição':'Precisa da munição indicada; cada ataque gasta uma. Após a luta, 1 minuto recupera metade das que erraram.',
-  'Oculta':'Escondida em luva, bota, bengala...; sacar ou guardar é Ação Bônus. Achar numa revista: Investigação CD 20.',
+  'Oculta':'Escondida em luva, bota, bengala...; sacar ou guardar é Ação Bônus. Achar numa revista: Percepção CD 20.',
   'Pesada':'Criaturas Pequenas ou Minúsculas recebem Perdição nos ataques com ela.',
   'Recarga':'Depois de cada ataque, recarregar exige Ação de Movimento ou Ação Bônus.'};
 

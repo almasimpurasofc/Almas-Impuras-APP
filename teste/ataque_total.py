@@ -41,7 +41,9 @@ with sync_playwright() as pw:
     confere('talento que não está na ficha não vale', atk({'a': 0, 'pod': 1}) == [12, 8, 4])
     ficha(G, A, [LONGA, CURTA, MONT, ARCO], ['Empunhadura Dupla', 'Ataque Poderoso', 'Disparo Rápido', 'Foco em Arma', 'Duelismo'])
     confere('Empunhadura Dupla: −4/−4 e, com leve, −2/−2', atk({'a': 1, 'b': 0}) == [8, 4, 0, 8] and atk({'a': 0, 'b': 1}) == [10, 6, 2, 10], (atk({'a': 1, 'b': 0}), atk({'a': 0, 'b': 1})))
-    c = conta({'a': 2, 'pod': 1}); confere('Ataque Poderoso no 9º nível: −3 e +6 com duas mãos', [x['atk'] for x in c['l']] == [9, 5, 1] and c['l'][0]['dm'] == 6, c)
+    c = conta({'a': 2, 'pod': 1}); confere('Ataque Poderoso com BBA 9: −3 e +9 com duas mãos', [x['atk'] for x in c['l']] == [9, 5, 1] and c['l'][0]['dm'] == 9, c)
+    c = conta({'a': 0, 'b': 1, 'pod': 1}); confere('Ataque Poderoso: +6 na mão primária e +3 na inábil', [x['dm'] for x in c['l']] == [6, 6, 6, 3], c)
+    c = conta({'a': 0, 'pod': 1, 'dm': 1}); confere('arma de uma mão segura com as duas: +9', c['l'][0]['dm'] == 9, c)
     confere('Disparo Rápido: um a mais no BBA mais alto, −2 em todos', atk({'a': 3, 'rapido': 1}) == [9, 9, 5, 1], atk({'a': 3, 'rapido': 1}))
     confere('Duelismo aparece só com a mão livre', '19–20' in conta({'a': 0})['l'][0]['nota'] and '19–20' not in conta({'a': 0, 'b': 1})['l'][0]['nota'])
     p.evaluate("S.fa='Espada Longa';upd()"); confere('Foco em Arma soma +1 só na arma escolhida', atk({'a': 0}) == [13, 9, 5] and atk({'a': 2}) == [12, 8, 4] and p.evaluate("S.tot.arm[0].a") == 13, (atk({'a': 0}), p.evaluate("S.tot.arm")))
@@ -56,7 +58,7 @@ with sync_playwright() as pw:
     p.select_option('[data-atq=b]', '1'); p.locator('[data-atqo=def]').check(); p.locator('[data-atqo=pod]').check(); p.wait_for_timeout(150)
     confere('escolher a mão inábil e as opções refaz a lista', p.locator('.atq-l button').count() == 4 and 'CA +2' in p.locator('.atq-h').inner_text() and 'mão inábil' in p.locator('.atq-l').inner_text(), p.locator('.atq-l').inner_text()); foto('ataque')
     p.evaluate("()=>{window.R_=[];Dados3D.rolarCom=o=>{R_.push(o)}}"); confere('nada rola sem toque', p.evaluate("R_.length") == 0)
-    p.locator('[data-atqr="0"]').click(); r = p.evaluate("R_[0]"); confere('tocar no ataque rola com o dano a seguir', r and r['pool'] == {'d20': 1} and r['mod'] == 3 and r['depois']['mod'] == 6 and p.locator('#modal').count() == 1, r)   # 12 −2 −4 −3; 1d8+3 +3 do talento
+    p.locator('[data-atqr="0"]').click(); r = p.evaluate("R_[0]"); confere('tocar no ataque rola com o dano a seguir', r and r['pool'] == {'d20': 1} and r['mod'] == 3 and r['depois']['mod'] == 9 and p.locator('#modal').count() == 1, r)   # 12 −2 −4 −3; 1d8+3 +6 do talento
     p.click('[data-atqdef]'); confere('Lutar na Defensiva vira um aviso na ficha por 1 rodada', p.evaluate("S.ss.mag.some(m=>m.n==='Lutar na Defensiva'&&m.r===1)") and 'Defensiva' in p.locator('.rt-chips').inner_text())
     p.locator('.rt-chips [data-rt=ver-mag]').first.click(); p.wait_for_timeout(200); confere('tocar no aviso explica a regra', '+2 na CA' in p.locator('#modal').inner_text(), p.locator('#modal').inner_text()); p.evaluate("fecharModal()")
     # Artimanhas
@@ -70,6 +72,6 @@ with sync_playwright() as pw:
     p.evaluate("aba(2);document.querySelector('[data-sm=\"7\"]').click()"); p.wait_for_timeout(300)
     confere('Sistema › Combate com as três partes e a Tabela 8–2', p.locator('#sp7 details.sis').count() == 3 and 'Penalidades por Lutar com Duas Armas' in p.locator('#sp7').text_content()); p.locator('#sp7 details.sis').nth(1).locator('summary').click(); p.wait_for_timeout(400); foto('sistema')
     confere('Aparar saiu do Assassino e Artimanhas entrou', p.evaluate("(()=>{const s=CLS.find(c=>c.n==='Assassino').s.map(x=>x[0]);return !s.includes('Aparar')&&s.includes('Artimanhas')})()"))
-    confere('63 magias e 35 talentos do livro', p.evaluate("[SP.length,SYS.t.e.length]") == [63, 35], p.evaluate("[SP.length,SYS.t.e.length]"))
+    confere('63 magias e 34 talentos do livro', p.evaluate("[SP.length,SYS.t.e.length]") == [63, 34], p.evaluate("[SP.length,SYS.t.e.length]"))
     b.close()
 print('FALHAS:', falhas) if falhas else print('tudo certo'); raise SystemExit(bool(falhas))

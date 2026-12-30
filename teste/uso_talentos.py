@@ -29,7 +29,7 @@ with sync_playwright() as pw:
     confere(f'os {len(tal)} talentos do livro têm ícone', all(x[1] for x in tal), [x for x in tal if not x[1]])
     print('  sem uso na mesa (só conta passiva):', [x[0] for x in tal if not x[2]])
     art = p.evaluate("Tecnicas.ARTIMANHAS.map(n=>[n,!!HabIco.um(n),!!Usos.explica(n)])"); confere('as 10 Artimanhas: ícone e texto do livro', len(art) == 10 and all(x[1] and x[2] for x in art), art)
-    confere('contas do lembrete', 'CD 16' in p.evaluate("Uso.texto('Pontos de Pressão')") and p.evaluate("Uso.dura('Ataque Sangrento')") == 3 and '−2 no ataque' in p.evaluate("Uso.texto('Ataque Poderoso')"), p.evaluate("Uso.texto('Ataque Poderoso')"))
+    confere('contas do lembrete', 'CD 16' in p.evaluate("Uso.texto('Pontos de Pressão')") and p.evaluate("Uso.dura('Ataque Sangrento')") == 3 and '−2 nos ataques corpo a corpo e manobras, e +4 no dano' in p.evaluate("Uso.texto('Ataque Poderoso')"), p.evaluate("Uso.texto('Ataque Poderoso')"))
     # todas as animações compilam e pintam alguma coisa
     r = p.evaluate("""async()=>{const ruim=[];const tk=Token.imagem;Token.imagem=async()=>document.createElement('canvas');
       const m=modal('<div id=ux></div>'),x=m.querySelector('#ux');

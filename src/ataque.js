@@ -19,7 +19,7 @@ window.AtaqueTotal = (function () {
   const leve = r => !!r && (/\bleve\b/.test(semAc(r.p || '')) || /desarmado|\bdardo\b|shuriken/.test(pl(r)));
   const dupla = r => !!r && /\bdupla\b/.test(semAc(r.p || ''));
   const duasMaos = r => /duas maos/.test(semAc(r.p || ''));
-  const niv = () => Math.max(1, nivelDe(S)), pod = () => 1 + (niv() >= 4) + (niv() >= 7) + (niv() >= 10);
+  const pod = () => Tecnicas.passoPoderoso(bs('bc', 0));   // Ataque Poderoso: −1 e +2, mais −1 e +2 a cada 4 de BBA; ×1,5 com duas mãos, metade na inábil e no natural secundário
   const pas = (n, a, b) => 1 + (n >= a) + (n >= b);
 
   /* opções que aparecem para este personagem: [id, nome, explicação, vale quando] */
@@ -28,7 +28,7 @@ window.AtaqueTotal = (function () {
     return [
       ['def', 'Lutar na Defensiva', '−4 em todos os ataques e +2 na CA até o seu próximo turno', 1],
       ['flanco', 'Flanqueando', '+2 no ataque corpo a corpo', corpo],
-      ['pod', 'Ataque Poderoso', `−${pod()} no ataque e +${pod()} no dano (o dobro com duas mãos, metade na mão inábil)`, tem('Ataque Poderoso') && corpo],
+      ['pod', 'Ataque Poderoso', `−${pod()} no ataque corpo a corpo e +${2 * pod()} no dano (+${3 * pod()} com duas mãos, +${pod()} na mão inábil)`, tem('Ataque Poderoso') && corpo],
       ['rapido', 'Disparo Rápido', 'Um disparo a mais com o BBA mais alto; −2 em todos', tem('Disparo Rápido') && a && dist(a)],
       ['raio', 'Postura do Relâmpago', '−2 em todos e um ataque a mais com a arma da mão primária', sabe('Postura do Relâmpago') && corpo],
       ['fogo', 'Postura do Fogo', `+${Math.max(0, em('sab'))} no dano da mão primária e −2 na CA`, sabe('Postura do Fogo')],
@@ -57,19 +57,19 @@ window.AtaqueTotal = (function () {
     const poe = (r0, x) => r.l.push({ n: x.n || (r0.n || 'Arma').trim(), arma: r0, mao: x.mao, atk: x.atk, dano: x.dano ?? String(r0.d || '').trim(), dm: x.dm || 0, nota: [x.nota, crit && x.mao === 'primária' ? crit : ''].filter(Boolean).join(' · ') });
     if (eNat) {
       const todos = [{ r: a, i: +o.a }, ...nats], um = todos.length === 1 && !/[2-9]|garras|asas/.test(semAc(a.n || ''));
-      todos.forEach(({ r: x }) => { const s = SEC.test(semAc((x.n || '') + ' ' + (x.p || ''))); poe(x, { mao: 'natural', atk: total(x) + geral + mil(x) - (s ? 5 : 0), dm: danoG + (t('pod') ? s ? Math.floor(pod() / 2) : pod() : 0), nota: um ? 'único ataque natural: 1,5 × a Força no dano' : s ? 'secundário: −5 e metade da Força no dano' : '' }); });
+      todos.forEach(({ r: x }) => { const s = SEC.test(semAc((x.n || '') + ' ' + (x.p || ''))); poe(x, { mao: 'natural', atk: total(x) + geral + mil(x) - (s ? 5 : 0), dm: danoG + (t('pod') ? pod() * (s ? 1 : um ? 3 : 2) : 0), nota: um ? 'único ataque natural: 1,5 × a Força no dano' : s ? 'secundário: −5 e metade da Força no dano' : '' }); });
       return r;
     }
-    const base = total(a) + p1 + geral + mil(a), dp = danoG + fogo + (t('pod') && !d ? pod() * (duasMaos(a) || o.dm ? 2 : 1) : 0);
+    const base = total(a) + p1 + geral + mil(a), dp = danoG + fogo + (t('pod') && !d ? pod() * (duasMaos(a) || o.dm && !b && !nats.length ? 3 : 2) : 0);
     const its = [0]; for (let k = 1; B >= 5 && B - 4 * k >= 1; k++) its.push(-4 * k);
     its.forEach((k, i) => poe(a, { mao: 'primária', atk: base + k, dm: dp, nota: i ? `${i + 1}º do BBA` : '' }));
     if (t('rapido')) r.l.splice(1, 0, { ...r.l[0], nota: 'Disparo Rápido' });
     if (t('raio')) { const q = Math.min(Math.max(1, em('sab')), Math.max(0, B)); poe(a, { mao: 'primária', atk: base - B + q, dm: dp, nota: `Relâmpago: BBA ${fm(q)}, Sabedoria (${fm(em('sab'))}) no lugar da Força no dano` }); }
     if (b) { const dt = ponta ? (String(a.p || '').match(/Dupla \(([^)]*)\)/i) || [])[1] || a.d : b.d;
-      poe(b, { n: ponta ? (a.n || 'Arma').trim() + ' (outra ponta)' : null, mao: 'inábil', dano: String(dt || '').trim(), atk: total(b) + p2 + geral + mil(b), dm: danoG + (t('pod') && !dist(b) ? Math.floor(pod() / 2) : 0), nota: 'sem a Força no dano' }); }
-    nats.forEach(({ r: x }) => poe(x, { mao: 'natural', atk: total(x) - 5 + geral + mil(x), dm: danoG + (t('pod') ? Math.floor(pod() / 2) : 0), nota: 'secundário: −5 e metade da Força no dano' }));
+      poe(b, { n: ponta ? (a.n || 'Arma').trim() + ' (outra ponta)' : null, mao: 'inábil', dano: String(dt || '').trim(), atk: total(b) + p2 + geral + mil(b), dm: danoG + (t('pod') && !dist(b) ? pod() : 0), nota: 'sem a Força no dano' }); }
+    nats.forEach(({ r: x }) => poe(x, { mao: 'natural', atk: total(x) - 5 + geral + mil(x), dm: danoG + (t('pod') ? pod() : 0), nota: 'secundário: −5 e metade da Força no dano' }));
     if (t('espec')) poe(a, { mao: 'primária', atk: base, dm: dp, nota: 'Ação Bônus, sem a Força no dano' });
-    if (t('monge')) { const m = nv('Monge'), g = L.find(x => x && /desarmado/.test(pl(x))) || { n: 'Golpe Desarmado', d: m >= 10 ? '2d6' : m >= 7 ? '1d10' : m >= 4 ? '1d8' : '1d6', p: 'Acuidade, Leve' }; poe(g, { mao: 'desarmado', atk: total(g) + p1 + geral + mil(g), dm: danoG + (t('pod') ? pod() : 0), nota: 'Ação Bônus' }); }
+    if (t('monge')) { const m = nv('Monge'), g = L.find(x => x && /desarmado/.test(pl(x))) || { n: 'Golpe Desarmado', d: m >= 10 ? '2d6' : m >= 7 ? '1d10' : m >= 4 ? '1d8' : '1d6', p: 'Acuidade, Leve' }; poe(g, { mao: 'desarmado', atk: total(g) + p1 + geral + mil(g), dm: danoG + (t('pod') ? 2 * pod() : 0), nota: 'Ação Bônus' }); }
     if (duas) r.notas.push(`Duas armas (Tabela 8–2): ${p1 ? '−' + -p1 : '0'} na primária${b ? ` e ${p2 ? '−' + -p2 : '0'} na inábil` : ''}${ed ? ', com Empunhadura Dupla' : ''}.`);
     return r;
   }
@@ -89,7 +89,7 @@ window.AtaqueTotal = (function () {
       <div><label>Mão inábil</label><select data-atq="b"${eNat || !outras.length && !dupla(a) ? ' disabled' : ''}><option value="">Nada (ou escudo)</option>${dupla(a) ? `<option value="ponta"${o.b === 'ponta' ? ' selected' : ''}>A outra ponta da arma</option>` : ''}${outras.map(x => `<option value="${x.i}"${String(o.b) === String(x.i) ? ' selected' : ''}>${esc(x.r.n || 'Arma')}${leve(x.r) ? ' (leve)' : ''}</option>`).join('')}</select></div></div>
       ${nat.length ? `<label class="atq-t">Ataques naturais junto</label><div class="ch">${nat.map(x => `<button type="button" class="${(o.nat || []).includes(x.i) ? 'on' : ''}" data-atqn="${x.i}">${esc(x.r.n)}</button>`).join('')}</div>` : ''}
       <div class="atq-ops">${ops.map(([k, n, tx]) => `<label class="${o[k] ? 'on' : ''}"><input type="checkbox" data-atqo="${k}"${o[k] ? ' checked' : ''}>${HabIco.um(n === 'Flanqueando' ? 'Flanquear' : n === 'Contra a Presa Jurada' ? 'Presa Jurada' : n)}<span><b>${esc(n)}</b><small>${esc(tx)}</small></span></label>`).join('')}
-        ${a && !eNat && !dist(a) && !duasMaos(a) && tem('Ataque Poderoso') && o.pod ? `<label class="${o.dm ? 'on' : ''}"><input type="checkbox" data-atqo="dm"${o.dm ? ' checked' : ''}><span><b>Empunhando com as duas mãos</b><small>O bônus do Ataque Poderoso dobra</small></span></label>` : ''}</div>
+        ${a && !eNat && !dist(a) && !duasMaos(a) && tem('Ataque Poderoso') && o.pod && (o.b ?? '') === '' && !(o.nat || []).length ? `<label class="${o.dm ? 'on' : ''}"><input type="checkbox" data-atqo="dm"${o.dm ? ' checked' : ''}><span><b>Empunhando com as duas mãos</b><small>O bônus de dano do Ataque Poderoso aumenta em 50%</small></span></label>` : ''}</div>
       <div class="atq-out"><label>Outro bônus ou penalidade</label><input ${NM} data-atq="outro" value="${esc(o.outro ?? '')}" placeholder="0"></div>
       ${tem('Foco em Arma') && !S.fa ? '<p class="nt">Foco em Arma: escolha a arma em Habilidades e recursos para o +1 entrar sozinho.</p>' : ''}
       <h3 class="atq-h">${c.l.length} ${c.l.length === 1 ? 'ataque' : 'ataques'} nesta rodada${c.ca ? ` <span>CA ${c.ca > 0 ? '+' : '−'}${Math.abs(c.ca)}</span>` : ''}</h3>
@@ -114,7 +114,7 @@ window.AtaqueTotal = (function () {
   function lista() {
     const A = armas(), q = S.atq || {}; if (!A.length) return [];
     const a = A.some(x => x.i === q.a && (x.r.n || '') === q.n) ? q.a : (A.find(x => !natural(x.r)) || A[0]).i;
-    return conta({ a, b: a === q.a ? q.b : '', nat: a === q.a ? q.nat : [] }).l.map(x => ({ i: A.findIndex(y => y.r === x.arma), n: x.n, a: x.atk, d: linhaDano(x), nota: x.nota }));
+    return conta({ a, b: a === q.a ? q.b : '', nat: a === q.a ? q.nat : [] }).l.map(x => ({ i: A.findIndex(y => y.r === x.arma), n: x.n, a: x.atk, d: linhaDano(x), nota: x.nota, ...(x.mao === 'inábil' ? { m: 1 } : {}) }));
   }
   return { abrir, conta, lista, tem, opcoes: () => { le(); return opcoes(o); } };
 })();

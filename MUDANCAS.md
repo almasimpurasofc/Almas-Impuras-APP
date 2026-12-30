@@ -24,7 +24,10 @@ Pedido do dono: comparar o PDF novo com o do Drive e pôr todas as diferenças n
 - `src/uso.js` (`Uso`): botão Usar em talento, Artimanha e ação de combate, com a mesma animação do mapa. `src/tecnicas.js` é GERADO da extensão (`node ferramentas/tecnicas_extensao.mjs`).
 - Ícones: 40 em `ferramentas/emblemas/hab3.py` e as duas magias em `magias2.py`; `empacota.py <pasta> <extensão> novos` junta só os novos.
 - Testes novos `teste/ataque_total.py`, `teste/uso_talentos.py` e `teste/mapa_tecnicas.py` (o livro novo dentro do mapa).
-- O PDF tem pontos a conferir pelo dono (lista entregue com as notas do livro). Onde a tabela e o texto do talento discordam, o app segue o texto; a última linha da Tabela 8–2 está em branco no PDF e o app usa −2/−2, que é a conta da regra.
+- Segundo PDF do dono no mesmo dia (117 páginas, já no Drive), comparado palavra por palavra com o primeiro. Mudou: Ataque Poderoso (−n no ataque corpo a corpo e +2n no dano, n = 1 + BBA ÷ 4; ×1,5 com duas mãos, metade na inábil e no natural secundário), idioma dos Anões (Anânico), Kata do Kettō, pré-requisitos da tabela de talentos, Escalar, Adestrar Animais e Percepção nos testes de combate.
+- O talento que transformava dados do Ataque Furtivo em sangramento (na página 81 do primeiro PDF) saiu do livro e do app. Ficha que o tenha guarda o texto como talento próprio.
+- "Proficiência com Armaduras Leve" virou "Leves": o nome antigo guardado nas fichas continua valendo (`usos.js`, `habilidades.js` e, na extensão, `escolhas.js` e `simbolo.js`).
+- `S.tot.at` leva `m:1` nos ataques da mão inábil (o mapa precisa para o Ataque Poderoso).
 
 ## 2026-12-29 · Ficha 0.49.0.2: mouse e dedo dos outros no mapa, imagem do token pelo jogador (publicada com o OK do dono)
 Pedido do dono: "Não consigo ver onde estão o mouse e o dedo dos outros". Branch `claude/affectionate-thompson-k7owh8`.

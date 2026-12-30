@@ -4,7 +4,7 @@
    Mesma conta em src/simbolo.js da extensão: mudou aqui, mudar lá. */
 window.HabIco = (function () {
   const tem = { has: k => Object.hasOwn(ICOH, k) };
-  const OUTRO = { 'invocacao-gratis': 'ligacao-primordial', 'dados-de-dobra': 'dobrador-de-essencia', dobras: 'dobrador-de-essencia', 'habilidades-de-foco': 'foco-de-caca', 'circulo-i-plantae': 'segredos-da-natureza', posturas: 'kamae-no-waza', armadilhas: 'armadilheiro' };
+  const OUTRO = { 'invocacao-gratis': 'ligacao-primordial', 'dados-de-dobra': 'dobrador-de-essencia', dobras: 'dobrador-de-essencia', 'habilidades-de-foco': 'foco-de-caca', 'circulo-i-plantae': 'segredos-da-natureza', posturas: 'kamae-no-waza', armadilhas: 'armadilheiro', 'proficiencia-com-armaduras-leve': 'proficiencia-com-armaduras-leves' };
   const EL = { Ar: 'ar', 'Água': 'agua', Terra: 'terra', Fogo: 'fogo', Eletricidade: 'eletricidade', Trevas: 'trevas', Luz: 'luz', 'Criação': 'criacao' };
   const AURA_EL = { fogo: 'fogo', agua: 'agua', terra: 'terra', ar: 'ar', raio: 'eletricidade', trevas: 'trevas', luz: 'luz', gelo: 'agua' };
   const id = n => { const k = icoId(n); return tem.has(k) ? k : OUTRO[k] || ''; };

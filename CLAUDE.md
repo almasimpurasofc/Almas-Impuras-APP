@@ -178,6 +178,7 @@ Campos `f.hex_n` (nome), `f.hex_a` (atributo base), `f.hex` (1º nível), `f.hex
 ## Livro de 30/12, Ataque Total e uso dos talentos (0.50.0)
 `src/ataque.js` (`AtaqueTotal.conta/lista/abrir`): regra do capítulo 8 (iterativos a cada −4, Tabela 8–2). `S.atq` = armas da última escolha, `S.fa` = arma do Foco em Arma, `S.artimanhas` = Artimanhas do Assassino, `S.tot.at` = lista lida pelo mapa. Capítulo de Combate em `CMB` (`dados.js`), aba `#sp7`.
 `src/uso.js` (`Uso`): ícone, animação e botão Usar de talentos, Artimanhas e ações de combate; quem dura entra em `S.ss.mag`. `src/tecnicas.js` é GERADO por `node ferramentas/tecnicas_extensao.mjs` (rodar quando `tecnicas.js` ou `vfx-tecnicas.js` da extensão mudar). Nada rola sozinho. Ícone novo de habilidade: `@icone` em `ferramentas/emblemas/hab3.py` e `empacota.py <pasta> <extensão> novos`.
+Ataque Poderoso: `Tecnicas.passoPoderoso(bba)` = n; −n no ataque corpo a corpo, +2n no dano (3n com duas mãos, n na inábil ou natural secundário). Talento que muda de nome no livro: aceitar o antigo em `usos.js`, `habilidades.js` (`OUTRO`) e, na extensão, `escolhas.js` (`ANTIGOS`) e `simbolo.js`.
 Quando a tabela do livro e o texto do talento discordam, vale o texto, e o dono é avisado. Testes `teste/ataque_total.py`, `teste/uso_talentos.py`.
 
 ## Valores de atributo (0.9.1)

@@ -9,7 +9,7 @@ window.Uso = (function () {
   /* na extensão o talento Disparo Preciso leva "(talento)" no nome, porque o Foco de Caça é igual */
   const chave = (n, foco) => n === 'Disparo Preciso' ? foco ? '' : Tecnicas.TALENTO_PRECISO : n, tem = n => !!Tecnicas.tecnica(chave(n));
   const cls = () => S.cls.filter(c => c && c.n && nu(c.l) > 0).map(c => c.n + ' ' + Math.floor(nu(c.l))).join(' / ');
-  const ctx = () => Tecnicas.contexto({ app: { cls: cls() } }, em('int'));
+  const ctx = () => Tecnicas.contexto({ app: { cls: cls(), dados: { bba: bs('bc', 0) } } }, em('int'));
   const texto = n => { const t = Tecnicas.tecnica(chave(n)); return t ? t.d(ctx()) : ''; };
   const dura = n => { const t = Tecnicas.tecnica(chave(n)); return t && t.dur ? t.dur(ctx()) : 0; };
   const lista = () => { const g = window.Usos && Usos.aprendidas().find(g => g.id === 'artimanhas'); return g ? [...g.ativos] : []; };

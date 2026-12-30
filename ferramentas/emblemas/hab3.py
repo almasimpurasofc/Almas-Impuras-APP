@@ -51,7 +51,7 @@ def _():
 @icone('mobilidade', 'Mobilidade', 'Ar')
 def _():
     b = bota(); a = asa(); e = E(voluta([(-.94, -.70), (-.40, -.78), (.20, -.72), (.70, -.80)], .075)); e.poe(leva(b[0], .16, .06, 0, .92), leva(b[1].buffer(.005), .16, .06, 0, .92), .03); s = leva(esp(a[0]), -.02, .28, 6, .82); e.poe(s, leva(esp(asa(W * .95)[1]), -.02, .28, 6, .82), .034); e.mais(LO(.64, .66, .06), LO(.82, .36, .045)); return e
-@icone('proficiencia-com-armaduras-leve', 'Proficiência com Armaduras Leve', 'Terra')
+@icone('proficiencia-com-armaduras-leves', 'Proficiência com Armaduras Leves', 'Terra')
 def _():
     c = meia([(0, .46), (.16, .52), (.26, .78), (.50, .70), (.60, .36), (.44, .20), (.46, -.30), (.58, -.72), (0, -.80)]); e = E(cont(c, W * .95), tra([(0, .46), (0, -.30)], w=W * .55), [tra([(-.10, y), (.10, y - .10)], [(.10, y), (-.10, y - .10)], w=W * .55) for y in (.28, .08, -.12)], par(tra([(.18, .50), (.30, .10), (.28, -.28)], w=W * .55, a=.2, b=.2))); f = pol([(-.47, -.30), (.47, -.30), (.51, -.44), (-.51, -.44)]); e.poe(f, une(cont(f, W * .6), LO(0, -.37, .05, 1.0)), .02); e.mais(par(tra([(.20, -.50), (.24, -.76)], w=W * .5)))
     s = leva(escudo(.42), .52, -.40); e.poe(s, une(cont(s, W * .85), leva(cont(escudo(.42), 0), 0, 0), LO(.52, -.36, .07, 1.6)), .036); return e
@@ -67,9 +67,6 @@ def _():
     e = E(); a = adaga(1.30, .26, .24, .28); b = pol([(-.17, .0), (.17, .0), (.20, .16), (.13, -.52), (0, -.72), (-.13, -.52), (-.20, .16)]); b = pol([(-.19, .14), (.19, .14), (.13, -.50), (0, -.74), (-.13, -.50)]); x = lambda g, dx=0, dy=0: leva(g, dx, dy, 45)
     s = leva(b, .40, -.40, 45); s0 = leva(a[0], .02, .02, 0); e.arma(a, .76, .72, 135, 1.0); e.poe(leva(b, -.34, -.34, -45), une(cont(leva(b, -.34, -.34, -45), W * .85), leva(tra([(-.17, .02), (.17, .02)], [(-.10, -.40), (.10, -.40)], w=W * .7), -.34, -.34, -45)), .05); e.mais([reta((x_, y_), (x_ + L, y_ + L), .07, .8, .15) for x_, y_, L in ((-.62, .06, .40), (-.34, .52, .30), (.06, -.62, .40), (.52, -.34, .30))]); return e
 # ---------------------------------------------------------------- talentos de classe, conjuração e gerais
-@icone('ataque-lacerante', 'Ataque Lacerante', 'Sangue')
-def _():
-    e = E(); a = adaga(1.72, .28, .27, .30); s = leva(a[0], -.62, -.70, -42); e.mais(menos([pincel(q, .13, .5, .8, pico=.45) for q in ([(-.80, .74), (-.36, .30), (-.02, -.40)], [(-.34, .86), (.18, .30), (.42, -.56)], [(.16, .90), (.62, .34), (.80, -.40)])], s)); e.arma(a, -.62, -.70, -42); e.mais(gota(.12, -.72, .10, 0, 1.7), gota(.46, -.82, .07, 0, 1.7)); return e
 @icone('combatente-belico', 'Combatente Bélico', 'Eletricidade')
 def _():
     e = E(); a = espada(2.06, .19, .30, .32); c = cajado(1.98); e.arma(c, .66, -.76, 40); e.arma(a, -.68, -.78, -41); e.mais(estrela(0, .72, .17), LO(0, -.66, .07), par(LO(.78, .06, .05))); return e
