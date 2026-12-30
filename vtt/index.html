@@ -3152,8 +3152,9 @@ function ouveNuvem() {
   }, e => { if (n !== NV) return; n.off = null; if (negou(e) && (n.h || RD.nvCopia)) acabaSala('O mestre fechou a sala, ou tirou você dela.'); }); dizOi();
 }
 const calaNuvem = () => { if (NV.off) NV.off(); NV.off = null; NV.vivas.clear(); NV.pri = true; NV.tudo = false; NV.d = null; };
+const semArquivo = () => [...itens().values()].some(i => { const e = i.im && !i.pxi && E.imagens.get(i.im); return i.im && !i.pxi && !(e && (e.blob || e.tela || e.url)); });
 async function chegaNuvem(n, h) {
-  if (!h) { if (n.h && solitario()) acabaSala('O mestre fechou a sala.'); return; } n.h = h; if (h.at === n.at) return; const pri = n.pri; n.pri = false; if (pri && h.at <= RD.ate) { n.at = h.at; return; }
+  if (!h) { if (n.h && solitario()) acabaSala('O mestre fechou a sala.'); return; } n.h = h; if (h.at === n.at) return; const pri = n.pri; n.pri = false; if (pri && h.at <= RD.ate) { n.at = h.at; if (!semArquivo()) return; const d = await abreNuvem(n, h); if (n === NV && solitario()) { anotaImagens(d.ims); faltam(); } return; }   // a cópia deste aparelho está em dia, mas saiu do mapa antes de as imagens chegarem
   const d = await abreNuvem(n, h); if (n !== NV || !solitario() || h.at < n.at) return; n.at = h.at; n.d = d; poeNuvem(); mostraNuvem(d); chamaJa(pri);
 }
 /* a nuvem mudou: o mestre está no mapa. Em vez de esperar a próxima tentativa, chama agora */

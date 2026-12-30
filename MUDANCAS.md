@@ -22,6 +22,7 @@ O dono, com foto: "Tokens desaparecendo" (só as barras e os efeitos). Branch `c
 - Causa: a extensão recebe cada token com o endereço da miniatura, e `deKit` (`mapa/src/extensao.js`) comparava esse endereço com o de agora para saber se a figura mudou. Se a extensão tinha lido o token antes de a figura chegar (endereço vazio), ou antes de a ficha ser editada (miniatura antiga), mudar PV ou PM trocava `im` por `url:` (nada) ou `url:data:…` (miniatura borrada), para a mesa toda. Vindo do jogador, só passou a valer na 0.49.0.2, que deixou o jogador trocar a imagem.
 - Agora `deKit` nunca troca a figura de item que já existe; `kitDe` se refaz quando a figura chega (`imagemNova`); cópia feita pela extensão usa a figura inteira (`daMini`); o mestre manda a figura antes do token (`redeOp`); figura vazia de aparelho antigo é recusada, a vida vale (`comFigura`).
 - Conserto: `consertaFiguras`, 0,4 s depois de abrir a cena, no aparelho de quem tem a mesa, acha a figura por miniatura, ficha, `ims` ou nome.
+- Segundo defeito, achado pelo teste: jogador que saía do mapa antes de as imagens baixarem e voltava com o mestre fora entrava pela cópia do aparelho e nunca mais pedia as imagens. `chegaNuvem` agora as pede (`semArquivo`, `nuvem.js`).
 - Rede de segurança: arquivo que não abre usa a miniatura; token sem figura mostra um vulto (`semTex`, `desenho.js`).
 - Teste novo `teste/mapa_figura.py`. A extensão não mudou.
 
