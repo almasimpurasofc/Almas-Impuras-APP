@@ -17,6 +17,14 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
+## 2026-12-30 · Ficha 0.50.0.2: tokens sem figura no mapa (falta o OK para publicar)
+O dono, com foto: "Tokens desaparecendo" (só as barras e os efeitos). Branch `claude/affectionate-thompson-k7owh8`.
+- Causa: a extensão recebe cada token com o endereço da miniatura, e `deKit` (`mapa/src/extensao.js`) comparava esse endereço com o de agora para saber se a figura mudou. Se a extensão tinha lido o token antes de a figura chegar (endereço vazio), ou antes de a ficha ser editada (miniatura antiga), mudar PV ou PM trocava `im` por `url:` (nada) ou `url:data:…` (miniatura borrada), para a mesa toda. Vindo do jogador, só passou a valer na 0.49.0.2, que deixou o jogador trocar a imagem.
+- Agora `deKit` nunca troca a figura de item que já existe; `kitDe` se refaz quando a figura chega (`imagemNova`); cópia feita pela extensão usa a figura inteira (`daMini`); o mestre manda a figura antes do token (`redeOp`); figura vazia de aparelho antigo é recusada, a vida vale (`comFigura`).
+- Conserto: `consertaFiguras`, 0,4 s depois de abrir a cena, no aparelho de quem tem a mesa, acha a figura por miniatura, ficha, `ims` ou nome.
+- Rede de segurança: arquivo que não abre usa a miniatura; token sem figura mostra um vulto (`semTex`, `desenho.js`).
+- Teste novo `teste/mapa_figura.py`. A extensão não mudou.
+
 ## 2026-12-30 · Ficha 0.50.0.1: o app não abria com talento na ficha (publicada com o OK do dono)
 O dono, com foto: "Abrindo grimório eternamente". Branch `claude/affectionate-thompson-k7owh8`.
 - Causa: `rtal` (lista de talentos, `app.js`) passou a usar `HabIco` na 0.50.0, e `app.js` desenha a ficha antes de `habilidades.js` carregar. Um erro ali parava o `<script>` inteiro, inclusive a abertura. `build.py` agora põe `habilidades.js` e `tecnicas.js` antes de `app.js`.

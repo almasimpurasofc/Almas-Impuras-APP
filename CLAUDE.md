@@ -216,6 +216,9 @@ Depois vem `login()` (0.6.0): "Fazendo login" espera `Conta.pronto()` (primeiro 
 ## Abrir sempre (0.50.0.1)
 O app é um `<script>` só: erro ao carregar para tudo. `app.js` desenha a ficha guardada antes de os arquivos seguintes do `build.py` existirem: o que `preencher()` usa vem antes dele na lista ou passa por `window.X?.`. `src/socorro.js` (à parte) aparece se a abertura não rodou. Rodar `teste/abre_com_fichas.py` antes de toda publicação: teste que cria a ficha com o app aberto não pega esse erro.
 
+## Figura do token no mapa (0.50.0.2)
+A extensão nunca troca a figura de um item que já existe (`deKit` guarda `im`, `w`, `h`): o endereço que ela tem é o da miniatura e pode ser antigo ou vazio. `im` = `url:` ou `url:data:…` num token é estrago (`semFigura`), consertado por `consertaFiguras`. Token sem figura mostra um vulto (`semTex`), nunca some. Teste `teste/mapa_figura.py`.
+
 ## Notas de atualização
 `NOTAS` em `src/compartilhar.js` (a mais nova primeiro): a cada `VERSAO` nova, acrescente a entrada dela em linguagem de jogador.
 Tela em `src/notas.js` (0.47.0, pedido do dono: Resumo e Completa): cada versão também precisa da linha dela em `R` (`ícone|título|frase;frase`). Sem botão para abrir uma versão só (pedido do dono). Teste `teste/notas.py`.

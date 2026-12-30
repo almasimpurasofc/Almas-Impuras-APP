@@ -70,12 +70,21 @@ function sobe(fonte) {
   const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !(self.ImageBitmap && fonte instanceof ImageBitmap)); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, fonte); gl.generateMipmap(gl.TEXTURE_2D);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t;
 }
+/* token nunca some: sem figura (não veio, ou o arquivo não abre), um vulto no lugar */
+let vulto = null;
+function semTex(i) {
+  if (!['personagem', 'montaria'].includes(i.camada)) return null; const t = TX.get(i.im); if (E.imagens.has(i.im) && !(t && t.falhou)) return null;
+  return vulto || (vulto = sobe(novaTela(256, 256, x => {
+    const g = x.createRadialGradient(128, 96, 10, 128, 128, 118); g.addColorStop(0, '#4a2228'); g.addColorStop(1, '#160d0f'); const aro = (r, l, c) => { x.beginPath(); x.arc(128, 128, r, 0, 7); x.lineWidth = l; x.strokeStyle = c; x.stroke(); };
+    x.beginPath(); x.arc(128, 128, 116, 0, 7); x.fillStyle = g; x.fill(); x.save(); x.clip(); x.fillStyle = '#c9a45c'; x.globalAlpha = .55; x.beginPath(); x.ellipse(128, 104, 33, 39, 0, 0, 7); x.fill(); x.beginPath(); x.ellipse(128, 226, 72, 70, 0, 0, 7); x.fill(); x.restore(); aro(116, 7, '#8d6c35'); aro(104, 2, '#8d6c3599');
+  })));
+}
 function textura(id) {
   const e = E.imagens.get(id), q = e && e.anim && texAnim(id, e); if (q) return q; let t = TX.get(id); if (t) return t.t; if (!e) return null; TX.set(id, t = { t: null });
   (async () => {
     let f = e.tela; const mi = !f && !e.url && !e.blob && e.mini; if (mi) { f = new Image(); f.src = mi; await f.decode(); } if (!f && e.url && !e.blob) { f = new Image(); f.src = e.url; await f.decode(); } if (!f) { const m = MAXTEX(), k = Math.min(1, m / Math.max(e.w, e.h)), b = e.blob; f = await createImageBitmap(b, k < 1 ? { resizeWidth: Math.round(e.w * k), resizeHeight: Math.round(e.h * k), resizeQuality: 'high', premultiplyAlpha: 'premultiply' } : { premultiplyAlpha: 'premultiply' }); }
     if (TX.get(id) !== t) return; t.t = sobe(f); if (f.close) f.close(); suja();
-  })().catch(() => { t.falhou = true; if (e.url && !e.blob) setTimeout(() => { if (TX.get(id) === t) { TX.delete(id); suja(); } }, 15000); });   // imagem de endereço sem rede: tenta de novo
+  })().catch(() => { t.falhou = true; if (e.mini && e.blob) { const f = new Image(); f.src = e.mini; f.decode().then(() => { if (TX.get(id) === t && !t.t) { t.t = sobe(f); suja(); } }, () => { }); } if (e.url && !e.blob) setTimeout(() => { if (TX.get(id) === t) { TX.delete(id); suja(); } }, 15000); });   // imagem de endereço sem rede: tenta de novo
   return null;
 }
 /* textos viram textura; a nitidez acompanha o zoom em degraus */
@@ -146,7 +155,7 @@ function pinta(agora) {
     if (i0.t === 'nev') { nev.push(i0); continue; } if (daParede(i0) || (!i0.vis && !mestre) || (luz && escondido(i0))) continue; locaisAte(Math.min(corte, NIVEL[i0.camada]), i0.z - .5);
     const i = vivo(i0), b = caixaLocal(i), R = Math.hypot(Math.max(-b[0], b[2]), Math.max(-b[1], b[3])) * i.s; if (i.x + R < x0 || i.x - R > x1 || i.y + R * 1.4 < y0 || i.y - R > y1) continue; n++;
     const alfa = (i.vis ? 1 : .42) * (i.camada === 'teto' ? telhado(i) : 1);
-    if (i.t === 'img') { const t = textura(i.im); if (t) { const g = GE.size ? gesto(i.id, i, agora) : null, ar = LEV.size || MV.size || E.arrasto ? noAr(i, agora) : null, k = (g ? g.k : 1) * (ar ? ar.k : 1), gr = ar ? ar.g : 0; if (g) { anim = true; ondaDe(g, i); } if (ar) { if (ar.vive) anim = true; sombraDe(ar, i); } usa(P.img); gl.bindTexture(gl.TEXTURE_2D, t); matriz(P.img, i.x, i.y, i.r + gr, i.w * i.s * k, i.h * i.s * k); gl.uniform1f(P.img.k, g ? alfa * g.a : alfa); gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); } }
+    if (i.t === 'img') { const t = textura(i.im) || semTex(i); if (t) { const g = GE.size ? gesto(i.id, i, agora) : null, ar = LEV.size || MV.size || E.arrasto ? noAr(i, agora) : null, k = (g ? g.k : 1) * (ar ? ar.k : 1), gr = ar ? ar.g : 0; if (g) { anim = true; ondaDe(g, i); } if (ar) { if (ar.vive) anim = true; sombraDe(ar, i); } usa(P.img); gl.bindTexture(gl.TEXTURE_2D, t); matriz(P.img, i.x, i.y, i.r + gr, i.w * i.s * k, i.h * i.s * k); gl.uniform1f(P.img.k, g ? alfa * g.a : alfa); gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); } }
     else if (i.t === 'des') pintaForma(i, alfa); else if (i.t === 'txt') pintaTexto(i.txt, i.cor, i.x, i.y, i.tam * i.s, i.r, '#1a0c0acc', alfa); else if (i.t === 'nota') pintaNota(i, i.vis ? 1 : .72);
     else if (i.t === 'kit' && pintaKit(i.k, i.x, i.y, i.r, i.s, i.s, alfa, agora)) anim = true;
   }
@@ -201,4 +210,4 @@ function quadro(agora) {
   sujo = false; const t = performance.now(); pinta(agora); V.cpu = V.cpu * .9 + (performance.now() - t) * .1; aoQuadro(agora); raf = requestAnimationFrame(quadro);
 }
 tela.addEventListener('webglcontextlost', e => { e.preventDefault(); cancelAnimationFrame(raf); raf = 1; });
-tela.addEventListener('webglcontextrestored', () => { TX.clear(); for (const id of [...AN.keys()]) soltaAnim(id); TT.clear(); FX.clear(); for (const i of [...itens().values(), ...(window.__obr ? window.__obr.locais : [])]) { const c = i.commands || (i.k && i.k.commands); if (c) MA.delete(c); } for (const i of itens().values()) if (i.pts) i.pts = i.pts.slice(); monta(); raf = 0; suja(); });
+tela.addEventListener('webglcontextrestored', () => { TX.clear(); vulto = null; for (const id of [...AN.keys()]) soltaAnim(id); TT.clear(); FX.clear(); for (const i of [...itens().values(), ...(window.__obr ? window.__obr.locais : [])]) { const c = i.commands || (i.k && i.k.commands); if (c) MA.delete(c); } for (const i of itens().values()) if (i.pts) i.pts = i.pts.slice(); monta(); raf = 0; suja(); });

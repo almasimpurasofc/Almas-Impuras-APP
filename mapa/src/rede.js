@@ -46,7 +46,7 @@ function opsDe(L, todas) { const l = []; for (const [id, a, v] of L) { const A =
 /* chamada por aplica(), depois de valer aqui. L = [[id, antes, depois]] */
 function redeOp(L) {
   if (visita()) { if (RD.de) return; const l = opsDe(L, true); if (!l.length) return; for (const o of l) RD.pend.set(o[1], (RD.pend.get(o[1]) || 0) + 1); for (const [id, a] of L) if (RD.pend.has(id) && !RD.solto.has(id)) RD.solto.set(id, a); agendaCarta(); aosColegas({ k: 'op', c: E.cena.id, l }); ofereceImagens(L.filter(([, a, v]) => v && v.im && (!a || a.im !== v.im || a.ims !== v.ims)).map(x => x[2])); return fala(mestreQ(), { k: 'op', l }); }
-  const l = opsDe(L); if (l.length) todos({ k: 'op', l }, RD.de); if (!RD.de) for (const q of RD.q.values()) mandaImagens(q);
+  if (!RD.de) for (const q of RD.q.values()) mandaImagens(q); const l = opsDe(L); if (l.length) todos({ k: 'op', l }, RD.de);   // a figura antes do token
 }
 const mestreQ = () => RD.q.get('mestre');
 function poeRede(pares, de) { RD.de = de; try { aplica(pares); } finally { RD.de = null; } }
@@ -93,8 +93,10 @@ function podeJog(q, [t, id, o], v) {
   if (v.t === 'par') return v.tipo === 'porta' && !v.tranca && Object.keys(o.d).every(k => k === 'aberta' || (k === 'tranca' && !o.d[k])) && !o.x.length && !o.m;
   if (daParede(v) || v.t === 'nev' || v.camada === 'mapa' || v.camada === 'teto') return false; if (!GENTE_C.includes(v.camada)) return false; const anda = ['x', 'y', 'r'].some(k => k in o.d); return !(anda && v.trav) && Object.keys(o.d).every(k => LIVRES.includes(k)) && o.x.every(k => k === 'preso' || k === 'pxi');
 }
+/* aparelho com a versão antiga ainda manda a figura vazia junto com a vida: a vida vale, a figura não */
+const comFigura = (o, v) => { if (o[0] !== 'm' || !v || v.t !== 'img' || !o[2] || !o[2].d || !semFigura(o[2].d.im)) return o; const { im, w, h, pxi, ...d } = o[2].d; return [o[0], o[1], { ...o[2], d }, ...o.slice(3)]; };
 function confereOps(q, l, I) {
-  const P = [], agora = new Map(); for (const o0 of l) { if (!Array.isArray(o0)) continue; const id = o0[1], v = agora.has(id) ? agora.get(id) : I.get(id) || null, o = soJog(q, o0, v); if (o[0] === 'm' && v && o0[3]) o[2] = semConflito(o[2], v, o0[3]); if (!podeJog(q, o, v) || (o[0] === 'm' && nada(o[2]))) continue; const n = o[0] === 'x' ? null : itemBom(o[0] === 'p' ? { ...o[2], quem: q.id } : juntaDif(v, o[2]), id); if (n !== undefined) { agora.set(id, n); P.push([id, n]); } }
+  const P = [], agora = new Map(); for (const o0 of l) { if (!Array.isArray(o0)) continue; const id = o0[1], v = agora.has(id) ? agora.get(id) : I.get(id) || null, o = soJog(q, comFigura(o0, v), v); if (o[0] === 'm' && v && o0[3]) o[2] = semConflito(o[2], v, o0[3]); if (!podeJog(q, o, v) || (o[0] === 'm' && nada(o[2]))) continue; const n = o[0] === 'x' ? null : itemBom(o[0] === 'p' ? { ...o[2], quem: q.id } : juntaDif(v, o[2]), id); if (n !== undefined) { agora.set(id, n); P.push([id, n]); } }
   return P;
 }
 function pedeOps(q, l) {

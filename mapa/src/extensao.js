@@ -6,7 +6,7 @@ const EXT = 'ext/', LG = Math.PI / 180;
 const KD = new WeakMap(), semTexto = { type: 'PLAIN', plainText: '', richText: [], width: 'AUTO', height: 'AUTO', style: {} };
 const urlDe = i => { const e = E.imagens.get(i.im); return e ? e.url || e.mini : ''; };
 function kitDe(i) {
-  let k = KD.get(i); if (k) return k;
+  let k = KD.get(i); if (k && (i.t !== 'img' || k.image.url === urlDe(i))) return k;   // a figura pode ter chegado, ou mudado, depois
   const c = { id: i.id, name: i.nome || i.etq || '', position: { x: i.x, y: i.y }, rotation: i.r / LG, scale: { x: i.s, y: i.s }, visible: i.vis, locked: !!i.trav, zIndex: i.z, layer: CAMADA_KIT[i.camada] || 'PROP', metadata: i.meta || {}, createdUserId: i.quem || '', lastModified: i.lm || '', lastModifiedUserId: i.lmq || '', attachedTo: i.preso, disableHit: i.semToque, disableAttachmentBehavior: i.sem, description: i.desc };
   if (i.t === 'kit') { k = { ...i.k, ...c }; if (i.k.scale && i.k.scale.x) k.scale.y = i.s * i.k.scale.y / i.k.scale.x; }
   else if (i.t === 'img') { const e = E.imagens.get(i.im) || { w: 100, h: 100 }; k = { ...c, type: 'IMAGE', image: { url: urlDe(i), mime: 'image/png', width: e.w, height: e.h }, grid: { dpi: e.w / (i.w / G), offset: { x: e.w / 2, y: e.h / 2 } }, textItemType: 'LABEL', text: { ...semTexto, plainText: i.etq || '' } }; }
@@ -14,13 +14,26 @@ function kitDe(i) {
   else k = { ...c, type: 'CURVE', points: i.pts.map(([x, y]) => ({ x, y })), style: { fillColor: i.cor || '#000', fillOpacity: i.preen || 0, strokeColor: i.cor || '#000', strokeOpacity: 1, strokeWidth: i.esp || 0, strokeDash: [], tension: 0, closed: !!i.fechado } };
   for (const n in k) if (k[n] === undefined) delete k[n]; KD.set(i, k); return k;
 }
+/* cópia que a extensão faz de um token (encontro, duplicata) traz a miniatura dele: vale a figura inteira */
+const daMini = u => typeof u === 'string' && u.startsWith('data:') ? [...E.imagens.values()].find(e => e.mini === u && !e.url && (e.blob || e.tela || e.anim)) : null;
+/* a figura de um token chegou ou mudou: a extensão relê */
+function imagemNova(id) { if (window.pronto && [...itens().values()].some(i => { const k = i.im === id && KD.get(i); return k && k.image.url !== urlDe(i); })) { listaKit.o = null; avisaItens(); } }
+/* até a 0.50.0.1, mudar a vida de um token podia trocar a figura dele por nada ('url:') ou pela miniatura ('url:data:…'). O aparelho de quem tem a mesa acha a certa e devolve */
+const semFigura = im => typeof im === 'string' && /^url:(data:|$)/.test(im);
+function figuraDe(i) {
+  const tem = e => e && !e.url && (e.blob || e.tela || e.anim) ? e : null, a = ((i.meta || {})[FICHA] || {}).app, f = a && a.fid && E.imagens.get('app:' + a.fid), nomes = [i.nome, i.etq].filter(Boolean).flatMap(n => [n, String(n).replace(/\s+\d+$/, '')]).map(chaveTxt);
+  return tem(daMini(i.im.slice(4))) || tem(f && noLugar(f)) || tem(f) || (i.ims || []).map(x => tem(E.imagens.get(x.im || x))).find(Boolean) || [...E.imagens.values()].filter(e => tem(e) && !e.modelo && e.camada !== 'mapa' && nomes.includes(chaveTxt(e.nome || ''))).sort((x, y) => (y.camada === i.camada) - (x.camada === i.camada) || !!x.fora - !!y.fora || (y.uso || 0) - (x.uso || 0))[0] || null;
+}
+function consertaFiguras() { if (!E.sala || visita()) return 0; const P = []; for (const i of itens().values()) if (i.t === 'img' && semFigura(i.im)) { const e = figuraDe(i); if (e) { const n = { ...i, im: e.id, h: i.w * e.h / e.w }; delete n.pxi; P.push([i.id, n]); } } if (P.length) aplica(P); return P.length; }
 const igualK = (a, b) => a === b || Hs.igual(a, b);
 function deKit(k, v) {
   const c = { id: k.id, nome: k.name, vis: k.visible !== false, trav: !!k.locked, z: k.zIndex, camada: DE_KIT[k.layer] || 'acessorio', r: (k.rotation || 0) * LG, s: k.scale.x, x: k.position.x, y: k.position.y, meta: k.metadata, preso: k.attachedTo, quem: k.createdUserId, semToque: k.disableHit || undefined, sem: k.disableAttachmentBehavior, desc: k.description, lm: k.lastModified, lmq: k.lastModifiedUserId };
   if (v) { const a = kitDe(v), g = (n, x) => { if (igualK(k[n], a[n])) { if (v[x] === undefined) delete c[x]; else c[x] = v[x]; } }; g('name', 'nome'); g('locked', 'trav'); g('disableHit', 'semToque'); g('disableAttachmentBehavior', 'sem'); g('description', 'desc'); g('attachedTo', 'preso'); g('createdUserId', 'quem'); }   // só vai o que a extensão mudou
+  if (v && v.t === 'img') return { ...v, ...c };   // a extensão nunca troca a figura de um token que já existe: a dela pode ser a de antes, ou nenhuma
   if (k.type === 'IMAGE') {
+    const e = daMini(k.image.url);
     const q = G / k.grid.dpi, lx = (k.image.width / 2 - k.grid.offset.x) * q * k.scale.x, ly = (k.image.height / 2 - k.grid.offset.y) * q * k.scale.y, C = Math.cos(c.r), S = Math.sin(c.r);
-    return { ...v, ...c, t: 'img', ...(v && v.t === 'img' && urlDe(v) === k.image.url ? { im: v.im } : { im: imagemUrl(k.image), pxi: [k.image.width, k.image.height] }), w: k.image.width * q, h: k.image.height * q, x: c.x + lx * C - ly * S, y: c.y + lx * S + ly * C };
+    return { ...v, ...c, t: 'img', ...(e ? { im: e.id } : { im: imagemUrl(k.image), pxi: [k.image.width, k.image.height] }), w: k.image.width * q, h: k.image.height * q, x: c.x + lx * C - ly * S, y: c.y + lx * S + ly * C };
   }
   if (v && v.t !== 'kit') return { ...v, ...c }; return { ...c, t: 'kit', k };
 }
@@ -60,7 +73,7 @@ const avisaItens = () => { if (avisaIt) return; avisaIt = true; queueMicrotask((
 let selAntes = '', papelAntes = 'mestre', gradeAntes = null;
 /* chamado por mudou(): conta à extensão o que mudou na seleção, no papel e na grade */
 function avisaExtensao() { const s = [...E.sel].join(); if (s !== selAntes || papelAntes !== E.papel) { selAntes = s; papelAntes = E.papel; queueMicrotask(Hs.avisaJogador); } if (gradeAntes !== E.cena.grade) { const j = gradeAntes; gradeAntes = E.cena.grade; if (j) Hs.emite('grade', { dpi: G, scale: Hs.escala.raw }); } }
-function trocouCena() { for (const q of [...PN]) if (q.tok) soltaQuadro(q); imagensDaCena(); Hs.locais = []; Hs.versao++; gradeAntes = E.cena.grade; Hs.emite('pronta', false); setTimeout(() => { Hs.emite('pronta', true); Hs.emite('cena', Hs.cena); }, 60); } // sem avisar os itens junto: a extensão já os lê ao receber "pronta", e os dois avisos no mesmo instante se atropelam
+function trocouCena() { for (const q of [...PN]) if (q.tok) soltaQuadro(q); imagensDaCena(); setTimeout(consertaFiguras, 400); Hs.locais = []; Hs.versao++; gradeAntes = E.cena.grade; Hs.emite('pronta', false); setTimeout(() => { Hs.emite('pronta', true); Hs.emite('cena', Hs.cena); }, 60); } // sem avisar os itens junto: a extensão já os lê ao receber "pronta", e os dois avisos no mesmo instante se atropelam
 
 /* imagem que a extensão pôs por endereço: volta a ser conhecida quando a cena gravada abre */
 function imagensDaCena() { for (const i of itens().values()) if (i.pxi && !E.imagens.has(i.im)) imagemUrl({ url: i.im.slice(4), width: i.pxi[0], height: i.pxi[1] }); }

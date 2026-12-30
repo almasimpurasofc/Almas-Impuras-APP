@@ -134,7 +134,7 @@ function poeLembrado(ent, x, y) {
 /* o único acompanha o que muda na cena (vida, condições, tamanho…): vai junto com a gravação da cena */
 const LV = new Map();
 /* ---------- várias imagens no mesmo token (i.ims): um toque troca, o resto do token fica igual ---------- */
-const imagensDe = i => [...new Set([...(i.ims || []), i.im])].filter(k => E.imagens.has(k));
+const imagensDe = i => [...new Set([...(i.ims || []), i.im])].filter(k => E.imagens.has(k) && !semFigura(k));
 function linhaImagens(u) { const L = imagensDe(u); return `<div class="lims"><span>${ic('foto')}Imagem</span><div>${L.map(k => { const e = E.imagens.get(k); return `<button type="button" data-a="poeim" data-img="${esc(k)}" class="${k === u.im ? 'on' : ''}" aria-pressed="${k === u.im}" title="${esc(e.nome)}" aria-label="Usar a imagem ${esc(e.nome)}" style="background-image:url(${e.mini || e.url})"></button>`; }).join('')}<button type="button" data-a="maisim" class="mais" title="Pôr outra imagem" aria-label="Pôr outra imagem">${ic('mais')}</button></div></div>`; }
 async function poeImagem(id, im) {
   const e = E.imagens.get(im), u0 = itens().get(id); if (!e || !u0 || u0.im === im) return; const cena = E.cena; for (let k = 0; k < 40 && !textura(im); k++) await new Promise(ok => setTimeout(ok, 50));   // já carregada: o token não pisca

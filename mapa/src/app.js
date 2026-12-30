@@ -16,7 +16,7 @@ async function montaApp(L, uid, so) {
     registraImagem({ ...(j || {}), id, nome, camada: 'personagem', blob, anim: undefined, w: TKN, h: TKN, casas: (tkc && +tkc.cel) || 1, mini: mini(cv), etq: nome, criada: j ? j.criada : Date.now(), app: { fid: x.id, uid, tipo, camp: x.camp || '', pasta: x.pasta || '', det }, x: dados, v, fora: undefined }, true); n++;
     const t = TX.get(id); if (t) { TX.delete(id); if (t.t) gl.deleteTexture(t.t); } soltaAnim(id);
   }
-  if (uid && !so) for (const e of [...E.imagens.values()]) if (e.app && e.app.uid === uid && !ids.has(e.id)) apagaImagem(e.id); if (n) { docaUi(); suja(); if (AC.ger && $('#janela .gerente')) gerente(); } filmes(L); return n;
+  if (uid && !so) for (const e of [...E.imagens.values()]) if (e.app && e.app.uid === uid && !ids.has(e.id)) apagaImagem(e.id); if (n) { consertaFiguras(); docaUi(); suja(); if (AC.ger && $('#janela .gerente')) gerente(); } filmes(L); return n;
 }
 /* ficha com token animado: o filme dele é gerado aqui uma vez, um por vez e sem travar o mapa, e guardado com a imagem */
 let filmando = null;

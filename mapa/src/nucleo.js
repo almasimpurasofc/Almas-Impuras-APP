@@ -115,4 +115,4 @@ function abreCena(c) { if (E.cenas.includes(E.cena)) { if (c !== E.cena) fotoDaC
 
 /* ---------- imagens ---------- */
 /* ent = {id,nome,camada,blob|url,w,h (px da imagem original),casas (largura em casas)} */
-function registraImagem(ent, guarda) { ent.id = ent.id || novoId(); E.imagens.set(ent.id, ent); if (guarda) pede('imagens', 'readwrite', l => l.put(ent)); return ent; }
+function registraImagem(ent, guarda) { ent.id = ent.id || novoId(); E.imagens.set(ent.id, ent); if (guarda) pede('imagens', 'readwrite', l => l.put(ent)); imagemNova(ent.id); return ent; }
