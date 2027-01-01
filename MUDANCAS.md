@@ -17,7 +17,7 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
-## 2027-01-01 · 0.51.0 · Livro 0.2 no app e no mapa · Claude · claude/affectionate-thompson-k7owh8 (falta o OK para publicar)
+## 2027-01-01 · 0.51.0 · Livro 0.2 no app e no mapa · Claude · claude/affectionate-thompson-k7owh8 (publicada com o OK do dono)
 
 - Pedido do dono: passar o livro 0.2 para o app e o mapa. Textos, tabelas, 111 talentos, classes, armaduras, condições e páginas refeitos a partir do Word (`src/dados.js`, `src/equip.js`, `src/paginas.js`).
 - `src/regras.js` e `src/regras.css` (novos): Manobras de Combate (teste e defesa, com talentos, tamanho e armas), Concentração e armadura (limite de Destreza, penalidade, deslocamento). Toque rola no dado 3D; nada rola sozinho.
