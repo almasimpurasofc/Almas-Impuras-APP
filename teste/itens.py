@@ -2,6 +2,7 @@
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 import json, os, re, sys
+OUTROS = {'Camisão de Malha': 'cota-de-malha-parcial', 'Meia Armadura': 'placas-parcial', 'Cravos para Armadura': 'cravo', 'Cravos para Escudo': 'cravo'}   # livro 0.2: usam o desenho mais próximo
 falhas = []; FOTOS = os.environ.get('FOTOS')
 def confere(nome, ok, extra=''):
     print(('✓ ' if ok else '✗ ') + nome + (' — ' + str(extra) if not ok else ''), flush=True)
@@ -30,11 +31,11 @@ with sync_playwright() as pw:
             p.tap(s) if cel else p.click(s)
         p.goto('https://teste.local/'); p.click('[data-abx=continuar]', timeout=25000); p.wait_for_timeout(400); p.evaluate(FICHA); p.evaluate('aba(0)'); p.wait_for_timeout(200)
         achou = p.evaluate("['arm','arv'].flatMap(k=>GRP(k).flatMap(g=>g[2].map(x=>[x[0],Itens.arte(k,{n:x[0]})])))"); norm = lambda n: re.sub('[^a-z]+', '-', __import__('unicodedata').normalize('NFD', n.lower()).encode('ascii', 'ignore').decode()).strip('-')
-        confere('toda arma, armadura e escudo do livro tem a sua', all(norm(n) == a for n, a in achou), [x for x in achou if norm(x[0]) != x[1]])
+        confere('toda arma, armadura e escudo do livro tem a sua', all(OUTROS.get(n, norm(n)) == a for n, a in achou), [x for x in achou if OUTROS.get(x[0], norm(x[0])) != x[1]])
         confere('todo ícone tem quadro e desenho', p.evaluate("Object.keys(ICONES).every(a=>ICX[a]?.length===3&&ICX[a][2]>10)&&Object.keys(ICX).length===Object.keys(ICONES).length"))
         confere('todo item mundano tem ícone próprio, texto e nome único', p.evaluate("(()=>{const L=MUNDANOS.flatMap(g=>g[1]);return L.length>140&&new Set(L.map(r=>r[0])).size===L.length&&L.every(r=>r[4].length>10&&Itens.temI(r[3])&&Itens.arte('eq',{n:r[0]})===r[3])})()"), p.evaluate("MUNDANOS.flatMap(g=>g[1]).filter(r=>!Itens.temI(r[3])||Itens.arte('eq',{n:r[0]})!==r[3]).map(r=>r[0]+':'+r[3])"))
         confere('todo item do app tem imagem 3D', p.evaluate("Object.keys(ICONES).every(a=>ICO3.includes(a))"), p.evaluate("Object.keys(ICONES).filter(a=>!ICO3.includes(a))"))
-        confere('manopla de segurança: ícone, preço e texto do livro', p.evaluate("(()=>{const g=GRP('arm')[0][2],j=g.findIndex(x=>x[0]==='Manopla de Segurança'),r=linhaDoLivro('arm',0,j),m=linhaDoLivro('arm',0,g.findIndex(x=>x[0]==='Manopla'));return Itens.arte('arm',r)==='manopla-de-seguranca'&&Itens.arte('arm',m)==='manopla'&&r.k==='8 PO'&&r.e==='0,5'&&r.t.includes('+4')&&!('t' in m)&&document.querySelector('#sp4').textContent.includes('correntes, travas')})()"))
+        confere('manopla de segurança: ícone, preço e texto do livro', p.evaluate("(()=>{const g=GRP('arm')[0][2],j=g.findIndex(x=>x[0]==='Manopla de Segurança'),r=linhaDoLivro('arm',0,j),m=linhaDoLivro('arm',0,g.findIndex(x=>x[0]==='Manopla'));return Itens.arte('arm',r)==='manopla-de-seguranca'&&Itens.arte('arm',m)==='manopla'&&r.k==='8 PO'&&r.e==='0,5'&&r.t.includes('+10')&&/desarmado/.test(m.t)&&document.querySelector('#sp4').textContent.includes('orrentes, travas')})()"))
         confere('cada ofício tem a sua ferramenta', p.evaluate("['Ferramentas de ferreiro','Ferramentas de Alfaiate obra-prima','Ferramenta de oleiro'].map(n=>Itens.arte('eq',{n})).join()==='ferramenta-ferreiro,ferramenta-alfaiate,ferramenta-oleiro'&&Itens.arte('eq',{n:'Ferramentas de artesão'})==='ferramenta'"))
         confere('nome de item mundano não troca o de arma', p.evaluate("Itens.arte('arm',{n:'Pá de guerra'})!=='pa'"))
         confere('item inventado acha pelo nome', p.evaluate("[['Punhal negro','adaga'],['Machado do avô','machado-de-guerra'],['Escudo torto','escudo-medio']].every(([n,a])=>Itens.arte('arm',{n})===a)&&Itens.arte('eq',{n:'Coisa'})==='bau'&&Itens.arte('eq',{n:'Coisa',im:'constructor'})==='bau'&&Itens.arte('eq',{n:'Ração de viagem'})==='comida'"))

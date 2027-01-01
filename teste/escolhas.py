@@ -68,7 +68,7 @@ with sync_playwright() as pw:
  assert saldo('gaia-espinho')['max']==3
  classe(3,'Guerreiro')
  abre(m)
- op(m,2).click()
+ op(m,7).click()   # Ataque Poderoso, o 8º talento Marcial do livro 0.2
  assert 'Ataque Poderoso' in p.locator('#L_tal').text_content()
  assert not erros,erros
 

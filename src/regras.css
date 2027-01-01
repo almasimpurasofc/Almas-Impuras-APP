@@ -1,0 +1,23 @@
+/* Regras do livro 0.2 na ficha: manobras, CA pelo livro, Foco em Perícia e nível de exaustão */
+.mnb{display:grid;gap:6px}
+.mnb-t{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mnb-t>*{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;padding:8px;border:1px solid color-mix(in srgb,currentColor 22%,transparent);border-radius:12px;background:color-mix(in srgb,currentColor 6%,transparent);color:inherit;font:inherit}
+.mnb-t b{font-size:1.35em;line-height:1.1}
+.mnb-t small{opacity:.75;font-size:.76em;text-align:center}
+.mnb-l{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:7px 10px;text-align:left;border:1px solid color-mix(in srgb,currentColor 22%,transparent);border-radius:12px;background:color-mix(in srgb,currentColor 6%,transparent);color:inherit;font:inherit}
+.mnb-l>:first-child{flex:none}.mnb-l>:first-child,.mnb-l img{width:34px;height:34px}
+.mnb-l>.mnb-x{flex:1;min-width:0}
+.mnb-l b{display:block;font-size:.96em}
+.mnb-l small{display:block;opacity:.72;font-size:.74em;line-height:1.3}
+.mnb-l em{flex:none;font-style:normal;font-weight:700;font-size:1.1em;text-align:right}
+.mnb-l em small{font-weight:400;white-space:nowrap}
+#calx .nt{margin:6px 0 0}
+.calb{display:inline-block;width:auto;min-height:0;padding:3px 10px;margin-left:6px;font-size:.85em}
+.fp-l{flex:1;min-width:0;display:grid;gap:6px}
+.ss-exa{margin:10px 0}
+/* Teste de Concentração */
+.ccd{border:1px solid color-mix(in srgb,currentColor 22%,transparent);border-radius:12px;padding:0 12px;background:color-mix(in srgb,currentColor 6%,transparent)}
+.ccd summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+.ccd p{display:flex;justify-content:space-between;gap:12px;margin:0;padding:7px 0;border-top:1px solid color-mix(in srgb,currentColor 14%,transparent);font-size:.9em}
+.ccd p b{flex:none;max-width:52%;text-align:right}
+.ccd small{display:block;padding:8px 0 12px;opacity:.75;font-size:.78em;line-height:1.35}

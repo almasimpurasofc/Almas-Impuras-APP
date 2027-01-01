@@ -15,6 +15,7 @@ def um(t):
 def condicoes_(C, COR):
     os.makedirs('condicoes', exist_ok=True); n = 288
     for k, (_, _, cor) in C.items():
+        if not os.path.exists(f'{org}/cond/{k}.png'): continue   # só as que foram desenhadas agora
         im = Image.open(f'{org}/cond/{k}.png').convert('RGB'); a = Image.new('L', (n * 2, n * 2)); ImageDraw.Draw(a).rounded_rectangle((0, 0, n * 2 - 1, n * 2 - 1), n * .30, fill=255); im.putalpha(a.resize((n, n), 1)); im.resize((192, 192), Image.LANCZOS).save(f'condicoes/{k}.webp', quality=76, alpha_quality=70, method=6)
         if not ext: continue
         im.resize((128, 128), Image.LANCZOS).save(f'{ext}/public/cond/{k}.webp', quality=74, alpha_quality=70, method=6)

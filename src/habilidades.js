@@ -4,13 +4,13 @@
    Mesma conta em src/simbolo.js da extensão: mudou aqui, mudar lá. */
 window.HabIco = (function () {
   const tem = { has: k => Object.hasOwn(ICOH, k) };
-  const OUTRO = { 'invocacao-gratis': 'ligacao-primordial', 'dados-de-dobra': 'dobrador-de-essencia', dobras: 'dobrador-de-essencia', 'habilidades-de-foco': 'foco-de-caca', 'circulo-i-plantae': 'segredos-da-natureza', posturas: 'kamae-no-waza', armadilhas: 'armadilheiro', 'proficiencia-com-armaduras-leve': 'proficiencia-com-armaduras-leves' };
+  const OUTRO = { agarrar: 'agarrar-aprimorado', derrubar: 'derrubar-aprimorado', desarmar: 'desarmar-aprimorado', empurrar: 'empurrar-aprimorado', fintar: 'fintar-aprimorado', ultrapassar: 'ultrapassar-aprimorado', 'invocacao-gratis': 'ligacao-primordial', 'dados-de-dobra': 'dobrador-de-essencia', dobras: 'dobrador-de-essencia', 'habilidades-de-foco': 'foco-de-caca', 'circulo-i-plantae': 'segredos-da-natureza', posturas: 'kamae-no-waza', armadilhas: 'armadilheiro', 'proficiencia-com-armaduras-leve': 'proficiencia-com-armaduras-leves' };
   const EL = { Ar: 'ar', 'Água': 'agua', Terra: 'terra', Fogo: 'fogo', Eletricidade: 'eletricidade', Trevas: 'trevas', Luz: 'luz', 'Criação': 'criacao' };
   const AURA_EL = { fogo: 'fogo', agua: 'agua', terra: 'terra', ar: 'ar', raio: 'eletricidade', trevas: 'trevas', luz: 'luz', gelo: 'agua' };
   const id = n => { const k = icoId(n); return tem.has(k) ? k : OUTRO[k] || ''; };
   const img = (src, c = '') => `<span class="mgico habico${c}" aria-hidden="true"><img src="${src}.webp" alt="" loading="lazy" decoding="async" onerror="this.parentNode.remove()"></span>`;
-  /* condições (0.44.0): os mesmos 13 desenhos do mapa, em condicoes/<id>.webp; vale o começo do nome ('Exaustão 2') */
-  const COND = 'agarrado amedrontado caido cego confuso contido envenenado exaustao incapacitado inconsciente morrendo sangramento surdo'.split(' ');
+  /* condições (0.44.0): os mesmos 14 desenhos do mapa, em condicoes/<id>.webp; vale o começo do nome ('Exaustão 2') */
+  const COND = 'agarrado amedrontado caido cego confuso contido envenenado exaustao incapacitado inconsciente morrendo sangramento surdo surpreso'.split(' ');
   const cond = (n, c) => { const k = icoId(n).split('-')[0]; return COND.includes(k) ? img('condicoes/' + k, c) : ''; };
   /* o que está valendo na ficha: condição, magia, habilidade ou um efeito criado pelo jogador com esse nome */
   function vale(n) {

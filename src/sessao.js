@@ -4,14 +4,26 @@
    histórico da sessão (evento ficha:rolagem). Visual: moldura dupla de ouro com filigrana nos cantos, divisores ornados, cores do tema. */
 (function () {
   'use strict';
-  /* condições: as quatro com regra no livro (p. 71–72) e as citadas no texto sem regra própria */
+  /* condições com regra no livro 0.2 (cap. 8, p. 122–123), o estado Agarrado (manobra Agarrar) e as citadas no texto sem regra própria.
+     Exaustão tem níveis: c.v = 1 a 4 (o mapa lê e grava o mesmo campo). */
   const COND_LIVRO = [
-    ['Agarrado', 'Deslocamento reduzido a 0 e sem bônus de deslocamento. −2 nas jogadas de ataque. Termina se o agarrador ficar Incapacitado ou se um efeito tirar você do alcance dele.'],
-    ['Caído', '−2 nas jogadas de ataque. Criaturas a até 1,5 m recebem +2 para atacar você; ataques à distância contra você sofrem −2. Pode rastejar (cada quadrado custa 1,5 m a mais). Levantar-se gasta metade do deslocamento máximo.'],
-    ['Cego', 'Não enxerga: falha automaticamente em testes de Sabedoria (Percepção) que dependem da visão. −2 nas jogadas de ataque; ataques contra você recebem +2 (menos de quem também está cego).'],
-    ['Contido', 'Preso, congelado ou impedido de se mover: deslocamento 0, −2 nas jogadas de ataque e criaturas recebem +2 para atacar você.']
+    ['Agarrado', 'Preso pela manobra Agarrar: deslocamento 0, −2 nas jogadas de ataque, sem usar armas de duas mãos nem realizar Ataques de Oportunidade. Para se soltar, use a sua ação: Teste de Manobra, com Força ou Destreza, contra a Defesa de Manobra de quem agarra. Termina se ele ficar Incapacitado ou se um efeito tirar você do alcance dele.'],
+    ['Caído', '−2 nas jogadas de ataque. Criaturas a até 1,5 m recebem +2 para atacar você; ataques à distância contra você sofrem −2. Rastejar: cada quadrado custa 1,5 m a mais. Levantar-se gasta metade do deslocamento máximo.'],
+    ['Cego', 'Não enxerga: falha automaticamente em testes de Percepção ligados à visão. −2 nas jogadas de ataque; ataques contra você recebem +2 (menos de quem também está cego).'],
+    ['Confuso', 'Não controla o que faz e não usa Reações. No início de cada turno, role 1d4. 1: age normalmente. 2: não faz nada. 3: ataca a si mesmo (dano da arma na mão, ou 1d4 + Força). 4: vai até a criatura mais próxima e a ataca.'],
+    ['Contido', 'Preso, congelado ou impedido de se mover: deslocamento 0, −2 nas jogadas de ataque e criaturas recebem +2 para atacar você.'],
+    ['Envenenado', '−2 nas jogadas de ataque, nas salvaguardas e nos testes de perícia.'],
+    ['Exaustão', ''],
+    ['Incapacitado', 'Não realiza ações nem usa Reações. As jogadas de ataque contra você recebem +2.'],
+    ['Inconsciente', 'Incapacitado e Caído, larga o que estiver segurando e não percebe o que acontece ao redor.'],
+    ['Morrendo', '0 PV: Morrendo e Inconsciente. No início de cada turno, role 1d20 sem modificadores: 10 ou mais é sucesso. Três sucessos, fica estável; três falhas, morre. 1 natural vale duas falhas; 20 natural recupera 1 PV. Sofrer dano é uma falha (duas se for crítico). Ação Padrão e Medicina CD 15, a até 1,5 m, estabiliza. Recuperar 1 PV encerra.'],
+    ['Surpreso', 'Não usa Reações nem realiza Ataques de Oportunidade. As jogadas de ataque contra você recebem +2.']
   ];
-  const COND_CITADAS = [['Amedrontado', ''], ['Confuso', ''], ['Envenenado', ''], ['Exaustão', ''], ['Incapacitado', ''], ['Inconsciente', ''], ['Morrendo', 'Os Pontos de Vida chegaram a 0.'], ['Sangramento', 'Ataque Furtivo (talento): perde, no início de cada turno, Pontos de Vida iguais ao valor (d6 sacrificados), por metade do nível + 1 rodadas, a menos que recupere todos os PV.'], ['Surdo', '']];
+  const EXA = ['−1 em ataques, salvaguardas e testes.', '−2 em ataques, salvaguardas e testes; não pode realizar Investidas.', '−4 em ataques, salvaguardas e testes; não pode realizar Investidas; deslocamento pela metade.', 'Inconsciente até perder ao menos um nível.'];
+  const ehExa = c => !!c && /^exaust/i.test(c.n), nvExa = c => Math.max(1, Math.min(4, num(c.v) || 1));
+  const COND_CITADAS = [['Amedrontado', 'Citada no livro sem regra própria: siga o efeito que a causou.'], ['Sangramento', 'Ataque Sangrento (Artimanha): no início de cada turno, perde PV iguais aos dados do Ataque Furtivo, por mod. de Inteligência rodadas, até recuperar PV.'], ['Surdo', 'Citada no livro sem regra própria: siga o efeito que a causou.']];
+  const textoCond = c => ehExa(c) ? `${nvExa(c)}º nível: ${EXA[nvExa(c) - 1]} Um Descanso tira um nível.` : (COND_LIVRO.find(x => x[0] === c.n) || COND_CITADAS.find(x => x[0] === c.n) || [, c.d])[1];
+  const nomeCond = c => ehExa(c) ? `${c.n} ${nvExa(c)}` : c.n;
   const SVG = {
     dado: '<svg viewBox="0 0 24 24"><path d="M12 2 21 7v10l-9 5-9-5V7z"/><path d="M12 2 7.5 9.5h9zM3 7l4.5 2.5L12 22l4.5-12.5L21 7"/></svg>',
     volta: '<svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg>',
@@ -68,7 +80,7 @@
     const sal = SV.map(([n, , p]) => `<button class="ss-teste" data-ssr="${p}_t" data-rot="Salvaguarda de ${n}"><span>${n}</span><b>${esc(tela(p + '_t') || '+0')}</b></button>`).join('');
     const atq = BB.map(([n, , p]) => `<button class="ss-teste" data-ssr="${p}_t" data-rot="Ataque ${n.toLowerCase()}"><span>${n}</span><b>${esc(tela(p + '_t') || '+0')}</b></button>`).join('');
     const armas = (S.l.arm || []).filter(w => (w.n || '').trim()).map((w, i) => `<button class="ss-arma" data-ra="${(S.l.arm || []).indexOf(w)}">${Itens.quadro('arm', w)}<span><b>${esc(w.n)}</b><small>${esc([String(w.b ?? '').trim() !== '' ? fm(num(w.b)) : fm(ataqueAuto(w)), w.d].filter(Boolean).join(' · '))}</small></span></button>`).join('');
-    const conds = o.cond.map((c, i) => `<div class="ss-chip ss-cond"><button class="ss-chip-n" data-ss="vercond" data-i="${i}">${HabIco.cond(c.n)}${esc(c.n)}${c.r ? `<i>${c.r}</i>` : ''}</button><button class="ss-chip-x" data-ss="tiracond" data-i="${i}" aria-label="Tirar ${esc(c.n)}">${SVG.x}</button></div>`).join('');
+    const conds = o.cond.map((c, i) => `<div class="ss-chip ss-cond"><button class="ss-chip-n" data-ss="vercond" data-i="${i}">${HabIco.cond(c.n)}${esc(nomeCond(c))}${c.r ? `<i>${c.r}</i>` : ''}</button><button class="ss-chip-x" data-ss="tiracond" data-i="${i}" aria-label="Tirar ${esc(c.n)}">${SVG.x}</button></div>`).join('');
     const conts = o.cont.map((c, i) => `<div class="ss-cont">${c.hab ? HabIco.um(Usos.nomeHab(c.hab)) : ''}<span>${esc(c.n)}</span><button data-ss="cmenos" data-i="${i}">${SVG.menos}</button><b>${c.v}${c.max ? `<small>/${c.max}</small>` : ''}</b><button data-ss="cmais" data-i="${i}">${SVG.mais}</button><button class="ss-x" data-ss="tiracont" data-i="${i}" aria-label="Tirar contador">${SVG.x}</button></div>`).join('');
     const mags = o.mag.map((m, i) => `<div class="ss-chip ss-mag"><button class="ss-chip-n" data-ss="vermag" data-i="${i}">${HabIco.vale(m.n)}${esc(m.n)}${m.r ? `<i>${m.r}</i>` : ''}</button><button class="ss-chip-x" data-ss="tiramag" data-i="${i}" aria-label="Encerrar ${esc(m.n)}">${SVG.x}</button></div>`).join('');
     const log = o.log.slice(0, 30).map(l => `<li class="${l.crit ? 'crit' : l.falha ? 'falha' : ''}"><b>${l.total}</b><span>${esc(l.rot || 'Rolagem')}</span><small>${esc(l.txt)}</small></li>`).join('');
@@ -81,7 +93,7 @@
       <section class="ss-vitais">${vital('pv', 'Pontos de vida', 'pvm', 'pvt')}${vital('pm', 'Pontos de mana', 'pmm', 'pmt')}</section>
       <section class="ss-defesa">
         <div><span>Classe de armadura</span><b>${esc(v('ca') || '—')}</b></div>
-        <button data-ss="ini"><span>Iniciativa</span><b>${esc(v('ini') || fm(em('des')))}</b><i>${SVG.dado}</i></button>
+        <button data-ss="ini"><span>Iniciativa</span><b>${esc(v('ini') || fm(Regras.ini()))}</b><i>${SVG.dado}</i></button>
         <div><span>Deslocamento</span><b>${esc(v('desl') || '—')}</b></div>
         <div><span>Percepção passiva</span><b>${esc(tela('pp') || '—')}</b></div>
       </section>
@@ -109,7 +121,7 @@
     </div>`;
     const sc2 = box.querySelector('.ss-rolo'); if (sc2) sc2.scrollTop = y;
     const iniEl = box.querySelector('#ssIni'), oi = o.ini || (o.ini = { lista: [], rod: 1, vez: 0 });
-    if (window.Combate && iniEl) Combate.render(iniEl, { st: oi, grava: () => save(), eu: { n: nomeDe(S), mod: v('ini') ? num(v('ini')) : em('des') }, aoRodada: passaRodada });
+    if (window.Combate && iniEl) Combate.render(iniEl, { st: oi, grava: () => save(), eu: { n: nomeDe(S), mod: v('ini') ? num(v('ini')) : Regras.ini() }, aoRodada: passaRodada });
     const dp = box.querySelector('.ss-pers'); if (dp) dp.addEventListener('toggle', () => { perAberta = dp.open; });
   }
   function abrir() {
@@ -125,7 +137,7 @@
   function tira(k, q, a) {
     const o = ss(), tk = k + 't', t = num(v(tk)), usaT = Math.min(t, q); if (usaT) setF(tk, t - usaT);
     setF(k, Math.max(0, num(v(k)) - (q - usaT)));
-    if (k === 'pv' && num(v('pv')) === 0 && !o.cond.some(c => c.n === 'Morrendo')) o.cond.push({ n: 'Morrendo', d: COND_CITADAS.find(c => c[0] === 'Morrendo')[1], r: 0 });
+    if (k === 'pv' && num(v('pv')) === 0 && !o.cond.some(c => c.n === 'Morrendo')) o.cond.push({ n: 'Morrendo', d: '', r: 0 });
     grava(); if (a !== 'quieto') tt((a === 'dano' ? 'Dano: ' : 'Gastou ') + q + (usaT ? ` (${usaT} dos temporários)` : '') + '.');
   }
   const qtd = k => { const e = document.getElementById('ssq_' + k); const n = Math.abs(num(e && e.value)); return n || 0; };
@@ -134,13 +146,13 @@
   function janelaCond() {
     const ja = new Set(ss().cond.map(c => c.n));
     modal(`<h2 class="titulo">Condição</h2><p class="nt">Do livro (com a regra) ou uma sua. Rodadas: opcional, para contar a duração.</p>
-      <h3 class="ss-mh">Do livro</h3><div class="ss-opcoes">${COND_LIVRO.map(([n, d]) => `<button data-cd="${esc(n)}" ${ja.has(n) ? 'disabled' : ''}>${HabIco.cond(n)}<b>${esc(n)}</b><small>${esc(d)}</small></button>`).join('')}</div>
+      <h3 class="ss-mh">Do livro</h3><div class="ss-opcoes">${COND_LIVRO.map(([n, d]) => `<button data-cd="${esc(n)}" ${ja.has(n) ? 'disabled' : ''}>${HabIco.cond(n)}<b>${esc(n)}</b><small>${esc(d || 'Em níveis, até o 4º. ' + EXA.map((t, i) => `${i + 1}º: ${t}`).join(' '))}</small></button>`).join('')}</div>
       <h3 class="ss-mh">Citadas no livro</h3><div class="ss-opcoes ss-condg">${COND_CITADAS.map(([n]) => `<button data-cd="${esc(n)}" ${ja.has(n) ? 'disabled' : ''}>${HabIco.cond(n)}<b>${esc(n)}</b></button>`).join('')}</div>
       <h3 class="ss-mh">Nova</h3><div class="g"><input id="cdn" placeholder="Nome da condição"><textarea id="cdd" placeholder="Efeito (opcional)" style="min-height:60px"></textarea></div>
       <div class="g g2" style="margin-top:8px"><input id="cdr" type="number" inputmode="numeric" min="0" placeholder="Rodadas (opcional)"><button class="btn main" id="cdok">Adicionar</button></div>
       <button class="btn o" data-fecha style="margin-top:8px;width:100%">Fechar</button>`);
-    const add = (n, d) => { ss().cond.push({ n, d: d || '', r: Math.max(0, num($('#cdr').value)) || 0 }); fecharModal(); grava(); tt(n + ' aplicada.'); };
-    $('#modal').addEventListener('click', e => { const b = e.target.closest('[data-cd]'); if (!b) return; const n = b.dataset.cd; add(n, (COND_LIVRO.find(c => c[0] === n) || COND_CITADAS.find(c => c[0] === n) || [, ''])[1]); });
+    const add = (n, d, nv) => { ss().cond.push({ n, d: d || '', r: Math.max(0, num($('#cdr').value)) || 0, ...nv && { v: nv } }); fecharModal(); grava(); tt(n + ' aplicada.'); };
+    $('#modal').addEventListener('click', e => { const b = e.target.closest('[data-cd]'); if (!b) return; const n = b.dataset.cd; add(n, '', n === 'Exaustão' ? 1 : 0); });
     $('#cdok').onclick = () => { const n = $('#cdn').value.trim(); if (!n) { tt('Dê um nome à condição.'); return; } add(n, $('#cdd').value.trim()); };
   }
   function janelaCont() {
@@ -163,6 +175,11 @@
     modal(`${ico ? `<div class="mg-cab">${ico}<h2 class="titulo">${esc(titulo)}</h2></div>` : `<h2 class="titulo">${esc(titulo)}</h2>`}${rod ? `<p class="nt">Faltam ${rod} rodada(s).</p>` : ''}<p style="white-space:pre-line">${esc(texto || 'Sem descrição. Combine o efeito com o mestre.')}</p><button class="btn o" data-fecha style="width:100%">Fechar</button>`);
   }
 
+  function verCond(c) {
+    mostra(nomeCond(c), textoCond(c), c.r, HabIco.cond(c.n)); if (!ehExa(c) || VER && !VER.ed) return;
+    const m = $('#modal').querySelector('[data-fecha]'), d = document.createElement('div'); d.className = 'ch ss-exa'; d.innerHTML = EXA.map((t, i) => `<button type="button" data-exa="${i + 1}" class="${nvExa(c) === i + 1 ? 'on' : ''}">${i + 1}º nível</button>`).join(''); m.before(d);
+    d.onclick = e => { const b = e.target.closest('[data-exa]'); if (!b) return; const x = ss().cond.find(ehExa); if (x) { x.v = +b.dataset.exa; x.d = ''; grava(); verCond(x); } };
+  }
   // só o que tem duração conta: chega a zero → termina (avisando o que acabou)
   function passaRodada() {
     const o = ss(), acabou = [];
@@ -198,7 +215,7 @@
     else if (a === 'cura' || a === 'recupera') { const k = a === 'cura' ? 'pv' : 'pm', q = qtd(k); MODO[k] = a; const max = num(v(k + 'm')) || Infinity; setF(k, Math.min(max, num(v(k)) + q)); if (k === 'pv') o.cond = o.cond.filter(c => c.n !== 'Morrendo'); grava(); }
     else if (a === 'temp') { const k = b.dataset.k, base = k.slice(0, 2), q = qtd(base); MODO[base] = 'temp'; setF(k, q); grava(); tt(q + ' temporários.'); }
     else if (a === 'addcond') janelaCond();
-    else if (a === 'vercond') mostra(o.cond[i].n, o.cond[i].d, o.cond[i].r, HabIco.cond(o.cond[i].n));
+    else if (a === 'vercond') verCond(o.cond[i]);
     else if (a === 'tiracond') { o.cond.splice(i, 1); grava(); }
     else if (a === 'addcont') janelaCont();
     else if (a === 'cmenos' || a === 'cmais') { const c = o.cont[i]; if (!c) return; c.v = nu(c.v) + (a === 'cmais' ? 1 : -1); if (nu(c.max)) c.v = Math.min(nu(c.max), c.v); c.v = Math.max(0, c.v); grava(); }
@@ -225,7 +242,7 @@
   /* a mesma lógica para a ficha de jogo (retrato.js): k 'pv'|'pm'; a 'menos'|'mais'|'temp'|'descanso' */
   function mudaVital(k, a, q, quieto) {
     const o = ss();
-    if (a === 'descanso') { Usos.descanso(); grava(); tt('Descansou: usos das habilidades de volta. PV e PM não mudam.'); return; }   // o Descanso não enche PV nem PM (regra do dono, 0.23.0.1)
+    if (a === 'descanso') { Usos.descanso(); const o2 = ss(), x = o2.cond.find(ehExa); let ex = ''; if (x) { const n = nvExa(x) - 1; if (n) x.v = n; else o2.cond = o2.cond.filter(c => c !== x); ex = n ? ` Exaustão: ${n}º nível.` : ' A exaustão passou.'; } grava(); tt('Descansou: usos das habilidades de volta. PV e PM não mudam.' + ex); return; }   // o Descanso não enche PV nem PM (regra do dono, 0.23.0.1)
     if (a === 'menos') { tira(k, q, quieto ? 'quieto' : k === 'pv' ? 'dano' : 'gasta'); return; }
     if (a === 'temp') { setF(k + 't', q); grava(); tt(q + ' temporários.'); return; }
     const max = num(v(k + 'm')) || Infinity; setF(k, Math.min(max, num(v(k)) + q)); if (k === 'pv' && num(v('pv')) > 0) o.cond = o.cond.filter(c => c.n !== 'Morrendo'); grava();
@@ -233,8 +250,8 @@
   function efeito(op, tipo, i) {
     const o = ss(), x = o[tipo][i]; if (!x) return;
     if (op === 'tira') { o[tipo].splice(i, 1); grava(); return; }
-    if (tipo === 'cond') { mostra(x.n, x.d, x.r); return; }
+    if (tipo === 'cond') { verCond(x); return; }
     const s = magTodas().find(y => y.n === x.n); mostra(x.n, s ? magFala(s) : Usos.explica(x.n), x.r, magImg(s || {}));
   }
-  window.Sessao = { abrir, fechar, aberto, render, vital: mudaVital, efeito, condicao: janelaCond, passaRodada };
+  window.Sessao = { nomeCond, textoCond, abrir, fechar, aberto, render, vital: mudaVital, efeito, condicao: janelaCond, passaRodada };
 })();

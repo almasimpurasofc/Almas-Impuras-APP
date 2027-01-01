@@ -86,7 +86,7 @@
   function htmlHero() {
     const nome = nomeDe(S), det = [S.f.raca, (S.cls || []).filter(c => c.n).map(c => (c.n === 'Outra' ? c.o || 'Outra' : c.n) + (Math.floor(nu(c.l)) ? ' ' + Math.floor(nu(c.l)) : '')).join(' / ')].filter(Boolean).join(' · ');
     const el = S.f.mana && typeof ECOR !== 'undefined' && ECOR[S.f.mana];
-    const ini = S.f.ini ? S.f.ini : fm(em('des')), nn = (v, l) => `<div><b>${esc(v || '–')}</b><small>${l}</small></div>`;
+    const ini = S.f.ini ? S.f.ini : fm(Regras.ini()), nn = (v, l) => `<div><b>${esc(v || '–')}</b><small>${l}</small></div>`;
     return `<div class="rt-foto${S.foto ? '' : ' sem'}"${el ? ` style="--ec:${el}"` : ''}>${S.foto ? `<img class="fundo" src="${S.foto}" alt=""><img class="frente" src="${S.foto}" alt="Retrato de ${esc(nome)}">` : `<span aria-hidden="true">${esc((nome || '?')[0])}</span>${soLe() ? '' : '<button type="button" class="rt-add" data-rt="foto">Colocar a foto do personagem</button>'}`}</div>
       <div class="rt-nome"><button type="button" data-t="3" aria-label="Trocar de personagem"><h1>${esc(nome)}</h1><small>${esc(det || 'Toque no lápis para preencher a ficha')}</small></button></div>
       <div class="rt-num">${orbe('pv', 'PV')}<div class="rt-n">${nn(campo('ca'), 'CA')}${nn(ini, 'Inic.')}${nn(campo('desl'), 'Desl.')}${nn(String(10 + sk(ix('Percepção'))), 'Perc.')}</div>${orbe('pm', 'PM')}</div>`;
@@ -98,14 +98,15 @@
   const titulo = (t, extra) => `<div class="rt-h"><h3>${t}</h3>${extra || ''}</div>`;
   const H = {
     combate() {
-      const o = S.ss || {}, cond = o.cond || [], mag = o.mag || [], le = soLe(), chip = (x, i, k) => `<span class="rt-chip ${k}"><button type="button" data-rt="ver-${k}" data-i="${i}">${k === 'cond' ? HabIco.cond(x.n) : HabIco.vale(x.n)}${esc(x.n)}${x.r ? ` <i>${x.r} rod.</i>` : ''}</button>${le ? '' : `<button type="button" data-rt="tira-${k}" data-i="${i}" aria-label="Tirar ${esc(x.n)}">×</button>`}</span>`;
+      const o = S.ss || {}, cond = o.cond || [], mag = o.mag || [], le = soLe(), chip = (x, i, k) => `<span class="rt-chip ${k}"><button type="button" data-rt="ver-${k}" data-i="${i}">${k === 'cond' ? HabIco.cond(x.n) : HabIco.vale(x.n)}${esc(k === 'cond' && window.Sessao ? Sessao.nomeCond(x) : x.n)}${x.r ? ` <i>${x.r} rod.</i>` : ''}</button>${le ? '' : `<button type="button" data-rt="tira-${k}" data-i="${i}" aria-label="Tirar ${esc(x.n)}">×</button>`}</span>`;
       const arm = (S.l.arm || []).map((w, i) => [w, i]).filter(([w]) => w && (w.n || w.d));
       const b = bs('bc', 0), ex = ataques(b).split(' / ').length;
       return `${cond.length || mag.length ? `<div class="rt-chips">${cond.map((c, i) => chip(c, i, 'cond')).join('')}${mag.map((c, i) => chip(c, i, 'mag')).join('')}</div>` : ''}
         ${titulo('Armas', editar('Armas', arm.length ? 'Editar' : 'Adicionar'))}
         ${arm.map(([w, i]) => linha('espada', w.n || 'Arma', [w.d, w.c && 'crítico ' + w.c, w.a, ...Itens.magias(w).map(m => m.n)].filter(Boolean).join(' · '), String(w.b ?? '').trim() !== '' ? w.b : fm(ataqueAuto(w)), `data-ra="${i}"${le ? ' disabled' : ''} title="Tocar para rolar o ataque"`).replace(/<i class="rt-ic">.*?<\/i>/, () => Itens.quadro('arm', w))).join('') || '<p class="rt-vazio">Nenhuma arma na ficha ainda.</p>'}
         ${arm.length ? `<button type="button" class="btn o rt-lg rt-atq" data-rt="atq">Ataque Total${ex > 1 ? ` <small>BBA ${ataques(b)}</small>` : ''}</button>` : ''}
-        ${titulo('Ações de combate')}${Uso.botoes(['Lutar na Defensiva', 'Lutar com Duas Armas', 'Flanquear'])}
+        ${titulo('Ações de combate')}${Uso.botoes(['Lutar na Defensiva', 'Lutar com Duas Armas', 'Flanquear', 'Investida', 'Defesa Total', 'Fintar'].filter(Uso.tem))}
+        ${titulo('Manobras de combate')}${Regras.cartao(le)}
         ${titulo('Ataques e salvaguardas')}
         <div class="rt-g3">${BB.map(([n, , p]) => `<button type="button" data-rr="${p}_t" data-rn="Ataque ${n.toLowerCase()}"${le ? ' disabled' : ''}><b>${fm(bbT(p))}</b><small>${n}</small></button>`).join('')}${SV.map(([n, a, p], i) => `<button type="button" data-rr="${p}_t" data-rn="Salvaguarda de ${n}"${le ? ' disabled' : ''}><b>${fm(bs(p, i + 1) + em(a) + nu(S.f[p + '_m']) + nu(S.f[p + '_o']))}</b><small>${n}</small></button>`).join('')}</div>
         ${titulo('Experiência')}${XP.linha()}
@@ -124,6 +125,7 @@
     magias() {
       const kn = magTodas().filter(s => (S.known || []).includes(s.n) || (nvEl() && (S.foco || []).includes(s.n))).sort((a, b) => a.n.localeCompare(b.n, 'pt'));
       return `<div class="rt-g3 rt-cd"><div><b>${cdBase()}</b><small>CD base</small></div><div><b>${conjA() ? fm(em(conjA())) : '–'}</b><small>Conjuração</small></div><div><b>${kn.length}</b><small>Conhecidas</small></div></div>
+        ${titulo('Concentração')}${Regras.cartaoConc(soLe())}
         ${titulo('Magias conhecidas', editar('Magias', 'Conjuração'))}
         ${kn.map(s => cartaoMagia(s)).join('') || '<p class="rt-vazio">Marque com ★ as magias que o personagem conhece.</p>'}
         <button type="button" class="btn o rt-lg" data-t="1">Abrir o Grimório</button>`;

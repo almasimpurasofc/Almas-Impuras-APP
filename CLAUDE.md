@@ -181,6 +181,10 @@ Campos `f.hex_n` (nome), `f.hex_a` (atributo base), `f.hex` (1º nível), `f.hex
 Ataque Poderoso: `Tecnicas.passoPoderoso(bba)` = n; −n no ataque corpo a corpo, +2n no dano (3n com duas mãos, n na inábil ou natural secundário). Talento que muda de nome no livro: aceitar o antigo em `usos.js`, `habilidades.js` (`OUTRO`) e, na extensão, `escolhas.js` (`ANTIGOS`) e `simbolo.js`.
 Quando a tabela do livro e o texto do talento discordam, vale o texto, e o dono é avisado. Testes `teste/ataque_total.py`, `teste/uso_talentos.py`.
 
+## Livro 0.2 (0.51.0)
+`src/regras.js` (`Regras`) + `src/regras.css`, carregado antes de `app.js`: manobras (botões `data-mnb`), Concentração (`data-ccr`, CDs em `CDC`) e armadura. Regra de combate nova entra ali, com teste em `teste/regras.py`. `S.tot.cc` = Concentração [conjurar, manter]; `S.tot.conc` = só a Estabilidade Arcana (a extensão soma o resto). `f.cc_o` = outros na Concentração. 20 natural = 25 e 1 natural = −5 não garantem acerto nem erro.
+Talentos: os do livro têm ícone em `hab3.py`/`hab4.py`; o que se usa na mesa precisa de entrada em `tecnicas.js` e desenho em `vfx-tecnicas.js` da extensão, e depois `node ferramentas/tecnicas_extensao.mjs`. Animação sem corte seco e sem dois raios lado a lado. Condições: `COND_LIVRO` em `sessao.js` e `src/condicoes.js` da extensão têm o mesmo sentido: mudou uma, mudar a outra. Livro novo: `LIV` em `itens.js` diz o ícone de item sem desenho próprio.
+
 ## Valores de atributo (0.9.1)
 `src/atributos.js` (`Atrib`): compra de 27 pontos (padrão), conjunto padrão, geração aleatória (as duas com a permissão do mestre); base + raça; `S.pa = {m,b,r,rd,esc}`; `Atrib.melhor` (pesos `ORD` por classe) usado pela ficha (`#atgen`) e pelos NPCs.
 

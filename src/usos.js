@@ -33,19 +33,24 @@
     ['pal-magia', 'Magia div.', 'Paladino', 2, () => 1, 'Magia Divina sem PM.'],
     ['julgamento', 'Julgamento', 'Paladino', 4, () => 1, 'Indulgência e Julgamento: Ação Padrão, criatura a até 1,5 m com metade ou menos dos PV. Vontade CD 10 + mod. de CAR + metade do nível; falha: 1d6 por nível de paladino do elemento da divindade.'],
     ['kiai', 'Kiai', 'Samurai', 1, (nv, md) => pos(md.sab), 'Kiai: errou o ataque, Ação Bônus, +1d4 na jogada.'],
-    ['ketto', 'Kettō', 'Samurai', 3, nv => 1 + (nv>=6) + (nv>=9), 'Kettō · Ação Livre. Desafie uma criatura que possa ver. PV temporários (nível + SAB), +1 nas salvaguardas contra o alvo e −2 na CA contra os outros. Pode ativar um Kata de graça, só contra o alvo. Termina se um dos dois cair inconsciente ou morrer, ou no fim do combate.'],
+    ['ketto', 'Kettō', 'Samurai', 3, nv => 1 + (nv>=6) + (nv>=9), 'Kettō · Ação Livre. Desafie uma criatura que possa ver. PV temporários (nível + SAB), +1 nas salvaguardas e na Defesa de Manobra contra o alvo e −2 na CA contra os outros. Pode ativar um Kata de graça, só contra o alvo. Termina se um dos dois cair inconsciente ou morrer, ou no fim do combate.'],
     ['kamae', 'Kamae', 'Samurai', 4, (nv, md) => Math.max(1,md.sab), 'Kamae no Waza · Ação Bônus, 1 minuto. Trocar de postura mantém o tempo e não gasta outro uso. Termina ao cair, ficar incapacitado ou contido.'],
     ['sento', 'Kata', 'Samurai', 2, () => 2, 'Sentō no Kata: Tartaruga (RD Físico e Mágico), Falcão (ataque) ou Tigre (dano), 3 + mod. de SAB rodadas.'],
-    ['furia', 'Fúria', 'Berserker', 1, () => 2, 'Fúria Incontrolável: 3 + mod. de CON rodadas.'],
+    ['furia', 'Fúria', 'Berserker', 1, () => 2, 'Fúria Incontrolável: 3 + mod. de CON rodadas (3 + o dobro com Fúria Prolongada). +4 em FOR e CON, +1 em Vontade e −2 na CA. Ao terminar, 1 nível de exaustão.'],
     ['estrategista', 'Estrategista', 'Guerreiro', 2, () => 1, 'Estrategista: ao rolar iniciativa, você e aliados a 9 m movem até 3 m.'],
     ['grito', 'Grito', 'Guerreiro', 7, () => 2, 'Grito de Guerra: aliados a 9 m +1 no ataque até o seu próximo turno.'],
+    ['espec-marcial', 'Espec.', 'Guerreiro', 5, nv => Math.floor(nv / 2), 'Especialização Marcial · Ação Bônus ao realizar a ação Atacar: mais um ataque com a mesma arma, sem a Força no dano.'],
+    ['resposta', 'Resposta', 'Guerreiro', 8, () => 3, 'Resposta Tática: use a sua Reação para dar uma Reação a mais a um aliado a até 9 m.'],
     ['impulso', 'Impulso', 'Guerreiro', 10, () => 1, 'Impulso Decisivo: uma Ação Padrão a mais (1 por combate).'],
+    ['t-fort', 'Fort.', 'Talento:Grande Fortitude Aprimorada', 1, () => 1, 'Role de novo uma salvaguarda de Fortitude. Decida antes de saber se passou e use o segundo resultado.'],
+    ['t-ref', 'Ref.', 'Talento:Reflexos Rápidos Aprimorados', 1, () => 1, 'Role de novo uma salvaguarda de Reflexo. Decida antes de saber se passou e use o segundo resultado.'],
+    ['t-von', 'Von.', 'Talento:Vontade de Ferro Aprimorada', 1, () => 1, 'Role de novo uma salvaguarda de Vontade. Decida antes de saber se passou e use o segundo resultado.'],
     ['t-foco-exp', 'Foco exp.', 'Talento:Foco Expandido', 1, () => 1, 'Foco Expandido: guarda uma magia no Foco Elemental e solta com Ação Bônus.']
   ];
   const nomeHab = id => NOME[id] || '';
   const NOME = { 'gaia-espinho':'Segredo Espinhoso','gaia-perfume':'Segredo Perfumado','gaia-fruto':'Segredo Frutífero', presa:'Presa Jurada', 'flechas-runicas':'Munições Rúnicas', armadilhas:'Armadilheiro', julgamento:'Indulgência e Julgamento', dobras:'Dados de Dobra', 'foco-caca': 'Foco de Caça', 'gaia-invoca': 'Invocação grátis', surto: 'Surto Elemental', resil: 'Resiliência', mente: 'Mente Paciente', 'pal-divina': 'Habilidade Divina', 'pal-magia': 'Magia Divina',
-    ketto:'Kettō', kamae:'Kamae no Waza', kiai: 'Kiai', sento: 'Sentō no Kata', furia: 'Fúria Incontrolável', estrategista: 'Estrategista', grito: 'Grito de Guerra', impulso: 'Impulso Decisivo', 't-foco-exp': 'Foco Expandido' };
-  const nvDe = c => c.startsWith('Talento:') ? ((S.l.tal || []).some(t => t && nrm(t.n) === nrm(c.slice(8))) ? 1 : 0)
+    ketto:'Kettō', kamae:'Kamae no Waza', kiai: 'Kiai', sento: 'Sentō no Kata', furia: 'Fúria Incontrolável', estrategista: 'Estrategista', grito: 'Grito de Guerra', impulso: 'Impulso Decisivo', 't-foco-exp': 'Foco Expandido', 'espec-marcial': 'Especialização Marcial', resposta: 'Resposta Tática', 't-fort': 'Grande Fortitude Aprimorada', 't-ref': 'Reflexos Rápidos Aprimorados', 't-von': 'Vontade de Ferro Aprimorada' };
+  const nvDe = c => c.startsWith('Talento:') ? (Regras.tem(c.slice(8)) ? 1 : 0)
     : S.cls.reduce((s, k) => s + (k.n === c ? Math.floor(nu(k.l)) || 0 : 0), 0);
   const md = () => Object.fromEntries(AT.map(([k]) => [k, em(k)]));
   const lista = () => { const o = S.ss || (S.ss = {}); o.cont = o.cont || []; return o.cont; };
@@ -70,11 +75,13 @@
     return {id,classe,titulo,niveis,opcoes};
   });
   const repetivel = 'Segredo Perfumado';
+  /* Mobilidade virou parte da Esquiva no livro 0.2; Golpe Pesado saiu do livro: a escolha volta a ficar livre */
+  const ANTIGOS = {'Segredo Viçoso':'Segredo Viscoso','Proficiência com Armaduras Leve':'Proficiência com Armaduras Leves','Mobilidade':'Esquiva'};
   function estado(g) {
     const nv=nvDe(g.classe), limite=g.niveis.filter(l=>nv>=l).length;
     const todos=[];
     for(const n0 of Array.isArray(S[g.id])?S[g.id]:[]){
-      const n=n0==='Segredo Viçoso'?'Segredo Viscoso':n0==='Proficiência com Armaduras Leve'?'Proficiência com Armaduras Leves':n0;   // nome antigo guardado em fichas até a 0.21.0.1
+      const n=ANTIGOS[n0]||n0;   // nome antigo guardado em fichas
       const item=g.opcoes.find(o=>o.n===n || (g.id==='dobras'&&o.n==='Dobra '+n));
       if(item && (item.n===repetivel || !todos.includes(item.n)) && todos.length<g.niveis.length)todos.push(item.n);
     }
@@ -166,13 +173,16 @@
     const sam=nvDe('Samurai');
     if(sam>=2){ const k=1+(sam>=6)+(sam>=10);
       h+='<p class="nt">Katas · Tartaruga RD '+k+'/Físico e '+k+'/Mágico · Tigre +'+2*k+' no dano · Falcão +'+k+' no ataque.</p>'; }
-    if(sam>=3) h+='<p class="nt">Kettō · '+Math.max(0,sam+em('sab'))+' PV temporários ao iniciar; +1 nas salvaguardas contra magias, habilidades e manobras do alvo; −2 na CA, menos contra os ataques dele.</p>';
+    if(sam>=3) h+='<p class="nt">Kettō · '+Math.max(0,sam+em('sab'))+' PV temporários ao iniciar; +1 nas salvaguardas contra magias e habilidades do alvo e +1 na Defesa de Manobra contra ele; −2 na CA, menos contra os ataques dele.</p>';
     const ass=nvDe('Assassino');
     if(ass){ const int=em('int');
-      h+='<p class="nt">Ataque Furtivo · '+(1+Math.ceil(ass/2))+'d6 uma vez por rodada, com arma de Acuidade ou à distância (até 9 m), se o alvo estiver Surpreso, flanqueado por você ou com um aliado seu a até 1,5 m.'+(ass>=2?' CD das Artimanhas '+(10+int+Math.floor(ass/2))+' (10 + INT + metade do nível).':'')+(ass>=4?' Estudar Alvo: '+Math.max(0,int)+' informação(ões).':'')+'</p>'; }
-    if(AtaqueTotal.tem('Foco em Arma')){ const nomes=[...new Set([...ARMAS.flatMap(([,l])=>l.map(a=>a[0])),...(S.l.arm||[]).map(a=>(a&&a.n||'').trim()).filter(Boolean),S.fa].filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt')),minhas=new Set((S.l.arm||[]).map(a=>a&&a.n));
+      h+='<p class="nt">Ataque Furtivo · '+(1+Math.ceil(ass/2))+'d6 a cada acerto com arma de Acuidade ou à distância (até 9 m), se o alvo estiver Surpreso, sofrendo a sua Finta, flanqueado por você ou com um aliado seu a até 1,5 m. Não vale com armadura média ou pesada nem com escudo (menos o broquel).'+(ass>=2?' CD das Artimanhas '+(10+int+Math.floor(ass/2))+' (10 + INT + metade do nível).':'')+(ass>=4?' Estudar Alvo: '+Math.max(0,int)+' informação(ões).':'')+'</p>'; }
+    if(AtaqueTotal.tem('Foco em Arma')){ const nomes=[...new Set(['Golpe Desarmado','Agarrar',...ARMAS.flatMap(([,l])=>l.map(a=>a[0])),...(S.l.arm||[]).map(a=>(a&&a.n||'').trim()).filter(Boolean),S.fa].filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt')),minhas=new Set((S.l.arm||[]).map(a=>a&&a.n));
       const op=n=>'<option'+(n===S.fa?' selected':'')+'>'+esc(n)+'</option>';
-      h+='<div class="fa-l">'+HabIco.um('Foco em Arma')+'<label>Foco em Arma (+1 no ataque)<select data-uso="focoarma" '+dis+'><option value="">Escolher a arma</option><optgroup label="Na ficha">'+nomes.filter(n=>minhas.has(n)).map(op).join('')+'</optgroup><optgroup label="Outras">'+nomes.filter(n=>!minhas.has(n)).map(op).join('')+'</optgroup></select></label></div>'; }
+      h+='<div class="fa-l">'+HabIco.um('Foco em Arma')+'<label>Foco em Arma (+'+(Regras.tem('Foco em Arma Maior')?2:1)+' no ataque'+(Regras.tem('Especialização com Arma')?', +'+(Regras.tem('Especialização com Arma Maior')?4:2)+' no dano':'')+')<select data-uso="focoarma" '+dis+'><option value="">Escolher a arma</option><optgroup label="Na ficha">'+nomes.filter(n=>minhas.has(n)).map(op).join('')+'</optgroup><optgroup label="Outras">'+nomes.filter(n=>!minhas.has(n)).map(op).join('')+'</optgroup></select></label></div>'; }
+    const nf=Regras.focos();
+    if(nf){ const e=(S.fp||[]).slice(0,nf);
+      h+='<div class="fa-l">'+(HabIco.um('Foco em Perícia')||'')+'<div class="fp-l">'+Array.from({length:nf},(_,k)=>'<label>Foco em Perícia'+(nf>1?' '+(k+1):'')+' (+3, ou +6 com 10 graduações)<select data-uso="focoper" data-ui="'+k+'" '+dis+'><option value="">Escolher a perícia</option>'+SK.map(([n],i)=>'<option value="'+i+'"'+(String(e[k]??'')===String(i)?' selected':'')+(e.some((x,j)=>j!==k&&String(x)===String(i))?' disabled':'')+'>'+esc(n.replace('|','')+(n.endsWith('|')&&S.f['sn'+i]?' ('+S.f['sn'+i]+')':''))+'</option>').join('')+'</select></label>').join('')+'</div></div>'; }
     const ca=nvDe('Caçador');
     if(ca) h+='<p class="nt">Presa Jurada · +'+(1+(ca>=3)+(ca>=6)+(ca>=9))+' no ataque e dano contra a presa.</p><button class="btn o" data-uso="soltaPresa" '+dis+'>Retirar marca da mesa</button>';
     if(ca){ const sab=em('sab'),cd=10+sab+ca,dado=ca>=10?'2d8':ca>=7?'2d6':ca>=4?'1d10':'1d8';
@@ -247,6 +257,7 @@
   document.addEventListener('change', e => {
     const t = e.target; if (!t.dataset || !t.dataset.uso || !t.closest('#usox,#outx') || soLe()) return;
     const muda = fn => { fn(lista()); save(); const id = S.id; depoisToque(() => { if (S.id === id) comFoco(t.closest('#fh') || document.getElementById('fh'), () => { desenha(); if (window.Sessao && Sessao.aberto && Sessao.aberto()) Sessao.render(); }); }); };   // o valor entra na hora; a lista se refaz depois do toque
+    if (t.dataset.uso === 'focoper') { const l = (S.fp || []).slice(); l[+t.dataset.ui] = t.value === '' ? null : +t.value; S.fp = Array.from(l, x => x ?? null); save(); upd(); depoisToque(() => desenha()); return; }
     if (t.dataset.uso === 'focoarma') { S.fa = t.value; save(); upd(); return; }
     if (t.dataset.uso === 'n') return muda(l => { l[+t.dataset.ui].n = t.value.trim().slice(0, 30) || 'Sem nome'; });
     if (t.dataset.uso === 'cor') return muda(l => { l[+t.dataset.ui].cor = t.value; });
@@ -266,7 +277,7 @@
   /* o que se escolhe a mais ao chegar neste nível (assistente de subir de nível) */
   const novas = (c, L) => grupos.filter(g => g.classe === c && g.niveis.includes(L)).map(g => { const q = g.niveis.filter(n => n === L).length; return `${g.titulo.split(' · ')[0]}: ${q} escolha${q > 1 ? 's' : ''}`; });
   /* texto do livro de uma habilidade, artimanha, postura, talento ou manobra pelo nome (o que está valendo na ficha) */
-  const COMB = { 'Lutar na Defensiva': 'Durante um Ataque Total: −4 em todas as suas jogadas de ataque e +2 na CA até o início do seu próximo turno.' };
+  const COMB = { 'Lutar na Defensiva': 'Ao realizar um Ataque Total ou a ação Atacar: −4 em todas as suas jogadas de ataque e +2 na CA até o início do seu próximo turno.' };
   function explica(n) {
     if (COMB[n]) return COMB[n];
     const g = grupos.flatMap(x => x.opcoes).find(x => nrm(x.n) === nrm(n)), t = SYS.t.e.find(x => nrm(x.n) === nrm(n)); if (g) return g.d; if (t) return blocosTxt(t.b);

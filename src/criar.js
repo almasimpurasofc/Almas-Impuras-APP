@@ -12,7 +12,7 @@
   const novo = () => ({ f: { nome: '' }, raca: '', orig: '', cls: '', pa: null, sg: {}, sn: {}, tal: '', known: [], it: [], po: '' });
   const le = () => { try { const o = JSON.parse(localStorage[CH]); return o && o.D && o.D.f ? o : null; } catch (e) { return null; } };
   const guarda = () => { if (D) try { localStorage[CH] = JSON.stringify({ D, p }); } catch (e) { } };
-  const com = (x, f) => { const a = S; S = x; try { return f(); } finally { S = a; } };
+  const com = Regras.com;
   const vals = () => D.pa ? Atrib.comRaca(D.pa.b, Atrib.bonusRaca(D.raca), D.pa.esc) : null, mdA = k => { const v = vals(); return v ? Math.floor((v[k] - 10) / 2) : 0; };
   const cl = () => CLS.find(c => c.n === D.cls), daRaca = () => (DARACA[D.raca] || []).filter(n => SP.some(s => s.n === n));
   /* ---- a ficha pronta ---- */
@@ -22,7 +22,7 @@
       const q = NpcGen.vidaMana(c), pv = Math.max(1, q.pv1 + mdA('con')) + (D.tal === 'Vigoroso' ? 3 : 0), pm = q.pm1 + (D.orig === 'Prodígio Arcano' ? 1 : 0); Object.assign(f, { pv: String(pv), pvm: String(pv), pm: String(pm), pmm: String(pm) }); }
     x.skAuto = {}; for (const i in D.sg) if (D.sg[i]) f['sg' + i] = String(D.sg[i]); for (const i in D.sn) if (D.sn[i]) f['sn' + i] = D.sn[i]; x.known = [...new Set([...daRaca(), ...D.known])];
     const t = D.tal && SYS.t.e.find(t => t.n === D.tal); if (t) x.l.tal = [{ n: t.n, c: t.c, pre: limpo(t.pre || '').replace(/\.$/, ''), d: blocosMd(t.b.filter(b => !/^\u0001Pré-requisito/.test(b.t || ''))) }];
-    for (const { k, r } of D.it) (x.l[k] = x.l[k] || []).push({ ...r }); f.ca = String(NpcGen.caDe(v ? v.des : 10, x.l.arv || [])); const s = saldo(); if (D.po !== '' && s >= 0) { const c = Math.round(s * 100); f.mo_po = String(Math.floor(c / 100)); if (Math.floor(c / 10) % 10) f.mo_pa = String(Math.floor(c / 10) % 10); if (c % 10) f.mo_pc = String(c % 10); }
+    for (const { k, r } of D.it) (x.l[k] = x.l[k] || []).push({ ...r }); arruma(x); com(x, () => { const d = D.raca && Regras.desl(); f.ca = String(Regras.ca().v); if (d) f.desl = d.v; x.auto = { ca: f.ca, desl: f.desl || '' }; }); const s = saldo(); if (D.po !== '' && s >= 0) { const c = Math.round(s * 100); f.mo_po = String(Math.floor(c / 100)); if (Math.floor(c / 10) % 10) f.mo_pa = String(Math.floor(c / 10) % 10); if (c % 10) f.mo_pc = String(c % 10); }
     return arruma(x) || x;
   }
   const idiomas = r => { const e = SYS.r.e.find(x => x.n === r), t = e ? limpo((e.b.find(b => /Idiomas/.test(b.t || '')) || {}).t || '') : ''; return ((t.match(/ em (.+?)\.?$/) || [])[1] || '').split('. ')[0].replace(/\.$/, ''); };
@@ -36,7 +36,11 @@
     for (const [, a, o, n] of q.matchAll(/\b(For|Des|Con|Int|Sab|Car)(?: ou (For|Des|Con|Int|Sab|Car))? (\d+)/g)) if (!v || Math.max(v[N[a]], o ? v[N[o]] : 0) < +n) f.push(`${a}${o ? ' ou ' + o : ''} ${n}`);
     const cj = q.match(/Atributo de Conjuração (\d+)/), c = cl(); if (cj && (!v || !CA[D.cls] || v[CA[D.cls]] < +cj[1])) f.push('atributo de conjuração ' + cj[1]);
     const h = q.match(/características? de classe ([^,]+)/); if (h && !(c && c.s.some(([n, bs]) => semAc(n).includes(semAc(h[1])) || (n === 'Características' && bs.some(b => semAc(limpo(b.t || '')).startsWith(semAc(h[1]))))))) f.push(h[1] + ' (outra classe)');
-    if (/categoria Incomum/.test(q)) f.push('magia Incomum'); for (const o of SYS.t.e) if (o.n !== t.n && q.includes(o.n)) f.push(o.n); return f.join(', ');
+    if (/categoria Incomum/.test(q)) f.push('magia Incomum'); let nq = q; for (const n of SYS.t.e.map(o => o.n).sort((a, b) => b.length - a.length)) if (n !== t.n && nq.includes(n)) { f.push(n); nq = nq.split(n).join(' '); }
+    const bba = c ? +(c.b && c.b[0] && c.b[0][0]) || 0 : 0, b = q.match(/BBA \+(\d+)/); if (b && bba < +b[1]) f.push('BBA +' + b[1]);
+    const g = q.match(/(\d+) graduaç(?:ão|ões) em ([A-ZÀ-Ý][^,.]*)/); if (g && !(D.sg[ix(g[2].trim())] >= +g[1])) f.push(`${g[1]} graduação em ${g[2].trim()}`);
+    const nc = q.match(/(\d+)º nível de ([^,.]+)/); if (nc && +nc[1] > 1) f.push(`${nc[1]}º nível de ${nc[2]}`);
+    return f.join(', ');
   }
 
   /* ---- janela ---- */
@@ -98,7 +102,7 @@
     if (a === 'raca' || a === 'orig' || a === 'cls') { const troca = D[a] !== v; D[a] = v; if (troca && a === 'raca' && D.pa) { const br = Atrib.bonusRaca(v); if (br.escolha && !D.pa.esc) D.pa.esc = (Atrib.ORD[D.cls] || ['con'])[0]; } if (troca && gastas() > grad()) D.sg = {}; if (troca && a === 'cls') { const Q = cota(); D.known = D.known.filter((n, i, l) => { const c = SP.find(s => s.n === n).c; return l.slice(0, i).filter(o => SP.find(s => s.n === o).c === c).length < (Q[c] || 0); }); } desenha(); return mostraLivro(); }
     if (a === 'mais' || a === 'menos') { D.sg[v] = Math.max(0, (D.sg[v] || 0) + (a === 'mais' ? 1 : -1)); if (!D.sg[v]) delete D.sg[v]; return desenha(); }
     if (a === 'tal') { D.tal = D.tal === v ? '' : v; ver = v; desenha(); return mostraLivro(); }
-    if (a === 'mag') { const s = SP.find(s => s.n === v), q = cota()[s.c] || 0; ver = v; if (D.known.includes(v)) D.known = D.known.filter(n => n !== v); else { if (tem(s.c) >= q) { const fora = D.known.find(n => SP.find(s => s.n === n).c === s.c); D.known = D.known.filter(n => n !== fora); tt(`${v} no lugar de ${fora}.`); } D.known.push(v); } desenha(); return mostraLivro(); }
+    if (a === 'mag') { const s = SP.find(s => s.n === v), q = cota()[s.c] || 0, an = Regras.anterior(v); ver = v; if (an && !D.known.includes(v) && !D.known.includes(an) && !daRaca().includes(an)) { tt(`Para conhecer ${v}, conheça antes ${an}.`); desenha(); return mostraLivro(); } if (D.known.includes(v)) D.known = D.known.filter(n => n !== v); else { if (tem(s.c) >= q) { const fora = D.known.find(n => SP.find(s => s.n === n).c === s.c); D.known = D.known.filter(n => n !== fora); tt(`${v} no lugar de ${fora}.`); } D.known.push(v); } desenha(); return mostraLivro(); }
     if (a === 'el') { filtro = v; return desenha(); }
     if (a === 'poe') { const [g, j] = v.split(',').map(Number), G = grupos()[g], r = G[2][j], i = G[1] === 'eq' && D.it.find(i => i.r.n === r.n); if (i) i.r.q = String((+i.r.q || 1) + 1); else D.it.push({ k: G[1], r }); return desenha(); }
     if (a === 'tira') { const i = D.it[+v]; if (+i.r.q > 1) i.r.q = String(+i.r.q - 1); else D.it.splice(+v, 1); return desenha(); }

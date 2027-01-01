@@ -5,10 +5,10 @@
    AtaqueTotal.tem(nome)      talento na ficha (escolhido ou dado pela classe)
    Foco em Arma: S.fa = tipo de arma escolhido; ataqueAuto (app.js) soma o +1 sozinho.
    Regras: iterativos a cada −4 do BBA; duas armas −6/−10, leve tira 2 de cada, Empunhadura Dupla tira 2 da primária e 6 da inábil (Tabela 8–2);
-   natural secundário −5 e metade da Força; natural junto com arma vira secundário e conta como arma leve na mão inábil. */
+   a inábil soma metade da Força (inteira com Corte Duplo ou wakizashi); natural secundário −5 e metade da Força; natural junto com arma vira secundário e conta como arma leve na mão inábil. */
 window.AtaqueTotal = (function () {
   const pl = r => semAc((r.n || '') + ' ' + (r.p || '') + ' ' + (r.a || ''));
-  const tem = n => !!S && [...(S.l.tal || []).map(t => t && t.n), ...(window.Usos ? Usos.marciais() : [])].some(x => x && semAc(x).startsWith(semAc(n)));
+  const tem = n => !!S && Regras.tem(n);
   const nv = c => S.cls.reduce((s, k) => s + (k.n === c ? Math.floor(nu(k.l)) || 0 : 0), 0);
   const armas = () => (S.l.arm || []).map((r, i) => ({ r, i })).filter(({ r }) => r && (r.n || r.d));
   const total = r => String(r.b ?? '').trim() !== '' ? num(r.b) : ataqueAuto(r);
@@ -20,6 +20,7 @@ window.AtaqueTotal = (function () {
   const dupla = r => !!r && /\bdupla\b/.test(semAc(r.p || ''));
   const duasMaos = r => /duas maos/.test(semAc(r.p || ''));
   const pod = () => Tecnicas.passoPoderoso(bs('bc', 0));   // Ataque Poderoso: −1 e +2, mais −1 e +2 a cada 4 de BBA; ×1,5 com duas mãos, metade na inábil e no natural secundário
+  const escudo = r => !!r && /escudo|broquel/.test(semAc(r.n || '')) && !/cravos/.test(semAc(r.n || ''));
   const pas = (n, a, b) => 1 + (n >= a) + (n >= b);
 
   /* opções que aparecem para este personagem: [id, nome, explicação, vale quando] */
@@ -29,6 +30,8 @@ window.AtaqueTotal = (function () {
       ['def', 'Lutar na Defensiva', '−4 em todos os ataques e +2 na CA até o seu próximo turno', 1],
       ['flanco', 'Flanqueando', '+2 no ataque corpo a corpo', corpo],
       ['pod', 'Ataque Poderoso', `−${pod()} no ataque corpo a corpo e +${2 * pod()} no dano (+${3 * pod()} com duas mãos, +${pod()} na mão inábil)`, tem('Ataque Poderoso') && corpo],
+      ['espCombate', 'Especialização em Combate', `−${pod()} no ataque corpo a corpo e +${pod()} na CA até o seu próximo turno`, tem('Especialização em Combate') && corpo],
+      ['queima', 'Disparo à Queima-Roupa', '+1 no ataque e no dano: alvo a até 9 m', tem('Disparo à Queima-Roupa') && a && dist(a)],
       ['rapido', 'Disparo Rápido', 'Um disparo a mais com o BBA mais alto; −2 em todos', tem('Disparo Rápido') && a && dist(a)],
       ['raio', 'Postura do Relâmpago', '−2 em todos e um ataque a mais com a arma da mão primária', sabe('Postura do Relâmpago') && corpo],
       ['fogo', 'Postura do Fogo', `+${Math.max(0, em('sab'))} no dano da mão primária e −2 na CA`, sabe('Postura do Fogo')],
@@ -42,19 +45,22 @@ window.AtaqueTotal = (function () {
   function conta(o) {
     const L = S.l.arm || [], a = L[o.a], vale = new Set(opcoes(o).filter(([k]) => o[k]).map(([k]) => k)), t = k => vale.has(k);
     const nats = (o.nat || []).map(i => ({ r: L[i], i })).filter(x => x.r && natural(x.r) && x.i !== o.a);
-    const r = { l: [], ca: (t('def') ? 2 : 0) - (t('fogo') ? 2 : 0), notas: [] }; if (!a) return r;
+    const r = { l: [], ca: (t('def') ? 2 : 0) - (t('fogo') ? 2 : 0) + (t('espCombate') ? pod() : 0), notas: [] }; if (!a) return r;
     const eNat = natural(a), d = dist(a), B = bs(d ? 'bd' : 'bc', 0);
     let b = o.b === 'ponta' ? (dupla(a) ? a : null) : o.b != null && o.b !== '' ? L[o.b] : null; if (eNat || duasMaos(a) && b !== a || b && b !== a && (natural(b) || duasMaos(b))) b = null;
-    const ponta = b === a, sam = nv('Samurai'), ed = tem('Empunhadura Dupla');
+    const ponta = b === a, sam = nv('Samurai'), ed = tem('Empunhadura Dupla'), mestre = !!b && tem('Mestre do Escudo') && (escudo(a) || escudo(b));
     /* Tabela 8–2 */
     const lev = b ? ponta || leve(b) : nats.length > 0, duas = !eNat && (b || nats.length);
-    const p1 = duas ? -6 + (lev ? 2 : 0) + (ed ? 2 : 0) : 0, p2 = b ? -10 + (lev ? 2 : 0) + (ed ? 6 : 0) : 0;
+    const p1 = duas && !mestre ? -6 + (lev ? 2 : 0) + (ed ? 2 : 0) : 0, p2 = b && !mestre ? -10 + (lev ? 2 : 0) + (ed ? 6 : 0) : 0;
     const geral = (t('def') ? -4 : 0) + (t('rapido') ? -2 : 0) + (t('raio') ? -2 : 0) + (t('falcao') ? pas(sam, 6, 10) : 0) + (t('presa') ? 1 + (nv('Caçador') >= 3) + (nv('Caçador') >= 6) + (nv('Caçador') >= 9) : 0) + num(o.outro);
-    const mil = r => dist(r) ? 0 : (t('flanco') ? 2 : 0) + (t('pod') ? -pod() : 0);   // só corpo a corpo
+    const mil = r => dist(r) ? t('queima') ? 1 : 0 : (t('flanco') ? 2 : 0) - (t('pod') ? pod() : 0) - (t('espCombate') ? pod() : 0);   // só corpo a corpo
     const danoG = (t('tigre') ? 2 * pas(sam, 6, 10) : 0) + (t('presa') ? 1 + (nv('Caçador') >= 3) + (nv('Caçador') >= 6) + (nv('Caçador') >= 9) : 0);
     const fogo = t('fogo') ? Math.max(0, em('sab')) : 0;
+    /* dano fixo de cada arma: Queima-Roupa e Especialização com Arma (a arma do Foco em Arma) */
+    const fixo = r => (t('queima') && dist(r) ? 1 : 0) + (ehFoco(r) ? (tem('Especialização com Arma') ? 2 : 0) + (tem('Especialização com Arma Maior') ? 2 : 0) : 0);
+    const critA = r => (S.l.tal || []).some(k => { const n = semAc(k && k.n || ''), m = n.match(/^critico aprimorado\s*[(:]\s*([^)]+)/); return m && semAc(r.n || '').includes(m[1].trim()); });
     const crit = tem('Duelismo') && !b && !nats.length && !eNat && !duasMaos(a) && !d ? 'crítico 19–20' : '';
-    const poe = (r0, x) => r.l.push({ n: x.n || (r0.n || 'Arma').trim(), arma: r0, mao: x.mao, atk: x.atk, dano: x.dano ?? String(r0.d || '').trim(), dm: x.dm || 0, nota: [x.nota, crit && x.mao === 'primária' ? crit : ''].filter(Boolean).join(' · ') });
+    const poe = (r0, x) => r.l.push({ n: x.n || (r0.n || 'Arma').trim(), arma: r0, mao: x.mao, atk: x.atk, dano: x.dano ?? String(r0.d || '').trim(), dm: (x.dm || 0) + fixo(r0), nota: [x.nota, crit && x.mao === 'primária' ? crit : critA(r0) ? 'crítico 19–20' : ''].filter(Boolean).join(' · ') });
     if (eNat) {
       const todos = [{ r: a, i: +o.a }, ...nats], um = todos.length === 1 && !/[2-9]|garras|asas/.test(semAc(a.n || ''));
       todos.forEach(({ r: x }) => { const s = SEC.test(semAc((x.n || '') + ' ' + (x.p || ''))); poe(x, { mao: 'natural', atk: total(x) + geral + mil(x) - (s ? 5 : 0), dm: danoG + (t('pod') ? pod() * (s ? 1 : um ? 3 : 2) : 0), nota: um ? 'único ataque natural: 1,5 × a Força no dano' : s ? 'secundário: −5 e metade da Força no dano' : '' }); });
@@ -66,11 +72,18 @@ window.AtaqueTotal = (function () {
     if (t('rapido')) r.l.splice(1, 0, { ...r.l[0], nota: 'Disparo Rápido' });
     if (t('raio')) { const q = Math.min(Math.max(1, em('sab')), Math.max(0, B)); poe(a, { mao: 'primária', atk: base - B + q, dm: dp, nota: `Relâmpago: BBA ${fm(q)}, Sabedoria (${fm(em('sab'))}) no lugar da Força no dano` }); }
     if (b) { const dt = ponta ? (String(a.p || '').match(/Dupla \(([^)]*)\)/i) || [])[1] || a.d : b.d;
-      poe(b, { n: ponta ? (a.n || 'Arma').trim() + ' (outra ponta)' : null, mao: 'inábil', dano: String(dt || '').trim(), atk: total(b) + p2 + geral + mil(b), dm: danoG + (t('pod') && !dist(b) ? pod() : 0), nota: 'sem a Força no dano' }); }
+      poe(b, { n: ponta ? (a.n || 'Arma').trim() + ' (outra ponta)' : null, mao: 'inábil', dano: String(dt || '').trim(), atk: total(b) + p2 + geral + mil(b), dm: danoG + (t('pod') && !dist(b) ? pod() : 0), nota: 'metade da Força no dano' }); }
+    if (b) {
+      const u = r.l[r.l.length - 1], inteira = tem('Corte Duplo') || /wakizashi/.test(semAc(b.n || '')); if (inteira) u.nota = u.nota.replace('metade da Força', 'Força inteira');
+      if (tem('Empunhadura Dupla Aprimorada')) for (const k of B >= 9 ? [4, 8] : [4]) r.l.push({ ...u, atk: u.atk - k, nota: [`${k / 4 + 1}º da mão inábil`, u.nota].join(' · ') });
+      if (tem('Defesa com Duas Armas') && !natural(b) && !escudo(b) && !escudo(a)) { r.ca += t('def') ? 2 : 1; r.notas.push('Defesa com Duas Armas: já na conta da CA desta rodada, como bônus de escudo.'); }
+      if (mestre) r.notas.push('Mestre do Escudo: sem as penalidades de lutar com duas armas.');
+    }
+    if (d && tem('Disparos Múltiplos') && /\barco\b/.test(semAc(a.n || '')) && r.l[0]) { r.l[0].nota = [r.l[0].nota, 'duas flechas: se acertar, as duas causam dano'].filter(Boolean).join(' · '); }
     nats.forEach(({ r: x }) => poe(x, { mao: 'natural', atk: total(x) - 5 + geral + mil(x), dm: danoG + (t('pod') ? pod() : 0), nota: 'secundário: −5 e metade da Força no dano' }));
     if (t('espec')) poe(a, { mao: 'primária', atk: base, dm: dp, nota: 'Ação Bônus, sem a Força no dano' });
     if (t('monge')) { const m = nv('Monge'), g = L.find(x => x && /desarmado/.test(pl(x))) || { n: 'Golpe Desarmado', d: m >= 10 ? '2d6' : m >= 7 ? '1d10' : m >= 4 ? '1d8' : '1d6', p: 'Acuidade, Leve' }; poe(g, { mao: 'desarmado', atk: total(g) + p1 + geral + mil(g), dm: danoG + (t('pod') ? 2 * pod() : 0), nota: 'Ação Bônus' }); }
-    if (duas) r.notas.push(`Duas armas (Tabela 8–2): ${p1 ? '−' + -p1 : '0'} na primária${b ? ` e ${p2 ? '−' + -p2 : '0'} na inábil` : ''}${ed ? ', com Empunhadura Dupla' : ''}.`);
+    if (duas && !mestre) r.notas.push(`Duas armas (Tabela 8–2): ${p1 ? '−' + -p1 : '0'} na primária${b ? ` e ${p2 ? '−' + -p2 : '0'} na inábil` : ''}${ed ? ', com Empunhadura Dupla' : ''}.`);
     return r;
   }
 

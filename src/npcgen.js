@@ -27,9 +27,9 @@
   const KIT = {
     'Assassino': [['Adaga', 'Espada Curta', 'Besta de Mão'], 'Couro Batido'], 'Berserker': [['Machado de Guerra', 'Azagaia'], 'Gibão de Peles'],
     'Caçador': [['Espada Curta', 'Arco Longo'], 'Couro Batido'], 'Discípulo de Gaia': [['Cajado', 'Funda'], 'Couro'],
-    'Elementar': [['Cajado', 'Adaga'], ''], 'Escudeiro': [['Espada Longa'], 'Cota de Malha', 'Escudo Médio'],
-    'Guerreiro': [['Espada Longa', 'Arco Curto'], 'Cota de Malha Parcial', 'Escudo Médio'], 'Monge': [['Cajado', 'Dardo'], ''],
-    'Paladino': [['Martelo de Guerra', 'Azagaia'], 'Cota de Malha', 'Escudo Médio'], 'Samurai': [['Katana', 'Wakizashi', 'Arco Longo'], 'Brunea']
+    'Elementar': [['Cajado', 'Adaga'], ''], 'Escudeiro': [['Espada Longa'], 'Loriga Segmentada', 'Escudo Médio'],
+    'Guerreiro': [['Espada Longa', 'Arco Curto'], 'Cota de Malha', 'Escudo Médio'], 'Monge': [['Cajado', 'Dardo'], ''],
+    'Paladino': [['Martelo de Guerra', 'Azagaia'], 'Loriga Segmentada', 'Escudo Médio'], 'Samurai': [['Katana', 'Wakizashi', 'Arco Longo'], 'Brunea']
   };
   const mod = v => Math.floor((v - 10) / 2);
   const deslRaca = r => { const e = SYS.r.e.find(x => x.n === r); if (!e) return ''; const t = e.b.map(b => b.t || '').join(' ').replace(/[\u0001\u0002]/g, ''); return ((t.match(/Deslocamento\.\s*([\d,]+) metros/) || [])[1] || '') + (/Deslocamento\.\s*[\d,]+ metros/.test(t) ? ' m' : ''); };
@@ -38,14 +38,12 @@
   function vidaMana(c) {
     const s = (c.s.find(x => x[0] == 'Pontos de Vida e Mana') || [, []])[1].map(b => b.t).join(' | ').replace(/[\u0001\u0002]/g, '');
     const n = re => +((s.match(re) || [])[1] || 0);
-    return { pv1: n(/Vida no 1° [nN]ível:\s*(\d+)/), pvs: n(/Vida nos Níveis Superiores:\s*\d*d\d+ \(ou (\d+)\)/), pm1: n(/Mana no 1° Nível:\s*(\d+)/), pms: n(/Mana nos Níveis Superiores:\s*\d*d\d+ \(ou (\d+)\)/) + n(/Mana nos Níveis Superiores:\s*\d*d\d+ \(ou \d+\) \+(\d+)/) };
+    return { pv1: n(/Vida no 1[°º] [nN]ível:\s*(\d+)/), pvs: n(/Vida nos Níveis Superiores:\s*\d*d\d+ \(ou (\d+)\)/), pm1: n(/Mana no 1[°º] [nN]ível:\s*(\d+)/), pms: n(/Mana nos Níveis Superiores:\s*\d*d\d+ \(ou (\d+)\)/) + n(/Mana nos Níveis Superiores:\s*\d*d\d+ \(ou \d+\) \+(\d+)/) };
   }
   const acha = (L, n) => { for (let g = 0; g < L.length; g++) { const it = L[g][L[g].length - 1], j = it.findIndex(x => x[0] === n); if (j >= 0) return [g, j]; } return null; };
   /* CA pela armadura e pelo escudo que a ficha tem */
   function caDe(des, arv) {
-    let ca = 10 + mod(des); const arm = arv.find(a => !/Escudo|Broquel/.test(a.n)), esc_ = arv.find(a => /Escudo|Broquel/.test(a.n));
-    if (arm && arm.c) { const b = +(arm.c.match(/^\d+/) || [10])[0], mx = arm.c.match(/máx\. (\d+)/); ca = b + (/Des/.test(arm.c) ? (mx ? Math.min(+mx[1], mod(des)) : mod(des)) : 0); }
-    if (esc_ && esc_.c) ca += +(esc_.c.match(/\d+/) || [0])[0]; return ca;
+    return Regras.com({ ...novaFicha(), cls: [], f: { des: String(des), for: '30' }, l: { arv } }, () => Regras.ca().v);
   }
   function gera(o) {
     const raca = o.raca || um(SYS.r.e.map(e => e.n)), cn = o.cls || um(CLS.map(c => c.n)), cl = CLS.find(c => c.n === cn), L = Math.max(1, Math.min(10, o.nv || 1 + R(5)));
@@ -65,13 +63,13 @@
     const kit = KIT[cl.n] || [[], ''];
     x.l.arm = kit[0].map(n => { const r = acha(ARMAS.map(([g, l]) => [g, '', l]), n); return r ? linhaDoLivro('arm', r[0], r[1]) : { n }; });
     x.l.arv = [kit[1], kit[2]].filter(Boolean).map(n => { const r = acha(ARMADURAS, n); return r ? linhaDoLivro('arv', r[0], r[1]) : { n }; });
-    const ca = caDe(at.des, x.l.arv);
     /* livro final: magias conhecidas pelo nível de personagem (Tabela 3–3) + Magias Adicionais do Elementar */
     const nvP = Math.min(10, CL.reduce((s, [, l]) => s + l, 0)), row = MCON.r[nvP - 1] || [], qt = {};
     MCON.h.forEach((cat, i) => { qt[cat] = parseInt(row[i]) || 0; });
     CL.forEach(([c, l]) => { if (c.n === 'Elementar') Object.entries(MADI).forEach(([n, cat]) => { if (+n <= l) qt[cat] = (qt[cat] || 0) + 1; }); });
-    Object.entries(qt).forEach(([cat, q]) => { const pool = SP.filter(s => s.c === cat && !x.known.includes(s.n)); for (let k = 0; k < q && pool.length; k++) x.known.push(pool.splice(R(pool.length), 1)[0].n); });
-    Object.assign(x.f, { raca, pv: String(pv), pvm: String(pv), pm: String(pm), pmm: String(pm), ca: String(ca), desl: deslRaca(raca), tam: tamRaca(raca) });
+    Object.entries(qt).forEach(([cat, q]) => { for (let k = 0; k < q; k++) { const pool = SP.filter(s => s.c === cat && !x.known.includes(s.n) && (!Regras.anterior(s.n) || x.known.includes(Regras.anterior(s.n)))); if (pool.length) x.known.push(um(pool).n); } });
+    Object.assign(x.f, { raca, pv: String(pv), pvm: String(pv), pm: String(pm), pmm: String(pm), tam: tamRaca(raca) });
+    Regras.com(x, () => { const d = Regras.desl(); x.f.ca = String(Regras.ca().v); x.f.desl = d ? d.v : deslRaca(raca); x.auto = { ca: x.f.ca, desl: x.f.desl }; });
     return x;
   }
   function abrir(fim) {

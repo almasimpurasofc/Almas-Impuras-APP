@@ -17,6 +17,18 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
+## 2027-01-01 · 0.51.0 · Livro 0.2 no app e no mapa · Claude · claude/affectionate-thompson-k7owh8 (falta o OK para publicar)
+
+- Pedido do dono: passar o livro 0.2 para o app e o mapa. Textos, tabelas, 111 talentos, classes, armaduras, condições e páginas refeitos a partir do Word (`src/dados.js`, `src/equip.js`, `src/paginas.js`).
+- `src/regras.js` e `src/regras.css` (novos): Manobras de Combate (teste e defesa, com talentos, tamanho e armas), Concentração e armadura (limite de Destreza, penalidade, deslocamento). Toque rola no dado 3D; nada rola sozinho.
+- Concentração (pedido do dono, Tabela 7–2): 1d20 + nível de conjurador (Elementar + Discípulo de Gaia + Paladino) + atributo de conjuração + `f.cc_o`. Estabilidade Arcana só conta para manter. `S.tot.cc = [conjurar, manter]`; `S.tot.conc` continua só com a Estabilidade, porque a extensão soma o resto.
+- "Conjurar na defensiva" do Pathfinder não entrou: o livro não diz que conjurar provoca Ataque de Oportunidade.
+- Arma Oculta: sacar é Ação de Movimento; com Esconder Arma, Ação Bônus.
+- Ícones novos em `ferramentas/emblemas/hab4.py`. Animações dos talentos e das ações de combate vêm da extensão (`src/tecnicas.js`, GERADO, 80 técnicas).
+- `itens_extensao.py` passou a levar `LIV` (ícones do Camisão de Malha, da Meia Armadura e dos cravos). Sem isso a extensão parava ao ler uma ficha com arma.
+- Testes: `teste/regras.py` novo; números do livro antigo trocados em `catalogo`, `ataque_total`, `escolhas`, `itens`, `icones_habilidades`, `icones_condicoes` e `mapa_ativos`.
+- Aguardando o dono: dúvidas do livro já enviadas a ele (Agarrar com −2 no teste de manter, tempo do Foco Expandido, Desengajar, entre outras).
+
 ## 2026-12-30 · Ficha 0.50.0.2: tokens sem figura no mapa (publicada com o OK do dono)
 O dono, com foto: "Tokens desaparecendo" (só as barras e os efeitos). Branch `claude/affectionate-thompson-k7owh8`.
 - Causa: a extensão recebe cada token com o endereço da miniatura, e `deKit` (`mapa/src/extensao.js`) comparava esse endereço com o de agora para saber se a figura mudou. Se a extensão tinha lido o token antes de a figura chegar (endereço vazio), ou antes de a ficha ser editada (miniatura antiga), mudar PV ou PM trocava `im` por `url:` (nada) ou `url:data:…` (miniatura borrada), para a mesa toda. Vindo do jogador, só passou a valer na 0.49.0.2, que deixou o jogador trocar a imagem.

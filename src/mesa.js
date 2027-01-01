@@ -90,7 +90,7 @@
     if (t.startsWith('sk:')) return numDe(document.getElementById('s_' + t.slice(3)));
     if (t.startsWith('sv:')) { const x = SV[+t.slice(3)]; return x ? numDe(document.getElementById(x[2] + '_t')) : 0; }
     if (t.startsWith('at:')) return em(t.slice(3));
-    if (t === 'ini') { const i = String(S.f.ini ?? '').trim(); return i ? numDe({ textContent: i }) : em('des'); }
+    if (t === 'ini') { const i = String(S.f.ini ?? '').trim(); return i ? numDe({ textContent: i }) : Regras.ini(); }
     return 0;
   }
   const PRES = { vou: ['✓', 'Vou'], talvez: ['?', 'Talvez'], nao: ['✕', 'Não vou'] };

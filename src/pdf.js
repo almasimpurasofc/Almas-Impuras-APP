@@ -235,6 +235,7 @@
       secao('Magias');
       const atConj = (AT.find(([k]) => k === val('conj')) || [, 'Automático'])[1];
       campos([['Atributo de conjuração', atConj], ['Mod.', tela('cj_m')], ['Outros', val('cd_o')], ['CD base', tela('cd')]], 4);
+      { const c = Regras.concentracao(); campos([['Teste de Concentração', fm(c.t)], ['Para manter uma magia', fm(c.m)]], 2); }
       campos([...Object.keys(CATB).map(c => ['CD ' + c, tela('cd_' + CATB[c])]), ], 6);
       if (kn.length) tabela(['Magia', 'Elemento', 'Categoria', 'Custo', 'Tempo', 'CD'], [2.6, 1.3, 1.2, 1.5, 1.7, 0.6],
         kn.map(s => { const cd = cdDe(s.c); return [s.n, s.e, s.c, s.p, s.t, cd != null ? cd : '']; }), { neg: [1], dir: [0, 0, 0, 0, 0, 1] });

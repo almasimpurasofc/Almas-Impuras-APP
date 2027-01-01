@@ -31,7 +31,7 @@ const Inventario=(()=>{
       if(k==='arv')L.sort((x,y)=>(y.nome==='Escudos')-(x.nome==='Escudos'));
       for(const {nome,linhas,g} of L){const s=sec(nome,abaDe(nome));linhas.forEach((_,i)=>incluir(s,k,linhaDoLivro(k,g,i)))}};
     if(tipo==='arm')doLivro('arm',n=>[/simples/.test(n)?'Simples':/marciais/.test(n)?'Marciais':'Exóticas',/distância/.test(n)?'À distância':'Corpo a corpo']);
-    if(tipo==='arv')doLivro('arv',n=>[n==='Escudos'?n:{leves:'Leves',médias:'Médias',pesadas:'Pesadas'}[n.split(' ')[1]]]);
+    if(tipo==='arv')doLivro('arv',n=>[/^(Escudos|Acessórios)$/.test(n)?n:{leves:'Leves',médias:'Médias',pesadas:'Pesadas'}[n.split(' ')[1]]]);
     if(tipo==='eq'){
       const mun=sec('Itens mundanos',['Mundanos']),poc=sec('Poções',['Poções']),mesa=sec('Itens da mesa',['Da mesa']);
       incluir(mun,'eq',{n:'Aljava',s:'corpo',d:'Capacidade de 20 flechas.'});
@@ -46,7 +46,7 @@ const Inventario=(()=>{
       }
       doLivro('arm',()=>['Armas']);doLivro('arv',()=>['Armaduras']);
     }
-    const abas=tipo==='arm'?['Simples','Marciais','Exóticas','Corpo a corpo','À distância']:tipo==='arv'?['Leves','Médias','Pesadas','Escudos']:['Mundanos','Poções','Da mesa',...MUNDANOS.map(g=>g[0]),'Armas','Armaduras'];
+    const abas=tipo==='arm'?['Simples','Marciais','Exóticas','Corpo a corpo','À distância']:tipo==='arv'?['Leves','Médias','Pesadas','Escudos','Acessórios']:['Mundanos','Poções','Da mesa',...MUNDANOS.map(g=>g[0]),'Armas','Armaduras'];
     return {secoes,itens,abas:abas.filter(x=>secoes.some((s,i)=>s.abas.includes(x)&&itens.some(y=>y.grupo===i)))};
   }
   function inserir(k,r){
@@ -75,10 +75,10 @@ const Inventario=(()=>{
     m.querySelector('.mbox').classList.add('inv-caixa');if(fora){m.querySelector('.inv-onde').hidden=true;m.querySelectorAll('[data-pk]').forEach(b=>b.remove())}
     const q=m.querySelector('input'),chips=m.querySelector('.inv-cat'),lista=m.querySelector('.inv-lista'),pe=m.querySelector('.inv-cesta'),onde=m.querySelector('select'),ok_=m.querySelector('.inv-acao .main');
     // Arma: dano; armadura: CA; o resto do que importa vem embaixo
-    const numeros=(k,r)=>[k==='arm'?`<em>${esc(r.d)}</em>`:k==='arv'?`<em>CA ${esc(r.c)}</em>`:'',r.e?`<span>${esc(r.e)} espaço${r.e==='1'||r.e==='0,5'?'':'s'}</span>`:'',r.k&&r.k!=='–'?`<span>${esc(r.k)}</span>`:''].join('');
+    const numeros=(k,r)=>[k==='arm'?`<em>${esc(r.d)}</em>`:k==='arv'&&r.c?`<em>CA ${esc(r.c)}</em>`:'',r.e?`<span>${esc(r.e)} espaço${r.e==='1'||r.e==='0,5'?'':'s'}</span>`:'',r.k&&r.k!=='–'?`<span>${esc(r.k)}</span>`:''].join('');
     const marcas=(k,r)=>k==='eq'?`<small class="pr">${esc(r.d||'')}</small>`:`<span class="inv-m">${(k==='arm'?String(r.p||'').split(/,\s(?!\d)/).map(x=>x.replace(/\.$/,'')).filter(x=>x&&x!=='Especial'):[r.m&&(r.m==='0'?'Sem Destreza':r.m==='Sem limite'?'Destreza livre':'Destreza até '+r.m),r.f&&'Força '+r.f,r.x&&r.x!=='0'&&'Penalidade '+r.x.replace('-','−'),/Escudo/.test(r.p)&&'Escudo'].filter(Boolean)).map(x=>`<i>${esc(x)}</i>`).join('')}</span>`;
     const mais=j=>{const n=cesta.get(j);return n?`<span class="inv-q"><button type="button" data-imq="-1" aria-label="Menos um">−</button><b>${n}</b><button type="button" data-imq="1" aria-label="Mais um">+</button></span>`:`<button type="button" class="inv-ad" data-imq="1" aria-label="Escolher ${esc(itens[j].r.n)}">＋</button>`};
-    const explica=(k,r)=>k==='arm'?Itens.props(r).map(p=>`<p><b>${esc(p)}.</b> ${esc(PROPS[p])}</p>`).join('')||'<p>Sem propriedades especiais.</p>':k==='arv'?`<p>${esc(r.p)}.</p>`:`<p>${esc(r.d||'Sem descrição.')}</p>`;
+    const explica=(k,r)=>k==='arm'?Itens.props(r).map(p=>`<p><b>${esc(p)}.</b> ${esc(PROPS[p])}</p>`).join('')||'<p>Sem propriedades especiais.</p>':k==='arv'?`<p>${esc(r.p)}.</p>${ARMADURA_TX[r.n]?`<p>${esc(ARMADURA_TX[r.n])}</p>`:''}`:`<p>${esc(r.d||'Sem descrição.')}</p>`;
     const linha=({k,r},j)=>`<div class="inv-item${cesta.has(j)?' na':''}${aberto===j?' ab':''}" data-inv="${j}"><button type="button" class="inv-ab" data-iver="${j}" aria-expanded="${aberto===j}">${Itens.mini(Itens.arte(k,r))}<span class="inv-t"><b>${esc(r.n)}</b><span class="inv-n">${numeros(k,r)}</span>${marcas(k,r)}</span></button><span class="inv-b">${mais(j)}</span>${aberto===j?`<div class="inv-ex">${explica(k,r)}<button type="button" class="btn main" data-ija="${j}">${fora?'Pôr no tesouro':'Adicionar à ficha'}</button></div>`:''}</div>`;
     function render(topo){
       const busca=semAc(q.value.trim());

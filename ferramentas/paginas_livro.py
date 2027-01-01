@@ -12,12 +12,16 @@ RAIZ = Path(__file__).resolve().parent.parent
 pdf = pypdf.PdfReader(sys.argv[1])
 norm = lambda s: re.sub(r'[^a-z0-9]', '', unicodedata.normalize('NFD', s).encode('ascii', 'ignore').decode().lower())
 
+# o PDF feito pelo LibreOffice traz os nomes de verdade das fontes; o do Word, os dos subconjuntos
+APELIDO_FONTE = {'IM_FELL_English_SC': 'SUB_53', 'CinzelDecorative-Bold': 'SUB_50', 'Cinzel-Bold': 'SUB_56', 'CrimsonPro-Bold': 'SUB_45-Bold'}
 pags = []
 for i, pg in enumerate(pdf.pages):
     runs = []
     def vis(text, cm, tm, fd, fs):
         t = text.strip()
-        if t and fd: runs.append((fd.get('/BaseFont').split('+')[-1], round(fs * (tm[0] if tm else 1), 1), t))
+        if t and fd:
+            fonte = fd.get('/BaseFont').split('+')[-1]
+            runs.append((APELIDO_FONTE.get(fonte, fonte), round(fs * (tm[0] if tm else 1), 1), t))
     try: pg.extract_text(visitor_text=vis)
     except Exception: pass
     num = next((int(t) for f, s, t in runs if 'SUB_56' in f and s == 11.0 and t.isdigit()), None)
@@ -75,10 +79,9 @@ for k, (n, a) in enumerate(ordem):
         v = acha(s, a, b, lambda p: titulos(p, 12.5, 25))
         if v: out['h'][n + '|' + s] = v
 for n in nomes['t']: out['t'][n] = acha(n, t_ini, m_ini, negrito=True)
-APELIDO = {'Retorno': 'Quando Retorno'}   # título no livro
-for n in nomes['m']: out['m'][n] = acha(APELIDO.get(n, n), m_ini + 1, cb_ini, lambda p: titulos(p, 14, 16))   # depois da Tabela 7–1
+for n in nomes['m']: out['m'][n] = acha(n, m_ini + 1, cb_ini, lambda p: titulos(p, 14, 16))   # depois da Tabela 7–1
 for n in nomes['k']: out['k'][n.split('|')[0]] = acha(n.split('|')[0], p_ini, e_ini, lambda p: titulos(p, 14, 16))
-for n in ['Agarrado', 'Amedrontado', 'Atordoado', 'Caído', 'Cego', 'Contido', 'Enfeitiçado', 'Envenenado', 'Exaustão', 'Incapacitado', 'Inconsciente', 'Invisível', 'Paralisado', 'Petrificado', 'Surdo']:
+for n in ['Agarrado', 'Amedrontado', 'Atordoado', 'Caído', 'Cego', 'Confuso', 'Contido', 'Enfeitiçado', 'Envenenado', 'Exaustão', 'Incapacitado', 'Inconsciente', 'Invisível', 'Morrendo', 'Surpreso', 'Paralisado', 'Petrificado', 'Surdo']:
     v = acha(n, cb_ini, len(pags), lambda p: titulos(p, 14, 16))
     if v: out['cond'][n] = v
 for n in nomes['cb']: out['cb'][n] = acha(n, cb_ini, len(pags), lambda p: titulos(p, 12.5, 30))

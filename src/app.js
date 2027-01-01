@@ -29,7 +29,7 @@ const MAGANT={'Palma de Thenebris':'Palma de Thenebris I','Redirecionar Ataque':
 const HEXV='**Habilidade Exclusiva**\n',hexMuda=f=>{if(!f.hex&&typeof f.regras==='string'&&f.regras.startsWith(HEXV)){f.hex=f.regras.slice(HEXV.length);f.regras=''}};
 /* até a 0.49.0, abrir o mapa da mesa gravava o id dela como mana, e responder Vou/Talvez/Não vou entrava nas magias conhecidas */
 const PRESK=new Set(['vou','talvez','nao']);
-const arruma=x=>{Itens.arruma(x);x.known=magNomes(x.known);if(Array.isArray(x.foco))x.foco=magNomes(x.foco);if(x.dv&&Array.isArray(x.dv.m))x.dv.m=magNomes(x.dv.m);if(x.ss&&Array.isArray(x.ss.mag))x.ss.mag.forEach(m=>{if(m&&m.n)m.n=magNova(m.n)});if(x.efc)x.efc=Array.isArray(x.efc)?x.efc.filter(p=>p&&typeof p==='object'&&p.n).map(p=>p.u&&Array.isArray(p.mods)?p:{...p,u:p.u||'inst',mods:Array.isArray(p.mods)?p.mods:[]}):[];x.f=x.f||{};hexMuda(x.f);if(x.f.mana&&!MI[x.f.mana])x.f.mana='';if(Array.isArray(x.known))x.known=x.known.filter(n=>!PRESK.has(n));x.pr=x.pr||{};x.known=x.known||[];x.l=x.l||{};for(const k in x.l)if(Array.isArray(x.l[k])&&x.l[k].some(r=>!r||typeof r!=='object'))x.l[k]=x.l[k].filter(r=>r&&typeof r==='object');if(Array.isArray(x.l.eq))x.l.eq.forEach(corrigirPocao);x.cls=x.cls||[];x.sp=x.sp||{};if(!Array.isArray(x.foco))x.foco=[];x.criada=x.criada||Date.now();x.atualizado=x.atualizado||Date.now();return x};
+const arruma=x=>{Itens.arruma(x);x.known=magNomes(x.known);if(Array.isArray(x.foco))x.foco=magNomes(x.foco);if(x.dv&&Array.isArray(x.dv.m))x.dv.m=magNomes(x.dv.m);if(x.ss&&Array.isArray(x.ss.mag))x.ss.mag.forEach(m=>{if(m&&m.n)m.n=magNova(m.n)});if(x.efc)x.efc=Array.isArray(x.efc)?x.efc.filter(p=>p&&typeof p==='object'&&p.n).map(p=>p.u&&Array.isArray(p.mods)?p:{...p,u:p.u||'inst',mods:Array.isArray(p.mods)?p.mods:[]}):[];x.f=x.f||{};hexMuda(x.f);if(x.f.mana&&!MI[x.f.mana])x.f.mana='';if(Array.isArray(x.known))x.known=x.known.filter(n=>!PRESK.has(n));x.pr=x.pr||{};x.known=x.known||[];x.l=x.l||{};for(const k in x.l)if(Array.isArray(x.l[k])&&x.l[k].some(r=>!r||typeof r!=='object'))x.l[k]=x.l[k].filter(r=>r&&typeof r==='object');if(Array.isArray(x.l.eq))x.l.eq.forEach(corrigirPocao);if(Array.isArray(x.l.arv))x.l.arv.forEach(corrigirArmadura);if(Array.isArray(x.l.arm))x.l.arm.forEach(corrigirArma);x.cls=x.cls||[];x.sp=x.sp||{};if(!Array.isArray(x.foco))x.foco=[];x.criada=x.criada||Date.now();x.atualizado=x.atualizado||Date.now();return x};
 /* magia criada, venha de onde vier (importada, de amigo, da mesa, do backup): sem um dos textos, a lista do Grimório parava */
 const magBoa=s=>{if(!s||typeof s!=='object'||!String(s.n??'').trim())return null;for(const k of 'necptrkud'){const v=s[k];if(typeof v!=='string')s[k]=Array.isArray(v)?magTexto({d:v}):v==null||typeof v==='object'?'':String(v)}return s};
 /* o texto corrido de uma magia: do livro (blocos) ou criada (texto) */
@@ -242,7 +242,7 @@ const espDe=(k,r)=>(k==='eq'?Flechas.carga(r):null)??dec(r.e)*(k=='eq'?(ok(r.q)?
 function ataqueAuto(r){const p=semAc((r.p||'')+' '+(r.a||'')),cc=bbT('bc'),di=bbT('bd');
   const fo=focoArma(r);if(/alcance \d|municao/.test(p))return di+fo;if(/acuidade/.test(p))return Math.max(cc,di)+fo;return cc+fo}
 // Foco em Arma: S.fa = o tipo de arma escolhido pelo jogador (Habilidades e recursos); +1 no ataque automático dela
-const focoArma=r=>S.fa&&semAc(r.n||'').includes(semAc(S.fa))&&window.AtaqueTotal&&AtaqueTotal.tem('Foco em Arma')?1:0;
+const ehFoco=r=>!!S.fa&&semAc(r.n||'').includes(semAc(S.fa)),focoArma=r=>ehFoco(r)&&Regras.tem('Foco em Arma')?1+(Regras.tem('Foco em Arma Maior')?1:0):0;
 // cartões de Armas e Armaduras (src/itens.js); os equipamentos ficam nos lugares, em rs()
 function rl(k){const L=S.l[k]||[];
   $('#L_'+k).innerHTML=k==='eq'?'':L.map((r,i)=>Itens.cartao(k,r,i)).join('')||`<p class="nt vazio">Nenhum${k=='arm'?'a arma':'a armadura'} ainda.</p>`}
@@ -254,7 +254,7 @@ const HEXN=[4,7,10],HEXC=C('Habilidade Exclusiva',G(`<div style="grid-column:1/-
 $('#fh').innerHTML=C('Personagem',FOTO+G(F('nome','Nome')+SG('raca','Raça','r')+SG('orig','Origem','o')+F('alin','Alinhamento','readonly data-alin placeholder="Escolher" aria-haspopup="dialog"')+F('div','Divindade')+F('tam','Tamanho')+F('idi','Idiomas')+AU('ntl','Nível total'))
   +'<label style="margin-top:12px">Mana primordial</label><div class="mg" id="mg"></div>'
   +`<details style="margin-top:10px"><summary><label style="margin:0">▸ Aparência</label></summary><div style="margin-top:8px">${G(F('idade','Idade')+F('sexo','Sexo')+F('alt','Altura')+F('peso','Peso')+F('olhos','Olhos')+F('cab','Cabelo')+F('pele','Pele'))}</div></details>`+`<div class="vis" id="visx"></div>`,1)
-+C('Vida, Mana, Defesa e Outros',G(ST('pv','PV atuais')+N('pvm','PV máximos')+N('dc','Dano por contusão')+N('pvt','PV temporários')+ST('pm','PM atuais')+N('pmm','PM máximos')+N('pmt','PM temporários')+N('ca','Classe de armadura')+F('ini','Iniciativa')+F('desl','Deslocamento')+AU('pp','Percepção passiva')+AU('fp','Fluxo elemental passivo'))+'<div id="outx"></div>',1)
++C('Vida, Mana, Defesa e Outros',G(ST('pv','PV atuais')+N('pvm','PV máximos')+N('dc','Dano por contusão')+N('pvt','PV temporários')+ST('pm','PM atuais')+N('pmm','PM máximos')+N('pmt','PM temporários')+N('ca','Classe de armadura')+F('ini','Iniciativa')+F('desl','Deslocamento')+AU('pp','Percepção passiva')+AU('fp','Fluxo elemental passivo'))+'<div id="calx"></div><div id="outx"></div>',1)
 +C('Atributos',`<div class="ats">${AT.map(([k,n])=>`<div class="at"><label>${n.slice(0,3)}</label><small>${n}</small><input data-f="${k}" ${NM} placeholder="10"><span class="md" id="m_${k}"></span><div class="tp"><input data-f="${k}_t" ${NM} placeholder="temp."><b id="t_${k}"></b></div></div>`).join('')}</div><button class="btn o" id="atgen" style="width:100%;margin-top:8px">⚖ Distribuir atributos (compra de 27 pontos)</button><p class="nt">Mod. = (valor − 10) ÷ 2, para baixo. Com valor temporário preenchido, ele é que vale nos cálculos.</p>`,1)
 +C('Classes e níveis','<div id="xpx"></div><div id="cl"></div><button class="btn o" data-ca="1">+ Adicionar classe</button><p class="nt">Pode combinar quantas classes quiser. Ao escolher uma classe, as perícias de classe dela são marcadas sozinhas.</p><p class="nt" id="csm"></p>',1)
 +C('Habilidades e recursos','<div id="usox"></div>',1)
@@ -262,13 +262,13 @@ $('#fh').innerHTML=C('Personagem',FOTO+G(F('nome','Nome')+SG('raca','Raça','r')
 +C('Perícias',`<div class="g g4">${AU('gr_c','Das classes')}${N('gr_x','Extras (outros)')}${AU('gr_g','Gastas')}${AU('gr_r','Restantes')}</div><p class="nt">Graduações das classes: cada nível dá as graduações da classe + o mod. de INT que você tinha ou recebeu naquele nível (não é retroativo; o valor temporário não conta). Mudou a INT? O app pergunta se ela foi recebida no último nível ganho ou se vale só para os próximos.</p><p class="nt" id="grh" hidden></p><details class="gdn-d"><summary><label style="margin:0">▸ Graduações por nível</label></summary><p class="nt">A INT de cada nível fica guardada quando ele é ganho (ao mudar a INT, o app pergunta se ela vale para o último nível ganho). Se precisar, corrija aqui.</p><div class="gdn" id="gdn"></div></details>`
   +TB('26px 1fr 48px 48px 42px',['T','Perícia','Grad.','Outros','Total'],SK.map(([n,a,t],i)=>`<input type="checkbox" data-p="sk_${i}" aria-label="Treinada"><span class="sn" id="sn${i}">${n.endsWith('|')?n.slice(0,-1)+' (<input data-f="sn${i}">)':n+(t?'*':'')} <i>${a.toUpperCase()}</i></span><input data-f="sg${i}" ${NM}><input data-f="so${i}" ${NM}><b id="s_${i}"></b>`).join(''))
   +'<p class="nt">T = perícia de classe (marcada sozinha pelas suas classes; dá para mudar à mão). Total = mod. + graduações + outros, +2 se for de classe e tiver 1 graduação ou mais. * só pode ser usada com treino.</p>',0)
-+C('Bônus base de ataque',TB('1.3fr 1fr .8fr 1fr 1fr .9fr',['','BBA','Atrib.','Mágico','Outros','Total'],BB.map(([n,a,p])=>`${NB(n)}<input data-f="${p}_b" ${NM}>${a?`<b id="${p}_a"></b>`:`<input data-f="${p}_a" ${NM}>`}<input data-f="${p}_m" ${NM}><input data-f="${p}_o" ${NM}><b id="${p}_t"></b>`).join(''))+'<p class="nt">Corpo a corpo usa FOR e distância DES. No ataque mágico, o atributo em branco usa o de conjuração.</p>',1)
++C('Bônus base de ataque',TB('1.3fr 1fr .8fr 1fr 1fr .9fr',['','BBA','Atrib.','Mágico','Outros','Total'],BB.map(([n,a,p])=>`${NB(n)}<input data-f="${p}_b" ${NM}>${a?`<b id="${p}_a"></b>`:`<input data-f="${p}_a" ${NM}>`}<input data-f="${p}_m" ${NM}><input data-f="${p}_o" ${NM}><b id="${p}_t"></b>`).join(''))+'<p class="nt">Corpo a corpo usa FOR e distância DES. No ataque mágico, o atributo em branco usa o de conjuração.</p><h3>Manobras de combate</h3><div id="mnx"></div>'+G(N('mn_o','Outros no teste')+N('mn_do','Outros na defesa'))+'<p class="nt">Teste = 1d20 + BBA + Força + tamanho + outros. Defesa = 10 + BBA + Força + Destreza + tamanho + outros. Talentos e traços de raça já entram em cada manobra. Tentar uma manobra provoca um Ataque de Oportunidade do alvo; metade do dano dele vira penalidade no teste.</p>',1)
 +C('Salvaguardas',TB('1.3fr 1fr .8fr 1fr 1fr .9fr',['','Base','Atrib.','Mágico','Outros','Total'],SV.map(([n,a,p])=>`${NB(n)}<input data-f="${p}_b" ${NM}><b id="${p}_a"></b><input data-f="${p}_m" ${NM}><input data-f="${p}_o" ${NM}><b id="${p}_t"></b>`).join(''))+'<p class="nt">Base automática pelas classes (deixe em branco); digite para substituir. Fortitude usa CON, Reflexo DES e Vontade SAB.</p>',1)
 +C('Armas',LB('arm')+'<button type="button" class="btn o atq-b" style="width:100%;margin-top:8px">Ataque Total</button>',0)+C('Armaduras e itens de proteção',LB('arv'),0)
 +C('Equipamentos','<div class="moedas">'+N('mo_pp','Platina (pp)')+N('mo_po','Ouro (po)')+N('mo_pa','Prata (pa)')+N('mo_pc','Cobre (pc)')+'</div>'+LB('eq')+'<div id="spc"></div><div class="it-pe"><button class="btn o" data-aljava="">Organizar flechas</button><button class="btn o" data-entrega>Enviar ou receber na mesa</button></div>',0)
 +C('Magias',G(`<div><label>Atributo de conjuração</label><select data-f="conj"><option value="">Automático</option>${AT.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select></div>${AU('cj_m','Mod.')}${N('cd_o','Outros')}${AU('cd','CD base')}`)
   +`<div class="g g3" style="margin-top:10px">${Object.keys(CATB).map(c=>AU('cd_'+CATB[c],c)).join('')}</div>`
-  +'<p class="nt" id="cjn"></p><p class="nt">CD base = 10 + mod. de conjuração + outros. Cada categoria soma: Comum +1, Incomum +2, Sagrada +3, Lendária +4, Divina +5, Profana +6.</p><h3>Magias conhecidas</h3><div id="kc" class="nt"></div><p class="nt">Marque as magias com ★ no Grimório.</p>',1)
+  +'<p class="nt" id="cjn"></p><p class="nt">CD base = 10 + mod. de conjuração + outros. Cada categoria soma: Comum +1, Incomum +2, Sagrada +3, Lendária +4, Divina +5, Profana +6.</p><h3>Concentração</h3><div id="ccx"></div>'+G(N('cc_o','Outros na concentração'))+'<h3>Magias conhecidas</h3><div id="kc" class="nt"></div><p class="nt">Marque as magias com ★ no Grimório.</p>',1)
 +C('Foco Elemental','<div id="focox"></div>',1).replace('<details class="card"','<details class="card" id="fococ"')
 +C('Talentos','<div class="ch" id="tlf"></div><div id="L_tal"></div><button class="btn o" data-tla="1">+ Adicionar talento</button><h3>Anotações</h3><textarea data-f="talentos" '+TX+' placeholder="Outras anotações sobre talentos"></textarea>',0)+HEXC+TA('excl','Habilidades especiais')+TAA('raciais','Informações raciais','raca')+TAA('origem','Origem','orig')+TAA('classeinfo','Informações da classe','cls')+TA('adic','Informações adicionais')
 +TA('magicos','Itens mágicos')+TA('hist','História do personagem')+TA('regras','Regras importantes')+TA('nt','Notas');
@@ -368,8 +368,8 @@ const csum=()=>{let b=0,a=0,u=[0,0,0],k=[0,0,0];S.cls.forEach(c=>{const L=Math.f
   const p=c.n=='Outra'?[c.p0,c.p1,c.p2]:(CP[c.n]||[]);p.forEach((x,i)=>{if(PR[x]){u[i]+=PR[x][0]*L;k[i]=Math.max(k[i],PR[x][1]);a=1}})});return a?[Math.floor(b/4),...u.map((v,i)=>Math.floor((v+k[i])/24))]:null};
 let CSV=null;
 const bs=(p,i)=>ok(S.f[p+'_b'])?+S.f[p+'_b']:(CSV?CSV[i]:0);
-// atributo de conjuração: o escolhido, ou o da classe de nível mais alto
-const conjA=()=>{if(S.f.conj)return S.f.conj;let a='',m=0;S.cls.forEach(c=>{const L=Math.floor(nu(c.l));if(CA[c.n]&&L>m){m=L;a=CA[c.n]}});return a};
+// atributo de conjuração: o escolhido, ou o da classe do 1º nível do personagem (a primeira da lista; livro 0.2, capítulo 7)
+const conjA=()=>S.f.conj||CA[(S.cls.find(c=>CA[c.n]&&Math.floor(nu(c.l))>=1)||{}).n]||'';
 /* graduações: não são retroativas. Cada nível da classe guarda a INT normal (sem o temporário) de quando foi ganho em c.gi[k];
    vazio (null) = ainda sem INT na ficha, segue a INT atual até ela ser preenchida (gdFixa). */
 const intB=()=>ok(S.f.int)?+S.f.int:null,gdMod=v=>fl(v==null?(intB()??10):+v);
@@ -400,18 +400,18 @@ const magQt=()=>{const nv=Math.min(10,S.cls.reduce((t,c)=>t+(Math.floor(nu(c.l))
 const magPode=()=>{const q=Object.entries(magQt());return q.length?`<div style="margin-top:4px">Pelo livro (nível de personagem${nvEl()?' + Magias Adicionais do Elementar':''}): ${q.map(([c,v])=>`${PL[CATS.indexOf(c)]||c} <b>${v}</b>`).join(' · ')}</div>`:''};
 const cdBase=()=>10+em(conjA())+nu(S.f.cd_o);
 /* Foco Elemental (característica do Elementar): S.foco = nomes das magias guardadas; cabe nível de Elementar em categorias
-   (cada magia ocupa a sua categoria: Comum 1 … Divina 5). Livro final: para guardar uma magia de uma categoria é preciso conhecer
-   ao menos uma magia dessa categoria (focoPode); FOCN = nível de Elementar em que as Magias Adicionais dão a 1ª magia da categoria (só no aviso).
+   (cada magia ocupa a sua categoria: Comum 1 … Divina 5). Para guardar uma magia de uma categoria é preciso conhecer
+   ao menos uma magia dessa categoria e, na magia aprimorada, a versão anterior (focoPode); FOCN = nível de Elementar em que as Magias Adicionais dão a 1ª magia da categoria (só no aviso).
    Profana nunca vai para o foco. Sem Elementar a opção não existe. */
 const nvEl=()=>S.cls.reduce((s,c)=>s+(c.n=='Elementar'?Math.floor(nu(c.l))||0:0),0);
-const catPeso=c=>CATB[c]||0,FOCN={'Comum':1,'Incomum':3,'Sagrada':5,'Lendária':7,'Divina':9},conheceCat=c=>magTodas().some(s=>s.c==c&&S.known.includes(s.n)),focoPode=c=>FOCN[c]!=null&&nvEl()>0&&conheceCat(c),focoMsg=c=>FOCN[c]==null?`Magia ${c} não pode ir para o Foco Elemental.`:`Para guardar uma magia ${c} no Foco Elemental, conheça antes ao menos uma magia ${c} (Magias Adicionais: ${FOCN[c]}º nível de Elementar).`;
+const catPeso=c=>CATB[c]||0,FOCN={'Comum':1,'Incomum':3,'Sagrada':5,'Lendária':7,'Divina':9},conheceCat=c=>magTodas().some(s=>s.c==c&&S.known.includes(s.n)),focoAnt=n=>{const a=Regras.anterior(n);return a&&!S.known.includes(a)?a:''},focoPode=(c,n)=>FOCN[c]!=null&&nvEl()>0&&conheceCat(c)&&!focoAnt(n),focoMsg=(c,n)=>FOCN[c]!=null&&conheceCat(c)&&focoAnt(n)?`Para guardar ${n} no Foco Elemental, conheça antes ${focoAnt(n)}.`:FOCN[c]==null?`Magia ${c} não pode ir para o Foco Elemental.`:`Para guardar uma magia ${c} no Foco Elemental, conheça antes ao menos uma magia ${c} (Magias Adicionais: ${FOCN[c]}º nível de Elementar).`;
 const focoM=()=>{const f=S.foco||[];return magTodas().filter(s=>f.includes(s.n)).sort((a,b)=>CATS.indexOf(a.c)-CATS.indexOf(b.c)||a.n.localeCompare(b.n,'pt'))};
 const focoUso=()=>focoM().reduce((a,s)=>a+catPeso(s.c),0);
 const focoCap=()=>`<div class="foco-cap${focoUso()>nvEl()?' neg':''}"><span>Categorias usadas</span><b>${focoUso()} / ${nvEl()}</b></div>`;
 function rfoco(){const card=$('#fococ'),n=nvEl();if(!card)return;card.hidden=!n;const g=$('#gab');if(g){g.hidden=!n;if(!n&&gab){gab=0;abaGrim()}}
   if(!n)return;const fm2=focoM();
-  $('#focox').innerHTML=focoCap()+(fm2.length?`<div class="foco-l">${fm2.map(s=>{const cd=cdDe(s.c);return `<div class="foco-i"><span>${gis(s.e)}<b>${esc(s.n)}</b><small>${esc(s.e)} · ${esc(s.c)} (${catPeso(s.c)})${cd!=null?' · CD '+cd:''} · ${esc(s.p)}</small>${focoPode(s.c)?'':`<small class="foco-av">${FOCN[s.c]?'Conheça antes uma magia '+esc(s.c):'Não pode ir para o foco'}</small>`}</span><button class="btn o" data-fo="${esc(s.n)}" aria-label="Tirar do foco">✕</button></div>`}).join('')}</div>`:'<p class="nt">Nenhuma magia no foco ainda.</p>')
-    +'<button class="btn o" id="focog" style="margin-top:8px">Escolher magias no Grimório</button><p class="nt">Cabem categorias iguais ao seu nível de Elementar; cada magia ocupa a sua categoria (Comum 1, Incomum 2, Sagrada 3, Lendária 4, Divina 5). Nível de Elementar para guardar: Comum 1º, Incomum 3º, Sagrada 5º, Lendária 7º, Divina 9º. Magias do elemento secundário custam 50% mais PM (arredondado para cima). Transcrever de um pergaminho: 1 dia e teste de Arcanismo CD 15 + categoria (precisa de Ferramentas de Escriba). Ao subir de nível, você pode tirar uma magia do foco.</p>';
+  $('#focox').innerHTML=focoCap()+(fm2.length?`<div class="foco-l">${fm2.map(s=>{const cd=cdDe(s.c);return `<div class="foco-i"><span>${gis(s.e)}<b>${esc(s.n)}</b><small>${esc(s.e)} · ${esc(s.c)} (${catPeso(s.c)})${cd!=null?' · CD '+cd:''} · ${esc(s.p)}</small>${focoPode(s.c,s.n)?'':`<small class="foco-av">${!FOCN[s.c]?'Não pode ir para o foco':conheceCat(s.c)?'Conheça antes '+esc(focoAnt(s.n)):'Conheça antes uma magia '+esc(s.c)}</small>`}</span><button class="btn o" data-fo="${esc(s.n)}" aria-label="Tirar do foco">✕</button></div>`}).join('')}</div>`:'<p class="nt">Nenhuma magia no foco ainda.</p>')
+    +'<button class="btn o" id="focog" style="margin-top:8px">Escolher magias no Grimório</button><p class="nt">Cabem categorias iguais ao seu nível de Elementar; cada magia ocupa a sua categoria (Comum 1, Incomum 2, Sagrada 3, Lendária 4, Divina 5). Para guardar, conheça ao menos uma magia da categoria e, se ela for aprimorada, a versão anterior. Magias do elemento secundário custam 50% mais PM (arredondado para cima; 25% com Elemento Secundário Aprimorado). Transcrever de um pergaminho: 1 dia por categoria que a magia ocupa, idioma conhecido, proficiência com Suprimentos de Calígrafo e teste de Conhecimento (arcano) CD 15 + o dobro da Categoria da Magia, sem escolher 10 nem 20. A fonte se apaga com sucesso ou falha. Ao concluir um Descanso, você pode apagar quantas magias quiser.</p>';
   if(gab&&$('#t1').classList.contains('on'))$('#gfoco').innerHTML=focoCap()}
 const AN=Object.fromEntries(AT);
 // total de um bônus de ataque (bc corpo a corpo, bd distância, bg mágico)
@@ -431,14 +431,20 @@ function bonusPer(){const m={},add=(n,v)=>{const pr=n.match(/^Profissão \((.+)\
   Object.entries((r&&BONUS_PER.r[r.n])||{}).forEach(([k,v])=>add(k,v));Object.entries((o&&BONUS_PER.o[o.n])||{}).forEach(([k,v])=>add(k,v));
   const pal=(S.cls||[]).reduce((t,c)=>t+(c.n=='Paladino'?Math.floor(nu(c.l))||0:0),0);
   if(pal&&S.dv&&(S.dv.d||[]).includes('Tharion')){const k=1+(pal>=4)+(pal>=7)+(pal>=10);add('Avaliação',k);add('Conhecimento (natureza)',k)}
+  /* talentos, penalidade de armadura e Foco em Perícia (regras.js); as chaves de salvaguarda são o próprio campo ('von_o') */
+  Object.entries(Regras.bonus()).forEach(([k,v])=>m[k]=(m[k]||0)+v);
   return m}
+const campoAuto=i=>/^\d+$/.test(i)?'so'+i:i;
 function skAutoSync(){if(!S||VER&&!VER.ed)return false;const n=bonusPer();
-  if(!S.skAuto){S.skAuto=n;return false}   // ficha de antes: o que já estava escrito em Outros fica como base
-  const o=S.skAuto;let mud=false;new Set([...Object.keys(o),...Object.keys(n)]).forEach(i=>{const d=(n[i]||0)-(o[i]||0);if(!d)return;
-    const v=nu(S.f['so'+i])+d;S.f['so'+i]=v?String(v):'';const el=$('[data-f=so'+i+']');if(el)el.value=S.f['so'+i];
-    if(d>0&&SK[i][0]=='Profissão|'&&!String(S.f['sn'+i]||'').trim()){S.f['sn'+i]='soldado';const e2=$('[data-f=sn'+i+']');if(e2)e2.value='soldado'}mud=true});
+  if(!S.skAuto){S.skAuto=n;S.skV=2;return false}   // ficha de antes: o que já estava escrito em Outros fica como base
+  const o=S.skAuto;let mud=false;
+  /* primeira vez com o livro 0.2: o bônus que o jogador já tinha escrito à mão em Outros não soma de novo */
+  if(S.skV!==2){S.skV=2;mud=true;for(const[i,v]of Object.entries(Regras.bonus())){const mao=nu(S.f[campoAuto(i)])-(o[i]||0);if(v>0?mao>=v:mao<=v)o[i]=(o[i]||0)+v}}
+  new Set([...Object.keys(o),...Object.keys(n)]).forEach(i=>{const d=(n[i]||0)-(o[i]||0);if(!d)return;const k=campoAuto(i);
+    const v=nu(S.f[k])+d;S.f[k]=v?String(v):'';const el=$('[data-f='+k+']');if(el)el.value=S.f[k];
+    if(d>0&&SK[i]&&SK[i][0]=='Profissão|'&&!String(S.f['sn'+i]||'').trim()){S.f['sn'+i]='soldado';const e2=$('[data-f=sn'+i+']');if(e2)e2.value='soldado'}mud=true});
   if(mud)S.skAuto=n;else if(JSON.stringify(o)!==JSON.stringify(n))S.skAuto=n;return mud}
-function upd(){gdSync();if(skAutoSync())setTimeout(save,0);CSV=csum();
+function upd(){gdSync();if([skAutoSync(),Regras.campos()].includes(true))setTimeout(save,0);CSV=csum();
   AT.forEach(([k])=>{$('#m_'+k).textContent=fm(em(k));$('#t_'+k).textContent=bm(k+'_t')});
   SV.forEach(([n,a,p],i)=>{$('#'+p+'_a').textContent=fm(em(a));$('[data-f='+p+'_b]').placeholder=CSV?fm(CSV[i+1]):'';$('#'+p+'_t').textContent=fm(bs(p,i+1)+em(a)+nu(S.f[p+'_m'])+nu(S.f[p+'_o']))});
   const cj=conjA();
@@ -446,13 +452,14 @@ function upd(){gdSync();if(skAutoSync())setTimeout(save,0);CSV=csum();
     $('#'+p+'_t').textContent=fm(bbT(p))});
   $$('[data-auto]').forEach(e=>{const r=(S.l.arm||[])[+e.dataset.li];if(r)e.placeholder=fm(ataqueAuto(r))});Itens.totais();
   SK.forEach((s,i)=>{$('#s_'+i).textContent=fm(sk(i));$('#sn'+i).classList.toggle('cl',!!S.pr['sk_'+i])});
+  $('#mnx').innerHTML=Regras.cartao(!!VER);const in_=$('#fh [data-f=ini]');if(in_)in_.placeholder=fm(Regras.ini());
   $('#pp').textContent=10+sk(ix('Percepção'));$('#fp').textContent=10+sk(ix('Fluxo Elemental'));
   const gc=gradC(),gg=SK.reduce((s,_,i)=>s+nu(S.f['sg'+i]),0),gh=grHum(),gr=gc+gh+nu(S.f.gr_x)-gg;
   $('[data-f=gr_x]').placeholder=gh?'+'+gh:'';$('#grh').hidden=!gh;$('#grh').textContent=gh?`Humano (Versatilidade): +${gh} graduação(ões), 1 por nível, já somadas nas restantes. Em Extras vão só as outras.`:'';
   $('#gr_c').textContent=gc;rgd();$('#gr_g').textContent=gg;$('#gr_r').textContent=gr;$('#gr_r').classList.toggle('neg',gr<0);
-  const cb=cdBase();$('#cj_m').textContent=cj?fm(em(cj)):'—';$('#cd').textContent=cb;
+  $('#ccx').innerHTML=Regras.cartaoConc(!!VER);const cb=cdBase();$('#cj_m').textContent=cj?fm(em(cj)):'—';$('#cd').textContent=cb;
   Object.values(CATB).forEach(v=>$('#cd_'+v).textContent=cb+v);
-  $('#cjn').textContent=cj?`Conjuração por ${AN[cj]}${S.f.conj?' (escolhido)':' (automático pela classe de nível mais alto)'}.`:'Escolha uma classe ou um atributo de conjuração.';
+  $('#cjn').textContent=cj?`Conjuração por ${AN[cj]}${S.f.conj?' (escolhido)':' (automático pela classe do 1º nível do personagem, a primeira da lista)'}.`:'Escolha uma classe ou um atributo de conjuração.';
   $('#ntl').textContent=nivelDe(S);$('#hex_m').textContent=S.f.hex_a?fm(em(S.f.hex_a)):'—';HEXN.forEach(n=>{$('#hexl'+n).textContent='Evolução do '+n+'º nível'+(nivelDe(S)>=n?'':' · ainda não alcançada')});
   $('#csm').textContent=CSV?`Automático: BBA ${fm(CSV[0])}${CSV[0]>=5?' (ataques '+ataques(CSV[0])+')':''} · Fort ${fm(CSV[1])} · Ref ${fm(CSV[2])} · Von ${fm(CSV[3])} · ${gc} graduações. Multiclasse: as frações do BBA e das salvaguardas se somam (no BBA, Boa 1, Média 0,75 e Baixa 0,5 por nível) e o bônus inicial das salvaguardas conta uma vez (o maior).`:'';
   const kn=magTodas().filter(s=>S.known.includes(s.n));$('#kc').innerHTML=CATS.map((c,i)=>`<span style="margin-right:12px;white-space:nowrap">${PL[i]}: <b>${kn.filter(s=>s.c==c).length}</b></span>`).join('')+magPode();
@@ -461,8 +468,8 @@ function upd(){gdSync();if(skAutoSync())setTimeout(save,0);CSV=csum();
    salvaguardas, iniciativa, modificadores, armas (ataque e dano) e o bônus de concentração (Estabilidade Arcana do Elementar) */
 function totSync(){if(VER||!S||!S.f)return;
   const sv={};SV.forEach(([n,a,p],i)=>{sv[p]=bs(p,i+1)+em(a)+nu(S.f[p+'_m'])+nu(S.f[p+'_o'])});
-  const md={};AT.forEach(([k])=>{md[k]=em(k)});const el=nvEl();
-  const t={sv,md,ini:ok(S.f.ini)?nu(S.f.ini):em('des'),conc:el>=2?2+(el>=4)+(el>=7)+(el>=10):0,
+  const md={};AT.forEach(([k])=>{md[k]=em(k)});
+  const t={sv,md,ini:ok(S.f.ini)?nu(S.f.ini):Regras.ini(),mn:(m=>({t:m.t,d:m.d,l:m.l.map(x=>[x.n,x.t,x.d])}))(Regras.manobras()),conc:Regras.estabilidade(),cc:(c=>[c.t,c.m])(Regras.concentracao()),
     arm:(S.l.arm||[]).filter(w=>w&&(w.n||w.d)).map(w=>({n:(w.n||'Arma').trim(),a:String(w.b??'').trim()!==''?nu(w.b):ataqueAuto(w),d:String(w.d||'').trim()}))};
   const at=window.AtaqueTotal?AtaqueTotal.lista():(S.tot||{}).at;if(at&&at.length)t.at=at;
   const j=JSON.stringify(t);if(j!==JSON.stringify(S.tot||null)){S.tot=t;gravar()}}
@@ -536,13 +543,13 @@ function escolherTalento(){let cat='';const tem=new Set((S.l.tal||[]).map(t=>t.n
   desenha()}
 
 /* itens do livro: escolher preenche tudo, e cada campo continua editável */
-const GRP=k=>k=='arm'?ARMAS.map(([g,l])=>[g,'',l]):ARMADURAS;
+function GRP(k){return k=='arm'?ARMAS.map(([g,l])=>[g,'',l]):ARMADURAS}
 function linhaDoLivro(k,g,j){const[grupo,,L]=GRP(k)[g],x=L[j];
   if(k=='arm'){const[n,dano,pr,e,custo]=x,br=pr.match(/Brutal \((\d*d\d+)\)/),al=pr.match(/Alcance ([\d,]+) m/),ar=pr.match(/Arremesso ([\d,]+) m/);
     return {n,d:dano,c:'20'+(br?' (+'+(br[1][0]=='d'?'1'+br[1]:br[1])+')':''),a:al?al[1]+' m':ar?'1,5 m · arremesso '+ar[1]+' m':/Extensão/.test(pr)?'3 m':'1,5 m',e,k:custo,p:pr,s:e?'corpo':'',lv:grupo,...ARMA_TX[n]&&{t:ARMA_TX[n]}}}
   const[n,ca,fo,e,pen,custo]=x,esc_=/Escudo/.test(grupo),med=/médias/.test(grupo),pes=/pesadas/.test(grupo);
-  return {n,c:ca,m:esc_?'':med?'+2':pes?'0':'Sem limite',f:fo,x:pen,l:med||pes?'−3 m':'',e,k:custo,
-    p:[{'Armaduras leves':'Armadura leve','Armaduras médias':'Armadura média','Armaduras pesadas':'Armadura pesada','Escudos':'Escudo'}[grupo],GRP(k)[g][1],n=='Escudo de Corpo'?'−2 nas jogadas de ataque; prender ou desprender exige Ação Padrão':''].filter(Boolean).join(' · '),s:'corpo',lv:grupo}}
+  return {n,c:ca,m:(ca.match(/m[áa]x\. (\d+)/)||[])[1]?'+'+ca.match(/m[áa]x\. (\d+)/)[1]:esc_||!ca?'':/Des/.test(ca)?'Sem limite':'0',f:fo,x:pen,l:med?'−1,5 m':pes?'−3 m':n=='Escudo de Corpo'?'−1,5 m':'',e,k:custo,
+    p:[{'Armaduras leves':'Armadura leve','Armaduras médias':'Armadura média','Armaduras pesadas':'Armadura pesada','Escudos':'Escudo','Acessórios':'Acessório'}[grupo],GRP(k)[g][1],n=='Escudo de Corpo'?'−2 nas jogadas de ataque':''].filter(Boolean).join(' · '),s:'corpo',lv:grupo,...ARMADURA_TX[n]&&{t:ARMADURA_TX[n]}}}
 function adicionarItem(k,ref,item){const r=item||(ref?linhaDoLivro(k,ref[0],ref[1]):{s:k=='eq'?'bolsa':'corpo'});
   adicionarLote([{k,r}],!item&&!ref)}
 function adicionarLote(linhas,branco=false){
@@ -685,19 +692,21 @@ lt=function(){const q=$('#tq').value.toLowerCase(),L=SYS.t.e.filter(t=>(!q||(t.n
 lt();
 /* Capítulo 8: Combate (0.50.0) */
 $('#sp7').innerHTML='<button class="btn main lg" id="atqsis" style="margin-bottom:10px">Montar o Ataque Total da ficha atual</button>'+CMB.map(c=>{const p=pagDe('cb',c.n);return `<details class="card sis"><summary>${inicialLivro(c.n)}<span class="nm">${esc(c.n)}<span class="tg">${esc(c.b.filter(b=>b.k==='h'&&b.z===15).map(b=>b.t).slice(0,5).join(', ')||c.n)}</span></span>${pgChip(p)}</summary><div class="livro lv-capit">${cabLivro('Combate',c.n,p)}${rb(c.b)}</div></details>`}).join('');
+/* Capítulo 7: as regras de magia (livro 0.2), divididas pelos títulos de seção */
+$('#sp8').innerHTML=(()=>{const P=[];MAGI.forEach(b=>{if(b.k==='h'&&b.z>=15||!P.length)P.push({n:b.k==='h'?b.t:'Magia',b:b.k==='h'?[]:[b]});else P[P.length-1].b.push(b)});const p=PAG.cap.Magias;return P.filter(x=>x.b.length).map(x=>`<details class="card sis"><summary>${inicialLivro(x.n)}<span class="nm">${esc(limpo(x.n))}<span class="tg">${esc(x.b.filter(b=>b.k==='h').map(b=>limpo(b.t)).slice(0,5).join(', ')||'Capítulo 7')}</span></span>${pgChip(p)}</summary><div class="livro lv-capit">${cabLivro('Magia',limpo(x.n),p)}${rb(x.b)}</div></details>`).join('')})();
 $('#atqsis').onclick=()=>AtaqueTotal.abrir();
 // armas e armaduras do livro, com botão para pôr na ficha atual
-const PRT=Object.entries(PROPS).map(([n,t])=>`<p><b>${esc(n)}.</b> ${esc(t)}</p>`).join('');
+const PRT=Object.entries(PROPS).filter(([n])=>n!=='Montado').map(([n,t])=>`<p><b>${esc(n)}.</b> ${esc(t)}</p>`).join('');
 const tbI=(k,L,g)=>L.map(([n,v,req,espaco,extra,preco],j)=>{
   const arma=k==='arm',grupo=(arma?ARMAS:ARMADURAS)[g];
   const carga=espaco?espaco+' espaço'+(espaco==='1'?'':'s'):'';
-  const resumo=[arma?v:'CA '+v,carga,arma?extra:preco].filter(x=>x&&x!=='–').join(' · ');
+  const resumo=[arma?v:v&&'CA '+v,carga,arma?extra:preco].filter(x=>x&&x!=='–').join(' · ');
   const dados=arma?[['Dano',v],['Propriedades',req],['Ocupação',carga],['Custo',extra]]:
     [['Classe de Armadura',v],['Força mínima',req||'Nenhuma'],['Penalidade',extra],['Ocupação',carga],['Custo',preco],['Equipar',grupo[1]]];
   const props=arma?Object.keys(PROPS).filter(p=>(req||'').split(', ').some(a=>a===p||a.startsWith(p+' '))):[];
   return `<details class="card sis volume" data-q="${esc(semAc([n,grupo[0],req].join(' ')))}">
     <summary>${Itens.mini(Itens.arte(k,{n,lv:grupo[0]}))}<span class="nm">${esc(n)}<span class="tg">${esc(resumo)}</span></span><button class="mais" data-sa="${k},${g},${j}" aria-label="Adicionar ${esc(n)} à ficha">＋</button></summary>
-    <div class="livro">${cabLivro(grupo[0],n,pagDe('eq',arma?'armas':'armaduras'))}${dados.filter(([,v])=>v).map(([l,v])=>`<p><b>${esc(l)}</b> ${esc(v)}</p>`).join('')}${arma&&ARMA_TX[n]?`<p>${esc(ARMA_TX[n])}</p>`:''}
+    <div class="livro">${cabLivro(grupo[0],n,pagDe('eq',arma?'armas':'armaduras'))}${dados.filter(([,v])=>v).map(([l,v])=>`<p><b>${esc(l)}</b> ${esc(v)}</p>`).join('')}${(arma?ARMA_TX:ARMADURA_TX)[n]?`<p>${esc((arma?ARMA_TX:ARMADURA_TX)[n])}</p>`:''}
     ${props.length?'<h3>Propriedades</h3>'+props.map(p=>`<p><b>${esc(p)}.</b> ${esc(PROPS[p])}</p>`).join(''):''}</div></details>`;
 }).join('');
 function tabelaEquip(arma){
@@ -713,10 +722,10 @@ function tabelaEquip(arma){
     </table></div></div></details>`;
 }
 $('#sp4').innerHTML=tabelaEquip(true)+`<p class="nt c">Toque em ＋ para pôr a arma na ficha atual, com tudo preenchido (dá para editar depois). Críticos: 20 natural, dobro dos dados.</p>`+ARMAS.map(([g,L],gi_)=>`<details class="card grupo-livro"${gi_?'':' open'}><summary><h2>${esc(g)}</h2></summary>${tbI('arm',L,gi_)}</details>`).join('')
-  +`<details class="card"><summary><h2>Propriedades das armas</h2></summary><div class="livro">${cabLivro('Armas','Propriedades')}${PRT}<p><b>Arma obra-prima.</b> +1 nas jogadas de ataque, +300 PO.</p></div></details>`;
+  +`<details class="card"><summary><h2>Propriedades das armas</h2></summary><div class="livro">${cabLivro('Armas','Propriedades')}${PRT}<p><b>Sem proficiência.</b> −4 nas jogadas de ataque.</p><p><b>Arma improvisada.</b> −4 nas jogadas de ataque; o mestre escolhe a arma da tabela mais parecida e usa o dano dela. Arremessada, vai até 6 metros. A penalidade não se acumula com a de não ter proficiência nem com a de arremessar arma sem Arremesso.</p><p><b>Arma obra-prima.</b> +1 nas jogadas de ataque, +300 PO.</p></div></details>`;
 Inventario.sistema();
 $('#sp5').innerHTML=tabelaEquip(false)+`<p class="nt c">Toque em ＋ para pôr a armadura ou o escudo na ficha atual (dá para editar depois).</p>`+ARMADURAS.map(([g,sub,L],gi_)=>`<details class="card grupo-livro"${gi_?'':' open'}><summary><h2>${esc(g)}</h2></summary><p class="nt">${esc(sub)}</p>${tbI('arv',L,gi_)}</details>`).join('')
-  +`<details class="card"><summary><h2>Regras das armaduras</h2></summary><div class="livro">${cabLivro('Armaduras','Regras')}<p><b>Classe de armadura.</b> A armadura muda a CA base; escudos somam. Leves não limitam a Destreza, médias limitam a +2 e pesadas não somam Destreza.</p><p><b>Força.</b> Sem a Força mínima, a armadura ou o escudo não dá os benefícios.</p><p><b>Penalidade.</b> Vale nos testes de Destreza (Furtividade).</p><p><b>Deslocamento.</b> Médias e pesadas reduzem 3 metros; escudos não.</p><p><b>Sem proficiência.</b> −2 em todas as jogadas de ataque e testes de Força e Destreza, e não pode conjurar magias.</p><p><b>Obra-prima.</b> RD 1/Físico (não acumula entre armadura e escudo), +200 PO.</p><p><b>Escudo de Corpo.</b> −2 nas jogadas de ataque; prender ou desprender exige Ação Padrão.</p></div></details>`;
+  +`<details class="card"><summary><h2>Regras das armaduras</h2></summary><div class="livro">${cabLivro('Armaduras','Regras')}<p><b>Classe de armadura.</b> A armadura muda a CA base; escudos somam. Cada armadura tem o seu próprio limite de Destreza (máx.). Com armadura e escudo que limitam, vale o menor.</p><p><b>Força.</b> Sem a Força mínima, a armadura ou o escudo não dá os benefícios.</p><p><b>Penalidade.</b> Vale em Acrobacia, Cavalgar, Escalar, Furtividade, Ladinagem, Natação e Voo. Com armadura e escudo, somam-se as duas. A ficha já desconta a do que está no Corpo.</p><p><b>Deslocamento.</b> Médias reduzem 1,5 metro e pesadas 3 metros. Escudos não reduzem, menos o Escudo de Corpo (1,5 metro).</p><p><b>Sem proficiência.</b> A penalidade de armadura vale também nas jogadas de ataque e em todos os testes de Força e Destreza, e você não pode conjurar magias.</p><p><b>Dormir de armadura.</b> Um Descanso usando armadura dá um nível de exaustão.</p><p><b>Obra-prima.</b> RD 1/Físico (não acumula entre armadura e escudo) e penalidade 1 menor em cada um, +200 PO.</p><p><b>Escudo de Corpo.</b> −2 nas jogadas de ataque e −1,5 m de deslocamento; prender ou desprender exige Ação Padrão.</p></div></details>`;
 for(const [id,tipo] of [['sp4','arma'],['sp5','armadura ou escudo']]){
   const box=$('#'+id),q=document.createElement('input');
   q.type='search';q.placeholder='Buscar '+tipo+'…';q.className='sisq';box.prepend(q);
@@ -896,9 +905,9 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(d.gab!=null){gab=+d.gab;abaGrim();return}
   if(t.id=='focog'){gab=1;aba(1);abaGrim();return}
   if(d.md!=null){e.preventDefault();if(VER)return;const on=Usos.marcaMd(d.md,d.mdc);lst();tt(on?'Magia Divina: '+d.md:'Tirou da Magia Divina');return}
-  if(d.fo!=null){e.preventDefault();if(VER)return;S.foco=S.foco||[];const i=S.foco.indexOf(d.fo);if(i<0&&d.foc&&!focoPode(d.foc)){tt(focoMsg(d.foc));return}i<0?S.foco.push(d.fo):S.foco.splice(i,1);save();upd();
+  if(d.fo!=null){e.preventDefault();if(VER)return;S.foco=S.foco||[];const i=S.foco.indexOf(d.fo);if(i<0&&d.foc&&!focoPode(d.foc,d.fo)){tt(focoMsg(d.foc,d.fo));return}i<0?S.foco.push(d.fo):S.foco.splice(i,1);save();upd();
     if(gab)lstFica();else t.classList.toggle('on',i<0);if(i<0&&focoUso()>nvEl())tt('Passou do limite do Foco Elemental ('+focoUso()+' de '+nvEl()+' categorias).');return}
-  if(d.s){e.preventDefault();if(VER)return;const i=S.known.indexOf(d.s);i<0?S.known.push(d.s):S.known.splice(i,1);save();upd();t.classList.toggle('on',i<0);if(ko)lstFica();tt(i<0?`${d.s}: conhecida por ${nomeDe(S)}.`:`${d.s} saiu das conhecidas.`);return}
+  if(d.s){e.preventDefault();if(VER)return;const i=S.known.indexOf(d.s),ant=Regras.anterior(d.s);i<0?S.known.push(d.s):S.known.splice(i,1);if(i<0&&ant&&!S.known.includes(ant))setTimeout(()=>tt(`Pelo livro, ${d.s} pede conhecer antes ${ant}.`),2200);save();upd();t.classList.toggle('on',i<0);if(ko)lstFica();tt(i<0?`${d.s}: conhecida por ${nomeDe(S)}.`:`${d.s} saiu das conhecidas.`);return}
   if(d.x){if(d.cf){B.custom=B.custom.filter(s=>s.n!=d.x);B.customX={...B.customX,[d.x]:Date.now()};if(edMag===d.x)limpaMagia();lista().forEach(x=>{for(const [o,k] of [[x,'known'],[x,'foco'],[x.dv||{},'m']])if(Array.isArray(o[k])&&o[k].includes(d.x)){o[k]=o[k].filter(n=>n!=d.x);x.atualizado=Date.now()}});salvarMagias();save();upd();lst();tt('Magia excluída.')}else{d.cf='1';t.classList.add('cf');t.textContent='Toque de novo para confirmar';setTimeout(()=>{if(t.isConnected){delete t.dataset.cf;t.classList.remove('cf');t.textContent='Excluir'}},4000)}}
   if(t.id=='ad'){const g=i=>$('#n_'+i).value.trim(),n=g('n');if(!n){$('#ms').textContent='Dê um nome à magia.';return}
     if([...SP,...B.custom].some(s=>s.n!==edMag&&s.n.toLowerCase()==n.toLowerCase())){$('#ms').textContent='Já existe uma magia com esse nome.';return}

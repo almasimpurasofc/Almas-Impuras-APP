@@ -18,7 +18,7 @@ const semAc=s=>String(s||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').t
 ''' + dados + '''const I3=new Set(ICO3),IN=new Set(ICN),temI=a=>!!a&&typeof a==='string'&&(I3.has(a)||IN.has(a)),mun=()=>({n:MUN});
 ''' + pal + '''  const POR=eq=>(POR.l||=[ICN.slice(),[...new Set([...ICN,...ICO3])]].map(l=>l.sort((a,b)=>b.length-a.length)))[+!!eq];
   const guarda=new Map();
-''' + ofi.split('\n', 1)[0] + '\n' + acha.replace('Object.hasOwn(ICONES,n)', 'IN.has(n)') + '''/* k = 'arm' | 'arv' | 'eq'; r = linha da ficha. Só ícones que têm imagem */
+''' + ofi.split('\n', 1)[0] + '\n' + trecho('  const LIV=', '\n') + '\n' + acha.replace('Object.hasOwn(ICONES,n)', 'IN.has(n)') + '''/* k = 'arm' | 'arv' | 'eq'; r = linha da ficha. Só ícones que têm imagem */
 export const icoItem=(k,r)=>{const a=acha(k,r||{});return I3.has(a)?a:'bau'};
 export const icoBom=a=>I3.has(a)?a:'bau';
 '''
