@@ -17,6 +17,13 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
+## 2027-01-01 · 0.51.1 · Escudos novos e preços de armadura · Claude · claude/affectionate-thompson-k7owh8 (falta o OK para publicar)
+
+- Pedido do dono: preços iguais aos do Pathfinder 1e e mais opções de escudo. Cota de Malha 150, Talas 200, Escudo de Corpo 30, obra-prima +150 (`src/equip.js`, `src/app.js`). Mesma mudança no Word do livro (0.2v).
+- Escudo Leve e Pesado, de madeira e de aço, no lugar do Escudo Médio, nas tabelas de armas e de armaduras, com descrição; broquel também ganhou a dele. Dano: leve 1d4 (Leve), pesado 1d6. Tharion: Escudo Pesado. NPCs atualizados.
+- Ficha com Escudo Médio não muda de nome. Ícones novos: `ferramentas/icones3d/escudos3d.py`.
+- Testes: `teste/regras.py` (preços, ícones, escudo antigo). Extensão 0.50.1 leva os ícones.
+
 ## 2027-01-01 · 0.51.0 · Livro 0.2 no app e no mapa · Claude · claude/affectionate-thompson-k7owh8 (publicada com o OK do dono)
 
 - Pedido do dono: passar o livro 0.2 para o app e o mapa. Textos, tabelas, 111 talentos, classes, armaduras, condições e páginas refeitos a partir do Word (`src/dados.js`, `src/equip.js`, `src/paginas.js`).

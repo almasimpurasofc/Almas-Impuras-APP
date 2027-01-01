@@ -27,9 +27,9 @@
   const KIT = {
     'Assassino': [['Adaga', 'Espada Curta', 'Besta de Mão'], 'Couro Batido'], 'Berserker': [['Machado de Guerra', 'Azagaia'], 'Gibão de Peles'],
     'Caçador': [['Espada Curta', 'Arco Longo'], 'Couro Batido'], 'Discípulo de Gaia': [['Cajado', 'Funda'], 'Couro'],
-    'Elementar': [['Cajado', 'Adaga'], ''], 'Escudeiro': [['Espada Longa'], 'Loriga Segmentada', 'Escudo Médio'],
-    'Guerreiro': [['Espada Longa', 'Arco Curto'], 'Cota de Malha', 'Escudo Médio'], 'Monge': [['Cajado', 'Dardo'], ''],
-    'Paladino': [['Martelo de Guerra', 'Azagaia'], 'Loriga Segmentada', 'Escudo Médio'], 'Samurai': [['Katana', 'Wakizashi', 'Arco Longo'], 'Brunea']
+    'Elementar': [['Cajado', 'Adaga'], ''], 'Escudeiro': [['Espada Longa'], 'Loriga Segmentada', 'Escudo Pesado de Aço'],
+    'Guerreiro': [['Espada Longa', 'Arco Curto'], 'Cota de Malha', 'Escudo Pesado de Madeira'], 'Monge': [['Cajado', 'Dardo'], ''],
+    'Paladino': [['Martelo de Guerra', 'Azagaia'], 'Loriga Segmentada', 'Escudo Pesado de Aço'], 'Samurai': [['Katana', 'Wakizashi', 'Arco Longo'], 'Brunea']
   };
   const mod = v => Math.floor((v - 10) / 2);
   const deslRaca = r => { const e = SYS.r.e.find(x => x.n === r); if (!e) return ''; const t = e.b.map(b => b.t || '').join(' ').replace(/[\u0001\u0002]/g, ''); return ((t.match(/Deslocamento\.\s*([\d,]+) metros/) || [])[1] || '') + (/Deslocamento\.\s*[\d,]+ metros/.test(t) ? ' m' : ''); };

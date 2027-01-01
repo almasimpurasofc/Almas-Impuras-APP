@@ -45,8 +45,11 @@ const ARMAS=[
     ['Zarabatana','1d3 Pf','Alcance 7,5 m., Munição (Agulha), Recarga','0,5','10 PO']]],
   ['Armas exóticas corpo a corpo',[
     ['Broquel','1d4 Cc','Leve','0,5','5 PO'],
-    ['Escudo Médio','1d6 Cc','','1','10 PO'],
-    ['Escudo de Corpo','1d8 Cc','Duas Mãos, Pesada','1','150 PO'],
+    ['Escudo Leve de Madeira','1d4 Cc','Leve','0,5','3 PO'],
+    ['Escudo Leve de Aço','1d4 Cc','Leve','0,5','9 PO'],
+    ['Escudo Pesado de Madeira','1d6 Cc','','1','7 PO'],
+    ['Escudo Pesado de Aço','1d6 Cc','','1','20 PO'],
+    ['Escudo de Corpo','1d8 Cc','Duas Mãos, Pesada','1','30 PO'],
     ['Katana','1d8 Ct','Acuidade','1','50 PO'],
     ['Naginata','1d8 Pf','Acuidade, Duas Mãos, Extensão, Pesada','1','60 PO'],
     ['Ōdachi','2d4 Ct','Acuidade, Duas Mãos, Pesada','1','60 PO'],
@@ -61,29 +64,35 @@ const ARMADURAS=[
   ['Armaduras médias','5 minutos para vestir ou despir',[
     ['Gibão de Peles','13 + Des (máx. 4)','','2','-3','15 PO'],
     ['Brunea','14 + Des (máx. 3)','','2','-4','50 PO'],
-    ['Cota de Malha','15 + Des (máx. 2)','13','2','-5','75 PO'],
+    ['Cota de Malha','15 + Des (máx. 2)','13','2','-5','150 PO'],
     ['Couraça de Peitoral','15 + Des (máx. 3)','13','2','-4','200 PO']]],
   ['Armaduras pesadas','10 minutos para vestir ou despir',[
     ['Loriga Segmentada','17 + Des (máx. 1)','15','3','-6','250 PO'],
-    ['Armadura de Talas','17','15','3','-7','100 PO'],
+    ['Armadura de Talas','17','15','3','-7','200 PO'],
     ['Meia Armadura','18','15','3','-7','600 PO'],
     ['Armadura Completa','19 + Des (máx. 1)','17','3','-6','1.500 PO']]],
   ['Escudos','Ação de Movimento para prender ou desprender',[
     ['Broquel','+1','','0,5','-1','5 PO'],
-    ['Escudo Médio','+2','','1','-2','10 PO'],
-    ['Escudo de Corpo','+4 (Des máx. 2)','13','2','-5','150 PO']]],
+    ['Escudo Leve de Madeira','+1','','0,5','-1','3 PO'],
+    ['Escudo Leve de Aço','+1','','0,5','-1','9 PO'],
+    ['Escudo Pesado de Madeira','+2','','1','-2','7 PO'],
+    ['Escudo Pesado de Aço','+2','','1','-2','20 PO'],
+    ['Escudo de Corpo','+4 (Des máx. 2)','13','2','-5','30 PO']]],
   ['Acessórios','Postos na armadura ou no escudo',[
     ['Cravos para Armadura','','','0,5','','50 PO'],
     ['Cravos para Escudo','','','0,5','','10 PO']]]
 ];
 // descrição das armaduras que têm regra própria (vai para o campo Descrição ao pôr na ficha)
-const ARMADURA_TX={'Camisão de Malha':'Camisa de anéis de metal que cobre apenas o tronco. É a mais resistente das armaduras leves.',
+const ESC_LEVE='A mão que o segura ainda pode carregar outro item, mas não empunhar uma arma. Madeira e aço protegem igual, mas efeitos que só afetam metal não atingem os de madeira.',ESC_PES='Ocupa a mão por completo: você não pode usá-la para mais nada. Madeira e aço protegem igual, mas efeitos que só afetam metal não atingem os de madeira.';
+const ARMADURA_TX={'Broquel':'Preso ao antebraço, deixa a mão livre, inclusive para usar arcos e bestas. Se atacar com uma arma empunhada nessa mão, você recebe −1 no ataque. Fazer isso, ou usar a mão para componentes Somáticos, tira o bônus do broquel na CA até o início do seu próximo turno.',
+  'Escudo Leve de Madeira':ESC_LEVE,'Escudo Leve de Aço':ESC_LEVE,'Escudo Pesado de Madeira':ESC_PES,'Escudo Pesado de Aço':ESC_PES,
+  'Camisão de Malha':'Camisa de anéis de metal que cobre apenas o tronco. É a mais resistente das armaduras leves.',
   'Escudo de Corpo':'Enquanto usa este escudo: −2 nas jogadas de ataque e deslocamento 1,5 m menor, somado à redução da armadura. Prender ou desprender exige uma Ação Padrão.',
   'Cravos para Armadura':'Quando você obtém sucesso na manobra Agarrar, o alvo sofre 1d6 de dano perfurante. Também servem como arma marcial corpo a corpo com a propriedade Leve: 1d6 Pf.',
-  'Cravos para Escudo':'Postos em um Escudo Médio. O dado de dano do escudo usado como arma sobe um passo (1d8) e o dano passa a ser perfurante.'};
+  'Cravos para Escudo':'Postos em um escudo leve ou pesado. O dado de dano do escudo usado como arma sobe um passo (leve 1d6, pesado 1d8) e o dano passa a ser perfurante.'};
 /* valores dos livros anteriores: a linha da ficha que ainda está igual a eles (ninguém mexeu) passa aos do livro 0.2 */
 const ARMADURA_ANT={'Acolchoada':['11 + Des','-1'],'Couro':['11 + Des','0'],'Couro Batido':['12 + Des','-1'],'Gibão de Peles':['13 + Des (máx. 2)','-2'],'Brunea':['14 + Des (máx. 2)','-4'],'Couraça de Peitoral':['15 + Des (máx. 2)','-5'],
-  'Loriga Segmentada':['15','-4'],'Cota de Malha':['17','-5'],'Armadura de Talas':['18','-6'],'Armadura Completa':['19','-7'],'Broquel':['+1','0'],'Escudo Médio':['+2','-1'],'Escudo de Corpo':['+3','-4']};
+  'Loriga Segmentada':['15','-4'],'Cota de Malha':['17','-5'],'Armadura de Talas':['18','-6'],'Armadura Completa':['19','-7'],'Broquel':['+1','0'],'Escudo de Corpo':['+3','-4']};
 // textos curtos das propriedades (aba Sistema e dica ao escolher)
 const PROPS={'Acuidade':'Usa o mod. de Destreza em vez do de Força nas jogadas de ataque.',
   'Alcance':'Ataques à distância sem penalidade até o alcance; −2 a cada incremento além dele (até 6 incrementos).',
@@ -126,6 +135,8 @@ function corrigirPocao(r){
 
 /* armaduras e escudos com os números dos livros anteriores, sem nada mudado à mão, recebem os do livro 0.2 */
 function corrigirArmadura(r){
+  // o Escudo Médio saiu do livro (0.51.1); o de quem já tem continua, com a penalidade do escudo pesado
+  if(r&&r.n==='Escudo Médio'&&r.c==='+2'&&String(r.x)==='-1')r.x='-2';
   const a=r&&ARMADURA_ANT[r.n],g=a&&ARMADURAS.findIndex(x=>x[2].some(l=>l[0]===r.n));
   if(a&&r.c===a[0]&&String(r.x)===a[1]){const n=linhaDoLivro('arv',g,ARMADURAS[g][2].findIndex(l=>l[0]===r.n));if(r.c!==n.c||String(r.x)!==n.x)Object.assign(r,{c:n.c,m:n.m,f:n.f,x:n.x,l:n.l,p:n.p,k:n.k,lv:n.lv},n.t&&!r.t?{t:n.t}:{})}
   return r;

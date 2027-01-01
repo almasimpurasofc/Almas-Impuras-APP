@@ -8,7 +8,7 @@ def confere(nome, ok, extra=''):
     if not ok: falhas.append(nome)
 FICHA = """()=>{const f=novaFicha('Naim');arruma(f);Object.assign(f.f,{for:'16',des:'14',pv:'20',pvm:'30'});f.cls=[{n:'Paladino',l:'3'}];
  const L=(k,n)=>{for(let g=0;g<GRP(k).length;g++){const j=GRP(k)[g][2].findIndex(x=>x[0]===n);if(j>=0)return linhaDoLivro(k,g,j)}};
- f.l.arm=[L('arm','Espada Longa'),L('arm','Arco Longo')];f.l.arv=[L('arv','Escudo Médio')];f.l.eq=[{n:'Anel do pântano',q:'1',e:'0',s:'corpo',mg:[{n:'<img src=x onerror=alert(1)>',d:'<b>x</b> [fogo]',k:'constructor'}]},{n:'Grimório',q:'1',e:'1',s:'bolsa'}];
+ f.l.arm=[L('arm','Espada Longa'),L('arm','Arco Longo')];f.l.arv=[L('arv','Escudo Pesado de Aço')];f.l.eq=[{n:'Anel do pântano',q:'1',e:'0',s:'corpo',mg:[{n:'<img src=x onerror=alert(1)>',d:'<b>x</b> [fogo]',k:'constructor'}]},{n:'Grimório',q:'1',e:'1',s:'bolsa'}];
  f.itim={orfa:'data:image/webp;base64,AAAA'};B.fichas[f.id]=f;gravar();abrir(f.id)}"""
 # imagens desenhadas aqui mesmo: uma com fundo transparente (alta) e uma cheia (larga)
 DESENHO = """a=>{const c=document.createElement('canvas');c.width=a?700:1600;c.height=a?1500:900;const g=c.getContext('2d');

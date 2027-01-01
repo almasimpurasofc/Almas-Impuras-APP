@@ -10,7 +10,7 @@ def confere(nome, ok, extra=''):
 confere('imagens leves', all(f.stat().st_size < 60000 for f in Path('itens').glob('*.webp')) and sum(f.stat().st_size for f in Path('itens').glob('*.webp')) < 6e6)
 FICHA = """()=>{const f=novaFicha('Naim');arruma(f);Object.assign(f.f,{for:'16',des:'14',pv:'20',pvm:'30',mo_po:'145',e_cinto:'4',e_bolsa:'8'});f.cls=[{n:'Paladino',l:'3'}];
  const L=(k,n)=>{for(let g=0;g<GRP(k).length;g++){const j=GRP(k)[g][2].findIndex(x=>x[0]===n);if(j>=0)return linhaDoLivro(k,g,j)}};
- f.l.arm=[L('arm','Espada Longa'),{...L('arm','Tridente'),s:''},{n:'Presa de Thenebris',d:'2d6 Ct',s:'bolsa',e:'1'}];f.l.arv=[L('arv','Cota de Malha'),L('arv','Escudo Médio')];
+ f.l.arm=[L('arm','Espada Longa'),{...L('arm','Tridente'),s:''},{n:'Presa de Thenebris',d:'2d6 Ct',s:'bolsa',e:'1'}];f.l.arv=[L('arv','Cota de Malha'),L('arv','Escudo Pesado de Madeira')];
  f.l.eq=[{n:'Poção de Vida Menor',q:'3',e:'0,5',s:'cinto',d:'Restaura vida.'},{n:'<img src=x onerror=alert(1)>',q:'1',e:'1',s:'bolsa'},{n:'Coisa qualquer',q:'1',s:''}];B.fichas[f.id]=f;gravar();abrir(f.id)}"""
 with sync_playwright() as pw:
     b = pw.chromium.launch(executable_path='/usr/bin/chromium')

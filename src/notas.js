@@ -4,6 +4,7 @@
 (function () {
   'use strict';
   const R = {
+    '0.51.1': 'h:foco-em-escudo|Escudos e preços|Escudos leves e pesados, de madeira e de aço;Preços de armaduras e escudos corrigidos',
     '0.51.0': 'h:agarrar-aprimorado|Livro 0.2|Manobras de combate na ficha, prontas para rolar;Teste de Concentração novo;78 talentos novos;Armaduras, BBA e condições revistos;As mesmas regras no mapa',
     '0.50.0.2': 'm:portal|Tokens com figura de novo|Mudar a vida não apaga mais a figura;Editar a ficha não deixa o token borrado;Os que sumiram voltam ao abrir a cena',
     '0.50.0.1': 'm:portal|O app volta a abrir|Ficha com talento não trava mais a abertura;Erro ao abrir agora tem aviso e saída;Suas fichas não foram afetadas',
