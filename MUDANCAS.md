@@ -24,7 +24,7 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 - `Regras.origem(nome)` e `Regras.passiva()` (Soldado: +2, +3 no 6º, +4 no 10º). Estudante Elemental: +1 Comum em `magQt`. Prodígio Arcano: +1 PM nos níveis pares no assistente de nível.
 - `usos.js`: contadores `o-…` com classe `Origem:<nome>` (nível do personagem), iguais na `habilidades.js` da extensão. Marcado pelo Elemento: `S.marca` = dois tipos de dano.
 - Emblemas das 22 habilidades em `ferramentas/emblemas/hab5.py`; `icoOrig(e)` mostra em Sistema e em Criar personagem.
-- Sistema › Perícias (`#sp9`, `PERI` em `dados.js`): capítulo 4 inteiro, com a regra nova de Conhecimento. Meio-orc: Determinação Implacável reescrita. Páginas refeitas.
+- Sistema › Perícias (`#sp9`, `PERI` em `dados.js`): capítulo 4 inteiro, com a regra nova de Conhecimento (criaturas: CD 10, 15 ou 20 + nível, decisão do dono em 2027-01-02). Meio-orc: Determinação Implacável reescrita. Páginas refeitas.
 - Teste novo `teste/origens.py`; contagens mudadas em `catalogo.py` e `icones_habilidades.py`.
 - Junto: extensão 0.51.0 e o mapa.
 - Testes que já falhavam na 0.51.1 e continuam: `teste/livro.py` (textos de um livro antigo) e `teste/inventario.py` (nomes de grupos da lista). Falta atualizar os dois.
