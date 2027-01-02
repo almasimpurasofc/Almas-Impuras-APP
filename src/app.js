@@ -978,7 +978,7 @@ document.addEventListener('change',async e=>{if(e.target.id!='fotof'||!e.target.
 
 /* botão voltar do Android: volta para a ficha antes de fechar o aplicativo */
 const CAP=window.Capacitor;
-if(CAP&&CAP.Plugins&&CAP.Plugins.App){CAP.Plugins.App.addListener('backButton',()=>{if(window.Mapa&&Mapa.volta())return;if(fecharModal())return;{const dd=document.getElementById('dados');if(dd&&!dd.hidden)return}if(window.Combate&&Combate.fechar())return;if(window.Sessao&&Sessao.fechar())return;const nv=document.querySelector('nav.aberto');if(nv){nv.classList.remove('aberto');return}if(aba.n==7&&window.Mestre&&Mestre.volta())return;if(aba.n==0&&window.Retrato&&Retrato.volta())return;if(aba.n==3)CAP.Plugins.App.exitApp();else aba(aba.n==0&&!VER?3:0)})}
+if(CAP&&CAP.Plugins&&CAP.Plugins.App){CAP.Plugins.App.addListener('backButton',()=>{if(window.Mapa&&Mapa.volta())return;if(window.Criar&&Criar.volta())return;if(fecharModal())return;{const dd=document.getElementById('dados');if(dd&&!dd.hidden)return}if(window.Combate&&Combate.fechar())return;if(window.Sessao&&Sessao.fechar())return;const nv=document.querySelector('nav.aberto');if(nv){nv.classList.remove('aberto');return}if(aba.n==7&&window.Mestre&&Mestre.volta())return;if(aba.n==0&&window.Retrato&&Retrato.volta())return;if(aba.n==3)CAP.Plugins.App.exitApp();else aba(aba.n==0&&!VER?3:0)})}
 else if('serviceWorker' in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 // pede ao navegador para não apagar as fichas quando faltar espaço (no Firefox isso abriria uma pergunta: lá fica como está)
 if(navigator.storage&&navigator.storage.persist&&!/Firefox/.test(navigator.userAgent))setTimeout(()=>navigator.storage.persist().catch(()=>{}),8000);

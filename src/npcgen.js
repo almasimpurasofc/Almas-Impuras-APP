@@ -95,5 +95,7 @@
       tt(q > 1 ? q + ' NPCs criados.' : 'NPC criado: ' + nomeDe(cr[0]) + ' (' + cr[0].f.raca + ', ' + classesDe(cr[0]) + ').');
     };
   }
-  window.NpcGen = { abrir, gera, nome, vidaMana, deslRaca, tamRaca, caDe };
+  /* armas e armadura da classe, prontas para a ficha: [[lista, linha]] */
+  const kit = n => { const k = KIT[n] || [[], ''], f = (t, L, x) => { const r = acha(L, x); return r ? [[t, linhaDoLivro(t, r[0], r[1])]] : []; }; return [...k[0].flatMap(n => f('arm', ARMAS.map(([g, l]) => [g, '', l]), n)), ...[k[1], k[2]].filter(Boolean).flatMap(n => f('arv', ARMADURAS, n))]; };
+  window.NpcGen = { kit, abrir, gera, nome, vidaMana, deslRaca, tamRaca, caDe };
 })();

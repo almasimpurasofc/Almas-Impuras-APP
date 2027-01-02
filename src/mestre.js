@@ -165,6 +165,12 @@
     x.atualizado = Date.now(); gravar(); if (window.Conta) Conta.touch();
     if (S === x) { const el = document.querySelector(`#fh [data-f="${k}"]`); if (el) el.value = f[k]; const t = document.querySelector(`#fh [data-f="${k}t"]`); if (t) t.value = f[k + 't'] || ''; }
   }
+  /* os quatro jeitos de fazer um NPC; o passo a passo é a mesma tela do jogador (criar.js) */
+  function escolheNpc() {
+    const r = Criar.rascunho(), b = (k, n, d) => `<button type="button" data-npcj="${k}"><b>${n}</b><small>${d}</small></button>`;
+    const j = modal(`<h2 class="titulo">Novo NPC</h2><div class="me-copias">${b('passo', r ? 'Continuar criando ' + esc(r) : 'Passo a passo', 'Ficha completa, do 1º ao 10º nível, com a mesma tela dos jogadores')}${r ? b('zero', 'Começar outro', 'Apaga o rascunho acima') : ''}${b('curto', 'Só o essencial', 'Nome, PV, PM, CA e atributos')}${b('sorte', 'Aleatório', 'Raça, classe e nível prontos')}${b('copia', 'Copiar um personagem', 'O original não muda')}</div><button class="btn o" data-fecha style="width:100%;margin-top:8px">Cancelar</button>`);
+    j.addEventListener('click', e => { const t = e.target.closest('[data-npcj]'); if (!t) return; const k = t.dataset.npcj; if (k === 'zero') Criar.apaga(); if (k === 'passo' || k === 'zero') return Criar.npc(x => { vai('elenco'); render(); }); ({ curto: novoNpc, sorte: () => NpcGen.abrir(() => render()), copia: copiaPersonagem })[k](); });
+  }
   function novoNpc() {
     modal(`<h2 class="titulo">Novo NPC</h2><p class="nt">Só o essencial; o resto você completa na ficha completa, se quiser.</p>
       <div class="g"><input id="mnN" placeholder="Nome (ex.: Bandido, Lobo Sombrio)"><div class="g g2"><input id="mnR" placeholder="Raça / tipo (opcional)"><input id="mnC" type="number" inputmode="numeric" placeholder="CA"></div>
@@ -205,7 +211,7 @@
     const ir = e.target.closest('[data-mir]'); if (ir) return vai(ir.dataset.mir);
     const mv = e.target.closest('[data-mvez]'); if (mv) { try { localStorage.setItem('ficha:mesaVez', mv.dataset.mvez); } catch (x) { /* sem armazenamento */ } return render(); }
     const f = e.target.closest('[data-mf]'); if (f) { filtro = f.dataset.mf; render(); return; }
-    if (e.target.closest('#meNovo')) return novoNpc();
+    if (e.target.closest('#meNovo')) return escolheNpc();
     if (e.target.closest('#meCopia')) return copiaPersonagem();
     if (e.target.closest('#meAle')) return window.NpcGen && NpcGen.abrir(() => render());
     const di = e.target.closest('[data-di]');

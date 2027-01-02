@@ -46,22 +46,25 @@ function esqueleto(def) {
 }
 const dist2 = (x, y, a, b) => { const vx = b[0] - a[0], vy = b[1] - a[1], n = vx * vx + vy * vy, k = n ? Math.max(0, Math.min(1, ((x - a[0]) * vx + (y - a[1]) * vy) / n)) : 0, dx = x - a[0] - vx * k, dy = y - a[1] - vy * k; return dx * dx + dy * dy; };
 const suave = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+/* os rostos de uma peça: um só (vira, osso 'cabeca') ou vários (rostos, cada um com o seu osso `cab`), como nos casais das raças */
+const rostosDe = d => d.rostos || (d.vira ? [{ ...d.vira, cab: 'cabeca' }] : []);
 /* malha de uma peça: só os quadradinhos que têm desenho; cada ponto segue os 4 ossos mais próximos */
 function malha(r, at, esq, d, im) {
   const [, x0, y0, w, h, ax, ay] = r, P = d.solta ? Math.max(4, Math.min(8, Math.max(w, h) / 14)) : Math.max(8, Math.min(15, Math.max(w, h) / 16)), nx = Math.max(2, Math.ceil(w / P)), ny = Math.max(2, Math.ceil(h / P));
   const cv = document.createElement('canvas'); cv.width = nx * 2; cv.height = ny * 2; const c = cv.getContext('2d', { willReadFrequently: true }); c.imageSmoothingQuality = 'high'; c.drawImage(im, ax, ay, w, h, 0, 0, nx * 2, ny * 2); const px = c.getImageData(0, 0, nx * 2, ny * 2).data;
   const tem = (i, j) => { if (i < 0 || j < 0 || i >= nx || j >= ny) return false; for (let b = 0; b < 2; b++) for (let a = 0; a < 2; a++) if (px[((j * 2 + b) * nx * 2 + i * 2 + a) * 4 + 3] > 0) return true; return false; };
   const ids = d.o.flatMap(o => o.endsWith('*') ? esq.L.filter(b => b.id.startsWith(o.slice(0, -1)) && /^\d+$/.test(b.id.slice(o.length - 1))) : [esq.B[o]]).filter(Boolean);
+  const rostos = rostosDe(d).filter(v => esq.B[v.cab]);
   const mapa = new Map(), V = [], I = [], W = [], K = [];
   const ponto = (i, j) => { const k = j * (nx + 1) + i; if (mapa.has(k)) return mapa.get(k); const x = x0 + w * i / nx, y = y0 + h * j / ny, n = V.length / 4; mapa.set(k, n);
     V.push(x, y, (ax + w * i / nx) / at[0], (ay + h * j / ny) / at[1]);
     let l = ids.map(b => [b, 1 / Math.pow(dist2(x, y, b.a, b.b) + 16, d.e || 2)]).sort((a, b) => b[1] - a[1]).slice(0, 4), s = l.reduce((a, b) => a + b[1], 0);
     const puxa = (b, k) => { if (!b || k <= 0) return; l = l.filter(e => e[0] !== b || (k = k + (1 - k) * e[1] / s, 0)).slice(0, 3); const r = l.reduce((a, e) => a + e[1], 0) || 1; l = l.map(e => [e[0], e[1] / r * (1 - k)]); l.push([b, k]); s = 1; };
-    if (d.vira && !d.solta) { const v = d.vira, q = Math.hypot((x - v.c[0]) / v.r[0], (y - v.c[1]) / v.r[1]); puxa(esq.B.cabeca, suave((1.35 - q) / .5)); }     // o rosto é rígido: cabelo solto não o puxa
+    if (!d.solta) for (const v of rostos) { const q = Math.hypot((x - v.c[0]) / v.r[0], (y - v.c[1]) / v.r[1]); puxa(esq.B[v.cab], suave((1.35 - q) / .5)); }     // o rosto é rígido: cabelo solto não o puxa
     if (d.pesc) { const c = esq.B.cabeca.a; puxa(esq.B.cabeca, .9 * suave((c[1] + d.pesc[0] - y) / (d.pesc[0] + d.pesc[1])) * suave((d.pesc[2] * 1.5 - Math.abs(x - c[0])) / (d.pesc[2] * .5))); }     // pescoço: embaixo segue os ombros, em cima segue a cabeça
     for (let q = 0; q < 4; q++) { K.push(l[q] ? esq.L.indexOf(l[q][0]) : 0); W.push(l[q] ? l[q][1] / s : 0); } return n; };
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { if (!tem(i, j) && !tem(i - 1, j) && !tem(i + 1, j) && !tem(i, j - 1) && !tem(i, j + 1)) continue; const a = ponto(i, j), b = ponto(i + 1, j), e = ponto(i, j + 1), f = ponto(i + 1, j + 1); I.push(a, b, e, b, f, e); }
-  return { d, V: new Float32Array(V), W: new Float32Array(W), K: new Uint16Array(K), I: new Uint16Array(I), out: new Float32Array(V.length / 4 * 7) };
+  return { d, V: new Float32Array(V), W: new Float32Array(W), K: new Uint16Array(K), I: new Uint16Array(I), out: new Float32Array(V.length / 4 * 7), rostos };
 }
 
 /* ---------- desenho ---------- */
@@ -77,10 +80,10 @@ void main(){vec2 p=q.xy+v*q.zw,E=vec2(864.,1152.),s=p+cam*(1.-smoothstep(250.,ch
   c=texture2D(I,s/E).rgb;/*G*/
   gl_FragColor=vec4(c,0.);}`;
 const VSM = 'attribute vec2 p,t,o;attribute float l;uniform vec4 q;varying vec2 w,s;varying float k;void main(){w=t;s=o;k=l;vec2 a=(p-q.xy)/q.zw*2.-1.;gl_Position=vec4(a.x,-a.y,0.,1.);}';
-const FSM = `varying vec2 w,s;varying float k;uniform sampler2D A,P;uniform vec4 o1;uniform float pis,alfa,bri;
+const FSM = `varying vec2 w,s;varying float k;uniform sampler2D A,P;uniform vec4 o1,o2;uniform float pis,pi2,alfa,bri,pk;
 /* pálpebra pintada: P tem à esquerda a pele sem o olho e à direita as distâncias (R até a linha de cima, G até a linha fechada, B grossura dos cílios) */
-vec3 olho(vec3 c,vec2 p,float f){
-  vec2 t=(p-o1.xy)/o1.zw;if(f<.01||t.x<.01||t.y<.01||t.x>.99||t.y>.99)return c;
+vec3 olho(vec3 c,vec2 p,float f,vec4 o,float d){   // P com dois rostos: um embaixo do outro (pk = .5)
+  vec2 t=(p-o.xy)/o.zw;if(f<.01||t.x<.01||t.y<.01||t.x>.99||t.y>.99)return c;t.y=(t.y+d)*pk;
   vec3 pele=texture2D(P,vec2(t.x*.5,t.y)).rgb,k=texture2D(P,vec2(.5+t.x*.5,t.y)).rgb;if(k.b<.02)return c;
   vec2 e=(k.rg-.5)*32.;float y=mix(e.x,e.y,f),g=k.b*2.;          // y: distância até a borda da pálpebra
   pele*=1.-.16*f*smoothstep(-4.5,0.,y)-.13*f*smoothstep(1.,.2,abs(e.x+.6));
@@ -88,7 +91,7 @@ vec3 olho(vec3 c,vec2 p,float f){
   c=mix(c,pele,smoothstep(.02,.12,k.b)*(1.-smoothstep(-.35,.35,y)));
   return mix(c,vec3(.125,.055,.06),smoothstep(g+.45,g-.45,abs(y))*smoothstep(.1,.3,k.b)*.92);}
 void main(){vec4 t=texture2D(A,w);if(t.a<.004)discard;vec3 c=t.rgb/t.a;
-  if(o1.z>0.&&pis>.01)c=olho(c,s,pis);
+  if(o1.z>0.&&pis>.01)c=olho(c,s,pis,o1,0.);if(o2.z>0.&&pi2>.01)c=olho(c,s,pi2,o2,1.);
   float lu=dot(c,vec3(.3,.59,.11));c*=1.+clamp(k,-1.,1.)*.17*(.35+.65*smoothstep(.02,.5,lu));
   if(bri>0.){float f=fract(z*2.)*2100.-450.;c+=vec3(1.,.93,.78)*bri*smoothstep(.24,.66,lu)*exp(-pow((s.x+s.y*.5-f)/58.,2.));}
   gl_FragColor=vec4(c*t.a,t.a)*alfa;}`;
@@ -115,7 +118,7 @@ const carrega = s => new Promise((ok, no) => { const i = new Image(); i.onload =
 /* cv: canvas; o: personagem de herois.js {fundo, folha, palpebra, olhos, esq, pecas, L, F, G, foco:[x,y], largura, dpr, fps, manual, guarda} */
 async function monta(cv, o) {
   const g = cv.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power', preserveDrawingBuffer: !!o.guarda }); if (!g) return null;
-  const atlas = HeroisAtlas[o.id], [fundo, folha, pal] = await Promise.all([carrega(o.fundo), carrega(o.folha), o.palpebra ? carrega(o.palpebra) : null]);
+  const atlas = o.atlas || HeroisAtlas[o.id], [fundo, folha, pal] = await Promise.all([carrega(o.fundo), carrega(o.folha), o.palpebra ? carrega(o.palpebra) : null]);
   const sh = (t, s) => { const x = g.createShader(t); g.shaderSource(x, s); g.compileShader(x); if (!g.getShaderParameter(x, g.COMPILE_STATUS)) throw Error(g.getShaderInfoLog(x)); return x; };
   const prog = (vs, fs) => { const p = g.createProgram(), U = {}; g.attachShader(p, sh(g.VERTEX_SHADER, vs)); g.attachShader(p, sh(g.FRAGMENT_SHADER, fs)); g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS)) throw Error(g.getProgramInfoLog(p)); return { p, u: n => n in U ? U[n] : (U[n] = g.getUniformLocation(p, n)), a: n => g.getAttribLocation(p, n) }; };
   const pf = prog(VSP, COMUM + PRUIDO + FSF.replace('/*F*/', () => o.F || '').replace('/*G*/', () => o.G || '')), pm = prog(VSM, COMUM + FSM), pl = prog(VSP, COMUM + FSL.replace('/*L*/', () => o.L || ''));
@@ -127,12 +130,13 @@ async function monta(cv, o) {
   const tri = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, tri); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
   const liga = (t, i) => { g.activeTexture(g.TEXTURE0 + i); g.bindTexture(g.TEXTURE_2D, t); };
   function cheia(p, dentro) { g.bindBuffer(g.ARRAY_BUFFER, tri); const l = p.a('p'); for (let i = 0; i < 4; i++) if (i !== l) g.disableVertexAttribArray(i); g.enableVertexAttribArray(l); g.vertexAttribPointer(l, 2, g.FLOAT, false, 0, 0); g.disable(g.BLEND); g.drawArrays(g.TRIANGLES, 0, 3); }
+  const NADA = [0, 0, 0, 0], [O1, O2] = Array.isArray((o.olhos || [])[0]) ? o.olhos : [o.olhos || NADA];
   let vivo = true, px = 0, py = 0, tx = 0, ty = 0, ult = 0, lento = 0, corte = 1, FW = 0, FH = 0;
   function deforma(m, t, cx, cy) {
-    const { V, W, K, out, d } = m, n = V.length / 4, B = esq.L, vi = d.vira, gx = vi ? vi.x(t) : 0, gy = vi ? vi.y(t) : 0, pr = d.prof || 0;
+    const { V, W, K, out, d } = m, n = V.length / 4, B = esq.L, RO = rostosDe(d).map(vi => [vi, vi.x(t), vi.y(t)]), pr = d.prof || 0;
     for (let i = 0; i < n; i++) {
       let x = V[i * 4], y = V[i * 4 + 1], X = 0, Y = 0, l = 0; const x0 = x, y0 = y;
-      if (vi) { const a = (x - vi.c[0]) / vi.r[0], b = (y - vi.c[1]) / vi.r[1], f = 1 - a * a - b * b; if (f > 0) { x += gx * f; y += gy * f; } }     // rosto vira: o meio anda mais que a borda
+      for (const [vi, gx, gy] of RO) { const a = (x0 - vi.c[0]) / vi.r[0], b = (y0 - vi.c[1]) / vi.r[1], f = 1 - a * a - b * b; if (f > 0) { x += gx * f; y += gy * f; } }     // rosto vira: o meio anda mais que a borda
       for (let q = i * 4; q < i * 4 + 4; q++) { const w = W[q]; if (!w) continue; const b = B[K[q]], e = b.m; X += w * (e[0] * x + e[2] * y + e[4]); Y += w * (e[1] * x + e[3] * y + e[5]); l += w * b.luz; }
       const j = i * 7; out[j] = X + cx * pr; out[j + 1] = Y + cy * pr; out[j + 2] = V[i * 4 + 2]; out[j + 3] = V[i * 4 + 3]; out[j + 4] = x0; out[j + 5] = y0; out[j + 6] = l;
     }
@@ -149,12 +153,12 @@ async function monta(cv, o) {
     g.viewport(0, 0, Wc, Hc); g.bindFramebuffer(g.FRAMEBUFFER, fb);
     base(pf); liga(tI, 0); g.uniform1i(pf.u('I'), 0); g.uniform2f(pf.u('cam'), cx * .8, cy * .8); g.uniform1f(pf.u('chao'), o.chao || 1000); cheia(pf);
     esq.move(t, o.vento === undefined ? 1 : o.vento, o.solto || 1.2);
-    base(pm); liga(tA, 0); g.uniform1i(pm.u('A'), 0); if (tP) liga(tP, 1); g.uniform1i(pm.u('P'), 1); g.uniform1f(pm.u('pis'), pisca(t)); g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); g.bindBuffer(g.ARRAY_BUFFER, dyn);
+    base(pm); liga(tA, 0); g.uniform1i(pm.u('A'), 0); if (tP) liga(tP, 1); g.uniform1i(pm.u('P'), 1); g.uniform1f(pm.u('pis'), pisca(t)); g.uniform1f(pm.u('pi2'), pisca(t * .93 + 61.7)); g.uniform1f(pm.u('pk'), O2 ? .5 : 1); g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); g.bindBuffer(g.ARRAY_BUFFER, dyn);
     const at = ['p', 't', 'o', 'l'].map(n => pm.a(n));
     for (const e of peca) {
       const al = e.d.o.length === 1 && esq.B[e.d.o[0]] ? esq.B[e.d.o[0]].alfa : 1; if (al < .01) continue;
       deforma(e, t, cx, cy); g.bufferData(g.ARRAY_BUFFER, e.out, g.DYNAMIC_DRAW); at.forEach((l, i) => { g.enableVertexAttribArray(l); g.vertexAttribPointer(l, i < 3 ? 2 : 1, g.FLOAT, false, 28, i * 8); });
-      g.uniform4fv(pm.u('o1'), e.d.olho && tP ? o.olhos : [0, 0, 0, 0]); g.uniform1f(pm.u('alfa'), al); g.uniform1f(pm.u('bri'), e.d.brilho || 0);
+      g.uniform4fv(pm.u('o1'), e.d.olho && tP ? O1 : NADA); g.uniform4fv(pm.u('o2'), e.d.olho && tP && O2 ? O2 : NADA); g.uniform1f(pm.u('alfa'), al); g.uniform1f(pm.u('bri'), e.d.brilho || 0);
       g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, e.ib); g.drawElements(g.TRIANGLES, e.I.length, g.UNSIGNED_SHORT, 0);
     }
     g.bindFramebuffer(g.FRAMEBUFFER, null); base(pl); liga(tF, 0); g.uniform1i(pl.u('I'), 0); g.uniform2f(pl.u('cam'), cx, cy); cheia(pl);

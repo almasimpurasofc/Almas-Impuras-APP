@@ -297,6 +297,6 @@
     for (const c of CLS) { const s = c.s.find(([h]) => nrm(h) === nrm(n)); if (s) return blocosTxt(s[1]); }
     return '';
   }
-  window.Usos = { novas, explica, DEUSES, nomeHab, descanso, nivelCacador:()=>nvDe('Caçador'), aprendidas, marciais, r() { if (sync()) { S.atualizado = Date.now(); gravar(); if (window.Conta) Conta.touch(); } desenha(); }, podeMd, marcaMd, temMd: n => !!(S && S.dv && (S.dv.m || []).includes(n)) };
+  window.Usos = { grupos, repetivel, novas, explica, DEUSES, nomeHab, descanso, nivelCacador:()=>nvDe('Caçador'), aprendidas, marciais, r() { if (sync()) { S.atualizado = Date.now(); gravar(); if (window.Conta) Conta.touch(); } desenha(); }, podeMd, marcaMd, temMd: n => !!(S && S.dv && (S.dv.m || []).includes(n)) };
   if (S) Usos.r();   // o app.js já desenhou a ficha antes deste arquivo carregar
 })();

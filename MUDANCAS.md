@@ -17,6 +17,16 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
+## 0.53.0 · O Palco e o Altar: criar personagem, NPC e subir de nível · Claude · claude/affectionate-thompson-k7owh8 · 2027-01-02 (publicada com o OK do dono)
+
+- Pedido do dono: interface de jogo de RPG, sem perder o livro. De cinco rascunhos, ele escolheu O Palco (passo a passo) com O Altar (tela final), "também usada na upagem" e para NPCs. `src/criar.js` refeito, com três modos (`pj`, `npc`, `nivel`); estilo em `src/criar.css`.
+- Passos por nome, não por número (`data-crv="cls"`); rascunho antigo é lido. NPC tem rascunho próprio (`ficha:criando-npc`). Subir de nível não guarda rascunho e só muda a ficha no último toque; o assistente antigo saiu de `rolagens.js` (ficou `Nivel`, o que o livro dá em cada nível).
+- Altar: o retrato é a imagem escolhida para o personagem (pedido do dono); sem ela, a arte da classe.
+- Raças com arte animada, como as classes: figuras do Word do livro (autorizado pelo dono) recortadas em peças, `racas/`, `src/racas.js`, `src/racas-arte.js` (GERADO por `ferramentas/racas/empacota.py`). Cenários diferentes dos das classes (pedido do dono), de pinturas em domínio público (CC0) dos museus de Cleveland e de Chicago; autores e endereços no alto de `ferramentas/racas/fundos.py`.
+- `src/vivo.js` aceita vários rostos na mesma arte (`rostos`, `olhos` em lista). Os personagens da abertura não mudaram.
+- Mestre › Novo NPC pergunta o jeito: passo a passo, só o essencial, aleatório ou copiar.
+- Testes: `teste/palco.py` (novo), `teste/criar.py` e `teste/origens.py` acertados para a tela nova.
+
 ## 0.52.0.2 · Disparo Rápido sem BBA · Claude · claude/affectionate-thompson-k7owh8 · 2027-01-02 (publicada com o OK do dono)
 
 - Pedido do dono: o talento não tem BBA de pré-requisito (a 0.52.0.1 saiu com +3). Corrigido também no livro 0.2.1v.

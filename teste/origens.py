@@ -38,8 +38,8 @@ with sync_playwright() as pw:
     igual('Marcado: dois tipos, RD do nível', [J('S.marca'), 'RD 2 contra dano gélido e ígneo' in J("$('#usox').textContent")], [['Gélido', 'Ígneo'], True])
     if FOTOS: J("Retrato.modo('editar')"); p.locator('#usox').screenshot(path=f'{FOTOS}/marcado.png')
     faz('Estudante Elemental'); a = J('magQt().Comum'); faz('Colosso'); igual('Estudante Elemental: uma magia Comum a mais', a - J('magQt().Comum'), 1)
-    faz('Prodígio Arcano', 1); J("document.getElementById('nvbtn').click()"); igual('Prodígio Arcano: PM a mais no 2º nível', 'Fio de Mana Maior' in J("$('#nvres').textContent"), True); J('fecharModal()')
-    faz('Prodígio Arcano', 2); J("document.getElementById('nvbtn').click()"); igual('e não no 3º', 'Fio de Mana Maior' in J("$('#nvres').textContent"), False); J('fecharModal()')
+    faz('Prodígio Arcano', 1); J("document.getElementById('nvbtn').click()"); igual('Prodígio Arcano: PM a mais no 2º nível', 'Fio de Mana Maior' in J("(document.querySelector('[data-cria=passo][data-crv=vid]').click(),$('.pa-vid.pm').textContent)"), True); J('fecharModal()')
+    faz('Prodígio Arcano', 2); J("document.getElementById('nvbtn').click()"); igual('e não no 3º', 'Fio de Mana Maior' in J("(document.querySelector('[data-cria=passo][data-crv=vid]').click(),$('.pa-vid.pm').textContent)"), False); J('fecharModal()')
     J('aba(2)'); p.wait_for_timeout(900)
     for k, n in ((2, 'origens'), (9, 'pericias')):
         J("k=>document.querySelector(`[data-sm=\"${k}\"]`).click()", k); p.wait_for_timeout(300)
