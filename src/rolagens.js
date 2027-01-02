@@ -114,18 +114,19 @@
         + pvpm(n, dv);
     };
     /* PV e PM do nível: média do dado (arredondada para cima, como o livro) somada na ficha, ou rolar */
-    let ganho = null, vig = 0;
+    let ganho = null, vig = 0, fio = 0;
     const pvpm = (n, dv) => {
       const v = superior(n, 'Vida') || (dv ? (() => { const [x, y] = dv.split('d').map(Number); return { d: dv, x, y, media: x * Math.ceil((y + 1) / 2), fixo: 0, con: true }; })() : null), m = superior(n, 'Mana');
       const pv = v ? Math.max(1, v.media + v.fixo + (v.con ? modDe('con') : 0)) : 0, pm = m ? Math.max(0, m.media + m.fixo + (m.con ? modDe('con') : 0)) : 0;
       if (Regras.tem('Vigoroso') && totalNivel() >= 3) vig = 1; else vig = 0;   // Vigoroso: +1 por Dado de Vida além do terceiro
-      ganho = { pv: pv + vig, pm };
+      { const q = totalNivel() + 1; fio = Regras.origem('Prodígio Arcano') && q % 2 === 0 && q <= 10 ? 1 : 0; }   // Fio de Mana Maior: +1 PM no 2º, 4º, 6º, 8º e 10º
+      ganho = { pv: pv + vig, pm: pm + fio };
       if (!v && !m) return '';
       const usa = localStorage['ficha:nvmedia'] !== '0';
       const fm2 = (o, k) => o ? `${o.d}${o.fixo ? ' + ' + o.fixo : ''}${o.con ? ' + mod. CON (' + fm(modDe('con')) + ')' : ''}` : '';
       return `<div class="nv-pvpm"><label class="nv-media"><input type="checkbox" id="nvmedia" ${usa ? 'checked' : ''}> Usar a média dos dados (arredondada para cima) e somar na ficha</label>
         ${v ? `<div class="nv-l"><span>PV máximos · ${fm2(v)}${vig ? ' + 1 (Vigoroso)' : ''}</span><b class="muda">+${pv + vig}</b><button class="btn o nv-pv" data-nvpv="${v.d}" data-nvk="pv" data-nvf="${v.fixo}" data-nvc="${v.con ? 1 : 0}">Rolar</button></div>` : ''}
-        ${m ? `<div class="nv-l"><span>PM máximos · ${fm2(m)}</span><b class="muda">+${pm}</b><button class="btn o nv-pv" data-nvpv="${m.d}" data-nvk="pm" data-nvf="${m.fixo}" data-nvc="${m.con ? 1 : 0}">Rolar</button></div>` : ''}
+        ${m ? `<div class="nv-l"><span>PM máximos · ${fm2(m)}${fio ? ' + 1 (Fio de Mana Maior)' : ''}</span><b class="muda">+${pm + fio}</b><button class="btn o nv-pv" data-nvpv="${m.d}" data-nvk="pm" data-nvf="${m.fixo}" data-nvc="${m.con ? 1 : 0}">Rolar</button></div>` : ''}
         <p class="nt">Média: ${v ? `d${v.y} = ${Math.ceil((v.y + 1) / 2)}` : ''}${v && m ? ' · ' : ''}${m ? `d${m.y} = ${Math.ceil((m.y + 1) / 2)}` : ''}. Desmarque para rolar e anotar você mesmo.</p></div>`;
     };
     $('#nvcl').onchange = mostra; mostra();

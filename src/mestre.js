@@ -17,7 +17,7 @@
       const mods = AT.map(([k, n]) => [k, n, em(k), (x.f[k + '_t'] || x.f[k] || '10')]);
       const sal = SV.map(([n, a, p], i) => [n, bs(p, i + 1) + em(a) + nu(x.f[p + '_m']) + nu(x.f[p + '_o'])]);
       const ata = BB.map(([n, , p]) => [n, bbT(p)]);
-      return { mods, sal, ata, pp: 10 + sk(ix('Percepção')), ini: x.f.ini || fm(Regras.ini()) };
+      return { mods, sal, ata, pp: 10 + sk(ix('Percepção')) + Regras.passiva(), ini: x.f.ini || fm(Regras.ini()) };
     } catch (e) { return { mods: [], sal: [], ata: [], pp: '', ini: x.f.ini || '' }; }
     finally { S = s0; CSV = c0; }
   }

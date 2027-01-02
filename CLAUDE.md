@@ -187,6 +187,9 @@ Talentos: os do livro têm ícone em `hab3.py`/`hab4.py`; o que se usa na mesa p
 
 Escudos (0.51.1, pedido do dono): preços de armaduras e escudos iguais aos do Pathfinder 1e, obra-prima +150 PO; leve e pesado, de madeira e de aço, no lugar do Escudo Médio (que ainda vale em ficha antiga: ícone e `corrigirArmadura`). Ícones em `ferramentas/icones3d/escudos3d.py`.
 
+## Origens (0.52.0)
+Cada origem = habilidade + 1 em duas perícias (`BONUS_PER.o`); `Regras.origem(nome)` diz a da ficha. Uso por Descanso: linha `o-…` com classe `Origem:<nome>` em `usos.js` e igual (com `o`) em `habilidades.js` da extensão. Origem nova: texto em `SYS.o`, perícias, emblema em `ferramentas/emblemas/hab5.py` e `teste/origens.py`. O que sai do livro não some de ficha antiga (Mercenário, Presença Intimidadora). Capítulo de Perícias = `PERI` (`#sp9`). Texto do livro é corrido, no estilo das outras perícias e habilidades (pedido do dono), nunca em tópicos soltos.
+
 ## Valores de atributo (0.9.1)
 `src/atributos.js` (`Atrib`): compra de 27 pontos (padrão), conjunto padrão, geração aleatória (as duas com a permissão do mestre); base + raça; `S.pa = {m,b,r,rd,esc}`; `Atrib.melhor` (pesos `ORD` por classe) usado pela ficha (`#atgen`) e pelos NPCs.
 

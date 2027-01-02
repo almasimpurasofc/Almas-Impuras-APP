@@ -29,7 +29,7 @@
   const preco = k => { const x = String(k || '').replace(/\./g, '').match(/([\d,]+)\s*(PO|PP|PC|PL)/i); return x ? parseFloat(x[1].replace(',', '.')) * { PO: 1, PP: .1, PC: .01, PL: 10 }[x[2].toUpperCase()] : 0; };
   const saldo = () => Math.round(((parseFloat(String(D.po).replace(',', '.')) || 0) - D.it.reduce((t, i) => t + preco(i.r.k) * (+i.r.q || 1), 0)) * 100) / 100, din = v => String(Math.round(v * 100) / 100).replace('.', ',') + ' PO';
   const grad = () => { const x = { ...novaFicha(), cls: D.cls ? [{ n: D.cls, l: '1', gi: [vals() ? vals().int : 10] }] : [], f: { raca: D.raca } }; return com(x, () => Math.max(0, gradC() + grHum())); }, gastas = () => Object.values(D.sg).reduce((a, b) => a + b, 0);
-  const cota = () => com({ cls: D.cls ? [{ n: D.cls, l: '1' }] : [] }, () => D.cls ? magQt() : {});
+  const cota = () => com({ cls: D.cls ? [{ n: D.cls, l: '1' }] : [], f: { orig: D.orig } }, () => D.cls ? magQt() : {});
   /* pré-requisito do talento: o que dá para conferir (atributos, característica da classe, outro talento) */
   function falta(t) {
     const q = limpo(t.pre || '').replace(/\.$/, ''), v = vals(); if (!q) return ''; const N = { For: 'for', Des: 'des', Con: 'con', Int: 'int', Sab: 'sab', Car: 'car' }, f = [];
@@ -56,7 +56,7 @@
   const intro = (t, b, n) => livro(cabLivro(t, 'Como escolher', n) + rb(b));
   const TELA = {
     raca: () => { const e = SYS.r.e.find(e => e.n === D.raca); return dois(SYS.r.e.map(e => op('raca', e.n, e.n, resEl(e), e.n === D.raca)).join(''), e ? livro(cabLivro('Raça', e.n, pagDe('r', e.n)) + rb(e.d || []) + rb(e.b)) : intro('Raças', SYS.r.i)); },
-    orig: () => { const e = SYS.o.e.find(e => e.n === D.orig); return dois(SYS.o.e.map(e => op('orig', e.n, e.n, '', e.n === D.orig)).join(''), e ? livro(cabLivro('Origem', e.n, pagDe('o', e.n)) + rb(e.d || []) + rb(e.b)) : intro('Origens', SYS.o.i.slice(0, 2)), 'curta'); },
+    orig: () => { const e = SYS.o.e.find(e => e.n === D.orig); return dois(SYS.o.e.map(e => op('orig', e.n, e.n, '', e.n === D.orig, '', icoOrig(e))).join(''), e ? livro(cabLivro('Origem', e.n, pagDe('o', e.n)) + rb(e.d || []) + rb(e.b)) : intro('Origens', SYS.o.i.slice(0, 2)), 'curta'); },
     cls: () => { const c = cl(); return dois(CLS.map(c => op('cls', c.n, c.n, `BBA ${BN[CB[c.n]]} · ${GD[c.n]} graduações · conjura com ${AN[CA[c.n]]}`, c.n === D.cls)).join(''), c ? livro(cabLivro('Classe', c.n, pagDe('c', c.n)) + rb(c.i) + (c.t ? `<p class="lv-tt">Tabela: ${esc(c.n)}</p>` + tb(c.t.h, c.t.r, 1) : '') + c.s.map(([h, bs]) => `<h3>${esc(h)}</h3>${rb(bs)}`).join('')) : livro(cabLivro('Classes', 'Como escolher') + '<p>A classe diz como o seu personagem luta, que magias usa e quanta Vida e Mana tem. Toque em uma para ler a página dela.</p>')); },
     atr: () => dois('<div id="atg"></div>', livro(cabLivro('Atributos', D.cls ? 'Para ' + D.cls : 'O que cada um faz') + (D.cls ? `<p><b>Mais importantes para ${esc(D.cls)}:</b> ${Atrib.ORD[D.cls].slice(0, 3).map(k => AN[k]).join(', ')}.</p>` : '') + [['Força', 'poder físico. Soma no ataque corpo a corpo e no dano dessas armas.'], ['Destreza', 'agilidade e precisão. Soma na Classe de Armadura, no ataque à distância e em Reflexo.'], ['Constituição', 'vigor. Soma nos Pontos de Vida e em Fortitude.'], ['Inteligência', 'raciocínio e estudo. Dá graduações de perícia a cada nível.'], ['Sabedoria', 'intuição e atenção. Soma em Vontade.'], ['Carisma', 'presença e poder de convencer.']].map(([a, b]) => `<p><b>${a}.</b> ${b}</p>`).join('')), 'larga'),
     per: () => {

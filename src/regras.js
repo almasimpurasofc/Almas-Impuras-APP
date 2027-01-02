@@ -11,9 +11,13 @@ window.Regras = (function () {
   const num = t => { const m = String(t ?? '').replace(/[−–]/g, '-').match(/-?\d+/); return m ? +m[0] : 0; };
   const nv = c => S.cls.reduce((s, k) => s + (k.n === c ? Math.floor(nu(k.l)) || 0 : 0), 0);
   const nomes = () => [...(S.l.tal || []).map(t => t && t.n), ...(Array.isArray(S.marciais) && window.Usos ? Usos.marciais() : [])].filter(Boolean).map(n => semAc(n).trim());
+  /* Presença Intimidadora saiu do livro (0.52.0): vale pela origem Campeão e em ficha que já tinha o talento */
   /* nome exato: "Trespassar" não é "Trespassar Maior"; aceita o que o jogador escreveu depois, entre parênteses */
   const quantos = n => { const a = semAc(n); return nomes().filter(x => x === a || x.startsWith(a + ' (') || x.startsWith(a + ':')).length; };
-  const tem = n => quantos(n) > 0 || n === 'Presença Intimidadora' && semAc(S.f.orig || '') === 'campeao';
+  const tem = n => quantos(n) > 0 || n === 'Presença Intimidadora' && origem('Campeão');
+  /* a origem escolhida; `passiva` = Disciplina Militar do Soldado, que cresce no 6º e no 10º nível */
+  const origem = n => semAc(String((S.f || {}).orig || '').trim()) === semAc(n);
+  const passiva = () => { const n = nivelDe(S); return origem('Soldado') ? 2 + (n >= 6) + (n >= 10) : 0; };
   const raca = () => semAc(S.f.raca || '').trim();
 
   /* ---------- armadura e escudo vestidos ---------- */
@@ -142,5 +146,5 @@ window.Regras = (function () {
   const anterior = n => { const m = String(n).match(/^(.*) (II|III|IV|V)$/); return m && SP.some(s => s.n === n) ? `${m[1]} ${ROM[ROM.indexOf(m[2]) - 1]}` : ''; };
   /* faz a conta com outra ficha no lugar da aberta */
   const com = (x, f) => { const a = S; S = x; try { return f(); } finally { S = a; } };
-  return { com, armadura, ca, desl, ini, bonus, manobras, cartao, concentracao, estabilidade, cartaoConc, CDC, campos, focos, tem, anterior, LM };
+  return { com, armadura, ca, desl, ini, bonus, manobras, cartao, concentracao, estabilidade, cartaoConc, CDC, campos, focos, tem, origem, passiva, anterior, LM };
 })();

@@ -17,6 +17,18 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
+## 0.52.0 · Origens refeitas e regra de Conhecimento · Claude · claude/affectionate-thompson-k7owh8 · 2027-01-02 (falta o OK para publicar)
+
+- Pedido do dono, origem por origem. 22 origens: 15 revistas e 7 novas (Cozinheiro de Estrada, Estudioso, Explorador de Ruínas, Guarda da Cidade, Ladrão de Rua, Marcado pelo Elemento, Mensageiro). Cada uma = habilidade especial + 1 em duas perícias. Saíram do livro a origem Mercenário e o talento Presença Intimidadora; ficha antiga continua com o bônus e o efeito.
+- `BONUS_PER.o` (`app.js`) = lista das duas perícias; Ofícios e Profissão acham a linha pelo nome ou preenchem uma vazia (`profSlot`). Estudioso soma 1 em todos os Conhecimentos.
+- `Regras.origem(nome)` e `Regras.passiva()` (Soldado: +2, +3 no 6º, +4 no 10º). Estudante Elemental: +1 Comum em `magQt`. Prodígio Arcano: +1 PM nos níveis pares no assistente de nível.
+- `usos.js`: contadores `o-…` com classe `Origem:<nome>` (nível do personagem), iguais na `habilidades.js` da extensão. Marcado pelo Elemento: `S.marca` = dois tipos de dano.
+- Emblemas das 22 habilidades em `ferramentas/emblemas/hab5.py`; `icoOrig(e)` mostra em Sistema e em Criar personagem.
+- Sistema › Perícias (`#sp9`, `PERI` em `dados.js`): capítulo 4 inteiro, com a regra nova de Conhecimento. Meio-orc: Determinação Implacável reescrita. Páginas refeitas.
+- Teste novo `teste/origens.py`; contagens mudadas em `catalogo.py` e `icones_habilidades.py`.
+- Junto: extensão 0.51.0 e o mapa.
+- Testes que já falhavam na 0.51.1 e continuam: `teste/livro.py` (textos de um livro antigo) e `teste/inventario.py` (nomes de grupos da lista). Falta atualizar os dois.
+
 ## 2027-01-01 · 0.51.1 · Escudos novos e preços de armadura · Claude · claude/affectionate-thompson-k7owh8 (publicada com o OK do dono)
 
 - Pedido do dono: preços iguais aos do Pathfinder 1e e mais opções de escudo. Cota de Malha 150, Talas 200, Escudo de Corpo 30, obra-prima +150 (`src/equip.js`, `src/app.js`). Mesma mudança no Word do livro (0.2v).

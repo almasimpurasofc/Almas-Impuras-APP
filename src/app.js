@@ -396,7 +396,7 @@ function rgd(){const el=$('#gdn');if(!el||el.contains(document.activeElement))re
     return Array.from({length:L},(_,k)=>{const v=(c.gi||[])[k];return `<span>${esc(nc(c))} ${k+1}º</span><input data-gi="${i},${k}" ${NM} value="${v==null?'':esc(v)}"${VER?' disabled':''} placeholder="${intB()??10}" aria-label="INT no nível"><b>${fm(gdMod(v))}</b><b id="gdv${i}_${k}">${gdNivel(c,k)}</b>`}).join('')}).join('');
   el.closest('details').hidden=!el.innerHTML;if(el.innerHTML)el.insertAdjacentHTML('afterbegin','<i>Nível</i><i>INT</i><i>Mod.</i><i>Grad.</i>')}
 /* livro final: magias conhecidas pelo nível de personagem (Tabela 3–3, MCON) + Magias Adicionais do Elementar (MADI) */
-const magQt=()=>{const nv=Math.min(10,S.cls.reduce((t,c)=>t+(Math.floor(nu(c.l))||0),0)),q={};if(!nv)return q;MCON.h.forEach((c,i)=>{const v=parseInt((MCON.r[nv-1]||[])[i])||0;if(v)q[c]=v});const e=nvEl();Object.entries(MADI).forEach(([n,c])=>{if(+n<=e)q[c]=(q[c]||0)+1});return q};
+const magQt=()=>{const nv=Math.min(10,S.cls.reduce((t,c)=>t+(Math.floor(nu(c.l))||0),0)),q={};if(!nv)return q;MCON.h.forEach((c,i)=>{const v=parseInt((MCON.r[nv-1]||[])[i])||0;if(v)q[c]=v});const e=nvEl();Object.entries(MADI).forEach(([n,c])=>{if(+n<=e)q[c]=(q[c]||0)+1});if(Regras.origem('Estudante Elemental'))q.Comum=(q.Comum||0)+1;return q};
 const magPode=()=>{const q=Object.entries(magQt());return q.length?`<div style="margin-top:4px">Pelo livro (nível de personagem${nvEl()?' + Magias Adicionais do Elementar':''}): ${q.map(([c,v])=>`${PL[CATS.indexOf(c)]||c} <b>${v}</b>`).join(' · ')}</div>`:''};
 const cdBase=()=>10+em(conjA())+nu(S.f.cd_o);
 /* Foco Elemental (característica do Elementar): S.foco = nomes das magias guardadas; cabe nível de Elementar em categorias
@@ -421,14 +421,35 @@ const bbT=p=>{const a=(BB.find(x=>x[2]==p)||[])[1];return bs(p,0)+(a?em(a):ok(S.
    S.skAuto guarda o que já foi somado, então trocar de raça tira o bônus antigo e mexer à mão em Outros não se perde.
    Bônus com condição (Anão: Avaliação de metais; Elfo: Conhecimento arcano de itens mágicos) ficam só no texto. */
 const BONUS_PER={r:{'Demônio':{'Voo':2},'Elfo':{'Percepção':2},'Halfling':{'Acrobacia':2,'Escalar':2},'Meio-Demônio':{'Furtividade':2},'Meio-Elfo':{'Percepção':2},'Meio-Orc':{'Intimidação':2},'Orc':{'Intimidação':2}},
-  o:{'Assassino de Aluguel':{'Blefar':1,'Furtividade':1},'Campeão':{'Intimidação':1,'Sentir Motivação':1},'Campista':{'Conhecimento (natureza)':1,'Sobrevivência':1},'Cavaleiro':{'Adestrar Animais':1,'Cavalgar':1},
-   'Colosso':{'Escalar':1,'Intimidação':1},'Curandeiro':{'Medicina':1},'Escravo':{'Conhecimento (geografia)':1},'Estudante Elemental':{'Artes Mágicas':1,'Conhecimento (arcano)':1},'Ferreiro':{'Avaliação':1},
-   'Filho do Templo':{'Conhecimento (nobreza)':1,'Sentir Motivação':1},'Líder Nato':{'Diplomacia':1,'Sentir Motivação':1},'Mercenário':{'Conhecimento (local)':1,'Diplomacia':1},'Nobre':{'Conhecimento (nobreza)':1,'Diplomacia':1},
-   'Prodígio Arcano':{'Conhecimento (arcano)':1,'Fluxo Elemental':1},'Soldado':{'Profissão (soldado)':1}}};
-const profSlot=nome=>{const l=SK.map((s,i)=>s[0]=='Profissão|'?i:-1).filter(i=>i>=0);return l.find(i=>String(S.f['sn'+i]||'').toLowerCase().includes(nome))??l.find(i=>!String(S.f['sn'+i]||'').trim())??l[0]};
-function bonusPer(){const m={},add=(n,v)=>{const pr=n.match(/^Profissão \((.+)\)$/),i=pr?profSlot(pr[1]):ix(n);if(i==null||i<0)return;m[i]=(m[i]||0)+v};
-  const r=S.f.raca&&achaNome(SYS.r.e,S.f.raca),o=S.f.orig&&achaNome(SYS.o.e,S.f.orig);
-  Object.entries((r&&BONUS_PER.r[r.n])||{}).forEach(([k,v])=>add(k,v));Object.entries((o&&BONUS_PER.o[o.n])||{}).forEach(([k,v])=>add(k,v));
+  /* +1 em cada uma (0.52.0). Mercenário saiu do livro: a ficha que já tem continua com o bônus */
+  o:{'Alquimista':['Ofícios (alquimia)','Conhecimento (natureza)'],
+   'Assassino de Aluguel':['Blefar','Furtividade'],
+   'Campeão':['Intimidação','Sentir Motivação'],
+   'Campista':['Conhecimento (natureza)','Sobrevivência'],
+   'Cavaleiro':['Adestrar Animais','Cavalgar'],
+   'Colosso':['Escalar','Intimidação'],
+   'Cozinheiro de Estrada':['Ofícios (culinária)','Sobrevivência'],
+   'Curandeiro':['Medicina','Profissão (herbalista)'],
+   'Escravo':['Conhecimento (geografia)','Ofícios (pedreiro)'],
+   'Estudante Elemental':['Artes Mágicas','Conhecimento (arcano)'],
+   'Estudioso':['Conhecimento (história)','Linguística'],
+   'Explorador de Ruínas':['Conhecimento (masmorras)','Percepção'],
+   'Ferreiro':['Avaliação','Ofícios (ferreiro)'],
+   'Filho do Templo':['Conhecimento (religião)','Sentir Motivação'],
+   'Guarda da Cidade':['Conhecimento (local)','Sentir Motivação'],
+   'Ladrão de Rua':['Acrobacia','Ladinagem'],
+   'Líder Nato':['Diplomacia','Sentir Motivação'],
+   'Marcado pelo Elemento':['Conhecimento (arcano)','Fluxo Elemental'],
+   'Mensageiro':['Conhecimento (geografia)','Diplomacia'],
+   'Nobre':['Conhecimento (nobreza)','Diplomacia'],
+   'Prodígio Arcano':['Conhecimento (arcano)','Fluxo Elemental'],
+   'Soldado':['Percepção','Profissão (soldado)'],
+   'Mercenário':['Conhecimento (local)','Diplomacia']}};
+/* linha de Ofícios ou de Profissão com esse nome; sem ela, a primeira vazia */
+const profSlot=(tipo,nome)=>{const l=SK.map((s,i)=>s[0]==tipo+'|'?i:-1).filter(i=>i>=0);return l.find(i=>String(S.f['sn'+i]||'').toLowerCase().includes(nome))??l.find(i=>!String(S.f['sn'+i]||'').trim())??l[0]};
+function bonusPer(){const m={},add=(n,v)=>{const pr=n.match(/^(Profissão|Ofícios) \((.+)\)$/),i=pr?profSlot(pr[1],pr[2]):ix(n);if(i==null||i<0)return;m[i]=(m[i]||0)+v};
+  const r=S.f.raca&&achaNome(SYS.r.e,S.f.raca),o=semAc(String(S.f.orig||'').trim()),op=Object.keys(BONUS_PER.o).find(n=>semAc(n)==o);
+  Object.entries((r&&BONUS_PER.r[r.n])||{}).forEach(([k,v])=>add(k,v));(BONUS_PER.o[op]||[]).forEach(k=>add(k,1));if(op=='Estudioso')SK.forEach(([n])=>{if(n.startsWith('Conhecimento'))add(n,1)});
   const pal=(S.cls||[]).reduce((t,c)=>t+(c.n=='Paladino'?Math.floor(nu(c.l))||0:0),0);
   if(pal&&S.dv&&(S.dv.d||[]).includes('Tharion')){const k=1+(pal>=4)+(pal>=7)+(pal>=10);add('Avaliação',k);add('Conhecimento (natureza)',k)}
   /* talentos, penalidade de armadura e Foco em Perícia (regras.js); as chaves de salvaguarda são o próprio campo ('von_o') */
@@ -442,7 +463,7 @@ function skAutoSync(){if(!S||VER&&!VER.ed)return false;const n=bonusPer();
   if(S.skV!==2){S.skV=2;mud=true;for(const[i,v]of Object.entries(Regras.bonus())){const mao=nu(S.f[campoAuto(i)])-(o[i]||0);if(v>0?mao>=v:mao<=v)o[i]=(o[i]||0)+v}}
   new Set([...Object.keys(o),...Object.keys(n)]).forEach(i=>{const d=(n[i]||0)-(o[i]||0);if(!d)return;const k=campoAuto(i);
     const v=nu(S.f[k])+d;S.f[k]=v?String(v):'';const el=$('[data-f='+k+']');if(el)el.value=S.f[k];
-    if(d>0&&SK[i]&&SK[i][0]=='Profissão|'&&!String(S.f['sn'+i]||'').trim()){S.f['sn'+i]='soldado';const e2=$('[data-f=sn'+i+']');if(e2)e2.value='soldado'}mud=true});
+    if(d>0&&SK[i]&&SK[i][0].endsWith('|')&&!String(S.f['sn'+i]||'').trim()){const q=semAc(String(S.f.orig||'').trim()),k2=Object.keys(BONUS_PER.o).find(n=>semAc(n)==q),nm=(BONUS_PER.o[k2]||[]).map(k=>k.match(/^(.+) \((.+)\)$/)).find(m=>m&&m[1]+'|'==SK[i][0]);if(nm){S.f['sn'+i]=nm[2];const e2=$('[data-f=sn'+i+']');if(e2)e2.value=nm[2]}}mud=true});
   if(mud)S.skAuto=n;else if(JSON.stringify(o)!==JSON.stringify(n))S.skAuto=n;return mud}
 function upd(){gdSync();if([skAutoSync(),Regras.campos()].includes(true))setTimeout(save,0);CSV=csum();
   AT.forEach(([k])=>{$('#m_'+k).textContent=fm(em(k));$('#t_'+k).textContent=bm(k+'_t')});
@@ -453,7 +474,7 @@ function upd(){gdSync();if([skAutoSync(),Regras.campos()].includes(true))setTime
   $$('[data-auto]').forEach(e=>{const r=(S.l.arm||[])[+e.dataset.li];if(r)e.placeholder=fm(ataqueAuto(r))});Itens.totais();
   SK.forEach((s,i)=>{$('#s_'+i).textContent=fm(sk(i));$('#sn'+i).classList.toggle('cl',!!S.pr['sk_'+i])});
   $('#mnx').innerHTML=Regras.cartao(!!VER);const in_=$('#fh [data-f=ini]');if(in_)in_.placeholder=fm(Regras.ini());
-  $('#pp').textContent=10+sk(ix('Percepção'));$('#fp').textContent=10+sk(ix('Fluxo Elemental'));
+  $('#pp').textContent=10+sk(ix('Percepção'))+Regras.passiva();$('#fp').textContent=10+sk(ix('Fluxo Elemental'));
   const gc=gradC(),gg=SK.reduce((s,_,i)=>s+nu(S.f['sg'+i]),0),gh=grHum(),gr=gc+gh+nu(S.f.gr_x)-gg;
   $('[data-f=gr_x]').placeholder=gh?'+'+gh:'';$('#grh').hidden=!gh;$('#grh').textContent=gh?`Humano (Versatilidade): +${gh} graduação(ões), 1 por nível, já somadas nas restantes. Em Extras vão só as outras.`:'';
   $('#gr_c').textContent=gc;rgd();$('#gr_g').textContent=gg;$('#gr_r').textContent=gr;$('#gr_r').classList.toggle('neg',gr<0);
@@ -667,6 +688,8 @@ const inicialLivro=n=>`<span class="sis-ic" aria-hidden="true">${esc(Array.from(
 const pagDe=(g,n)=>typeof PAG!=='undefined'&&PAG[g]?PAG[g][n]||null:null;
 const pgChip=p=>p?`<span class="pg" title="Página ${p} do livro">p. ${p}</span>`:'';
 const pgBrasao=p=>p?`<span class="lv-pag" role="note" aria-label="Página ${p} do livro"><small>pág.</small><b>${p}</b></span>`:'';
+/* emblema da habilidade de uma origem do livro */
+const icoOrig=e=>HabIco.um(limpo((e.b[1]||{}).t||'').split('.')[0]);
 const cabLivro=(tipo,n,p)=>`<div class="lv-cab">${pgBrasao(p)}<small>${esc(tipo)}</small><h1>${esc(n)}</h1><i class="lv-fil"></i></div>`;
 // resumo da raça (tamanho, deslocamento, atributos) ou da origem (primeira frase)
 const resEl=e=>{const P=e.b.filter(b=>b.k=='p').map(b=>b.t),cmp=n=>{const x=P.find(t=>t.startsWith('\u0001'+n));return x?x.replace(/\u0001[^\u0002]*\u0002\s*/,'').trim().replace(/\.$/,''):''};
@@ -682,7 +705,7 @@ $('#sp0').innerHTML=`<details class="card"><summary><h2>Progressão do BBA</h2><
     const pc=pagDe('c',c.n);
     return `<details class="card sis" data-q="${esc(semAc(c.n))}"><summary>${clIco(c.n)}<span class="nm">${esc(c.n)}<span class="tg">${esc(res)}</span></span>${pgChip(pc)}</summary><div class="livro lv-capit">${cabLivro('Classe básica',c.n,pc)}
     <div class="lv-caixa"><b>Resumo</b><p>${esc(res)}. Salvaguardas: Fortitude ${PN[c.p[0]]}, Reflexo ${PN[c.p[1]]}, Vontade ${PN[c.p[2]]}.</p></div>${rb(c.i)}${c.t?`<p class="lv-tt">Tabela: ${esc(c.n)}</p>`+tb(c.t.h,c.t.r,1):''}${c.m?'<p class="lv-tt">Magias conhecidas por nível</p>'+tb(['Nível',...c.m.h],c.m.r.map((r,j)=>[(j+1)+'°',...r])):''}${c.s.map(([h,bs])=>{const ph=pagDe('h',c.n+'|'+h);const hi=HabIco.um(h);return `<h3${hi?' class="h-hab"':''}>${hi}<span>${esc(h)}</span>${ph?`<span class="pg-h">p. ${ph}</span>`:''}</h3>${rb(bs)}`}).join('')}</div><button class="btn main" style="margin-top:10px" data-ac="${i}">Adicionar à ficha atual</button></details>`}).join('');
-const EL=(a,k)=>a.map(e=>{const pe=pagDe(k=='raca'?'r':'o',e.n);return `<details class="card sis" data-q="${esc(semAc(e.n))}"><summary>${inicialLivro(e.n)}<span class="nm">${esc(e.n)}<span class="tg">${esc(resEl(e))}</span></span>${pgChip(pe)}</summary><div class="livro lv-capit">${cabLivro(k=='raca'?'Raça':'Origem',e.n,pe)}${rb(e.d||[])}${rb(e.b)}</div><button class="btn main" style="margin-top:10px" data-ur="${k},${esc(e.n)}">${k=='raca'?'Definir como raça da ficha atual':'Definir como origem da ficha atual'}</button></details>`}).join('');
+const EL=(a,k)=>a.map(e=>{const pe=pagDe(k=='raca'?'r':'o',e.n);return `<details class="card sis" data-q="${esc(semAc(e.n))}"><summary>${k=='orig'&&icoOrig(e)||inicialLivro(e.n)}<span class="nm">${esc(e.n)}<span class="tg">${esc(resEl(e))}</span></span>${pgChip(pe)}</summary><div class="livro lv-capit">${cabLivro(k=='raca'?'Raça':'Origem',e.n,pe)}${rb(e.d||[])}${rb(e.b)}</div><button class="btn main" style="margin-top:10px" data-ur="${k},${esc(e.n)}">${k=='raca'?'Definir como raça da ficha atual':'Definir como origem da ficha atual'}</button></details>`}).join('');
 $('#sp1').innerHTML=INT(SYS.r.i,'Raças')+`<input id="sq1" class="sisq" type="search" placeholder="Buscar raça…">`+EL(SYS.r.e,'raca');$('#sp2').innerHTML=INT(SYS.o.i,'Origens')+`<input id="sq2" class="sisq" type="search" placeholder="Buscar origem…">`+EL(SYS.o.e,'orig');
 ['sq0','sq1','sq2'].forEach(id=>{const q=$('#'+id);q.addEventListener('input',()=>{const v=semAc(q.value.trim());q.parentNode.querySelectorAll('details.sis[data-q]').forEach(d=>d.hidden=!!v&&!d.dataset.q.includes(v))})});
 SYS.t.e.sort((a,b)=>a.n.localeCompare(b.n,'pt'));
@@ -693,7 +716,9 @@ lt();
 /* Capítulo 8: Combate (0.50.0) */
 $('#sp7').innerHTML='<button class="btn main lg" id="atqsis" style="margin-bottom:10px">Montar o Ataque Total da ficha atual</button>'+CMB.map(c=>{const p=pagDe('cb',c.n);return `<details class="card sis"><summary>${inicialLivro(c.n)}<span class="nm">${esc(c.n)}<span class="tg">${esc(c.b.filter(b=>b.k==='h'&&b.z===15).map(b=>b.t).slice(0,5).join(', ')||c.n)}</span></span>${pgChip(p)}</summary><div class="livro lv-capit">${cabLivro('Combate',c.n,p)}${rb(c.b)}</div></details>`}).join('');
 /* Capítulo 7: as regras de magia (livro 0.2), divididas pelos títulos de seção */
-$('#sp8').innerHTML=(()=>{const P=[];MAGI.forEach(b=>{if(b.k==='h'&&b.z>=15||!P.length)P.push({n:b.k==='h'?b.t:'Magia',b:b.k==='h'?[]:[b]});else P[P.length-1].b.push(b)});const p=PAG.cap.Magias;return P.filter(x=>x.b.length).map(x=>`<details class="card sis"><summary>${inicialLivro(x.n)}<span class="nm">${esc(limpo(x.n))}<span class="tg">${esc(x.b.filter(b=>b.k==='h').map(b=>limpo(b.t)).slice(0,5).join(', ')||'Capítulo 7')}</span></span>${pgChip(p)}</summary><div class="livro lv-capit">${cabLivro('Magia',limpo(x.n),p)}${rb(x.b)}</div></details>`).join('')})();
+const capLivro=(L,cap,tipo,num,pg)=>{const P=[];L.forEach(b=>{if(b.k==='h'&&b.z>=15||!P.length)P.push({n:b.k==='h'?b.t:'Magia',b:b.k==='h'?[]:[b]});else P[P.length-1].b.push(b)});return P.filter(x=>x.b.length).map(x=>{const p=pg&&pg(limpo(x.n))||PAG.cap[cap];return `<details class="card sis"><summary>${inicialLivro(x.n)}<span class="nm">${esc(limpo(x.n))}<span class="tg">${esc(x.b.filter(b=>b.k==='h').map(b=>limpo(b.t)).slice(0,5).join(', ')||num)}</span></span>${pgChip(p)}</summary><div class="livro lv-capit">${cabLivro(tipo,limpo(x.n),p)}${rb(x.b)}</div></details>`}).join('')};
+$('#sp8').innerHTML=capLivro(MAGI,'Magias','Magia','Capítulo 7');
+$('#sp9').innerHTML=capLivro(PERI,'Perícias','Perícia','Capítulo 4',n=>pagDe('k',n));
 $('#atqsis').onclick=()=>AtaqueTotal.abrir();
 // armas e armaduras do livro, com botão para pôr na ficha atual
 const PRT=Object.entries(PROPS).filter(([n])=>n!=='Montado').map(([n,t])=>`<p><b>${esc(n)}.</b> ${esc(t)}</p>`).join('');

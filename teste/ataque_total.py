@@ -72,6 +72,6 @@ with sync_playwright() as pw:
     p.evaluate("aba(2);document.querySelector('[data-sm=\"7\"]').click()"); p.wait_for_timeout(300)
     confere('Sistema › Combate com as três partes e a Tabela 8–2', p.locator('#sp7 details.sis').count() >= 3 and 'Penalidades por Lutar com Duas Armas' in p.locator('#sp7').text_content()); p.locator('#sp7 details.sis').nth(1).locator('summary').click(); p.wait_for_timeout(400); foto('sistema')
     confere('Aparar saiu do Assassino e Artimanhas entrou', p.evaluate("(()=>{const s=CLS.find(c=>c.n==='Assassino').s.map(x=>x[0]);return !s.includes('Aparar')&&s.includes('Artimanhas')})()"))
-    confere('63 magias e 111 talentos do livro', p.evaluate("[SP.length,SYS.t.e.length]") == [63, 111], p.evaluate("[SP.length,SYS.t.e.length]"))
+    confere('63 magias e 110 talentos do livro', p.evaluate("[SP.length,SYS.t.e.length]") == [63, 110], p.evaluate("[SP.length,SYS.t.e.length]"))
     b.close()
 print('FALHAS:', falhas) if falhas else print('tudo certo'); raise SystemExit(bool(falhas))

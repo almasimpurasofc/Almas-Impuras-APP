@@ -45,12 +45,22 @@
     ['t-fort', 'Fort.', 'Talento:Grande Fortitude Aprimorada', 1, () => 1, 'Role de novo uma salvaguarda de Fortitude. Decida antes de saber se passou e use o segundo resultado.'],
     ['t-ref', 'Ref.', 'Talento:Reflexos Rápidos Aprimorados', 1, () => 1, 'Role de novo uma salvaguarda de Reflexo. Decida antes de saber se passou e use o segundo resultado.'],
     ['t-von', 'Von.', 'Talento:Vontade de Ferro Aprimorada', 1, () => 1, 'Role de novo uma salvaguarda de Vontade. Decida antes de saber se passou e use o segundo resultado.'],
+    /* origens (0.52.0): o nível é o do personagem */
+    ['o-mistura', 'Mistura', 'Origem:Alquimista', 1, () => 1, 'Ação Padrão e Ação de Movimento: Poção de Cura Menor ou de Mana Menor, que restaura a mais o seu nível de personagem. Gasta os componentes.'],
+    ['o-casca', 'Casca', 'Origem:Escravo', 1, () => 1, 'Reduzido a 0 PV sem morrer, você continua de pé até o fim do seu próximo turno, só com uma Ação Padrão ou de Movimento e Ações Livres. Dano sofrido conta como falha.'],
+    ['o-bencao', 'Bênção', 'Origem:Filho do Templo', 1, () => 1, '+1d4 num teste de atributo, de perícia ou salvaguarda, depois de rolar e antes de saber o resultado.'],
+    ['o-privilegiado', 'Nome', 'Origem:Nobre', 1, () => 1, 'Role de novo Blefar, Diplomacia ou Intimidação contra quem entende o seu idioma e fique com o melhor.'],
+    ['o-comida', 'Refeição', 'Origem:Cozinheiro de Estrada', 1, () => 1, 'Ofícios (culinária) CD 15, com rações e utensílios: até 4 criaturas recebem PM temporários (1; 2 no 6º nível; 3 no 10º).'],
+    ['o-li', 'Já Li', 'Origem:Estudioso', 1, nv => 1 + (nv >= 6) + (nv >= 10), 'Role de novo um teste de Conhecimento e fique com o melhor. O +1 em todos já está somado em Outros.'],
+    ['o-desconfiado', 'Desconfiado', 'Origem:Explorador de Ruínas', 1, () => 1, 'Reação, quando você ou um aliado a até 9 m aciona uma armadilha: +4 na Salvaguarda ou na CA contra ela.'],
+    ['o-arrancada', 'Arrancada', 'Origem:Mensageiro', 1, nv => 1 + (nv >= 6) + (nv >= 10), 'Ação Bônus: +3 m de deslocamento até o fim do turno, uma vez por turno. Soma com os +3 m da primeira rodada.'],
     ['t-foco-exp', 'Foco exp.', 'Talento:Foco Expandido', 1, () => 1, 'Foco Expandido: guarda uma magia no Foco Elemental e solta com Ação Bônus.']
   ];
   const nomeHab = id => NOME[id] || '';
   const NOME = { 'gaia-espinho':'Segredo Espinhoso','gaia-perfume':'Segredo Perfumado','gaia-fruto':'Segredo Frutífero', presa:'Presa Jurada', 'flechas-runicas':'Munições Rúnicas', armadilhas:'Armadilheiro', julgamento:'Indulgência e Julgamento', dobras:'Dados de Dobra', 'foco-caca': 'Foco de Caça', 'gaia-invoca': 'Invocação grátis', surto: 'Surto Elemental', resil: 'Resiliência', mente: 'Mente Paciente', 'pal-divina': 'Habilidade Divina', 'pal-magia': 'Magia Divina',
-    ketto:'Kettō', kamae:'Kamae no Waza', kiai: 'Kiai', sento: 'Sentō no Kata', furia: 'Fúria Incontrolável', estrategista: 'Estrategista', grito: 'Grito de Guerra', impulso: 'Impulso Decisivo', 't-foco-exp': 'Foco Expandido', 'espec-marcial': 'Especialização Marcial', resposta: 'Resposta Tática', 't-fort': 'Grande Fortitude Aprimorada', 't-ref': 'Reflexos Rápidos Aprimorados', 't-von': 'Vontade de Ferro Aprimorada' };
-  const nvDe = c => c.startsWith('Talento:') ? (Regras.tem(c.slice(8)) ? 1 : 0)
+    ketto:'Kettō', kamae:'Kamae no Waza', kiai: 'Kiai', sento: 'Sentō no Kata', furia: 'Fúria Incontrolável', estrategista: 'Estrategista', grito: 'Grito de Guerra', impulso: 'Impulso Decisivo', 't-foco-exp': 'Foco Expandido', 'espec-marcial': 'Especialização Marcial', 'o-mistura': 'Mistura Rápida', 'o-casca': 'Casca Grossa', 'o-bencao': 'Bênção', 'o-privilegiado': 'Privilegiado', 'o-comida': 'Comida de Verdade', 'o-li': 'Já Li Sobre Isso', 'o-desconfiado': 'Passo Desconfiado', 'o-arrancada': 'Arrancada', resposta: 'Resposta Tática', 't-fort': 'Grande Fortitude Aprimorada', 't-ref': 'Reflexos Rápidos Aprimorados', 't-von': 'Vontade de Ferro Aprimorada' };
+  const DANOS = ['Gélido', 'Trovejante', 'Ígneo', 'Sísmico', 'Elétrico', 'Radiante', 'Necrótico'];
+  const nvDe = c => c.startsWith('Origem:') ? (Regras.origem(c.slice(7)) ? Math.max(1, nivelDe(S)) : 0) : c.startsWith('Talento:') ? (Regras.tem(c.slice(8)) ? 1 : 0)
     : S.cls.reduce((s, k) => s + (k.n === c ? Math.floor(nu(k.l)) || 0 : 0), 0);
   const md = () => Object.fromEntries(AT.map(([k]) => [k, em(k)]));
   const lista = () => { const o = S.ss || (S.ss = {}); o.cont = o.cont || []; return o.cont; };
@@ -168,8 +178,10 @@
       <span class="uso-c"><button class="btn o" data-uso="menos" data-ui="${i}" ${dis}>−</button><input ${NM} data-uso="v" data-ui="${i}" value="${esc(k.v)}" ${dis}>${k.max || !k.hab ? `<i>/</i><input ${NM} data-uso="max" data-ui="${i}" value="${esc(k.max || '')}" placeholder="—" ${dis}>` : ''}<button class="btn o" data-uso="mais" data-ui="${i}" ${dis}>＋</button>
       ${k.hab === 'resil' ? `<button class="btn o" data-uso="atingido" data-ui="${i}" ${dis} title="Atingido por um ataque">+${passo()}</button>` : ''}${k.hab ? '' : `<button class="btn o" data-uso="tira" data-ui="${i}" ${dis} aria-label="Tirar">✕</button>`}</span></div>`;
     const hs = l.map((k, i) => k.hab ? linha(k, i) : '').join('');
-    let h = hs ? `<div class="uso-l">${hs}</div>${soLe() ? '' : '<button class="btn o" data-uso="descanso" style="width:100%;margin-top:8px">Descanso: recuperar os usos</button>'}<p class="nt">Aparecem sozinhas pela classe e pelo nível. Também no modo sessão e no token do Owlbear (vinculado).</p>`
-      : '<p class="nt">Nenhuma habilidade com usos nas suas classes ainda. Barras e contadores seus ficam em "Vida, Mana, Defesa e Outros".</p>';
+    let h = hs ? `<div class="uso-l">${hs}</div>${soLe() ? '' : '<button class="btn o" data-uso="descanso" style="width:100%;margin-top:8px">Descanso: recuperar os usos</button>'}<p class="nt">Aparecem sozinhas pela classe, pela origem e pelo nível. Também no modo sessão e no token do Owlbear (vinculado).</p>`
+      : '<p class="nt">Nenhuma habilidade com usos na sua classe nem na sua origem ainda. Barras e contadores seus ficam em "Vida, Mana, Defesa e Outros".</p>';
+    if(Regras.origem('Marcado pelo Elemento')){ const m=Array.isArray(S.marca)?S.marca:[],n=nivelDe(S),rd=1+(n>=6)+(n>=10);
+      h+='<h3 style="display:flex;align-items:center;gap:10px">'+HabIco.um('Velho Conhecido')+'Velho Conhecido</h3><p class="nt">'+(m.length?'RD '+rd+' contra dano '+esc(m.map(x=>x.toLowerCase()).join(' e '))+', mágico ou não.':'RD '+rd+' contra dois tipos de dano, mágico ou não. Escolha os dois:')+'</p><div class="ch uso-dv">'+DANOS.map(d=>'<button class="'+(m.includes(d)?'on':'')+'" data-uso="marca" data-tn="'+d+'" '+dis+'>'+d+'</button>').join('')+'</div>'; }
     const sam=nvDe('Samurai');
     if(sam>=2){ const k=1+(sam>=6)+(sam>=10);
       h+='<p class="nt">Katas · Tartaruga RD '+k+'/Físico e '+k+'/Mágico · Tigre +'+2*k+' no dano · Falcão +'+k+' no ataque.</p>'; }
@@ -244,6 +256,7 @@
     if(a==='terreno'){ const n=t.dataset.tn,q=Math.max(1,em('sab'));S.terrenos=Array.isArray(S.terrenos)?S.terrenos:[];
       if(S.terrenos.includes(n))S.terrenos=S.terrenos.filter(x=>x!==n);else if(S.terrenos.length>=q)return tt('Exímio Explorador: até '+q+' terreno(s) pelo mod. de Sabedoria.');else S.terrenos.push(n);
       save();desenha();return; }
+    if(a==='marca'){ const n=t.dataset.tn,m=Array.isArray(S.marca)?S.marca:[];if(m.includes(n))S.marca=m.filter(x=>x!==n);else if(m.length>1)return tt('Velho Conhecido: dois tipos de dano. Toque num dos escolhidos para tirar.');else S.marca=[...m,n];save();desenha();return; }
     if(a==='soltaPresa')return muda(()=>{S.ss.fimPresa=Date.now();tt('Remoção da marca registrada na ficha.');});
     if(a==='dobra'||a==='escolha')return escolhe(t);
     if (a === 'deus') { const n = $('#usoD').value.trim().slice(0, 40); if (!n) return tt('Escreva o nome da divindade.'); const o = dv(); if (!o.d.includes(n)) o.d.push(n); save(); desenha(); return; }
