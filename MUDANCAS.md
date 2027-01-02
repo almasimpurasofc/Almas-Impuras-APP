@@ -17,9 +17,14 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
-## 0.53.0.2 · Novo personagem = passo a passo · Claude · claude/affectionate-thompson-k7owh8 · 2027-01-02 (falta o OK para publicar)
+## 0.53.0.2 · Novo personagem = passo a passo · Claude · claude/affectionate-thompson-k7owh8 · 2027-01-02 (publicada com o OK do dono)
 
 - Pedido do dono: o botão principal da tela Personagens é o passo a passo (`#novapp`, no alto, largura toda). A ficha vazia continua em `#nova`, agora "Ficha em branco", ao lado de Importar ficha.
+- Troca de arte no Palco (pedido do dono: não estava fluida): `vivo.js` monta sem prender a tela (`createImageBitmap`, `KHR_parallel_shader_compile`, malha aos poucos, `o.vale()` = desistiu, primeiro quadro já pintado, `pausa`, `aquece`); em `criar.js`, `pintaArte` deixa a arte antiga viva até a nova estar pronta e faz uma passagem só (arte parada só se passar de 0,9 s); a faixa de retratos não é mais refeita a cada toque (`poeFita`).
+- Habilidades tocáveis no Palco (pedido do dono): `data-cria=dica`, tocar ou segurar, quadro `.pa-dica` com o texto do livro (`sobre(n)`).
+- Passo `eu` (Nome e imagem) antes do Altar; o nome saiu do alto da tela, que mostra só o nome escolhido. Token no Altar (`.pa-tk`, `Token.abrir(x)` com o rascunho; fica em `D.tkc`).
+- Origem Difusa: passo `orig2` só com o talento, campo `f.orig2`, `Regras.outra()`; `Regras.origem(n)` vale para as duas (só habilidades; os +1 em perícias são da principal). Talento que o livro só dá na criação aparece como "falta" ao subir de nível. Extensão 0.51.2 lê `orig2`.
+- Testes: `teste/criar_passos.py` (novo), `criar`, `palco`; na extensão `teste/origem-difusa.mjs`.
 
 ## 0.53.0.1 · Ombros das raças · Claude · claude/affectionate-thompson-k7owh8 · 2027-01-02 (publicada com o OK do dono)
 

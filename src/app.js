@@ -449,7 +449,7 @@ const BONUS_PER={r:{'Demônio':{'Voo':2},'Elfo':{'Percepção':2},'Halfling':{'A
 const profSlot=(tipo,nome)=>{const l=SK.map((s,i)=>s[0]==tipo+'|'?i:-1).filter(i=>i>=0);return l.find(i=>String(S.f['sn'+i]||'').toLowerCase().includes(nome))??l.find(i=>!String(S.f['sn'+i]||'').trim())??l[0]};
 function bonusPer(){const m={},add=(n,v)=>{const pr=n.match(/^(Profissão|Ofícios) \((.+)\)$/),i=pr?profSlot(pr[1],pr[2]):ix(n);if(i==null||i<0)return;m[i]=(m[i]||0)+v};
   const r=S.f.raca&&achaNome(SYS.r.e,S.f.raca),o=semAc(String(S.f.orig||'').trim()),op=Object.keys(BONUS_PER.o).find(n=>semAc(n)==o);
-  Object.entries((r&&BONUS_PER.r[r.n])||{}).forEach(([k,v])=>add(k,v));(BONUS_PER.o[op]||[]).forEach(k=>add(k,1));if(op=='Estudioso')SK.forEach(([n])=>{if(n.startsWith('Conhecimento'))add(n,1)});
+  Object.entries((r&&BONUS_PER.r[r.n])||{}).forEach(([k,v])=>add(k,v));(BONUS_PER.o[op]||[]).forEach(k=>add(k,1));if(Regras.origem('Estudioso'))SK.forEach(([n])=>{if(n.startsWith('Conhecimento'))add(n,1)});
   const pal=(S.cls||[]).reduce((t,c)=>t+(c.n=='Paladino'?Math.floor(nu(c.l))||0:0),0);
   if(pal&&S.dv&&(S.dv.d||[]).includes('Tharion')){const k=1+(pal>=4)+(pal>=7)+(pal>=10);add('Avaliação',k);add('Conhecimento (natureza)',k)}
   /* talentos, penalidade de armadura e Foco em Perícia (regras.js); as chaves de salvaguarda são o próprio campo ('von_o') */
@@ -519,7 +519,7 @@ const blocosTxt=bs=>(bs||[]).map(b=>b.k=='h'?'\n'+limpo(b.t).toUpperCase():b.k==
 const achaNome=(L,n)=>{const q=semAc(String(n||'').trim());return q?L.find(e=>semAc(e.n)==q):null};
 const AUTO={
   raciais:()=>{const r=achaNome(SYS.r.e,S.f.raca);return r?blocosMd(r.b):''},
-  origem:()=>{const o=achaNome(SYS.o.e,S.f.orig);return o?blocosMd(o.b):''},
+  origem:()=>{const o=achaNome(SYS.o.e,S.f.orig);const d=achaNome(SYS.o.e,Regras.outra());return [o?blocosMd(o.b):'',d?'**Origem Difusa: '+d.n+'**\n'+blocosMd([d.b[1]]):''].filter(Boolean).join('\n\n')},
   classeinfo:()=>S.cls.filter(c=>CT[c.n]).map(c=>{const d=CLS.find(x=>x.n==c.n);return '**'+c.n.toUpperCase()+' (nível '+(Math.floor(nu(c.l))||1)+')**\n'+d.s.map(([h,bs])=>'**'+h+'**\n'+blocosMd(bs)).join('\n\n')}).join('\n\n\n')};
 const AUTON={raciais:'raça',origem:'origem',classeinfo:'classe'};
 // preenche se o campo está vazio ou ainda é o texto automático anterior; texto editado pelo jogador não é trocado sem pedir
@@ -545,9 +545,9 @@ function rtal0(){const L=[...(S.l.tal||[])];
   $('#tlf').innerHTML=`<button class="${tlF?'':'on'}" data-tlf="">Todos <b>${L.length}</b></button>`+cats.filter(c=>L.some(t=>t.c==c)).map(c=>`<button class="${tlF==c?'on':''}" data-tlf="${esc(c)}">${esc(c)} <b>${L.filter(t=>t.c==c).length}</b></button>`).join('');
   if(tlF&&!L.some(t=>t.c==tlF))tlF='';
   $('#L_tal').innerHTML=L.map((t,i)=>tlF&&t.c!=tlF?'':t.bonus?`<details class="tal"><summary>${HabIco.um(t.n)}<span class="nm">${esc(t.n)}<span class="tg">Marcial · Guerreiro</span></span></summary>
-    <p class="nt">${esc(blocosTxt(t.b))}</p><p class="nt">Altere esta escolha em Habilidades e recursos.</p></details>`:`<details class="tal"><summary>${t.n?HabIco.um(t.n):''}<span class="nm">${esc(t.n||'Talento sem nome')}<span class="tg">${esc(t.c||'Sem categoria')}${t.pre?' · '+esc(t.pre):''}</span></span></summary>
+    <p class="nt">${esc(blocosTxt(t.b))}</p><p class="nt">Altere esta escolha em Habilidades e recursos.</p></details>`:`<details class="tal"><summary>${t.n?HabIco.um(t.n):''}<span class="nm">${esc(t.n||'Talento sem nome')}<span class="tg">${esc(t.c||'Sem categoria')}${/^Origem Difusa/.test(t.n||'')?' · '+esc(S.f.orig2||'escolha a segunda origem'):t.pre?' · '+esc(t.pre):''}</span></span></summary>
     <div class="it lst"><label class="lf" style="grid-column:span 4"><small>Nome</small><input data-tk="${i}" data-tc="n" value="${esc(t.n)}" ${TX}></label><label class="lf" style="grid-column:span 2"><small>Categoria</small><select data-tk="${i}" data-tc="c">${[...TCAT,'Outros'].map(c=>`<option${(t.c||'Outros')==c?' selected':''}>${c}</option>`).join('')}</select></label>
-    <label class="lf" style="grid-column:span 6"><small>Pré-requisito</small><input data-tk="${i}" data-tc="pre" value="${esc(t.pre)}" ${TX}></label>
+    ${/^Origem Difusa/.test(t.n||'')?`<label class="lf" style="grid-column:span 6"><small>Segunda origem (só a habilidade dela)</small><select data-f="orig2"><option value="">Escolher</option>${SYS.o.e.filter(o=>o.n!=S.f.orig).map(o=>`<option${o.n==S.f.orig2?' selected':''}>${esc(o.n)}</option>`).join('')}</select></label>`:''}<label class="lf" style="grid-column:span 6"><small>Pré-requisito</small><input data-tk="${i}" data-tc="pre" value="${esc(t.pre)}" ${TX}></label>
     <label class="lf" style="grid-column:span 6"><small>Descrição</small><textarea data-tk="${i}" data-tc="d" ${TX}>${esc(t.d)}</textarea></label>
     <button class="btn o rm" style="grid-column:span 6" data-tlr="${i}">Remover talento</button></div></details>`).join('')||'<p class="nt">Nenhum talento ainda. Toque em “Adicionar talento” para escolher do livro.</p>'}
 function adicionarTalento(nome){const t=nome==null?null:SYS.t.e.find(x=>x.n==nome);
@@ -889,7 +889,7 @@ aba.n=0;document.body.dataset.aba=0;
 setTimeout(()=>{const f=()=>{try{montarSistema()}catch(e){}};window.requestIdleCallback?requestIdleCallback(f,{timeout:9000}):f()},5000);
 
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
-  if(d.f){S.f[d.f]=t.value;save();upd();if(d.sg)sug(t);if(d.f=='raca')autoDepois('raciais');if(d.f=='orig')autoDepois('origem');if(AUTO[d.f])avisoAuto(d.f)}
+  if(d.f){S.f[d.f]=t.value;save();upd();if(d.sg)sug(t);if(d.f=='raca')autoDepois('raciais');if(d.f=='orig'||d.f=='orig2')autoDepois('origem');if(d.f=='orig2'){const g=t.closest('.tal')?.querySelector('.tg');if(g)g.textContent='Geral · '+(t.value||'escolha a segunda origem')}if(AUTO[d.f])avisoAuto(d.f)}
   else if(d.tk!=null){const r=(S.l.tal||[])[+d.tk];if(r){r[d.tc]=t.value;save();if(d.tc=='n'||d.tc=='c'){const sm=t.closest('details').querySelector('summary .nm');if(d.tc=='c')rtal();else if(sm)sm.firstChild.textContent=t.value||'Talento sem nome'}}}
   else if(d.p){S.pr[d.p]=t.checked;save();upd()}
   else if(d.gi!=null){const[i,k]=d.gi.split(',').map(Number),c=S.cls[i];if(c){(c.gi=c.gi||[])[k]=ok(t.value)?t.value:intB();save();upd();const m=t.nextElementSibling;m.textContent=fm(gdMod(c.gi[k]));m.nextElementSibling.textContent=gdNivel(c,k)}}

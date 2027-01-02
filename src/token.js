@@ -984,8 +984,8 @@
   /* token animado do personagem num canvas (prévia dos efeitos): o que o jogador salvou (S.tkc, "Salvar na ficha"), o último
      estilo baixado ou o padrão do criador. S.tkc = estilo + foto (a imagem é a foto da ficha) | im (outra imagem, reduzida) + salvo.
      Devolve uma função que para a animação. */
-  async function anima(cv, N = 240) {
-    const { o, b } = await representante(N); cv.width = cv.height = N;
+  async function anima(cv, N = 240, x0) {
+    const { o, b } = await representante(N, x0); cv.width = cv.height = N;
     const leve = document.documentElement.classList.contains('leve'), x = cv.getContext('2d');
     if (b.pronta) { inteira(x, N, o.img); return () => { }; }
     if (leve || (b.salvo && !b.anim)) { desenha(cv, N, o); return () => { }; }
@@ -1001,30 +1001,34 @@
   }
   const inteira = (x, N, i) => { x.clearRect(0, 0, N, N); if (!i) return; const k = Math.min(N / i.naturalWidth, N / i.naturalHeight), w = i.naturalWidth * k, h = i.naturalHeight * k; x.imageSmoothingQuality = 'high'; x.drawImage(i, (N - w) / 2, (N - h) / 2, w, h); };
   /* S.tkc.pronta = imagem de token já feita (im), usada inteira, sem moldura */
-  async function representante(N) {
-    const mana = S.f.mana && EL[S.f.mana] ? S.f.mana : 'Sem Mana', b = S.tkc || {};
-    const o = { fam: 'el', est: mana, selo: false, classe: temClasse(), faixa: '', faixaTipo: 'nada', brilho: true, fundo: '#1a0a0e', x: 0, y: 0, z: 1, cel: 1, vida: null, ...b, img: await carregaImg(b.im || S.foto), N };
+  async function representante(N, x = S) {
+    const mana = x.f.mana && EL[x.f.mana] ? x.f.mana : 'Sem Mana', b = x.tkc || {};
+    const o = { fam: 'el', est: mana, selo: false, classe: temClasse(x), faixa: '', faixaTipo: 'nada', brilho: true, fundo: '#1a0a0e', x: 0, y: 0, z: 1, cel: 1, vida: null, ...b, img: await carregaImg(b.im || x.foto), N };
     if (!b.foto && !b.im) { o.x = o.y = 0; o.z = 1; }
     return { o, b };
   }
-  const temClasse = () => { const c = (S.cls || []).find(c => CLASSES.includes(c.n)); return c ? c.n : 'Guerreiro'; };
+  const temClasse = (x = F()) => { const c = (x.cls || []).find(c => CLASSES.includes(c.n)); return c ? c.n : 'Guerreiro'; };
   function carregaImg(src) { return new Promise(ok => { if (!src) return ok(null); const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; }); }
   /* imagem de fora reduzida, na mesma proporção (posição e zoom continuam valendo) */
   function reduz(img) {
     const w = img.naturalWidth, h = img.naturalHeight, m = Math.max(w, h);
     return poupaIm(N => { const k = N / m, c = document.createElement('canvas'), g = c.getContext('2d'); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k)); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, c.width, c.height); return c; }, m);
   }
+  /* de quem é o token aberto no criador: a ficha aberta ou o rascunho da criação de personagem (`de`), que não se grava aqui */
+  let de = null; const F = () => de || S;
   function guarda(salvo) {
     const { img, N, fmt, im, salvo: _, ...resto } = st, foto = !!img && img === fotoAtual;
-    S.tkc = { ...resto, foto, ...(img && !foto ? { im: reduz(img) } : {}), ...(salvo ? { salvo: true } : {}) };
-    save();
+    F().tkc = { ...resto, foto, ...(img && !foto ? { im: reduz(img) } : {}), ...(salvo ? { salvo: true } : {}) };
+    if (!de) save();
   }
-  async function abrir() {
-    const mana = S.f.mana && EL[S.f.mana] ? S.f.mana : 'Sem Mana';
-    fotoAtual = await carregaImg(S.foto);
+  /* x = rascunho: o token pronto fica em x.tkc. Devolve a janela */
+  async function abrir(x) {
+    de = x || null;
+    const mana = F().f.mana && EL[F().f.mana] ? F().f.mana : 'Sem Mana';
+    fotoAtual = await carregaImg(F().foto);
     st = { fam: 'el', est: mana, selo: false, classe: temClasse(), faixa: '', faixaTipo: 'nada', brilho: true, fundo: '#1a0a0e', x: 0, y: 0, z: 1, img: fotoAtual, N: 1024, anim: false, fmt: 'webm', cel: 1, vida: null };
     /* volta com o token salvo na ficha */
-    const sv = S.tkc && S.tkc.salvo && !S.tkc.pronta ? S.tkc : null;
+    const sv = F().tkc && F().tkc.salvo && !F().tkc.pronta ? F().tkc : null;
     if (sv) {
       const { im, salvo, foto, ...e } = sv; Object.assign(st, e);
       if (!familias[st.fam]) st.fam = 'el';
@@ -1032,10 +1036,10 @@
       if (!im && !foto) { st.x = st.y = 0; st.z = 1; }
       if (st.anim) st.N = 512;
     }
-    modal(`<h2 class="titulo">Token do personagem</h2><p class="nt">Para o Owlbear Rodeo: baixe e arraste para a cena (o token inteiro ocupa 1 quadrado). Arraste o retrato para mover; pinça ou roda para o zoom.</p>
+    modal(`<h2 class="titulo">Token do personagem</h2><p class="nt">${de ? '' : 'Para o Owlbear Rodeo: baixe e arraste para a cena (o token inteiro ocupa 1 quadrado). '}Arraste o retrato para mover; pinça ou roda para o zoom.</p>
       <div class="ch tk-tipo">${[['n', 'Normal'], ['a', 'Animado']].map(([k, n]) => `<button data-tkt="${k}" class="${k === 'n' ? 'on' : ''}">${n}</button>`).join('')}</div>
       <div class="tk-prev"><canvas id="tkcv" width="512" height="512" aria-label="Prévia do token"></canvas></div>
-      <div class="g g2"><label class="btn arq">Outra imagem<input type="file" id="tkimg" accept="image/*" hidden></label><button class="btn o" id="tkfoto"${S.foto ? '' : ' disabled'}>Foto da ficha</button></div>
+      <div class="g g2"><label class="btn arq">Outra imagem<input type="file" id="tkimg" accept="image/*" hidden></label><button class="btn o" id="tkfoto"${F().foto ? '' : ' disabled'}>Foto da ficha</button></div>
       <label>Zoom</label><input type="range" id="tkz" min="100" max="400" value="100">
       <label>Moldura</label><div class="ch tk-fam">${[['el', 'Elementos'], ['raca', 'Raças'], ['cla', 'Clássicas'], ['arc', 'Arcanas'], ['classe', 'Classes'], ['pal', 'Paladino · Divindades']].map(([k, n]) => `<button data-tkf="${k}" class="${k === 'el' ? 'on' : ''}">${n}</button>`).join('')}</div>
       <div class="tk-ests" id="tkests"></div>
@@ -1047,12 +1051,12 @@
       <p class="nt" id="tkobr">No Owlbear: depois de importar, abra o token em <b>Edit Defaults</b>, toque no botão de grade (canto de baixo, à direita) e ajuste a grade para ocupar o token inteiro (1×1, ou 2×2/3×3 se escolheu). Ele guarda o ajuste para esse personagem.</p>
       <div class="g tk-animop" hidden><select id="tkfmt"><option value="webm">Vídeo WebM transparente (Owlbear)</option><option value="webp">WebP animado</option></select>
         <p class="nt">Animação de 3 s que se repete sem emenda. No Owlbear, o vídeo entra como token animado; se o tamanho não vier certo, ajuste para 1×1 na importação.</p></div>
-      ${VER ? '' : `<button class="btn" id="tksalva" style="width:100%;margin-top:10px">Salvar na ficha</button><p class="nt">Este passa a ser o token que representa o personagem: aparece na ficha e na prévia de Criar efeito.</p>`}
+      ${VER ? '' : `<button class="btn" id="tksalva" style="width:100%;margin-top:10px">${de ? 'Usar este token' : 'Salvar na ficha'}</button><p class="nt">Este passa a ser o token que representa o personagem: aparece na ficha, no mapa e na prévia de Criar efeito.</p>`}
       <div class="g g2" style="margin-top:10px"><button class="btn o" data-fecha>Fechar</button><button class="btn main" id="tkok">Baixar PNG</button></div>`);
     const m = $('#modal'); m.classList.add('tk-modal');
     const normal = n => String(n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
     function patrono() {
-      for(const nome of [...(Array.isArray(S.dv?.d) ? S.dv.d : []), S.f.div]){
+      for(const nome of [...(Array.isArray(F().dv?.d) ? F().dv.d : []), F().f.div]){
         const v=normal(nome);
         const encontrado=Object.keys(DIVINAS).find(d=>v===normal(d) || v.startsWith(normal(d)+','));
         if(encontrado) return encontrado;
@@ -1070,7 +1074,7 @@
     }
     const ests = () => { const L = familias[st.fam]; if (!L[st.est]) st.est = Object.keys(L)[0];
       $('#tkests').innerHTML = Object.keys(L).map(n => `<button data-tke="${esc(n)}" class="${n === st.est ? 'on' : ''}"><i style="background:radial-gradient(circle at 35% 30%,${L[n].m[0]},${L[n].m[1]} 45%,${L[n].m[3]})"></i>${esc(n)}</button>`).join(''); };
-    const faixaTxt = () => st.faixaTipo === 'nome' ? nomeDe(S) : st.faixaTipo === 'raca' ? (S.f.raca || '') : st.faixaTipo === 'livre' ? $('#tkfxt').value.trim() : '';
+    const faixaTxt = () => st.faixaTipo === 'nome' ? nomeDe(F()) : st.faixaTipo === 'raca' ? (F().f.raca || '') : st.faixaTipo === 'livre' ? $('#tkfxt').value.trim() : '';
     let raf = 0, quadro = null;
     const previa = $('#tkcv');
     const laco = agora => { const cv = previa; if (!cv.isConnected || !st.anim || !quadro) { raf = 0; return; } quadro(cv.getContext('2d'), (agora / 1000 / CICLO) % 1); raf = requestAnimationFrame(laco); };
@@ -1085,11 +1089,11 @@
       $('#tkz').value = Math.round(st.z * 100); $('#tksel').checked = st.selo; $('#tkcl').value = st.classe; $('#tkbri').checked = st.brilho;
       $('#tkfx').value = st.faixaTipo; $('#tkfxt').hidden = st.faixaTipo !== 'livre'; $('#tkfxt').value = st.faixaTipo === 'livre' ? st.faixa : '';
       $('#tkbg').value = st.fundo; $('#tkn').value = String(st.N); $('#tkcel').value = String(st.cel);
-      if (st.vida) { const a = parseFloat(S.f.pv) || 0; st.vida = { a, m: parseFloat(S.f.pvm) || a || 1 }; $('#tkvida').checked = true; }
+      if (st.vida) { const a = parseFloat(F().f.pv) || 0; st.vida = { a, m: parseFloat(F().f.pvm) || a || 1 }; $('#tkvida').checked = true; }
       rotulo();
     }
     ests(); pinta();
-    const bs = $('#tksalva'); if (bs) bs.onclick = () => { guarda(true); mostra(); tt(st.anim ? 'Token animado salvo na ficha.' : 'Token salvo na ficha (parado). Para ele se mexer, escolha Animado.'); };
+    const bs = $('#tksalva'); if (bs) bs.onclick = () => { guarda(true); if (de) return fecharModal(); mostra(); tt(st.anim ? 'Token animado salvo na ficha.' : 'Token salvo na ficha (parado). Para ele se mexer, escolha Animado.'); };
     m.addEventListener('click', e => {
       const f = e.target.closest('[data-tkf]');
       if (f) {
@@ -1105,7 +1109,7 @@
       const tp = e.target.closest('[data-tkt]'); if (tp) { st.anim = tp.dataset.tkt === 'a'; m.querySelectorAll('[data-tkt]').forEach(b => b.classList.toggle('on', b === tp)); m.querySelector('.tk-animop').hidden = !st.anim;
         if (st.anim && st.N > 512) { st.N = 512; $('#tkn').value = '512'; } rotulo(); pinta(); return; }
     });
-    $('#tkfoto').onclick = async () => { st.img = fotoAtual = await carregaImg(S.foto); st.x = st.y = 0; st.z = 1; $('#tkz').value = 100; pinta(); };
+    $('#tkfoto').onclick = async () => { st.img = fotoAtual = await carregaImg(F().foto); st.x = st.y = 0; st.z = 1; $('#tkz').value = 100; pinta(); };
     $('#tkimg').onchange = async e => { const f = e.target.files[0]; if (!f) return; const u = URL.createObjectURL(f); st.img = await carregaImg(u); st.x = st.y = 0; st.z = 1; $('#tkz').value = 100; pinta(); };
     $('#tkz').oninput = e => { st.z = +e.target.value / 100; pinta(); };
     $('#tksel').onchange = e => { st.selo = e.target.checked; pinta(); };
@@ -1117,7 +1121,7 @@
     $('#tkn').onchange = e => { st.N = +e.target.value; };
     $('#tkfmt').onchange = e => { st.fmt = e.target.value; rotulo(); };
     $('#tkcel').onchange = e => { st.cel = +e.target.value; };
-    $('#tkvida').onchange = e => { const a = parseFloat(S.f.pv) || 0, m = parseFloat(S.f.pvm) || a || 1; st.vida = e.target.checked ? { a, m } : null; if (e.target.checked && !S.f.pv) tt('Preencha os PV na ficha para a barra mostrar a vida.'); pinta(); };
+    $('#tkvida').onchange = e => { const a = parseFloat(F().f.pv) || 0, m = parseFloat(F().f.pvm) || a || 1; st.vida = e.target.checked ? { a, m } : null; if (e.target.checked && !F().f.pv) tt('Preencha os PV na ficha para a barra mostrar a vida.'); pinta(); };
     // arrastar e pinça na prévia
     const cv = $('#tkcv'), toques = new Map(); let pin = null;
     cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); toques.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (toques.size === 2) { const [a, b] = [...toques.values()]; pin = { d: Math.hypot(a.x - b.x, a.y - b.y), z: st.z }; } });
@@ -1127,7 +1131,7 @@
     const solta = e => { toques.delete(e.pointerId); if (toques.size < 2) pin = null; };
     cv.addEventListener('pointerup', solta); cv.addEventListener('pointercancel', solta);
     cv.addEventListener('wheel', e => { e.preventDefault(); st.z = Math.min(4, Math.max(1, st.z * (e.deltaY < 0 ? 1.08 : 1 / 1.08))); $('#tkz').value = Math.round(st.z * 100); pinta(); }, { passive: false });
-    $('#tkok').onclick = baixar;
+    $('#tkok').onclick = baixar; return m;
   }
   /* tamanho do arquivo (o Owlbear não lê o DPI: o jogador ajusta a grade em Edit Defaults) */
   const tamanho = () => st.N;
@@ -1135,11 +1139,11 @@
   async function baixar() {
     if (gerando) return;
     st.faixa = st.faixaTipo === 'livre' ? $('#tkfxt').value.trim() : st.faixa;
-    const base = 'Token - ' + (nomeDe(S).replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'personagem'), bt = $('#tkok'), txt = bt.textContent;
+    const base = 'Token - ' + (nomeDe(F()).replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'personagem'), bt = $('#tkok'), txt = bt.textContent;
     try {
       gerando = true; bt.disabled = true;
       /* sem um token salvo pelo jogador, o último baixado vale para a prévia dos efeitos (efeitos.js) */
-      if (!VER && !(S.tkc && S.tkc.salvo)) guarda(false);
+      if (!VER && !(F().tkc && F().tkc.salvo)) guarda(false);
       if (!st.anim) {
         const N = tamanho(); const cv = document.createElement('canvas'); desenha(cv, N, st);
         const blob = await pngComDpi(await new Promise(ok => cv.toBlob(ok, 'image/png')), N / (st.cel || 1));

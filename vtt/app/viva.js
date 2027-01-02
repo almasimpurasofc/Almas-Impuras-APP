@@ -116,17 +116,23 @@ void main(){vec2 p=q.xy+v*q.zw;vec4 t=texture2D(I,vec2(v.x,1.-v.y));vec3 c=t.rgb
   gl_FragColor=vec4(c,1.);}`;
 const PRUIDO = FSL.slice(FSL.indexOf('float h2('), FSL.indexOf('float neve('));
 const carrega = s => new Promise((ok, no) => { const i = new Image(); i.onload = () => (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(() => ok(i)); i.onerror = no; i.src = s; });
+/* montar sem prender a tela: as imagens se decodificam fora dela, os shaders se compilam em paralelo e a malha é feita aos poucos. o.vale() falso = desistiu */
+const solta = () => new Promise(ok => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); ok(); }; c.port2.postMessage(0); }), quadro = () => new Promise(ok => { const f = setTimeout(ok, 60); requestAnimationFrame(() => { clearTimeout(f); ok(); }); });
+const crua = (im, alfa) => im && window.createImageBitmap ? createImageBitmap(im, { premultiplyAlpha: alfa ? 'premultiply' : 'none' }).catch(() => im) : Promise.resolve(im);
+const aquece = o => [o.fundo, o.folha, o.palpebra].filter(Boolean).forEach(s => { const i = new Image(); i.src = s; });
 /* cv: canvas; o: personagem de herois.js {fundo, folha, palpebra, olhos, esq, pecas, L, F, G, foco:[x,y], largura, dpr, fps, manual, guarda} */
 async function monta(cv, o) {
-  const g = cv.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power', preserveDrawingBuffer: !!o.guarda }); if (!g) return null;
-  const atlas = o.atlas || HeroisAtlas[o.id], [fundo, folha, pal] = await Promise.all([carrega(o.fundo), carrega(o.folha), o.palpebra ? carrega(o.palpebra) : null]);
-  const sh = (t, s) => { const x = g.createShader(t); g.shaderSource(x, s); g.compileShader(x); if (!g.getShaderParameter(x, g.COMPILE_STATUS)) throw Error(g.getShaderInfoLog(x)); return x; };
-  const prog = (vs, fs) => { const p = g.createProgram(), U = {}; g.attachShader(p, sh(g.VERTEX_SHADER, vs)); g.attachShader(p, sh(g.FRAGMENT_SHADER, fs)); g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS)) throw Error(g.getProgramInfoLog(p)); return { p, u: n => n in U ? U[n] : (U[n] = g.getUniformLocation(p, n)), a: n => g.getAttribLocation(p, n) }; };
+  const g = cv.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power', preserveDrawingBuffer: !!o.guarda }); if (!g) return null; const pz = g.getExtension('KHR_parallel_shader_compile'), vale = () => !o.vale || o.vale(), fora = () => { g.getExtension('WEBGL_lose_context')?.loseContext(); return null; };
+  const atlas = o.atlas || HeroisAtlas[o.id], [fundo, folha, pal] = await Promise.all([carrega(o.fundo), carrega(o.folha), o.palpebra ? carrega(o.palpebra) : null].map((c, i) => c && c.then(im => crua(im, i === 1)))); if (!vale()) return fora();
+  const sh = (t, s) => { const x = g.createShader(t); g.shaderSource(x, s); g.compileShader(x); return x; };
+  const prog = (vs, fs) => { const p = g.createProgram(), U = {}; g.attachShader(p, sh(g.VERTEX_SHADER, vs)); g.attachShader(p, sh(g.FRAGMENT_SHADER, fs)); g.linkProgram(p); return { p, u: n => n in U ? U[n] : (U[n] = g.getUniformLocation(p, n)), a: n => g.getAttribLocation(p, n) }; };
   const pf = prog(VSP, COMUM + PRUIDO + FSF.replace('/*F*/', () => o.F || '').replace('/*G*/', () => o.G || '')), pm = prog(VSM, COMUM + FSM), pl = prog(VSP, COMUM + FSL.replace('/*L*/', () => o.L || ''));
+  if (pz) for (let i = 0; i < 240 && [pf, pm, pl].some(x => !g.getProgramParameter(x.p, pz.COMPLETION_STATUS_KHR)); i++) await quadro();
+  for (const x of [pf, pm, pl]) { if (!pz) await solta(); if (!g.getProgramParameter(x.p, g.LINK_STATUS)) throw Error(g.getProgramInfoLog(x.p) || g.getAttachedShaders(x.p).map(s => g.getShaderInfoLog(s)).join(' ')); } if (!vale()) return fora();
   const tex = (im, alfa) => { const t = g.createTexture(); g.bindTexture(g.TEXTURE_2D, t); for (const [k, w] of [[g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE], [g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR]]) g.texParameteri(g.TEXTURE_2D, k, w);
     if (im) { g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !!alfa); const f = alfa ? g.RGBA : g.RGB; g.texImage2D(g.TEXTURE_2D, 0, f, f, g.UNSIGNED_BYTE, im); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); } return t; };
-  const tI = tex(fundo), tA = tex(folha, true), tP = pal && tex(pal), tF = tex(), fb = g.createFramebuffer();
-  const esq = esqueleto(o.esq), peca = atlas[2].filter(r => o.pecas[r[0]]).map(r => malha(r, atlas, esq, o.pecas[r[0]], folha)), dyn = g.createBuffer();
+  const tI = tex(fundo); await solta(); const tA = tex(folha, true); await solta(); const tP = pal && tex(pal), tF = tex(), fb = g.createFramebuffer();
+  const esq = esqueleto(o.esq), peca = [], dyn = g.createBuffer(); for (const r of atlas[2]) if (o.pecas[r[0]]) { await solta(); if (!vale()) return fora(); peca.push(malha(r, atlas, esq, o.pecas[r[0]], folha)); } [fundo, folha, pal].forEach(b => b && b.close && b.close());
   for (const m of peca) { m.ib = g.createBuffer(); g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, m.ib); g.bufferData(g.ELEMENT_ARRAY_BUFFER, m.I, g.STATIC_DRAW); }
   const tri = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, tri); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
   const liga = (t, i) => { g.activeTexture(g.TEXTURE0 + i); g.bindTexture(g.TEXTURE_2D, t); };
@@ -165,14 +171,14 @@ async function monta(cv, o) {
     g.bindFramebuffer(g.FRAMEBUFFER, null); base(pl); liga(tF, 0); g.uniform1i(pl.u('I'), 0); g.uniform2f(pl.u('cam'), cx, cy); cheia(pl);
   }
   const quieto = matchMedia('(prefers-reduced-motion: reduce)');
-  function laco(t) { if (!vivo) return; requestAnimationFrame(laco); if (document.hidden || !cv.offsetParent || t - ult < 1000 / (o.fps || 60) - 3) return;
+  let pausado = false; function laco(t) { if (!vivo) return; requestAnimationFrame(laco); if (pausado || document.hidden || !cv.offsetParent || t - ult < 1000 / (o.fps || 60) - 3) return;
     const d = t - ult, meta = 1000 / (o.fps || 60); ult = t; if (d < 400) lento += d > meta * 1.7 ? 1 : lento > 0 ? -.5 : 0; if (lento > 14 && corte > .5) { corte *= .75; lento = 0; }   // aparelho não acompanha: menos pontos, mesma fluidez
     pinta(quieto.matches ? 1 : t / 1000); }
-  if (!o.manual) { requestAnimationFrame(laco); addEventListener('pointermove', olha, { passive: true }); }
+  if (!o.manual) { pinta(quieto.matches ? 1 : performance.now() / 1000); requestAnimationFrame(laco); addEventListener('pointermove', olha, { passive: true }); }
   function olha(e) { tx = (e.clientX / innerWidth - .5) * -11; ty = (e.clientY / innerHeight - .5) * -7; }
-  return { pinta, para() { vivo = false; removeEventListener('pointermove', olha); g.getExtension('WEBGL_lose_context')?.loseContext(); } };
+  return { pinta, pausa(s) { pausado = s; }, para() { vivo = false; removeEventListener('pointermove', olha); g.getExtension('WEBGL_lose_context')?.loseContext(); } };
 }
-return { monta, M };
+return { monta, aquece, carrega, M };
 })();
 
 /* GERADO por ferramentas/herois/empacota.py: folha [largura, altura, [[peça, x, y, larg, alt na arte, x, y na folha], ... de trás para a frente]] */

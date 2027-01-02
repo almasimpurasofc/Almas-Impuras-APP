@@ -16,8 +16,8 @@ with sync_playwright() as pw:
     passo = lambda k: c('passo', k); texto = lambda s: p.locator(s).first.inner_text()
     # imagem escolhida: aparece no Altar e vai para a ficha
     p.click('#novapp'); passo('cls'); c('cls', 'Caçador'); passo('fim'); igual('sem imagem, a arte da classe no retrato', J("document.querySelector('.pa-arco img').src.includes('zinnie')"), True)
-    p.set_input_files('.pa-fb input', 'heroi/eli-t.webp'); p.wait_for_selector('#modal:not(.criar)'); p.locator('#modal .btn.main, #modal .btn:not(.o)').first.click(); p.wait_for_selector('.pa-arco.tem')
-    igual('a imagem escolhida aparece na tela final', J("document.querySelector('.pa-arco img').src.startsWith('data:image/')&&!document.querySelector('.pa-arco canvas')"), True)
+    p.click('.pa-fb [data-cria=passo]'); p.set_input_files('.pa-fb input', 'heroi/eli-t.webp'); p.wait_for_selector('#modal:not(.criar)'); p.locator('#modal .btn.main, #modal .btn:not(.o)').first.click(); p.wait_for_selector('.pa-arco.tem')
+    passo('fim'); igual('a imagem escolhida aparece na tela final', J("document.querySelector('.pa-arco img').src.startsWith('data:image/')&&!document.querySelector('.pa-arco canvas')"), True)
     c('resto'); c('vai'); p.wait_for_timeout(500); igual('e vai para a ficha', J("[!!S.foto,S.cls[0].n,S.l.tal.length,S.focosCaca.length]"), [True, 'Caçador', 1, 2])
     # NPC de 7º nível, completado sozinho
     n0 = J('Object.keys(B.fichas).length'); atual = J('S.id'); J('aba(7)'); J("document.querySelector('#meNovo').click()"); p.click('[data-npcj=passo]'); passo('cls'); c('cls', 'Guerreiro'); c('nv', '7'); c('resto'); igual('para no Altar para conferir', p.get_attribute('#modal', 'data-k'), 'fim')

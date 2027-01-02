@@ -1,4 +1,4 @@
-import{c as X}from"./habilidades-C9VRRqxO.js";import{O as y,c as so,a as ro,b as eo,C as v}from"./obr-sdk-BmoeR2Ll.js";import{I as J,E as no,f as S,a as io}from"./comum-4n0A_s9V.js";import{d as co}from"./regua-DdQohqOn.js";const Q=o=>`
+import{c as X}from"./habilidades-TyukQiuQ.js";import{O as y,c as so,a as ro,b as eo,C as v}from"./obr-sdk-BmoeR2Ll.js";import{I as J,E as no,f as S,a as io}from"./comum-BrDjmT1s.js";import{d as co}from"./regua-DkTSJWDa.js";const Q=o=>`
 uniform float2 size;
 ${o?"uniform float time;":""}
 uniform float3 forma;  // raio médio com sinal do lado, meia espessura, meia abertura
