@@ -17,7 +17,7 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
-## 0.53.0.1 · Ombros das raças · Claude · claude/affectionate-thompson-k7owh8 · 2027-01-02 (falta o OK para publicar)
+## 0.53.0.1 · Ombros das raças · Claude · claude/affectionate-thompson-k7owh8 · 2027-01-02 (publicada com o OK do dono)
 
 - Aviso do dono: os ombros das raças se deformavam, mais no Orc e no Meio-Orc. Cada casal era uma peça só: a cabeça e as mechas puxavam a pele do ombro.
 - `ferramentas/racas/mechas.py` (novo, usado por `empacota.py`): cabelo, tranças e barba viram peças próprias, atrás (`tr1`, `tr2`) ou na frente (`fr1`, `fr2`) do corpo, com a pele completada por baixo. Mechas marcadas à mão em `M`; orelhas, brincos e presilhas protegidos em `X_`. O Halfling, de cabelo curto, continua numa peça só.
