@@ -17,6 +17,10 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
+## 0.52.0.2 · Disparo Rápido sem BBA · Claude · claude/affectionate-thompson-k7owh8 · 2027-01-02 (falta o OK para publicar)
+
+- Pedido do dono: o talento não tem BBA de pré-requisito (a 0.52.0.1 saiu com +3). Corrigido também no livro 0.2.1v.
+
 ## 0.52.0.1 · Ataque em Movimento, Disparo Rápido, Golpe Penetrante, Revidar e Localizar Alvo · Claude · claude/affectionate-thompson-k7owh8 · 2027-01-02 (publicada com o OK do dono)
 
 - Ataque em Movimento: a linha "Normal" saiu, a pedido do dono. Em Almas Impuras todo personagem pode se mover antes e depois de atacar; o talento evita o Ataque de Oportunidade do alvo.
