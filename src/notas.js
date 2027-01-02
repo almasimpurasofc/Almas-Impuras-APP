@@ -4,6 +4,7 @@
 (function () {
   'use strict';
   const R = {
+    '0.52.0.1': 'h:ataque-em-movimento|Ataque em Movimento|Andar, atacar e continuar andando vale para todos;O talento evita o Ataque de Oportunidade do alvo',
     '0.52.0': 'h:refugio|Origens refeitas|Sete origens novas e as antigas revistas;+1 em duas perícias, já somado;Um emblema para cada origem;Regra de Conhecimento em Sistema',
     '0.51.1': 'h:foco-em-escudo|Escudos e preços|Escudos leves e pesados, de madeira e de aço;Preços de armaduras e escudos corrigidos',
     '0.51.0': 'h:agarrar-aprimorado|Livro 0.2|Manobras de combate na ficha, prontas para rolar;Teste de Concentração novo;78 talentos novos;Armaduras, BBA e condições revistos;As mesmas regras no mapa',
