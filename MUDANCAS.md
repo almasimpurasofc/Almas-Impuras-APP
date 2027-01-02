@@ -20,6 +20,7 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 ## 0.52.0.1 · Linha "Normal" de Ataque em Movimento · Claude · claude/affectionate-thompson-k7owh8 · 2027-01-02 (falta o OK para publicar)
 
 - Correção do dono: em Almas Impuras todo personagem pode se mover antes e depois de atacar. O talento Ataque em Movimento serve para não provocar Ataque de Oportunidade do alvo. Texto trocado em `src/dados.js` e no livro 0.2.1v.
+- Disparo Rápido ganhou o pré-requisito BBA +4 (pedido do dono), na tabela e no texto.
 
 ## 0.52.0 · Origens refeitas e regra de Conhecimento · Claude · claude/affectionate-thompson-k7owh8 · 2027-01-02 (publicada com o OK do dono)
 
