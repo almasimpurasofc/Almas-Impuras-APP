@@ -17,7 +17,7 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
-## 0.52.0 · Origens refeitas e regra de Conhecimento · Claude · claude/affectionate-thompson-k7owh8 · 2027-01-02 (falta o OK para publicar)
+## 0.52.0 · Origens refeitas e regra de Conhecimento · Claude · claude/affectionate-thompson-k7owh8 · 2027-01-02 (publicada com o OK do dono)
 
 - Pedido do dono, origem por origem. 22 origens: 15 revistas e 7 novas (Cozinheiro de Estrada, Estudioso, Explorador de Ruínas, Guarda da Cidade, Ladrão de Rua, Marcado pelo Elemento, Mensageiro). Cada uma = habilidade especial + 1 em duas perícias. Saíram do livro a origem Mercenário e o talento Presença Intimidadora; ficha antiga continua com o bônus e o efeito.
 - `BONUS_PER.o` (`app.js`) = lista das duas perícias; Ofícios e Profissão acham a linha pelo nome ou preenchem uma vazia (`profSlot`). Estudioso soma 1 em todos os Conhecimentos.
