@@ -59,9 +59,10 @@ function malha(r, at, esq, d, im) {
   const ponto = (i, j) => { const k = j * (nx + 1) + i; if (mapa.has(k)) return mapa.get(k); const x = x0 + w * i / nx, y = y0 + h * j / ny, n = V.length / 4; mapa.set(k, n);
     V.push(x, y, (ax + w * i / nx) / at[0], (ay + h * j / ny) / at[1]);
     let l = ids.map(b => [b, 1 / Math.pow(dist2(x, y, b.a, b.b) + 16, d.e || 2)]).sort((a, b) => b[1] - a[1]).slice(0, 4), s = l.reduce((a, b) => a + b[1], 0);
-    const puxa = (b, k) => { if (!b || k <= 0) return; l = l.filter(e => e[0] !== b || (k = k + (1 - k) * e[1] / s, 0)).slice(0, 3); const r = l.reduce((a, e) => a + e[1], 0) || 1; l = l.map(e => [e[0], e[1] / r * (1 - k)]); l.push([b, k]); s = 1; };
-    if (!d.solta) for (const v of rostos) { const q = Math.hypot((x - v.c[0]) / v.r[0], (y - v.c[1]) / v.r[1]); puxa(esq.B[v.cab], suave((1.35 - q) / .5)); }     // o rosto é rígido: cabelo solto não o puxa
+    const puxa = (b, k) => { if (!b || k <= 0) return; l = l.filter(e => e[0] !== b || (k = k + (1 - k) * e[1] / s, 0)).sort((a, e) => e[1] - a[1]).slice(0, 3); const r = l.reduce((a, e) => a + e[1], 0) || 1; l = l.map(e => [e[0], e[1] / r * (1 - k)]); l.push([b, k]); s = 1; };
+    if (!d.solta) for (const v of rostos) { if (v.zona) { puxa(esq.B[v.cab], v.zona(x, y)); continue; } const q = Math.hypot((x - v.c[0]) / v.r[0], (y - v.c[1]) / v.r[1]); puxa(esq.B[v.cab], suave((1.35 - q) / .5)); }     // o rosto é rígido: cabelo solto não o puxa
     if (d.pesc) { const c = esq.B.cabeca.a; puxa(esq.B.cabeca, .9 * suave((c[1] + d.pesc[0] - y) / (d.pesc[0] + d.pesc[1])) * suave((d.pesc[2] * 1.5 - Math.abs(x - c[0])) / (d.pesc[2] * .5))); }     // pescoço: embaixo segue os ombros, em cima segue a cabeça
+    if (d.pousa) puxa(esq.B[d.pousa.o], d.pousa.k(x, y));     // cabelo apoiado no ombro acompanha o ombro
     for (let q = 0; q < 4; q++) { K.push(l[q] ? esq.L.indexOf(l[q][0]) : 0); W.push(l[q] ? l[q][1] / s : 0); } return n; };
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { if (!tem(i, j) && !tem(i - 1, j) && !tem(i + 1, j) && !tem(i, j - 1) && !tem(i, j + 1)) continue; const a = ponto(i, j), b = ponto(i + 1, j), e = ponto(i, j + 1), f = ponto(i + 1, j + 1); I.push(a, b, e, b, f, e); }
   return { d, V: new Float32Array(V), W: new Float32Array(W), K: new Uint16Array(K), I: new Uint16Array(I), out: new Float32Array(V.length / 4 * 7), rostos };

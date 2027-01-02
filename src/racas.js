@@ -18,7 +18,10 @@ const L = {
 const V = { demonio: .8, anao: .55, elfo: .9, halfling: 1.05, humano: .75, 'meio-demonio': .85, 'meio-elfo': 1.25, 'meio-orc': 1.1, orc: 1 };
 const um = nome => {
   const id = ID[nome], A = id && RACAS_ARTE[id]; if (!A) return null; const M = Vivo.M, px = q => `${Math.round(q)}%`;
-  const vira = (c, s) => ({ cab: 'cab' + s, c: [c[0], c[1]], r: [c[2], c[3]], x: t => 1.9 * M.pose(t, 4.6 + s * .7, s * 4 + 2, 1), y: t => .8 * M.pose(t, 6 + s, s * 4 + 9, 1.2) });
+  /* a cabeça só puxa o pescoço, aos poucos: dos ombros para baixo nada gira com ela */
+  const zona = f => { const [cx, cy, rx, ry] = f.c, s = M.sua, k = v => s(Math.max(0, Math.min(1, v))), b = f.n[1] - 2, a = cy + ry * .7, lg = id === 'demonio' ? 3.7 : 2.3; return (x, y) => { const d = Math.abs(x - cx) / rx, l = y < cy ? lg : lg + (1.7 - lg) * Math.min(1, (y - cy) / (a - cy)); return k((b - y) / Math.max(12, b - a)) * k((l - d) / .6); }; };
+  const pousa = (f, s) => { const [cx, cy, rx, ry] = f.c, e = f.m.filter(([o]) => o === 't').map(([, l]) => l[l.length - 1][1]); if (!e.length || Math.max(...e) > f.n[1] + 90) return null; const u = v => M.sua(Math.max(0, Math.min(1, v))), a = cy + ry * .75, b = Math.min(...e) - 6; return { o: 'tro' + s, k: (x, y) => .96 * u((y - a) / Math.max(20, b - a)) * u((3.8 - Math.abs(x - cx) / rx) / .7) }; };
+  const vira = (c, s) => ({ cab: 'cab' + s, c: [c[0], c[1]], r: [c[2], c[3]], zona: null, x: t => 1.9 * M.pose(t, 4.6 + s * .7, s * 4 + 2, 1), y: t => .8 * M.pose(t, 6 + s, s * 4 + 9, 1.2) });
   return { id: 'r-' + id, nome, classe: '', img: `racas/${id}.webp`, fundo: `racas/${id}-f.webp`, folha: `racas/${id}-c.webp`, palpebra: `racas/${id}-p.webp`, mini: `racas/${id}-t.webp`, atlas: A.at, olhos: A.olhos, topo: A.topo, largura: 760, foco: [432, Math.max(20, A.topo - 130)], pos: '50% ' + px(Math.max(0, (A.topo - 130) / 5)), chao: 980, vento: V[id], solto: 1.1, L: L[id],
     esq(E) {
       A.f.forEach((f, i) => {
@@ -28,12 +31,14 @@ const um = nome => {
         E.osso('tro' + s, 'qua' + s, [q[0], q[1] - 14], n, t => ({ r: .55 * M.ruido(t * .31, s * 3), y: -1.7 * sus(t), sx: 1 + .007 * sus(t), sy: 1 + .012 * sus(t) }));
         f.b.forEach((b, j) => { const k = j ? 1 : -1; E.osso(`br${s}${j}`, 'tro' + s, b[0], b[1], t => ({ r: k * .55 * sus(t - .25) + .5 * M.ruido(t * .33, s * 11 + j) })); E.osso(`ma${s}${j}`, `br${s}${j}`, b[1], b[2], t => ({ r: .8 * M.ruido(t * .38, s * 13 + j) })); });
         E.osso('cab' + s, 'tro' + s, n, [f.c[0], f.c[1]], t => ({ r: 1.5 * M.pose(t, 4.6 + s * .7, s * 4 + 2, 1) + .5 * M.ruido(t * .5, s + 3), y: .6 * M.sen(t * 1.45 + fase - .5) }));
+        /* mechas em camadas próprias (mechas.py): atrás e na frente do corpo, com o mesmo balanço */
+        (f.m || []).forEach(([o, h], j) => E.corda(`${o === 'f' ? 'f' : 't'}${s}${j}x`, (o === 'T' ? 'tro' : 'cab') + s, h, { a: [2.2, 3.2, 4, 4.6][Math.min(3, h.length - 1)], s: j * 1.3 + s, v: 1.6, l: (h[h.length - 1][0] < f.c[0] ? 2 : -1.7) * (V[id] > 1 ? 1.1 : .7), d: 1.1, c0: 1 }));
         f.h.forEach((h, j) => E.corda(`h${s}${j}x`, 'cab' + s, h, { a: [3.4, 4.6, 5.6, 6.4][Math.min(3, h.length - 1)] * .9, s: j * 1.3 + s, v: 1.75, l: (h[h.length - 1][0] < f.c[0] ? 2.4 : -2) * (V[id] > 1 ? 1.2 : .7), d: 1.3 }));
         (f.w || []).forEach((h, j) => E.corda(`w${s}${j}x`, 'qua' + s, h, { a: 3.4, s: j + s, v: 1.5, l: 1.2 }));
         (f.a || []).forEach((h, j) => { const k = h[1][0] < h[0][0] ? 1 : -1, bate = t => .55 * M.sen(t * .9 + fase + j * .4) + .45 * M.pulso(t, 7, 1.6, s * 3); E.osso(`as${s}${j}`, 'tro' + s, h[0], h[1], t => ({ r: k * 2.1 * bate(t) })); E.osso(`at${s}${j}`, `as${s}${j}`, h[1], h[2], t => ({ r: k * 2.6 * bate(t - .28) })); });
       });
     },
-    pecas: { par: { o: A.f.flatMap((f, i) => { const s = i + 1, c = (p, l) => (l || []).map((_, j) => `${p}${s}${j}x*`); return ['pe', 'coxa', 'br', 'ma'].flatMap(k => [k + s + 0, k + s + 1]).concat('qua' + s, 'tro' + s, 'cab' + s, c('h', f.h), c('w', f.w), (f.a || []).flatMap((_, j) => [`as${s}${j}`, `at${s}${j}`])); }), olho: 1, e: 2.4, rostos: A.f.map((f, i) => vira(f.c, i + 1)) } } };
+    pecas: { par: { o: A.f.flatMap((f, i) => { const s = i + 1, c = (p, l) => (l || []).map((_, j) => `${p}${s}${j}x*`); return ['pe', 'coxa', 'br', 'ma'].flatMap(k => [k + s + 0, k + s + 1]).concat('qua' + s, 'tro' + s, c('h', f.h), c('w', f.w), (f.a || []).flatMap((_, j) => [`as${s}${j}`, `at${s}${j}`])); }), olho: 1, e: 2.4, rostos: A.f.map((f, i) => ({ ...vira(f.c, i + 1), zona: zona(f) })) }, ...Object.fromEntries(A.f.flatMap((f, i) => f.m ? ['t', 'f'].map(o => [o + 'r' + (i + 1), { o: ['cab' + (i + 1), ...f.m.flatMap(([l], j) => l.toLowerCase() === o ? [`${o}${i + 1}${j}x*`] : [])], solta: 1, pousa: o === 't' ? pousa(f, i + 1) : null, rostos: [vira(f.c, i + 1)] }]) : [])) } };
 };
 return { um, ID };
 })();

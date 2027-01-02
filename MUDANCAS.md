@@ -17,6 +17,12 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
+## 0.53.0.1 · Ombros das raças · Claude · claude/affectionate-thompson-k7owh8 · 2027-01-02 (falta o OK para publicar)
+
+- Aviso do dono: os ombros das raças se deformavam, mais no Orc e no Meio-Orc. Cada casal era uma peça só: a cabeça e as mechas puxavam a pele do ombro.
+- `ferramentas/racas/mechas.py` (novo, usado por `empacota.py`): cabelo, tranças e barba viram peças próprias, atrás (`tr1`, `tr2`) ou na frente (`fr1`, `fr2`) do corpo, com a pele completada por baixo. Mechas marcadas à mão em `M`; orelhas, brincos e presilhas protegidos em `X_`. O Halfling, de cabelo curto, continua numa peça só.
+- `src/racas.js`: `zona` (a cabeça só puxa o pescoço) e `pousa` (a ponta apoiada no ombro acompanha o ombro). `src/vivo.js`: aceita as duas e corrige o ponto que ficava sem peso quando dois rostos o puxavam. Os personagens da abertura não mudaram.
+
 ## 0.53.0 · O Palco e o Altar: criar personagem, NPC e subir de nível · Claude · claude/affectionate-thompson-k7owh8 · 2027-01-02 (publicada com o OK do dono)
 
 - Pedido do dono: interface de jogo de RPG, sem perder o livro. De cinco rascunhos, ele escolheu O Palco (passo a passo) com O Altar (tela final), "também usada na upagem" e para NPCs. `src/criar.js` refeito, com três modos (`pj`, `npc`, `nivel`); estilo em `src/criar.css`.

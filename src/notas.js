@@ -4,6 +4,7 @@
 (function () {
   'use strict';
   const R = {
+    '0.53.0.1': 'h:lideranca|Arte das raças|O ombro não se deforma mais;Tranças, barba e mechas balançam separadas do corpo',
     '0.53.0': 'h:lideranca|Nova criação de personagem|Raças e classes animadas na tela de criar;Tela final com a sua imagem e tudo à vista;NPC passo a passo, do 1º ao 10º nível;Subir de nível na mesma tela',
     '0.52.0.2': 'h:disparo-rapido|Disparo Rápido|Pede só Des 13 e Disparo à Queima-Roupa, sem BBA',
     '0.52.0.1': 'h:ataque-em-movimento|Cinco talentos revistos|Localizar Alvo pede Des 19 e BBA +9;Revidar vale dentro do alcance e pede BBA +5;Golpe Penetrante ignora 4 de RD;Ataque em Movimento sem a linha Normal;Disparo Rápido exige BBA +3',

@@ -1,6 +1,6 @@
 # Casais do capítulo de Raças na criação de personagem (0.53.0). python empacota.py <raças recortadas do Word, png> <cenários de fundos.py> <repositório>
 # Sai: racas/<id>.webp parada, -f cenário, -c figuras, -p pálpebras, -t miniatura, e src/racas-arte.js (GERADO). Movimento em src/racas.js.
-import sys, json, numpy as np
+import sys, json, numpy as np, mechas
 from PIL import Image
 P, F, D = sys.argv[1:4]; Z = 4; W, H = 864, 1152
 # g = canto do casal na grade de medida (ver grade: recorte cabido em 380×600); k = escala; figura = [cabeça cx,cy,rx,ry], pescoço, quadril, braços, pernas, cabelo e pano que balançam, asas
@@ -72,8 +72,12 @@ for n, g in G.items():
         if E: OO.append(E)
     lim = [(min(p[0] for o in E for p in o), min(p[1] for o in E for p in o), max(p[0] for o in E for p in o), max(p[1] for o in E for p in o)) for E in OO]; ow = (int(max(x1 - x0 for x0, _, x1, _ in lim)) + 14) // 2 * 2; oh = (int(max(y1 - y0 for _, y0, _, y1 in lim)) + 16) // 2 * 2
     L = [palpebra(big, E, (q[0] + q[2]) / 2, (q[1] + q[3]) / 2, ow, oh) for E, q in zip(OO, lim)]; Image.fromarray(np.concatenate([a for a, _ in L], 0)).save(f'{D}/racas/{n}-p.webp', lossless=True, method=6)
-    fig.save(f'{D}/racas/{n}-c.webp', quality=86, alpha_quality=92, method=6); cena.convert('RGB').save(f'{D}/racas/{n}-f.webp', quality=82, method=6); cheia.convert('RGB').save(f'{D}/racas/{n}.webp', quality=82, method=6)
+    RET = [['par', ax, ay, aw, ah, 0, 0]]; FL, FH = fig, ah
+    if n in mechas.M:   # cabelo em camadas: atrás, corpo, na frente
+        corpo, cam = mechas.separa(fig, n, FG, ax, ay); F_, pos = mechas.folha(corpo, cam); FL = Image.fromarray(F_); FH = F_.shape[0]; r = [[c[0], ax + c[1], ay + c[2], c[3].shape[1], c[3].shape[0], px, py] for c, (px, py) in zip(cam, pos)]; RET = [x for x in r if x[0][0] == 't'] + RET + [x for x in r if x[0][0] == 'f']
+        for i, f in enumerate(FG): f['h'] = []; f['m'] = [[o, [[x + ax, y + ay] for x, y in l]] for o, _, l in mechas.M[n][i]]
+    FL.save(f'{D}/racas/{n}-c.webp', quality=86, alpha_quality=92, method=6); cena.convert('RGB').save(f'{D}/racas/{n}-f.webp', quality=82, method=6); cheia.convert('RGB').save(f'{D}/racas/{n}.webp', quality=82, method=6)
     c = [f['c'] for f in FG]; x0, x1 = min(q[0] - q[2] for q in c), max(q[0] + q[2] for q in c); y0, y1 = min(q[1] - q[3] for q in c), max(q[1] + q[3] for q in c); t = max((x1 - x0) * 1.12, (y1 - y0) * 1.1 * .78); mx, my = (x0 + x1) / 2, (y0 + y1) / 2 + t * .06; cheia.crop((int(mx - t / 2), int(my - t / 1.56), int(mx + t / 2), int(my + t / 1.56))).convert('RGB').resize((156, 200), Image.LANCZOS).save(f'{D}/racas/{n}-t.webp', quality=80, method=6)
-    J[n] = dict(at=[aw, ah, [['par', ax, ay, aw, ah, 0, 0]]], olhos=[r for _, r in L], f=FG, topo=round(min(q[1] - q[3] for q in c)))
+    J[n] = dict(at=[aw, FH, RET], olhos=[r for _, r in L], f=FG, topo=round(min(q[1] - q[3] for q in c)))
     print(n, aw, ah, 'topo', J[n]['topo'])
 open(D + '/src/racas-arte.js', 'w').write('/* GERADO por ferramentas/racas/empacota.py: lugar das figuras na arte, pálpebras e pontos do corpo (c cabeça, n pescoço, q quadril, b braços, p pernas, h cabelo, w pano, a asas) */\nconst RACAS_ARTE=' + json.dumps(J, separators=(',', ':')) + ';\n')
