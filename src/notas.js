@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   const R = {
-    '0.52.0.1': 'h:ataque-em-movimento|Dois talentos corrigidos|Ataque em Movimento evita o Ataque de Oportunidade do alvo;Disparo Rápido exige BBA +4',
+    '0.52.0.1': 'h:ataque-em-movimento|Dois talentos corrigidos|Ataque em Movimento sem a linha Normal;Disparo Rápido exige BBA +3',
     '0.52.0': 'h:refugio|Origens refeitas|Sete origens novas e as antigas revistas;+1 em duas perícias, já somado;Um emblema para cada origem;Regra de Conhecimento em Sistema',
     '0.51.1': 'h:foco-em-escudo|Escudos e preços|Escudos leves e pesados, de madeira e de aço;Preços de armaduras e escudos corrigidos',
     '0.51.0': 'h:agarrar-aprimorado|Livro 0.2|Manobras de combate na ficha, prontas para rolar;Teste de Concentração novo;78 talentos novos;Armaduras, BBA e condições revistos;As mesmas regras no mapa',

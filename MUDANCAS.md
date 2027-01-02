@@ -17,10 +17,10 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
-## 0.52.0.1 · Linha "Normal" de Ataque em Movimento · Claude · claude/affectionate-thompson-k7owh8 · 2027-01-02 (falta o OK para publicar)
+## 0.52.0.1 · Ataque em Movimento e Disparo Rápido · Claude · claude/affectionate-thompson-k7owh8 · 2027-01-02 (falta o OK para publicar)
 
-- Correção do dono: em Almas Impuras todo personagem pode se mover antes e depois de atacar. O talento Ataque em Movimento serve para não provocar Ataque de Oportunidade do alvo. Texto trocado em `src/dados.js` e no livro 0.2.1v.
-- Disparo Rápido ganhou o pré-requisito BBA +4 (pedido do dono), na tabela e no texto.
+- Ataque em Movimento: a linha "Normal" saiu, a pedido do dono. Em Almas Impuras todo personagem pode se mover antes e depois de atacar; o talento evita o Ataque de Oportunidade do alvo.
+- Disparo Rápido ganhou o pré-requisito BBA +3 (pedido do dono, "por enquanto"), na tabela e no texto. Os dois em `src/dados.js` e no livro 0.2.1v.
 
 ## 0.52.0 · Origens refeitas e regra de Conhecimento · Claude · claude/affectionate-thompson-k7owh8 · 2027-01-02 (publicada com o OK do dono)
 
