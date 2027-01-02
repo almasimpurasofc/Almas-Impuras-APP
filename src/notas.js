@@ -4,6 +4,7 @@
 (function () {
   'use strict';
   const R = {
+    '0.53.0.2': 'h:lideranca|Novo personagem|O botão principal abre o passo a passo;Ficha em branco fica logo abaixo',
     '0.53.0.1': 'h:lideranca|Arte das raças|O ombro não se deforma mais;Tranças, barba e mechas balançam separadas do corpo',
     '0.53.0': 'h:lideranca|Nova criação de personagem|Raças e classes animadas na tela de criar;Tela final com a sua imagem e tudo à vista;NPC passo a passo, do 1º ao 10º nível;Subir de nível na mesma tela',
     '0.52.0.2': 'h:disparo-rapido|Disparo Rápido|Pede só Des 13 e Disparo à Queima-Roupa, sem BBA',

@@ -944,7 +944,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(t.id=='n_fxed'){Efeitos.magia({...leMagia(),fx:fxMag},p=>{fxMag=p;fxMagia();tt(edMag?'Efeito pronto. Toque em Salvar mudanças.':'Efeito pronto. Toque em Salvar magia.')});return}
   if(t.id=='n_fxti'){fxMag=null;fxMagia();return}
   // personagens
-  if(t.id=='nova'){const x=novaFicha();B.fichas[x.id]=x;abrir(x.id);aba(0);if(window.Retrato)Retrato.modo('editar');if(temTeclado())$('[data-f=nome]').focus();tt('Novo personagem criado. Comece pelo nome.');if(window.Atrib&&(!window.Config||Config.aj('atrib')))setTimeout(()=>Atrib.abrir(true),350)}
+  if(t.id=='nova'){const x=novaFicha();B.fichas[x.id]=x;abrir(x.id);aba(0);if(window.Retrato)Retrato.modo('editar');if(temTeclado())$('[data-f=nome]').focus();tt('Ficha em branco criada. Comece pelo nome.');if(window.Atrib&&(!window.Config||Config.aj('atrib')))setTimeout(()=>Atrib.abrir(true),350)}
   if(d.ab){abrir(d.ab);aba(0);tt('Ficha de '+nomeDe(S)+' aberta.')}
   if(d.du){const o=B.fichas[d.du],x={...JSON.parse(JSON.stringify(o)),id:uid(),criada:Date.now(),atualizado:Date.now()};x.f.nome=nomeDe(o)+' (cópia)';delete x.vis;B.fichas[x.id]=x;gravar();if(window.Conta)Conta.touch();rp();tt('Ficha duplicada.')}
   if(d.org){if(window.Pastas)Pastas.organizar(d.org,rp);return}

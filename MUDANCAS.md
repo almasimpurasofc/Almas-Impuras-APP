@@ -17,6 +17,10 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
+## 0.53.0.2 · Novo personagem = passo a passo · Claude · claude/affectionate-thompson-k7owh8 · 2027-01-02 (falta o OK para publicar)
+
+- Pedido do dono: o botão principal da tela Personagens é o passo a passo (`#novapp`, no alto, largura toda). A ficha vazia continua em `#nova`, agora "Ficha em branco", ao lado de Importar ficha.
+
 ## 0.53.0.1 · Ombros das raças · Claude · claude/affectionate-thompson-k7owh8 · 2027-01-02 (publicada com o OK do dono)
 
 - Aviso do dono: os ombros das raças se deformavam, mais no Orc e no Meio-Orc. Cada casal era uma peça só: a cabeça e as mechas puxavam a pele do ombro.
