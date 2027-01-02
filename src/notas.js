@@ -4,6 +4,7 @@
 (function () {
   'use strict';
   const R = {
+    '0.53.0.3': 'h:servir-divindade|Escolhas da classe|Todas pedidas ao criar e ao subir de nível;Divindade com o texto do livro ao lado;Artimanhas, elementos, terrenos e mais',
     '0.53.0.2': 'h:lideranca|Novo personagem|Passo a passo no botão principal;Troca de arte suave;Toque nas habilidades para ler o que fazem;Nome, imagem e token antes de terminar;Origem Difusa pede a segunda origem',
     '0.53.0.1': 'h:lideranca|Arte das raças|O ombro não se deforma mais;Tranças, barba e mechas balançam separadas do corpo',
     '0.53.0': 'h:lideranca|Nova criação de personagem|Raças e classes animadas na tela de criar;Tela final com a sua imagem e tudo à vista;NPC passo a passo, do 1º ao 10º nível;Subir de nível na mesma tela',

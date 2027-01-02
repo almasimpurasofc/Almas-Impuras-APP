@@ -17,6 +17,14 @@ A mudança vai para o arquivo do repositório que foi alterado. Se mexer nos doi
 
 > O mapa próprio entra no app na 0.29.0, a pedido do dono (2026-12-24). Código em `mapa/`, montado em `vtt/`. Publicar no `main` só com o OK dele.
 
+## 0.53.0.3 · Escolhas da classe na criação e ao subir de nível · Claude · claude/affectionate-thompson-k7owh8 · 2027-01-02 (falta o OK para publicar)
+- Pedido do dono: toda classe com escolha pergunta na criação e na upagem (Artimanhas no 2º do Assassino, divindade no 1º do Paladino).
+- `criar.js`: `pedidos()` devolve os blocos de escolha da classe no nível (divindade, Magia Divina, mana primordial, elemento secundário, idioma, ferramenta de artesão, terrenos e os grupos de `Usos`). Um passo só, `esc`, depois da classe (ao subir, depois do atributo); com um bloco ele leva o nome da escolha. `D.ec` guarda as que não são de grupo; `poeEscolhas` põe na ficha. Talento Marcial mostra o requisito que falta.
+- Campos novos: `f.elem2` (elemento secundário) e `f.ferr` (ferramenta do Monge), editáveis em Habilidades e recursos. Assassino ganha Gírias dos Ladrões em Idiomas.
+- A divindade do Paladino saiu da vaga do Altar: é o passo dela.
+- Fora: o objeto do Foco Elemental (não há campo na ficha). O livro ainda não tem magia Incomum de alguns elementos: sem opção, a Magia Divina não pergunta nesse nível.
+- Teste `teste/criar_escolhas.py` (as 10 classes até o 10º nível).
+
 ## 0.53.0.2 · Novo personagem = passo a passo · Claude · claude/affectionate-thompson-k7owh8 · 2027-01-02 (publicada com o OK do dono)
 
 - Pedido do dono: o botão principal da tela Personagens é o passo a passo (`#novapp`, no alto, largura toda). A ficha vazia continua em `#nova`, agora "Ficha em branco", ao lado de Importar ficha.

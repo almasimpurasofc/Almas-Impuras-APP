@@ -28,7 +28,7 @@ with sync_playwright() as pw:
     confere('nada do estilo das barras do app na janela', p.evaluate("!document.querySelector('#modal nav,#modal header,#modal footer')"))
     esc(p, 'passo', 'eu'); p.click('[data-cria=sorteia]'); confere('sugere um nome', len(p.input_value('#crnome')) > 2); p.fill('#crnome', 'Tessa'); esc(p, 'passo', 'raca')
     esc(p, 'raca', 'Humano'); confere('o resumo da raça aparece ao lado', 'Versatilidade' in p.locator('.pa-txt').inner_text() and 'Versatilidade' in livro(p)); p.wait_for_timeout(700); confere('a raça está viva no palco', p.locator('.pa-cam canvas.on').count() == 1); foto(p, '1-raca'); vai(p)
-    esc(p, 'orig', 'Nobre'); foto(p, '2-origem'); vai(p); esc(p, 'cls', 'Elementar'); foto(p, '3-classe'); confere('a classe mostra Vida e Mana', 'Mana' in p.locator('.pa-txt').inner_text() and 'Pontos de Mana no 1' in livro(p)); vai(p)
+    esc(p, 'orig', 'Nobre'); foto(p, '2-origem'); vai(p); esc(p, 'cls', 'Elementar'); foto(p, '3-classe'); confere('a classe mostra Vida e Mana', 'Mana' in p.locator('.pa-txt').inner_text() and 'Pontos de Mana no 1' in livro(p)); vai(p); esc(p, 'esc', 'elem2|Ar'); vai(p)
     confere('os atributos já vêm distribuídos para a classe', p.evaluate("JSON.parse(localStorage['ficha:criando']).D.pa.b.int") >= 14); confere('sem botões de fechar no painel de atributos', p.locator('#atg [data-atx=ok]').count() == 0); foto(p, '4-atributos'); vai(p)
     v = p.evaluate("(()=>{const D=JSON.parse(localStorage['ficha:criando']).D;return Atrib.comRaca(D.pa.b,Atrib.bonusRaca('Humano'),D.pa.esc)})()"); mi = (v['int'] - 10) // 2; tot = 4 + mi + 1
     confere('graduações = classe + INT + 1 do Humano', p.locator('.cr-q b').inner_text() == str(tot), (p.locator('.cr-q').inner_text(), tot))
@@ -54,7 +54,7 @@ with sync_playwright() as pw:
     confere('bônus da origem entram uma vez', p.evaluate("(()=>{const i=SK.findIndex(s=>s[0]=='Diplomacia');upd();upd();return S.f['so'+i]})()") == '1'); confere('talento, magias e itens', p.evaluate("[S.l.tal[0].n,S.l.arm.length,S.l.arv.length,S.l.eq.length,S.l.eq[0].q].join()") == 'Vigoroso,1,1,1,2' and p.evaluate('S.known') == known, p.evaluate("[S.l,S.known]"))
     confere('textos do livro e Habilidade Exclusiva', f['hex_n'] == 'Eco das cinzas' and f['hex_a'] == 'sab' and f['hex'].startswith('Guarda brasas') and 'excl' not in f and not f.get('regras') and p.evaluate("!!(S.f.raciais&&S.f.origem&&S.f.classeinfo)")); confere('o rascunho sai', p.evaluate("!localStorage['ficha:criando']"))
     # Paladino já nasce servindo a divindade, com o bônus dela
-    p.evaluate('aba(3)'); p.click('#novapp'); esc(p, 'passo', 'cls'); esc(p, 'cls', 'Paladino'); esc(p, 'passo', 'fim'); abre(p, 'div'); p.select_option('[data-crf=div]', 'Tharion'); fecha(p); vai(p); p.wait_for_timeout(300)
+    p.evaluate('aba(3)'); p.click('#novapp'); esc(p, 'passo', 'cls'); esc(p, 'cls', 'Paladino'); esc(p, 'passo', 'esc'); esc(p, 'esc', 'div|Tharion'); esc(p, 'passo', 'fim'); vai(p); p.wait_for_timeout(300)
     confere('Paladino: divindade na ficha', p.evaluate("S.dv.d.join()+S.f.div") == 'TharionTharion' and p.evaluate("S.f['so'+SK.findIndex(s=>s[0]=='Avaliação')]") == '1', p.evaluate("[S.dv,S.f.div]"))
     # tudo pulado: não trava nem erra
     p.evaluate('aba(3)'); p.click('#novapp'); [vai(p) for _ in range(10)]; p.wait_for_timeout(300); confere('dá para pular tudo', p.evaluate('Object.keys(B.fichas).length') == n0 + 3)

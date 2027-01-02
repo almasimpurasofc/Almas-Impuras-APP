@@ -14,6 +14,7 @@
   const DEUSES = [['Aqua', 'Cura Acelerada', 'Água'], ['Ignis', 'Arma Flamejante', 'Fogo'], ['Tharion', 'Escudo Rochoso', 'Terra'],
     ['Thenebris', 'Inferioridade', 'Trevas'], ['Tonitrus', 'Precisão Elétrica', 'Eletricidade'], ['Tyfã', 'Passos do Vento', 'Ar']];
   const TERRENOS = ['Aquático','Deserto','Floresta','Frio','Montanha','Pântano','Planície','Selva','Subterrâneo','Urbano'];
+  const FERR = ['Alfaiate', 'Carpinteiro', 'Coureiro', 'Cozinheiro', 'Escriba', 'Ferreiro', 'Joalheiro', 'Oleiro', 'Pedreiro', 'Pintor', 'Serralheiro', 'Vidreiro'];   // Monge: ferramenta de artesão
   const CAT_MD = [[10, 'Lendária'], [7, 'Sagrada'], [4, 'Incomum'], [2, 'Comum']];
   /* [id, nome no contador, classe, nível mínimo, máximo(nv, md), descrição] (o mesmo da extensão) */
   const H = [
@@ -204,6 +205,9 @@
     if(ca>=4){ const t=Array.isArray(S.terrenos)?S.terrenos:[],q=Math.max(1,em('sab'));
       h+='<h3>Exímio Explorador</h3><p class="nt">Escolha '+q+' terreno(s) predileto(s) (mod. de SAB, mínimo 1). Neles: ignora terreno difícil natural e +2 em iniciativa, Furtividade, Percepção e Sobrevivência para você e os aliados que veem e ouvem você.</p><div class="ch uso-dv">'
         +TERRENOS.map(n=>'<button class="'+(t.includes(n)?'on':'')+'" data-uso="terreno" data-tn="'+esc(n)+'" '+dis+'>'+esc(n)+'</button>').join('')+'</div><p class="nt">'+t.length+' de '+q+' escolhido(s).</p>'; }
+    /* escolhas do 1º nível que não gastam usos: elemento secundário (Elementar) e ferramenta de artesão (Monge) */
+    if(nvDe('Elementar')) h+='<div class="fa-l">'+(HabIco.um('Elemento Secundário')||gi(S.f.elem2||'Fogo'))+'<label>Elemento secundário<select data-uso="elem2" '+dis+'><option value="">Escolher</option>'+['Fogo','Água','Terra','Ar','Eletricidade'].filter(e=>e!==S.f.mana||e===S.f.elem2).map(e=>'<option'+(e===S.f.elem2?' selected':'')+'>'+e+'</option>').join('')+'</select></label></div>';
+    if(nvDe('Monge')) h+='<div class="fa-l"><label>Ferramenta de artesão (proficiência)<input data-uso="ferr" maxlength="40" list="fe-l" value="'+esc(S.f.ferr||'')+'" placeholder="Qual?" '+dis+'></label><datalist id="fe-l">'+FERR.map(n=>'<option>'+n+'</option>').join('')+'</datalist></div>';
     h+=escolhas(box,dis);
     /* Paladino: deuses e Magia Divina */
     if (nvPal()) {
@@ -271,6 +275,7 @@
     const t = e.target; if (!t.dataset || !t.dataset.uso || !t.closest('#usox,#outx') || soLe()) return;
     const muda = fn => { fn(lista()); save(); const id = S.id; depoisToque(() => { if (S.id === id) comFoco(t.closest('#fh') || document.getElementById('fh'), () => { desenha(); if (window.Sessao && Sessao.aberto && Sessao.aberto()) Sessao.render(); }); }); };   // o valor entra na hora; a lista se refaz depois do toque
     if (t.dataset.uso === 'focoper') { const l = (S.fp || []).slice(); l[+t.dataset.ui] = t.value === '' ? null : +t.value; S.fp = Array.from(l, x => x ?? null); save(); upd(); depoisToque(() => desenha()); return; }
+    if (t.dataset.uso === 'elem2' || t.dataset.uso === 'ferr') { S.f[t.dataset.uso] = t.value.trim(); save(); return; }
     if (t.dataset.uso === 'focoarma') { S.fa = t.value; save(); upd(); return; }
     if (t.dataset.uso === 'n') return muda(l => { l[+t.dataset.ui].n = t.value.trim().slice(0, 30) || 'Sem nome'; });
     if (t.dataset.uso === 'cor') return muda(l => { l[+t.dataset.ui].cor = t.value; });
@@ -297,6 +302,6 @@
     for (const c of CLS) { const s = c.s.find(([h]) => nrm(h) === nrm(n)); if (s) return blocosTxt(s[1]); }
     return '';
   }
-  window.Usos = { grupos, repetivel, novas, explica, DEUSES, nomeHab, descanso, nivelCacador:()=>nvDe('Caçador'), aprendidas, marciais, r() { if (sync()) { S.atualizado = Date.now(); gravar(); if (window.Conta) Conta.touch(); } desenha(); }, podeMd, marcaMd, temMd: n => !!(S && S.dv && (S.dv.m || []).includes(n)) };
+  window.Usos = { grupos, repetivel, TERRENOS, FERR, catMd: n => (CAT_MD.find(([m]) => n >= m) || [, 'Comum'])[1], novas, explica, DEUSES, nomeHab, descanso, nivelCacador:()=>nvDe('Caçador'), aprendidas, marciais, r() { if (sync()) { S.atualizado = Date.now(); gravar(); if (window.Conta) Conta.touch(); } desenha(); }, podeMd, marcaMd, temMd: n => !!(S && S.dv && (S.dv.m || []).includes(n)) };
   if (S) Usos.r();   // o app.js já desenhou a ficha antes deste arquivo carregar
 })();
